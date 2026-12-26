@@ -91,18 +91,29 @@ function paintedFinish(L,[bx,by,w,h],k=1,dir=1){
   else{const m=1+v;d[p]=d[p]*m+16*-v;d[p+1]=d[p+1]*m*(1+v*.1)+7*-v;d[p+2]=d[p+2]*(1+v*.86)+20*-v}}
  L.a.putImageData(A,bx,by);
 }
+/* A fixture whose fire can go out is painted twice from one picture. heat 'cold': its coals and glass dark, for the floor or the object.
+   heat 'only': nothing but what glows, which the lamp draws over it while it burns (lampHooks in engine/modular-art.js) */
+function heatOf(L,[bx,by,w,h],heat){
+ const A=L.a.getImageData(bx,by,w,h),B=L.m.getImageData(bx,by,w,h),d=A.data,m=B.data;
+ for(let p=0;p<d.length;p+=4){const e=m[p+3]?m[p+2]/255:0;
+  if(heat==='only'){const k=Math.min(1,Math.max(0,e-.08)*3);d[p+3]*=k;m[p+3]*=k;continue}
+  if(!e)continue;const l=(d[p]*.3+d[p+1]*.55+d[p+2]*.15)*.62,g=.62*e,k=1-.7*Math.min(1,e*1.25);for(let c=0;c<3;c++)d[p+c]=(d[p+c]*(1-g)+l*g)*k;m[p+2]=0}
+ L.a.putImageData(A,bx,by);L.m.putImageData(B,bx,by);
+}
+function heated(L,name,x,y,o){if(!PROPS[name])throw Error('No prop called '+name);if(!REUSE.kinds[name])ownKind(name,(L,o)=>PROPS[name](L,o),STAMPS.varied[name]);stamp(L,name,x,y,o)}
 /* variant i of a kind with options o: {a, m, box, s (shadow, or null), sbox, w, h}, trimmed to what was painted. Made once, never during the random sequence of a map */
 function variant(name,o,i){
  const K=REUSE.kinds[name];if(!K)throw Error('No reusable artwork called '+name);
  if(!Number.isInteger(i)||i<0||i>=K.n)throw RangeError('Variant outside the registered artwork set: '+name);
- const key=keyOf(K,name,o),entry=JSON.stringify(['variant',key,i]);let set=REUSE.sets.get(key);if(!set)REUSE.sets.set(key,set=[]);if(set[i]){touchReuse(entry);return set[i]}
+ const {heat,...plain}=o;if(heat)o=plain;const look=keyOf(K,name,o),key=heat?look+'|'+heat:look,entry=JSON.stringify(['variant',key,i]);let set=REUSE.sets.get(key);if(!set)REUSE.sets.set(key,set=[]);if(set[i]){touchReuse(entry);return set[i]}
  const t=performance.now(),wasQ=Q,wasSeed=seed,rec=STAMPS.rec;let [w,h]=boxOf(K,o);
  Q=2;STAMPS.rec=null;let v,bytes;   // what is painted inside a picture is not placed on the floor
- try{for(let grown=0;!v;grown++){reseed(hashText(key)+i*7919);const L=layer(w,h,CPU),S=document.createElement('canvas');S.q=1;S.width=w;S.height=h;L.s=S.getContext('2d',CPU);L.s.lineJoin=L.s.lineCap='round';L.fine=K.finish>0;L.inked=true;
+ try{for(let grown=0;!v;grown++){reseed(hashText(look)+i*7919);const L=layer(w,h,CPU),S=document.createElement('canvas');S.q=1;S.width=w;S.height=h;L.s=S.getContext('2d',CPU);L.s.lineJoin=L.s.lineCap='round';L.fine=K.finish>0;L.inked=true;
   at(L,w/2,h/2,()=>K.make(L,o,i));
-  const b=paintedBox([L.a.canvas,L.m.canvas])||[0,0,1,1],sb=paintedBox([S]);
+  let b=paintedBox([L.a.canvas,L.m.canvas])||[0,0,1,1],sb=paintedBox([S]);
   if(grown<3&&[[b,2*w,2*h],[sb,w,h]].some(([r,W,H])=>r&&(!r[0]||!r[1]||r[0]+r[2]>=W||r[1]+r[3]>=H))){w=Math.ceil(w*.75)*2;h=Math.ceil(h*.75)*2;L.a.canvas.width=L.m.canvas.width=0;continue}   // cut off: once more on a larger canvas
   if(L.fine)paintedFinish(L,b,K.finish,K.turn>1?.45:1);
+  if(heat){heatOf(L,b,heat);if(heat==='only'){b=paintedBox([L.a.canvas])||[0,0,1,1];sb=null}}
   const u=(r,k)=>[r[0]/k-w/2,r[1]/k-h/2,r[2]/k,r[3]/k];   // trimmed; box and sbox in units from the centre
   v={id:key+'#'+i,name,a:settled(L.a.canvas,b),m:settled(L.m.canvas,b),box:u(b,Q),s:sb&&settled(S,sb),sbox:sb&&u(sb,1),w,h};bytes=b[2]*b[3]*8+(sb?sb[2]*sb[3]*4:0)}}   // the shadow is blurred anyway: one pixel a unit
  finally{Q=wasQ;seed=wasSeed;STAMPS.rec=rec}

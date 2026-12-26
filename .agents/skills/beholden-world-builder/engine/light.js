@@ -12,22 +12,20 @@ const FS=`precision highp float;varying vec2 uv,w;uniform sampler2D A,M;uniform 
 float h(vec2 o){return texture2D(M,uv+o*px).r;}
 float r2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(r2(i),r2(i+vec2(1,0)),f.x),mix(r2(i+vec2(0,1)),r2(i+vec2(1,1)),f.x),f.y);}
-/* Snow lying on a surface of colour c, material m, normal n: its colour, and in k how much it covers. Low ground is covered whole: shadows stay as blue
-   shade, trodden earth shows in patches. Raised things (m.r is their height) carry clumps with a dark edge: roofs and decks nearly whole, sprites less, green and violet plants least. Pale
-   blue artwork is snow or ice already; what shines is water, ice or metal */
+/* Snow lying on a surface of colour c and material m: its colour, and in k how much it covers. Only what is walked on takes it, ground and bridge decks: it is covered whole, shadows stay as blue
+   shade, trodden earth shows in patches. Whatever stands above the ground (m.r is its height) or is an object of its own keeps its summer look: roofs, parapets, stalls, trees, props.
+   Pale blue artwork is snow or ice already; what shines is water, ice or metal */
 float lump(vec2 p){return vn(vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)/15.)*.64+vn(vec2(p.x*.6+p.y*.8,p.y*.6-p.x*.8)/6.3)*.36;}
-vec3 snowOn(vec3 c,vec3 m,vec3 n,out float k){
- float l=dot(c,vec3(.3,.55,.15)),high=so>.5?1.:smoothstep(.55,.64,m.r),bare=(1.-smoothstep(.58,.82,m.g))*(1.-smoothstep(.03,.09,c.b-c.r)*smoothstep(.48,.58,l));
- float broad=vn(w/120.)*.6+vn(w.yx/47.)*.4;vec3 snow=vec3(.8,.86,.95)*(.93+.12*broad);k=0.;vec3 r=snow;
- if(high<1.){float trod=smoothstep(.03,.09,c.r-c.g);r=mix(vec3(.42,.52,.76),snow*mix(vec3(1.),vec3(.93,.95,.985),trod),smoothstep(.015,.13,l));k=.97*mix(1.,.3+.7*smoothstep(.25,.31,lump(w*.8)),trod);}
- if(high>0.){float up=obj*(1.-so),plant=smoothstep(.01,.06,max(c.g-max(c.r,c.b),min(c.r,c.b)-c.g)),t=mix(.25-.03*so+.1*up,.47+.12*up,plant)+.35*(1.-n.z)-.25*(m.r-.8),q=lump(w),on=smoothstep(t-.015,t+.015,q),rim=smoothstep(t-.075,t-.04,q)*(1.-on);
-  float lee=smoothstep(-.02,.05,q-lump(w+vec2(3.,3.6)));vec3 top=mix(snow*1.04,vec3(.55,.66,.87),lee*.55);r=mix(r,mix(vec3(.16,.21,.34),top,on),high);k=mix(k,max(on*.97,rim*.62),high);}
- k*=bare;return r;}
+vec3 snowOn(vec3 c,vec3 m,out float k){
+ float l=dot(c,vec3(.3,.55,.15)),low=(1.-smoothstep(.56,.61,m.r))*(1.-max(obj,so)),bare=(1.-smoothstep(.58,.82,m.g))*(1.-smoothstep(.03,.09,c.b-c.r)*smoothstep(.48,.58,l));
+ float broad=vn(w/120.)*.6+vn(w.yx/47.)*.4,trod=smoothstep(.03,.09,c.r-c.g);vec3 snow=vec3(.8,.86,.95)*(.93+.12*broad);
+ k=.97*mix(1.,.3+.7*smoothstep(.25,.31,lump(w*.8)),trod)*low*bare;
+ return mix(vec3(.42,.52,.76),snow*mix(vec3(1.),vec3(.93,.95,.985),trod),smoothstep(.015,.13,l));}
 void main(){if(w.x<clip.x||w.x>clip.z||w.y<clip.y||w.y>clip.w)discard;
 vec4 a=texture2D(A,uv);if(a.a<.004)discard;vec3 m=texture2D(M,uv).rgb;
 vec2 g=vec2(h(vec2(1.5,0))-h(vec2(-1.5,0)),h(vec2(0,1.5))-h(vec2(0,-1.5)))*3.2+vec2(h(vec2(5,0))-h(vec2(-5,0)),h(vec2(0,5))-h(vec2(0,-5)))*1.4;
 g=vec2(g.x*rot.x-g.y*rot.y,g.x*rot.y+g.y*rot.x);
-vec3 n=normalize(vec3(-g,1.));vec4 s=vec4(0.);if(sky>.5)s=so>.5?vec4(1.):texture2D(SK,clamp(w*fsz,.001,.999));float sh=m.g;if(sky>.5){float o=s.r;if(snw>.001){float k=0.;vec3 on=snowOn(a.rgb/max(a.a,.01),m,n,k);k*=o*snw*mix(1.,smoothstep(.55,.9,a.a),obj);a.rgb=mix(a.rgb,on*a.a,k);n=normalize(mix(n,vec3(0.,0.,1.),k*.6));}if(wet>.001){a.rgb*=1.-.3*wet*o;sh=max(sh,wet*o*.6);}}
+vec3 n=normalize(vec3(-g,1.));vec4 s=vec4(0.);if(sky>.5)s=so>.5?vec4(1.):texture2D(SK,clamp(w*fsz,.001,.999));float sh=m.g;if(sky>.5){float o=s.r;if(snw>.001){float k=0.;vec3 on=snowOn(a.rgb/max(a.a,.01),m,k);k*=o*snw*mix(1.,smoothstep(.55,.9,a.a),obj);a.rgb=mix(a.rgb,on*a.a,k);n=normalize(mix(n,vec3(0.,0.,1.),k*.6));}if(wet>.001){a.rgb*=1.-.3*wet*o;sh=max(sh,wet*o*.6);}}
 vec3 L=ambc*amb*(1.-s.r)*(.72+.28*n.z+dot(n.xy,vec2(-.25,-.3)));vec3 sp=vec3(0.);
 for(int i=0;i<${NL};i++){if(LR[i]<1.)break;vec3 d=LP[i]-vec3(w,m.r*34.);float l=length(d);if(l>=LR[i])continue;float f=1.-l/LR[i];f*=f;if(occ>.5&&so<.5){float fi=float(i);vec2 q=(vec2(clamp((w.x-ocr.x)*ocr.z,.002,.998),1.-clamp((w.y-ocr.y)*ocr.w,.002,.998))+vec2(mod(floor(fi/4.),4.),floor(fi/16.)))/vec2(4.,2.);vec4 o=texture2D(OC,q);float ch=mod(fi,4.);f*=ch<.5?o.r:ch<1.5?o.g:ch<2.5?o.b:o.a;if(f==0.)continue;}d/=l;float k=max(dot(n,d),0.);L+=LC[i]*f*k;sp+=LC[i]*f*pow(max(dot(n,normalize(d+vec3(0,0,1))),0.),34.)*sh;}
 if(sky>.5){L+=KC*s.r*(.72+.28*n.z+dot(n.xy,vec2(-.25,-.3)));L+=SC*s.g*max(dot(n,SD),0.)+MC*s.b*max(dot(n,MD),0.);sp+=(SC*s.g*pow(max(dot(n,normalize(SD+vec3(0,0,1))),0.),34.)+MC*s.b*pow(max(dot(n,normalize(MD+vec3(0,0,1))),0.),34.))*sh;}

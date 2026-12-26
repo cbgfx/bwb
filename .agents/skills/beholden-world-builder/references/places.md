@@ -1,0 +1,72 @@
+# Places people live and work in
+Contents: Sizes · Rooms and furniture · Walls, doors and windows · Towns · Two floors, inns · Shops · Prisons · Throne rooms and castles · The Astral Sea
+
+`check-layout.mjs` finds what stands wrong. This page is about what stands right.
+
+## Sizes
+60 units are 5 ft. Furniture has its real size, not a full square: single bed `36x78`, double bed `60x78`, chair `18-24`, dining table `36-48 x 60-96`, barrel `24-36`, bookshelf 12-18 deep, stone wall 18-42 thick. Library pieces already fit.
+- Clear ground: 120 units before an entrance, 180 in a street or square, 60 on both sides of an inner door, 60 for every walking route. Measure to the edge of a prop.
+- A creature does not share a square: every chair or `barStool` stands in the middle of its own. When they do not fit, enlarge the table, never cut the seats.
+
+## Rooms and furniture
+- **Ask who uses it.** A desk needs a chair and room to sit; a counter a clear square behind it and customers in front; a chest a wall. A clerk's desk and a bar are two places: never push one against the other to fill a corner.
+- **Chairs turn their back away from the table:** `chair` has `rot` 0 on the north side, `Math.PI` south, `-TAU/4` west, `TAU/4` east.
+- Furnish for the purpose, not for show. A tavern seats a crowd round a hearth or a stage.
+- What lies on a table is an object too, listed after the table; a placement would be painted under it.
+- `wallTorch`: centre 24 units inside the wall line; `rot` 0 on a top wall, `-TAU/4` left, `TAU/4` right; its flame 20 units from its centre, away from the wall. A brazier stands 60 units from the middle of a wall. Shelves and mirrors touch their wall.
+- Awnings and hanging signs hide what is under them: keep overhead pieces off by default where people play, their light on.
+
+## Walls, doors and windows
+- Walls run down the middle of a grid line, 21 units each side. `timberWalls` takes those lines as they are; for `walls` and `wallPath` offset by 21 and record the middle with `occludeRun`.
+- All walls of a floor in one call. `cottageWalls` is for outer walls only. Timber in a stone house: the stone first, then `timberWalls` inside a `clipTo` of the inner face.
+- Declare a door as an object with `kind:"door"`: one position gives leaf, opening, light and click. The frame matches the wall: `timberDoorway` in timber, the `jamb` of `swingDoor` in stone. Hinged leaves swing on their pins (`hingeDoorLeaf`, `swingDoubleDoor` when you draw them yourself); portcullises and stone slabs slide into the wall. Double doors are two objects hinged at the outer sides, and one hit in `logic.js` that opens both.
+- `window` stands on the inner wall line; its `windowGlass`, like any door, in the middle of the wall, 21 units further out. Run the inner floor 42 units under window and door frames, or grass shows there. List windows in `sky.windows`, so daylight comes in and lamplight goes out.
+- Wardrobes and shelves never cover a window. A bed may have its head under one, but not under an elven window, which looks like a door from above.
+- Room shapes meet on the grid lines one unit apart, so a door lies in neither. An open arch joins two spaces: make them one room with a `shape` of several rectangles.
+- A building outdoors has ground on all four sides, and a way in.
+
+## Towns
+A town grew; nobody planned it. Only the buildings players enter stand on the grid.
+```js
+// library.js
+const STREETS=[{pts:[[-60,700],[600,660],[1300,720],[2220,640]],w:150},{pts:[[980,680],[1010,380],[930,-60]],w:96}];
+const RIVER=[[1500,-200],[1540,500],[1480,1400],[1700,1400],[1760,500],[1700,-200]];
+const TOWN={seed:3,keep:[[1200,760,400,300]],grass:LAWN,water:RIVER};      // keep: the inn, the square, the town wall
+// ground art:  liquidGround(L,smooth(RIVER),{preset:'river'}); street(L,STREETS,TOWN); streetBridges(L,STREETS,TOWN);
+// wall art:    streetHouses(L,STREETS,TOWN);
+```
+- Make the streets bend; the houses follow. `hippedRoof` must be in `artwork.json`. Another `seed` gives another town; `houses:'left'` or `'none'` leaves a side open; `surface:'none'` is the edge of a square. Houses are 6 to 8 squares long: fewer, never smaller. Roofs run off the edge of the map, so the town goes on.
+- `bridge:'stone'` or `'wood'`. A ford only when the user asks.
+- Ground from the bottom: trodden earth (`caveGround`), turf in uneven patches where nobody walks (`meadow`), lanes. Pave only where someone would have paid for it: before the inn, round the well, with a ragged edge.
+- One open square with a well, fountain or statue a little off the middle. Stalls along the road at odd angles, wares painted before `marketStall` so the awning hangs over them. Keep a square free before a notice board and every counter.
+- Roads stay clear from end to end. Bushes keep to corners, trees to the turf with open ground under the whole crown (a tree with `r` 70 is 2.3 squares wide), flowers to edges. A seat stands at a wall, path, table, fire or tree.
+- Small lanes first, the main road last. A path that stops in the open needs `fade`.
+- Harbours: `astralVessel` is 100 x 25 ft at scale 1; size piers to it. A pier is a road.
+
+## Two floors, inns
+- **Both floors on one grid.** The ground outside, walls, stairs and their numbers stand in `library.js`, and both floors call them. Stairs, chimneys and outer walls have the same coordinates.
+- **`"below":"ground"`** on the upper floor paints the floor below by itself. Add only decks, walls and the roofs of lower wings. The outside is a room of its own, `revealed:true`.
+- `stairRun` between floors, the same call on both. A stair that climbs north ends in the north, with a passage beside it and a rail round the opening. `stairs()` is only a dark way off the map. The room where a stair arrives is `revealed:true`, or the party stands in the dark.
+- **A good inn:** one big common room with the bar along the kitchen wall (bottle shelves, a clear square, the counter, stools); the kitchen with its own back door and pantry; a quieter hall round a great hearth; a private dining room; a low stage; a terrace in the corner of an L; privy, well, garden, stable. Upstairs a corridor with a small lounge, a bunk room, rooms of different sizes, one suite, the innkeeper's room.
+
+## Shops
+- From back to front: wall shelves, a clear square, the counter, display tables with a square round each, a free aisle from the door. Storeroom and office open behind the counter; the storeroom has a loading door on a lane; the strongbox stands in the office. Upstairs is the home.
+- Windows to the street with low goods under them; outside an awning, a goods table before it, the sign on the other side of the door. A torch behind the counter.
+- One trade per shelf (`goods`); three or four in a general store, one or two elsewhere.
+
+## Prisons
+- Read it from its guards: one front door, a registry desk, one door to the cell block, the turnkey's desk where it sees the corridor, the lever and the stairs beside it. Guards' room, office and stored belongings lie before the cells.
+- Barred cells belong to the room of their corridor; only a cell with a solid door is a room of its own.
+- Cell gates are mechanisms, `locked:true`, without `passage`. They slide by their width plus 8 along the longer row of bars, 17 units out on the corridor face. One lever works them all; the DM can unlock one alone.
+- There is always a way out to be found: loosened stones (`kind:"wall"`), a drain behind a `secretDoor`. Turn a secret door by `Math.PI` where the wall is painted with the room below it.
+
+## Throne rooms and castles
+- **One axis:** double doors, carpet, velvet ropes, dais, throne. Columns and fire bowls in two rows, benches along the walls. A waiting hall before it; council, chancellor and the sovereign's own door beside the dais.
+- **A castle's rooms stand in a castle.** Outside lies the ward, never a lawn: packed earth, one paved way, `castleWall` with a `castleTower` on each corner and `castlePier`s beside every gap. Along the walls well, firewood, training dummies, stores.
+- Each part is its own map with an exit to the next, joined in a `.bwa`.
+
+## The Astral Sea
+- Violet and blue mist with silver veils and stars, never water: no ripples or shore. The `astral` liquid: `liquidGround` still, `liquidSurface('astral',...)` where it drifts.
+- Land is a broken asteroid: one jagged edge, pushed outwards for two or three darker ledges. Drifting rocks of very different sizes, a few crystals.
+- Plants are pink, magenta, violet and lilac, three hues or more: `tree` and `bush` take `color`, `flowers` `colors`, `meadow` `tone`, `dirtPath` `grass`.
+- When a painter and a mask must agree on an outline, compute it from the point's number, never from `R()` or `rr()`.

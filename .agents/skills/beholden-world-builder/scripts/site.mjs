@@ -24,7 +24,13 @@ function context(canvas){
  return new Proxy(own,{get:(o,k)=>k in o?o[k]:nothing,set:(o,k,v)=>{o[k]=v;return true}});
 }
 const canvas=(w=1,h=1)=>{const c={width:w,height:h,style:{},getContext:()=>c.ctx??=context(c),addEventListener:nothing};return c};
-class Path{constructor(){return new Proxy(this,{get:(o,k)=>k in o?o[k]:nothing})}}
+/* a path that only keeps its outline, roughly */
+class Path{constructor(){this.pts=[];return new Proxy(this,{get:(o,k)=>k in o?o[k]:nothing})}
+ moveTo(x,y){this.pts.push([x,y])}lineTo(x,y){this.pts.push([x,y])}
+ quadraticCurveTo(a,b,x,y){const[p,q]=this.pts.at(-1)||[a,b];this.pts.push([(p+2*a+x)/4,(q+2*b+y)/4],[x,y])}
+ bezierCurveTo(a,b,c,d,x,y){const[p,q]=this.pts.at(-1)||[a,b];this.pts.push([(p+3*a+3*c+x)/8,(q+3*b+3*d+y)/8],[x,y])}
+ rect(x,y,w,h){this.pts.push([x,y],[x+w,y],[x+w,y+h],[x,y+h])}roundRect(x,y,w,h){this.rect(x,y,w,h)}
+ arc(x,y,r){for(let i=0;i<16;i++)this.pts.push([x+Math.cos(i*Math.PI/8)*r,y+Math.sin(i*Math.PI/8)*r])}}
 
 /* runs inside the map's own scope, after the engine, the library and the map's library.js. Painters that place something
    note it instead of painting; ground is only noted; everything else runs as written */
@@ -44,10 +50,17 @@ if(typeof snowPath==='function')snowPath=(L,pts,o={})=>__note(L,'road','snowPath
 {const real=castleWall;castleWall=(L,a,b,o={})=>__note(L,'mass','castleWall',{a,b,w:o.w||110})}
 castleTower=(L,x,y,r=90)=>__note(L,'mass','castleTower',{x,y,r});
 castlePier=(L,x,y,w=60,h=60)=>__note(L,'mass','castlePier',{x,y,w,h});
+buildingRoof=(L,x,y,w,h)=>__note(L,'house','buildingRoof',{x:x+w/2,y:y+h/2,w,h});
 thatchRoof=(L,...a)=>__note(L,'roof','thatchRoof',{args:__straight(a)});
 flagstones=(L,p,o={})=>__note(L,'paving','flagstones',{x:o.x??0,y:o.y??0,w:o.w??FW,h:o.h??FH});
 cobbles=(L,p,o={})=>__note(L,'paving','cobbles',{x:o.x??0,y:o.y??0,w:o.w??FW,h:o.h??FH});
-planks=meadow=leafLitter=caveGround=boulders=liquidGround=ringTiles=nothing;
+{const g=name=>(L,p,o={})=>__note(L,'ground',name,{});meadow=g('meadow');leafLitter=g('leafLitter');caveGround=g('caveGround')}
+planks=boulders=ringTiles=nothing;
+liquidGround=(L,p,o)=>{if(p.pts.length>2)__note(L,'water','water',{pts:p.pts})};
+streetBridges=(L,roads,o)=>{for(const s of bridgeSites(roads,o))__note(L,'bridge','bridge',s)};
+{const body=(L,runs,v0,v1,closed)=>{for(const r of runs){const p=closed?[...r,r[0]]:r;for(let i=1;i<p.length;i++)__note(L,'body','wall',{a:p[i-1],b:p[i],v0,v1})}};
+ for(const[f,list,v0,v1]of[[walls,1,0,42],[wallPath,0,0,42],[cottageWalls,0,0,48]]){const g=(L,r,o={})=>{body(L,list?r:[r],v0,o.thick||v1,o.closed);return f(L,r,o)};if(f===walls)walls=g;else if(f===wallPath)wallPath=g;else cottageWalls=g}
+ const tw=timberWalls;timberWalls=(L,runs,o={})=>{body(L,runs,-21,21);body(L,o.outer||[],-21,30);return tw(L,runs,o)}}
 occludeRun=(pts,closed)=>{if(!__quiet)__notes.push({kind:'wall',name:'wall',m:[1,0,0,1,0,0],pts:__straight(pts),closed:!!closed})};
 street=(L,roads,o)=>{for(const r of roads)__note(L,'road',r.surface==='none'?'square edge':'street',{pts:chaikin(r.pts,4),w:r.w||120})};
 `;
@@ -62,6 +75,7 @@ export function readSite(dir){
   const meta=adventure.cfg.floors.find(x=>x.id===f.id),[w,h]=meta.size;let notes=[];
   scope.__run={w,h};vm.runInContext('FW=__run.w;FH=__run.h;__notes.length=0;SIGHT.rec=true',scope);
   for(const p of f.parts){
+   if(p.id.startsWith('below/'))continue;   // judged on its own floor
    const from=vm.runInContext('__notes.length',scope);scope.__data=structuredClone(p.data);scope.__seed=p.seed;
    try{vm.runInContext(`(()=>{const L=layer(1,1);L.reuse=true;reseed(__seed);const g=(function*(L,data){const CFG=undefined,room=undefined,scene=undefined,S=undefined,ALL=undefined,DATA=undefined,anim=undefined,IMG=undefined;\n${p.code}\n})(L,__data);for(const x of g);})()`,scope,{timeout:20000,filename:p.id})}
    catch(e){problems.push(`${p.id}: the layout check cannot run this art script (${String(e.message).split('\n')[0]})`)}
@@ -69,7 +83,7 @@ export function readSite(dir){
    vm.runInContext(`for(let i=${from};i<__notes.length;i++)__notes[i].source=${JSON.stringify(p.id)}`,scope);
   }
   notes=JSON.parse(vm.runInContext('JSON.stringify(__notes)',scope));
-  return{id:f.id,name:meta.name||f.id,w,h,notes};
+  return{id:f.id,name:meta.name||f.id,level:meta.level??0,below:meta.below,open:meta.sky!==false&&meta.sky!==undefined,indoors:meta.sky?.indoors||[],w,h,notes};
  });
  return{floors,rooms:adventure.logic.map(r=>r.room),links:adventure.logic.flatMap(r=>Object.values(r.links)),problems};
 }

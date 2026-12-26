@@ -824,7 +824,7 @@
     "street",
     "city"
    ],
-   "assets": "marketStall drawWell cobbles street streetHouses dirtPath fence cottageWalls timberWalls timberDoorway thatchRoof hippedRoof conicalRoof chimneyTop noticeBoard tavernSign lantern waterButt woodpile gardenBed produceBasket crate sack flowers tree bush"
+   "assets": "marketStall drawWell cobbles street streetHouses streetBridges dirtPath fence cottageWalls timberWalls timberDoorway thatchRoof hippedRoof conicalRoof chimneyTop noticeBoard tavernSign lantern waterButt woodpile gardenBed produceBasket crate sack flowers tree bush"
   },
   "home": {
    "also": [

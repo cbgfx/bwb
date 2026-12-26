@@ -42,6 +42,10 @@ function declaredSprite({object,state,decal}){
  const o=declaredObject(object);
  return ENV_ART.sprites({...o,physical:ENV_MATERIALS.resolve(o)})[`env:${o.id}:${state}`]();
 }
+/* what glows on a fixture, alone: drawn over the cold fixture while its lamp burns */
+function heatSprite({asset,options,size}){return spriteLayer(size[0],size[1],L=>place(L,asset,0,0,{...options,heat:'only'}))}
+function drawHeat(l,k){const h=l.heat;if(!h||k<.02)return;const s=sceneSprite(room,h.sprite);if(!s)return;const w=s.w*h.scale/Q,H=s.h*h.scale/Q;draw(s,h.x-w/2,h.y-H/2,w,H,{rot:h.rot,glow:FRAMEGLOW,alpha:k})}
+const lampPower=l=>l.night?lampLit(l.x,l.y):1;
 /* Lamps. The compiler gives an id and a name to every lamp that is a real fixture (it has a flame, or the author named it):
    the DM lights or puts out each one by itself, on the map or in the DM window, and it stays so. The others are the steady light of a room. */
 function lampHooks(lamps){
@@ -52,6 +56,7 @@ function lampHooks(lamps){
  return{
   ...(own.length?{state:()=>({lampsLit:{}})}:{}),
   animating:()=>false,
+  draw(){for(const l of lamps)if(l.heat&&lit(l))drawHeat(l,lampPower(l))},
   update(){const now=own.map(l=>+lit(l)).join('');if(now!==shown){shown=now;environmentalSample=null}},   // a broken brazier goes out with its object
   environmentLights(){for(const l of lamps)if(lit(l)){const k=l.night?lampLit(l.x,l.y):1;if(k>0)light(l.x,l.y,l.z??74,l.radius??420,l.color??[1,.6,.28],(l.power??1.3)*.86*torch*k)}},
   atmosphere(t,dt){lamps.forEach((l,i)=>{if(!lit(l))return;if(l.flame)flame(l.x,l.y,i*3.1,t,dt,l.flame===true?1:l.flame);if(l.glow)blob(l.x,l.y,38,l.glow,.22*torch*(l.night?lampLit(l.x,l.y):1))})},
@@ -62,10 +67,21 @@ function lampHooks(lamps){
    commands:{lamp(id){const l=own.find(l=>l.id===String(id));if(l)toggle(l)}}}:{})
  };
 }
+/* the lamps of the floor below, seen from above ("below" in adventure.json): they burn up here as they burn down there */
+function lampsBelowHooks(lamps){
+ const lit=l=>{const s=ALL.rooms[l.room],o=l.object&&s?.env?.o?.[l.object]?.s;return(!o||o==='intact')&&!!(l.id?s?.lampsLit?.[l.id]??l.lit??true:true)};
+ let shown='';
+ return{animating:()=>false,
+  update(){const now=lamps.map(l=>+lit(l)).join('');if(now!==shown){shown=now;environmentalSample=null}},
+  draw(){for(const l of lamps)if(l.heat&&lit(l))drawHeat(l,lampPower(l)*.85)},
+  environmentLights(){for(const l of lamps)if(lit(l)){const k=lampPower(l);if(k>0)light(l.x,l.y,l.z??74,l.radius??420,l.color??[1,.6,.28],(l.power??1.3)*.74*torch*k)}},
+  atmosphere(t,dt){lamps.forEach((l,i)=>{if(!lit(l))return;if(l.flame)flame(l.x,l.y,i*3.1,t,dt,(l.flame===true?1:l.flame)*.85);if(l.glow)blob(l.x,l.y,34,l.glow,.2*torch*lampPower(l))})}};
+}
 function declaredHooks(meta){
  const list=[];
  if(meta.objects?.length)list.push(ENV.set({host:meta.id,objects:meta.objects.map(declaredObject),...(meta.spreadRadius?{spreadRadius:meta.spreadRadius}:{})}).room());
  if(meta.lamps?.length)list.push(lampHooks(meta.lamps));
+ if(meta.lampsBelow?.length)list.push(lampsBelowHooks(meta.lampsBelow));
  // mechanisms and scene-state overlays: their artwork and masks are prepared by the compiler under mech:<id>
  if(meta.mechanisms?.length||meta.overlays?.length)list.push(BWB_MECH.hooks(meta.id,meta.mechanisms||[],{overlays:meta.overlays||[]}));
  return list;

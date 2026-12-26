@@ -31,7 +31,8 @@ function legacyPaint(L,id,w,h,o){
  case 'slideTrack':slideTrack(L,0,0,{half:58,stops:[-45,0,45]});break;
  case 'pipe':pipe(L,[[-63,23],[-35,23],[-35,-19],[64,-19]],o);break;
  case 'glyphInlay':glyphInlay(L,o.glyph||'eye',[180,127,68],1);break;
- case 'street':case 'streetHouses':{const T=[{pts:[[-420,30],[0,-20],[420,20]],w:110,surface:'cobbles'}];L.a.save();L.m.save();L.a.scale(.24,.24);L.m.scale(.24,.24);street(L,T);if(id==='streetHouses')streetHouses(L,T);L.a.restore();L.m.restore();break}
+ case 'streetBridges':{const T=[{pts:[[-420,0],[420,0]],w:120}],o={water:[[-170,-300],[170,-300],[170,300],[-170,300]]};L.a.save();L.m.save();L.a.scale(.24,.24);L.m.scale(.24,.24);liquidGround(L,smooth(o.water),{preset:'river',x:-200,y:-300,w:400,h:600});street(L,T,o);streetBridges(L,T,o);L.a.restore();L.m.restore();break}
+ case 'street':case 'streetHouses':{const T=[{pts:[[-420,30],[0,-20],[420,20]],w:110}];L.a.save();L.m.save();L.a.scale(.24,.24);L.m.scale(.24,.24);street(L,T);if(id==='streetHouses')streetHouses(L,T);L.a.restore();L.m.restore();break}
  case 'dirtPath':dirtPath(L,[[-w/2,15],[-15,-10],[w/2,9]],{w:o.w??50});break;
  case 'meadow':meadow(L,floor,bounds);break;
  case 'caveGround':caveGround(L,floor,bounds);break;

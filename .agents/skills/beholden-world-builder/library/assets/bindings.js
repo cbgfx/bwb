@@ -1,6 +1,6 @@
 ﻿/* Catalog bindings for the existing painter, reusable cache and room sprite callbacks. */
 const ASSET_PARTS=new Map(), ASSET_FIXTURES=new Map(), ASSET_OCCLUDERS=new Map();
-const artworkDiagnostics=new Set(), artworkPlacement=new Set(['rot','scale','v','unique']);
+const artworkDiagnostics=new Set(), artworkPlacement=new Set(['rot','scale','v','unique','heat']);
 function artworkWarning(message){
  if(artworkDiagnostics.has(message)||artworkDiagnostics.size>=128)return;
  artworkDiagnostics.add(message);console.warn(message);

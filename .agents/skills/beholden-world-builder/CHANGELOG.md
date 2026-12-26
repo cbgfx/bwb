@@ -7,12 +7,17 @@ Version numbers were corrected on 2026-12-14: pages built earlier say 1.0.0 (mea
 - **New name: Beholden World Builder (BWB).** Maps are `.bwb`, adventures `.bwa`, the runtime `bwb-runtime.html`, the skill `beholden-world-builder`. Files and saves of the old name no longer open; every picture stayed the same. Entries below keep the old name.
 - **Mistakes stop a map instead of being mentioned.** The layout check now also sees what scripts paint, and fails the test for a piece in a door, stair, road, wall or another piece, for houses that overlap or do not follow their street, and for torches nobody can put out. What is truly meant needs a written reason in `layout.json`.
 - **Streets:** `street` and `streetHouses` lay out a settlement from its roads; the houses line up by themselves.
-- **Every torch by itself:** the DM lights and puts out each torch, brazier and lantern with a click or in Interactions. It is remembered.
+- **The floor below stays in sight:** a floor with `"below":"ground"` shows the whole floor under it, painted by the build itself. Its lamps burn up there as they burn below.
+- **Every torch by itself:** the DM lights and puts out each torch, brazier and lantern with a click or in Interactions. It is remembered. Its coals or glass go dark with it.
+- **Bridges:** `streetBridges` lays a stone or timber bridge wherever a street meets water; a road through water fails the layout check.
+- **Houses at their real size:** `streetHouses` builds them 6 to 8 squares long, to match the buildings the players enter. Smaller ones fail the check, as do braziers against a wall, a stall before a notice board, small things painted under the table they should stand on, a wardrobe or shelf across a window, a bed at an elven window, a seat alone in the open, and a tree or bush that grows into a roof, a wall or water. Roofs made with `buildingRoof` are checked like all others.
+- **Shorter guides:** `SKILL.md` is a quarter of its former length and says what to read for which job. Towns, inns, shops, prisons and castles are in `references/places.md`, tracing a map in `references/import.md`. Engine work has its own half of `references/testing.md`.
+- **No outdated file:** the map test fails when the `.bwb` in the folder is not the map just tested.
 - **Nobody delivers a map unseen:** the test ends with close-up pictures of every room, and passes only when each has been looked at and described.
 - **`place()` refuses an angle outside its options,** and `hippedRoof` stands at exactly the angle given.
 - **Elven halls:** 18 pieces: carved round-cornered walls, leaf door, scrollwork floor and railing, leaf-tiled way and platform, living roots, a throne grown from them, statues, planters, column, lamp, bench, table, chair, bed, harp and moon pool. Added: tall window, open arch, hanging vines and a tree platform.
 - **Rope bridge,** fine or worn, for anyone's chasm.
-- **Snow weather redrawn.** It covers the ground, and lies in clumps on roofs, trees, fences and props, in the ink style. Before, it was a patchy tint. Every map gets it with the new runtime.
+- **Snow weather redrawn.** It covers the open ground and bridge decks; roofs, awnings, trees and props stay uncovered. Before, it was a patchy tint. Every map gets it with the new runtime.
 - **Arctic pieces:** trodden snow path, ice sheet, snowdrift, icicles, ice block and pillar, storm porch and door, sled, skis, snowshoes and a cairn that marks the way. Lying snow itself is the weather, never painted.
 - **Culture, geography and context.** A map, a building or a room can say who built it, in what land and in what circumstances. The nearest level wins; without a word it is human and temperate. Nothing of it reaches the package, and existing maps rebuild with the same contents.
 - **Briefs:** `find-asset.mjs smithy --culture dwarf` says how these people build and arrange such a place, what it needs, what suits it and what is missing.

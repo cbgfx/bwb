@@ -1395,7 +1395,7 @@
      "default": 220,
      "kind": "bounded",
      "min": 120,
-     "max": 320,
+     "max": 560,
      "integer": false,
      "samples": [
       160,
@@ -1407,7 +1407,7 @@
      "default": 150,
      "kind": "bounded",
      "min": 90,
-     "max": 240,
+     "max": 400,
      "integer": false,
      "samples": [
       120,
@@ -14839,7 +14839,7 @@
    "id": "street",
    "name": "Street",
    "category": "Wilderness and natural objects",
-   "description": "The streets of a settlement in one call: trodden earth or cobbles, with a worn step to every front door that streetHouses puts there.",
+   "description": "The streets of a settlement in one call: trodden earth, with a worn step to every front door that streetHouses puts there.",
    "module": "countryside.js",
    "type": "legacy-painter",
    "generator": "street",
@@ -14861,7 +14861,7 @@
     "separateShadow": null
    },
    "estimatedBytes": 766080,
-   "placement": "street(L,[{pts:[[x,y],...],w,surface,houses}],{keep,seed,grass}) in the ground art. surface: earth, cobbles or none; houses: both, left, right or none. The same list and options go to streetHouses.",
+   "placement": "street(L,[{pts:[[x,y],...],w,surface,houses}],{keep,seed,grass,water}) in the ground art. With water:[[x,y],...] the road stops at the banks and no house stands in the river; lay the bridges with streetBridges. surface: earth or none; houses: both, left, right or none. The same list and options go to streetHouses.",
    "scale": {
     "unitsPerSquare": 60,
     "feetPerSquare": 5
@@ -14905,6 +14905,43 @@
    },
    "staticComponents": [
     "streetHouses"
+   ],
+   "parameterReference": "../references/engine-api.md#library",
+   "previewScale": "The gallery frames a representative sample; authoring geometry follows the documented painter signature."
+  },
+  {
+   "id": "streetBridges",
+   "name": "Bridges on streets",
+   "category": "Wilderness and natural objects",
+   "description": "A bridge wherever a street meets water, laid from bank to bank by itself: dressed stone with parapets and pointed piers, or timber with rails.",
+   "module": "countryside.js",
+   "type": "legacy-painter",
+   "generator": "streetBridges",
+   "parameters": {},
+   "dimensions": [
+    190,
+    126
+   ],
+   "variants": {
+    "count": 1,
+    "options": [
+     {}
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": null
+   },
+   "estimatedBytes": 766080,
+   "placement": "streetBridges(L,STREETS,{water:[[x,y],...],bridge}) in the ground art, after the water and after street(L,STREETS,{water,...}). bridge: stone or wood. water: the points given to liquidGround(L,smooth(WATER),...). A road over water without a bridge fails the test.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "streetBridges"
    ],
    "parameterReference": "../references/engine-api.md#library",
    "previewScale": "The gallery frames a representative sample; authoring geometry follows the documented painter signature."

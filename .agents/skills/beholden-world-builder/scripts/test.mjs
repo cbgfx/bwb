@@ -7,7 +7,7 @@
 // Runs the standard checks below, then <folder>/test.mjs:  export default async d => {...}
 // `d` is documented in references/testing.md. Each run gets its own screenshot directory.
 import path from'node:path';import fs from'node:fs';import{pathToFileURL}from'node:url';import{build,testDigest}from'./build.mjs';import{bake}from'./bake.mjs';import{launch}from'./browser.mjs';import{buildRuntime}from'./runtime.mjs';
-import{testArtifacts}from'./test-artifacts.mjs';import{checkLayout}from'./check-layout.mjs';import{checkIdentity}from'./identity.mjs';import{mustLook,checkLooked,lookSheets,ASK}from'./look.mjs';
+import{testArtifacts}from'./test-artifacts.mjs';import{readZip}from'../runtime/package.mjs';import{checkLayout}from'./check-layout.mjs';import{checkIdentity}from'./identity.mjs';import{mustLook,checkLooked,lookSheets,ASK}from'./look.mjs';
 const dir=path.resolve(process.argv[2]||'.'),proof=path.join(dir,'.bwb-tested'),rte=!['--html','--isolated','--baked'].some(f=>process.argv.includes(f)),baked=rte||process.argv.includes('--baked'),isolated=baked||process.argv.includes('--isolated');
 const shots=testArtifacts('dungeon-'+path.basename(dir)+(rte?'-rte':baked?'-baked':''));
 if(!isolated)fs.rmSync(proof,{force:true});
@@ -88,6 +88,9 @@ try{
  const fps=await d.ev(`new Promise(r=>{let n=0,t=performance.now();(function f(){n++;performance.now()-t>2000?r(Math.round(n/2)):requestAnimationFrame(f)})()})`),gpu=await d.ev(`(()=>{const e=gl.getExtension('WEBGL_debug_renderer_info');return e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):'?'})()`);
  console.log(`INFO  ${fps} fps on ${gpu}`);if(!/swiftshader|llvmpipe|basic render/i.test(gpu))d.timed('at least 40 fps',fps>=40,fps+' fps');
 }catch(e){crash=e;console.log('CRASH '+(e.stack||e))}
+// what the user opens is the .bwb in the folder; the package just tested says whether it is the same map
+const stale=(()=>{if(!rte||!mustLook(dir))return'';const f=path.join(dir,b.manifest.adventure.id+'.bwb'),sum=file=>readZip(new Blob([fs.readFileSync(file)])).then(z=>z.json('bwb.json')).then(m=>m.adventure.build);return fs.existsSync(f)?sum(f).then(v=>v===b.manifest.adventure.build?'':path.basename(f)+' is an older build than the map just tested'):path.basename(f)+' does not exist yet'})();
+{const s=await stale;if(s&&process.env.BWB_SUITE)console.log('LOOK  '+s+': run build.mjs');else if(rte&&mustLook(dir))d.check('the .bwb in the folder is this map',!s,s+': run node scripts/build.mjs '+path.relative(process.cwd(),dir).replace(/\\/g,'/')+' and test again')}
 d.check('no console errors or warnings',!d.errors.length,d.errors.join('\n'));
 // the last step is a pair of eyes: see look.mjs. In all.mjs it is only mentioned
 let unseen=[],sheets=[];if(rte&&mustLook(dir)&&!crash&&!d.failed){unseen=checkLooked(dir);if(unseen.length&&!process.env.BWB_SUITE)try{sheets=await lookSheets(d,dir,shots)}catch(e){crash=e;console.log('CRASH '+(e.stack||e))}}

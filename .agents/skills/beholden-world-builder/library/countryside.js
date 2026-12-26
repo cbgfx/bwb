@@ -100,19 +100,62 @@ const speck=(L,x,y,v)=>{const c=R()<.5?'#20140a38':'#f0d8a824',w=rr(.8,2.6),h=rr
 
 /* ---- streets ----------------------------------------------------------------
    A settlement is laid out from its streets, never house by house. Give the streets; the houses line up along them by themselves:
-     const TOWN=[{pts:[[x,y],...],w:150,surface:'cobbles',houses:'both'},{pts:[...],w:90}];        in library.js
+     const TOWN=[{pts:[[x,y],...],w:150,houses:'both'},{pts:[...],w:90}];        in library.js
      street(L,TOWN,{keep,seed,grass})         in the ground art: the roads and a trodden path to every front door
      streetHouses(L,TOWN,{keep,seed})         in the architecture art: the roofs, with the same options
-   surface: 'earth' (default), 'cobbles', or 'none' for a street painted by other means. houses: 'both', 'left', 'right' (seen walking along pts) or 'none'.
+   water:[[x,y],...] in the options is the outline of a river, moat or lake, the same points as in liquidGround(L,smooth(WATER),...): no house stands in it,
+   the road stops at its bank, and
+     streetBridges(L,TOWN,{water})            after the water and the street in the ground art: a bridge wherever a street meets it; bridge:'stone' (default) or 'wood'
+   surface: 'earth' (default), or 'none' for a street painted by other means. houses: 'both', 'left', 'right' (seen walking along pts) or 'none'.
    keep:[[x,y,w,h],...] stays free of houses: walls, squares, gates, anything of your own. seed: another number, another town.
    houseSites(TOWN,o) gives what stands where: {x,y,w,h,rot,tone,chimney,door:[x,y],step:[x,y]}. */
-const HOUSE_PLOTS=[[250,170],[210,150],[280,185],[190,140],[230,160]],HOUSE_TONES=['terracotta','slate','sage','terracotta','slate'];
+/* a house holds a hearth, a table and beds within walls of 42 units: 6 to 8 squares long, 4 to 5 deep, as big as one the players could enter */
+const HOUSE_PLOTS=[[430,290],[370,260],[480,300],[340,250],[400,275]],HOUSE_TONES=['terracotta','slate','sage','terracotta','slate'];
+/* the outline of water as smooth() draws it, and whether a point lies in it */
+function waterEdge(pts){for(let k=0;k<3;k++)pts=pts.flatMap((a,i)=>{const b=pts[(i+1)%pts.length];return[[a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75]]});return pts}
+const inWater=(edge,x,y)=>{let s=false;for(let i=0,j=edge.length-1;i<edge.length;j=i++){const[a,b]=edge[i],[c,d]=edge[j];if(b>y!==d>y&&x<(c-a)*(y-b)/(d-b)+a)s=!s}return s};
+/* where streets cross water: {x,y,l,w,rot}, l from bank to bank */
+function bridgeSites(roads,o={}){
+ if(!o.water)return[];const edge=waterEdge(o.water),out=[];
+ for(const r of roads){const w=r.w||120,p=along(chaikin(r.pts,4),4);let from=-1;
+  for(let i=0;i<=p.length;i++){const wet=i<p.length&&inWater(edge,p[i][0],p[i][1]);if(wet&&from<0)from=i;if(!wet&&from>=0){
+   let a=p[from],b=p[i-1];const l=Math.hypot(b[0]-a[0],b[1]-a[1]),t=l<1?a[2]:Math.atan2(b[1]-a[1],b[0]-a[0]),c=Math.cos(t),s=Math.sin(t);
+   // on each side the bank may lie farther back at the edge of the road than in its middle
+   const reach=(q,k)=>{let d=0;while(d<w*2&&[-1,0,1].some(e=>inWater(edge,q[0]+k*c*d-s*e*w*.55,q[1]+k*s*d+c*e*w*.55)))d+=4;return d+22};
+   const u=reach(a,-1),v=reach(b,1);a=[a[0]-c*u,a[1]-s*u];b=[b[0]+c*v,b[1]+s*v];out.push({x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,l:l+u+v,w:w+10,rot:t});from=-1}}}
+ return out;
+}
+/* a bridge of dressed stone or timber, w wide between its rails, lying from bank to bank. Parapets and piers stand outside the way */
+function streetBridges(L,roads,o={}){
+ const kind=o.bridge||'stone';if(!['stone','wood'].includes(kind))throw Error("streetBridges: bridge is 'stone' or 'wood', not "+kind);
+ if(!o.water)throw Error('streetBridges(L,STREETS,{water:[[x,y],...]}) needs the outline of the water');
+ for(const s of bridgeSites(roads,o))at(L,s.x,s.y,()=>(kind==='stone'?stoneBridge:timberBridge)(L,s.l,s.w),s.rot);
+}
+function stoneBridge(L,l,w){
+ const tone=[[158,150,138],[146,138,128],[168,160,146]],h=w/2,T=22,n=Math.max(1,Math.round((l-60)/170));
+ dropShadow(L,box(-l/2+14,-h-T,l-28,w+2*T,4),26);
+ for(let i=1;i<=n;i++){const x=-l/2+l*i/(n+1);for(const s of[-1,1]){const p=poly([[x-26,s*(h+T-4)],[x-20,s*(h+T+12)],[x,s*(h+T+30)],[x+20,s*(h+T+12)],[x+26,s*(h+T-4)]]);dropShadow(L,p,10);stone(L,p,x-26,Math.min(s*(h+T-4),s*(h+T+30)),52,34,tone[1].map(v=>v*.82),{top:120,ink:2.6,hatch:3})}}
+ fill(L,box(-l/2,-h-2,l,w+4),'#3a332e',mat(96));
+ const rows=Math.max(3,Math.round(w/34)),rh=w/rows;for(let r=0;r<rows;r++){let x=-l/2+(r%2?-26:0);while(x<l/2-1){const k=rr(48,76),a=Math.max(x,-l/2),b=Math.min(x+k,l/2);x+=k;if(b-a<7)continue;const q=[a+.8,-h+r*rh+.8,b-a-1.6,rh-1.6];stone(L,slab(...q,1.1,5),...q,pick(tone).map(v=>v*.93),{top:142,ink:1.7,hatch:1.5,shine:14})}}
+ // earth carried on from the road
+ for(const e of[-1,1]){const g=L.a.createLinearGradient(e*l/2,0,e*(l/2-74),0);g.addColorStop(0,'rgba(116,92,64,.85)');g.addColorStop(1,'rgba(116,92,64,0)');fill(L,box(-l/2,-h,l,w),g)}
+ for(const s of[-1,1]){const y=s<0?-h-T:h;let x=-l/2+15;while(x<l/2-16){let k=rr(34,52);if(l/2-15-x-k<20)k=l/2-15-x;const q=[x+.8,y,k-1.6,T];stone(L,slab(...q,1,4),...q,pick(tone).map(v=>v*1.08),{top:216,ink:2.2,hatch:2,shine:22});x+=k}
+  for(const e of[-1,1]){const q=[e*(l/2-13)-17,s*(h+T/2)-17,34,34];dropShadow(L,box(...q,4),8);stone(L,slab(...q,1,6),...q,tone[2].map(v=>v*1.1),{top:238,ink:2.6,hatch:2});const c=[q[0]+8,q[1]+8,18,18];stone(L,slab(...c,.6,4),...c,tone[2].map(v=>v*1.16),{top:250,ink:1.6,hatch:0})}}
+}
+function timberBridge(L,l,w){
+ const h=w/2,oak=[[140,102,66],[128,92,58],[152,112,74]],dark=[96,66,42],n=Math.max(1,Math.round((l-40)/130));
+ dropShadow(L,box(-l/2+14,-h-8,l-28,w+16,3),24);
+ const posts=Array.from({length:n+2},(_,i)=>-l/2+12+(l-24)*i/(n+1));
+ for(const x of posts){const q=[x-9,-h-20,18,w+40];dropShadow(L,box(...q,3),8);wood(L,box(...q,3),...q,dark,{top:110,ink:2.4,knots:0})}
+ for(let x=-l/2;x<l/2-2;){const k=Math.min(rr(17,24),l/2-x),j=rr(-3,3),q=[x+.6,-h+j,k-1.2,w-j+rr(-3,3)];wood(L,box(...q,1.5),...q,pick(oak),{top:142,ink:1.8,knots:.25});for(const y of[-h+16,h-16])fill(L,circle(x+k/2,y,1.6),'#3a2a22',mat(170,120));x+=k}
+ for(const s of[-1,1]){const q=[-l/2+4,s*(h+3)-6,l-8,12];dropShadow(L,box(...q,3),8);wood(L,box(...q,3),...q,[118,82,52],{top:218,ink:2.2,knots:0});for(const x of posts){const p=[x-10,s*(h+3)-10,20,20];wood(L,slab(...p,.6,3),...p,[128,90,58],{top:240,ink:2.3,knots:0});ink(L,circle(x,s*(h+3),4.5),1,'#2a180c88')}}
+}
 function houseSites(roads,o={}){
  let q=(o.seed||1)*48271%2147483647;for(let i=0;i<4;i++)q=q*48271%2147483647;const rnd=()=>(q=q*48271%2147483647)/2147483647,out=[];
  const lines=roads.map(r=>({r,w:r.w||120,p:chaikin(r.pts,4)})),corners=s=>{const c=Math.cos(s.rot),n=Math.sin(s.rot);return[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[s.x+(a*c*s.w-b*n*s.h)/2,s.y+(a*n*s.w+b*c*s.h)/2])};
  const apart=(a,b,gap)=>{for(const[p,k]of[[a,b],[b,a]])for(let i=0;i<4;i++){const[x,y]=p[i],[X,Y]=p[(i+1)%4],l=Math.hypot(X-x,Y-y),nx=(Y-y)/l,ny=(x-X)/l,s=v=>v.map(e=>e[0]*nx+e[1]*ny),A=s(p),B=s(k);if(Math.max(...A)+gap<Math.min(...B)||Math.max(...B)+gap<Math.min(...A))return true}return false};
  const strips=lines.flatMap(({p,w})=>p.slice(1).map((b,i)=>{const a=p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);return l<1?null:corners({x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,w:l,h:w,rot:Math.atan2(b[1]-a[1],b[0]-a[0])})}).filter(Boolean));
- const keep=(o.keep||[]).map(([x,y,w,h])=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]),taken=[];
+ const keep=(o.keep||[]).map(([x,y,w,h])=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]),taken=[],edge=o.water&&waterEdge(o.water),wet=c=>edge&&(Array.from({length:40},(_,i)=>{const k=i/10|0,u=i%10/10,a=c[k],b=c[(k+1)%4];return inWater(edge,a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u)}).some(Boolean)||edge.some(p=>inWater(c,p[0],p[1])));
  for(const{r,w,p}of lines){
   const sides={both:[-1,1],left:[-1],right:[1],none:[]}[r.houses||'both'];if(!sides)throw Error("street: houses is 'both', 'left', 'right' or 'none', not "+r.houses);
   const at=[0];p.slice(1).forEach((b,i)=>at.push(at[i]+Math.hypot(b[0]-p[i][0],b[1]-p[i][1])));const len=at[at.length-1];
@@ -123,7 +166,7 @@ function houseSites(roads,o={}){
     const[hw,hh]=HOUSE_PLOTS[(first+t)%HOUSE_PLOTS.length];if(d+hw>len+hw*.4)continue;
     const a=spot(d),b=spot(d+hw),m=spot(d+hw/2),ang=Math.atan2(b[1]-a[1],b[0]-a[0]),nx=-Math.sin(ang)*side,ny=Math.cos(ang)*side,off=w/2+back+hh/2;
     const s={x:Math.round(m[0]+nx*off),y:Math.round(m[1]+ny*off),w:hw,h:hh,rot:+(ang+turn).toFixed(3),tone:r.tone||tone,chimney},c=corners({...s,w:hw+16,h:hh+16});
-    if(strips.some(v=>!apart(c,v,6))||keep.some(v=>!apart(c,v,8))||taken.some(v=>!apart(c,v,8)))continue;
+    if(strips.some(v=>!apart(c,v,6))||keep.some(v=>!apart(c,v,8))||taken.some(v=>!apart(c,v,8))||wet(corners({...s,w:hw+50,h:hh+50})))continue;
     const e=Math.cos(ang)*door*hw,f=Math.sin(ang)*door*hw;s.door=[s.x+e-nx*hh*.46,s.y+f-ny*hh*.46];s.step=[m[0]+e+nx*(w/2-8),m[1]+f+ny*(w/2-8)];
     taken.push(c);out.push(s);done=hw;last=HOUSE_TONES.indexOf(tone)}
    d+=done?done+gap:24;
@@ -133,11 +176,10 @@ function houseSites(roads,o={}){
 }
 function street(L,roads,o={}){
  if(!Array.isArray(roads)||!roads.every(r=>Array.isArray(r?.pts)&&r.pts.length>1))throw Error('street(L,[{pts:[[x,y],[x,y]],w,surface,houses}],{keep,seed}) takes a list of streets');
+ if(o.water)both(L,c=>{c.save();const dry=new Path2D();dry.rect(-1e4,-1e4,4e4,4e4);dry.addPath(smooth(o.water));c.clip(dry,'evenodd')});
  for(const s of houseSites(roads,o))dirtPath(L,[s.step,[(s.step[0]+s.door[0])/2,(s.step[1]+s.door[1])/2],s.door],{w:30,pebbles:0,grass:o.grass,tone:o.tone});
- for(const pass of['earth','cobbles'])for(const r of roads){const w=r.w||120,kind=r.surface||'earth';if(!['earth','cobbles','none'].includes(kind))throw Error("street: surface is 'earth', 'cobbles' or 'none', not "+kind);if(kind!==pass)continue;
-  if(kind==='earth'){dirtPath(L,r.pts,{w,grass:o.grass,tone:o.tone});continue}
-  const p=along(chaikin(r.pts,4),18),edge=k=>p.map(([x,y,d])=>[x-Math.sin(d)*(w/2+rr(-3,3))*k,y+Math.cos(d)*(w/2+rr(-3,3))*k]),band=poly([...edge(1),...edge(-1).reverse()]),xs=p.map(v=>v[0]),ys=p.map(v=>v[1]),x=Math.min(...xs)-w/2-6,y=Math.min(...ys)-w/2-6;
-  ink(L,band,12,rgb(TONE.earth[1],.72),mat(100,6));ink(L,band,5,'#2c241ec0',mat(120));cobbles(L,band,{x,y,w:Math.max(...xs)+w/2+6-x,h:Math.max(...ys)+w/2+6-y,tone:o.stone||[[132,124,114],[120,112,104],[142,134,124],[110,104,98]],size:24})}
+ for(const r of roads){const kind=r.surface||'earth';if(!['earth','none'].includes(kind))throw Error("street: surface is 'earth' or 'none', not "+kind);if(kind==='earth')dirtPath(L,r.pts,{w:r.w||120,grass:o.grass,tone:o.tone})}
+ if(o.water)both(L,c=>c.restore());
 }
 function streetHouses(L,roads,o={}){
  if(!PROPS.hippedRoof)throw Error('streetHouses needs hippedRoof in artwork.json');

@@ -124,12 +124,12 @@
    ]
   },
   "elf": {
-   "summary": "Built with the place and meant to outlast it: slender, open, grown rather than stacked.",
-   "structure": "Living wood led into shape: walls of carved honey timber with rounded corners (elvenWalls), braided roots and trunks that carry the roof (livingRoots), tall windows (elvenWindow) and arches without doors (elvenArch), floors that open over the trees through gilded tracery (scrollGrille). In a valley or a city the same lines in pale stone (tone pale).",
+   "summary": "They live in ordinary houses on the ground, in villages and towns along streets, built with an elven flair: finer lines, lighter wood, plants at every door. Never in treetops.",
+   "structure": "A house like any other: straight walls, right-angled rooms, plank floors, a hearth, doors that shut, stairs and a roof. The flair is in the parts: carved walls of honey timber or pale stone with softly rounded corners (elvenWalls, radius 16), tall windows (elvenWindow), a leaf door (elvenDoor), here and there an open arch between two rooms (elvenArch). Only a royal hall or a temple goes further: great curves, livingRoots that carry the roof, scrollGrille floors.",
    "craft": "Long unbroken curves, joints hidden. Gilded scrollwork as railing, inlay and grille; green tiles laid like leaves.",
    "ornament": "The structure is the ornament: a scroll that holds a railing, a root that becomes a seat. Living plants line the edges, indoors too.",
-   "layout": "One long clear approach to a round place at the end. Open sides towards trees or water, planting along the edge, figures widely and evenly set. Rooms flow into each other. High in the trees: round decks about the trunks (treePlatform) joined by rope bridges.",
-   "avoid": "Leaves stuck on ordinary furniture; clutter; heavy iron; square corners.",
+   "layout": "The rooms any family needs: kitchen, table, hearth, bedrooms, store, garden. A little more space and light than a human house, planting along the edge and by the windows. Halls only: one long clear approach to a round place at the end, open sides towards trees or water, figures widely and evenly set.",
+   "avoid": "Treehouses and platforms in the trees; a cottage dressed up as a throne room; leaves stuck on every piece; clutter; heavy iron.",
    "palette": {
     "wall": [
      [

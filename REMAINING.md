@@ -22,7 +22,15 @@ Tick a box when it is finished **and** you have approved it. ❓ marks a decisio
 - [x] Streets that set their own houses
 - [x] Every torch, brazier and lantern on its own switch, in every map except the city gates
 - [x] A map passes only after every room has been looked at close up
-- [ ] ❓ Your verdict on the street look
+- [x] The street look, with earth roads instead of cobbles
+- [x] An upper floor always shows the floor below it
+- [x] What Neon's first test map (Toller's Ford) got past the check: coals that kept glowing, brazier in the wall, blocked notice board, road through water, tiny houses
+- [x] Stone and timber bridges approved
+- [x] Neon builds a new test map the user accepts (Brindle Mill)
+- [x] Check: a wardrobe or shelf across a window, or a bed at an elven window, fails the map
+- [x] Check: outdoor seats stand at a wall, path or table, never alone in the grass
+- [x] Check: trees and bushes grow into no roof, wall or water
+- [x] The map test fails when the .bwb is older than the map just tested
 - [ ] The city gates: Gemini repairs what the check names
 
 ---
@@ -170,10 +178,12 @@ Made, waiting for your verdict (map: `dungeons/elven-hall`):
 - [ ] Archer and lady statues, edge planter, grown column, stem lamp
 - [ ] Bench, table, chair, bed, harp, moon pool
 
-Also made, waiting for your verdict (map: `dungeons/elven-treetops`):
+Elves live in ordinary houses with an elven flair, never in trees (your word, 2026-12-25). Sample: `dungeons/elven-house`, waiting for your verdict.
+
+Also made:
 - [ ] Tall window, open arch
 - [ ] Hanging vines
-- [ ] Tree platform with rope bridge
+- [ ] Remove the tree platform and `dungeons/elven-treetops`, if you agree
 
 ### 3. Royal
 - [ ] Royal bed with canopy, dressing screen, vanity

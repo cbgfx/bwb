@@ -2306,6 +2306,7 @@
     "deadTree": "dryWood",
     "dirtPath": "earth",
     "street": "earth",
+    "streetBridges": "stone",
     "streetHouses": [
       [
         "ceramic",

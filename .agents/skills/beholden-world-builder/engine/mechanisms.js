@@ -516,6 +516,7 @@ const BWB_MECH=window.BWB_MECH=(()=>{
   // offOptions paints the cold fixture (dark coals); the lit artwork fades in over it with the level
   if(sp.asset){const[cx,cy]=centre(m),x=sp.x??cx,y=sp.y??cy,k=(sp.scale??1)/Q,put=(s,al,g)=>{if(s&&al>.004)draw(s,x-s.w*k/2,y-s.h*k/2,s.w*k,s.h*k,{rot:sp.rot||0,glow:g,alpha:al})};
    const off=sp.offOptions&&sceneSprite(roomOf(m),spriteFor(m)+':off');if(off)put(off,1,.08);put(sceneSprite(roomOf(m),spriteFor(m)),off?lv:1,.08+1.25*lv)}
+  for(const l of sp.lights)if(l.heat)drawHeat(l,Math.min(1,lv));   // the coals of a fixture that room.json places there (engine/modular-art.js)
   if(sp.flame&&lv>.03)sp.lights.forEach((l,i)=>{const z=(l.flame===true?1:l.flame||1)*(.55+.45*lv),W=46*z,H=64*z;
    effect('fire',l.x-W/2,l.y-H*.56,W,H,{amt:Math.min(1,lv*1.4)*(.6+.4*torch),k:i*3.7+l.x*.01,...fireColours(tintOf(m))})});
  }

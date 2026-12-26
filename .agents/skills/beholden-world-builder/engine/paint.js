@@ -112,7 +112,7 @@ function fineCloth(L,p,x,y,w,h,c){fill(L,p,rgb(c),mat(142,12));clipTo(L,p,()=>{c
 
 /* ---- prop registry: library files add PROPS.name = (L,o) => {...}, painted around 0,0 ---- */
 const PROPS={};
-function place(L,name,x,y,o={},...more){if(more.length||typeof o!=='object'||o===null)throw Error(`place(L,'${name}',${x},${y},...) takes one set of options and nothing after it. An angle goes inside, in radians: {rot:0.04}`);const f=PROPS[name];if(L.reuse&&f&&!REUSE.kinds[name]&&!Object.values(o).some(v=>typeof v==='function'))ownKind(name,(L,o)=>PROPS[name](L,o),STAMPS.varied[name]);
+function place(L,name,x,y,o={},...more){if(more.length||typeof o!=='object'||o===null)throw Error(`place(L,'${name}',${x},${y},...) takes one set of options and nothing after it. An angle goes inside, in radians: {rot:0.04}`);if(o.heat)return heated(L,name,x,y,o);const f=PROPS[name];if(L.reuse&&f&&!REUSE.kinds[name]&&!Object.values(o).some(v=>typeof v==='function'))ownKind(name,(L,o)=>PROPS[name](L,o),STAMPS.varied[name]);
  const K=REUSE.kinds[name];if(L.reuse&&K?.prop&&!(K.options?o.unique===true:o.unique))return stamp(L,name,x,y,o);
  if(!f){
   const parts=typeof ASSET_PARTS==='undefined'?[]:[...ASSET_PARTS.keys()].filter(k=>k.startsWith(name+'.')).map(k=>k.slice(name.length+1));

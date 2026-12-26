@@ -43,7 +43,7 @@ Recognise a culture by plan, structure and craft before ornament. **Test: cover 
 - Every culture keeps shops, ledgers, beds and children. Orcs are settled and strong, with heavy timber, iron and big shared rooms. Barbarians are clans with fine portable goods. Neither is a camp of bones.
 - Read the profile's `avoid` line: it names the cliché.
 
-- **Elves: light carries the look.** Warm wood goes muddy in the dim light that suits a dungeon. Give an elven hall a bright `ambient` (about .78) and pale planks. Curves belong in the plan, not only on the furniture: a round end, no square corner. Keep roots off the grilles and the ways people walk.
+- **Elves: light carries the look.** Warm wood goes muddy in the dim light that suits a dungeon. Give an elven hall a bright `ambient` (about .78) and pale planks. They live in ordinary houses, not in trees: plan a normal house first, then give it the flair (walls, windows, door, a few fine pieces among plain ones). Curves in the plan, such as a round end, are for halls and temples. Keep roots off the grilles and the ways people walk.
 
 ## Circumstances change the plan
 Do not make a place rich with gold or poor with dirt.

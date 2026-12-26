@@ -41,7 +41,7 @@ try{
  await weather('snow');
  const snow={out:await px(...OUT,60),in:await px(...IN),bush:await px(...BUSH,60)};await d.shot('03-snow');
  d.check('snow brightens the yard and leaves the indoor floor alone',snow.out.l>wet.out.l*1.2&&near(snow.in,clear.in),JSON.stringify(snow));
- d.check('a snowy bush keeps its ink, its shape and its own green',snow.bush.spread>clear.bush.spread*.6&&snow.bush.c[1]>snow.bush.c[0]*1.04&&snow.bush.l<snow.out.l*.95,JSON.stringify([clear.bush,snow.bush,snow.out.l]));
+ d.check('snow stays off a bush: it keeps its ink, its shape and its own green',snow.bush.spread/snow.bush.l>clear.bush.spread/clear.bush.l*.9&&snow.bush.c[1]>snow.bush.c[0]*1.04&&snow.bush.l<snow.out.l*.95,JSON.stringify([clear.bush,snow.bush,snow.out.l]));
  d.check('snow lies still: nothing is redrawn',await paints()===0);
 
  // ---- light through openings only ----

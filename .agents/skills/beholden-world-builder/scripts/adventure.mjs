@@ -59,11 +59,19 @@ function canonical(){
 /* A lamp with a flame, or one the author named, is a fixture the DM can light and put out: it gets an id and the name of what stands there.
    One that stands on an object goes out for good when that object is destroyed. */
 const FIXTURE=/^(brazier|candelabra|fireBowl|lantern|magicLamp|oilLamp|pricketStand|standingTorch|torch|wallTorch|stemLamp|forge)$/;
-function nameLamps(lamps,things,catalog){
+/* ties a fixture to the light that burns on it, a lamp or one light of a mechanism: its coals and glass go dark with it. The fixture is painted cold, the light draws what glows */
+function giveHeat(l,near,catalog,heats){
+ const art=near&&!near.part&&catalog.get(near.asset);if(!/prop$/.test(art?.type)||near.options?.heat)return;
+ const v=near.options?.v??Math.abs(Math.round(near.x+near.y))%2,options={...near.options,v},side=Math.ceil(Math.max(...art.dimensions)*1.3+24),sprite=`heat:${near.asset}:${digest(options).slice(0,8)}`;
+ near.options={...options,heat:'cold'};heats.set(sprite,{asset:near.asset,options,size:[side,side]});l.heat={x:near.x,y:near.y,rot:near.rot||0,scale:near.scale||1,sprite};
+}
+const fixtureAt=(l,things)=>things.filter(o=>FIXTURE.test(o.asset)&&Math.hypot(o.x-l.x,o.y-l.y)<=60).sort((a,b)=>Math.hypot(a.x-l.x,a.y-l.y)-Math.hypot(b.x-l.x,b.y-l.y))[0];
+function nameLamps(lamps,things,catalog,heats){
  const seen=new Set(),own=lamps.filter(l=>l.flame||l.name);
  for(const l of own){
-  const near=things.filter(o=>FIXTURE.test(o.asset)&&Math.hypot(o.x-l.x,o.y-l.y)<=60).sort((a,b)=>Math.hypot(a.x-l.x,a.y-l.y)-Math.hypot(b.x-l.x,b.y-l.y))[0];
+  const near=fixtureAt(l,things);
   l.id??=`${Math.round(l.x)}-${Math.round(l.y)}`;if(!validId.test(l.id)||seen.has(l.id))fail('invalid or duplicate lamp '+l.id);seen.add(l.id);
+  giveHeat(l,near,catalog,heats);
   l.name??=near?.name||(near?catalog.get(near.asset).name:'Torch');if(near?.id)l.object=near.id;
  }
  for(const name of new Set(own.map(l=>l.name))){const same=own.filter(l=>l.name===name);if(same.length>1)same.forEach((l,i)=>{l.name=`${name} ${i+1}`})}
@@ -86,7 +94,12 @@ export function objectStates(recipe){
 function declared(r,known,rooms){
  const parts=[],sprites=[],assets=new Set(),{catalog}=canonical(),listed=(key)=>{const v=r[key]??[];if(!Array.isArray(v))fail(`${key} of room ${r.id} must be an array`);return v};
  const point=(o,what)=>{if(!Number.isFinite(o.x)||!Number.isFinite(o.y))fail(`${what} in room ${r.id} needs x and y`)};
- for(const [i,p] of listed('placements').entries()){
+ const clone=o=>({...o}),placed=listed('placements').map(clone),stand=listed('objects').map(clone),heats=new Map();
+ const lamps=nameLamps(listed('lamps').map(l=>{point(l,'lamp');return{...l}}),[...stand,...placed],catalog,heats);
+ const mechanisms=listed('mechanisms').map(m=>({...m,...(m?.type==='lights'&&!m.asset&&Array.isArray(m.lights)?{lights:m.lights.map(clone)}:{})}));
+ for(const m of mechanisms)if(m.type==='lights'&&!m.asset)for(const l of m.lights||[])giveHeat(l,fixtureAt(l,[...stand,...placed]),catalog,heats);
+ for(const[id,data]of heats){assets.add(data.asset);sprites.push({id,lazy:false,code:'return heatSprite(data);',data})}
+ for(const [i,p] of placed.entries()){
   const a=catalog.get(p.asset);if(!a)fail(`room ${r.id} places an unknown asset ${p.asset}`);point(p,'placement '+p.asset);assets.add(p.asset);
   const part=p.part&&a.components.find(c=>c.id===p.part);if(p.part&&!part)fail(`${p.asset} has no part ${p.part}`);
   const [w,h]=part?.dimensions||a.dimensions,o={...p.options,...(p.rot!==undefined?{rot:p.rot}:{}),...(p.scale!==undefined?{scale:p.scale}:{})};
@@ -101,7 +114,7 @@ function declared(r,known,rooms){
   for(const name of [id+'_coals',...(a.chimney?[id+'_chimney']:[])])sprites.push({id:name,lazy:false,code:'return hearthAssembly(data.o).sprites()[data.name]();',data:{o:a,name}});
  }
  let burns=false;
- const objects=listed('objects').map(o=>{
+ const objects=stand.map(o=>{
   if(typeof o.id!=='string'||!validId.test(o.id)||known.has(o.id))fail('invalid or duplicate object ID '+o.id);
   known.add(o.id);const recipe=objectRecipe(o),s=objectStates(recipe);burns||=s.burns;assets.add(o.asset);
   if(!o.line)point(o,'object '+o.id);
@@ -109,9 +122,7 @@ function declared(r,known,rooms){
   return {name:catalog.get(o.asset).name,...o,kind:recipe.kind,size:recipe.size};
  });
  if(burns)for(let v=0;v<4;v++)sprites.push({id:`env:decal:scorch:${v}`,lazy:true,code:DECLARED_SPRITE,data:{decal:`env:decal:scorch:${v}`}});
- const lamps=nameLamps(listed('lamps').map(l=>{point(l,'lamp');return{...l}}),[...(r.objects||[]),...(r.placements||[])],catalog);
  // mechanisms: the artwork a transform or a lights fixture names, the links of its chains, and the mask of a liquid or aura region, prepared once like any sprite
- const mechanisms=listed('mechanisms').map(m=>({...m}));
  for(const m of mechanisms){
   if(typeof m?.id!=='string'||!validId.test(m.id))fail(`room ${r.id} has a mechanism without a valid id`);
   if((m.type==='transform'||m.type==='lights')&&m.asset&&!m.sprite){
@@ -200,7 +211,7 @@ export function readAdventure(dir) {
   }
   const floor=work.get(r.floor),folder=at('rooms',r.id);
   floor.parts.push(...artwork(r,folder,'room/'+r.id));
-  const own=declared(r,known,rooms);own.assets.forEach(a=>assets.add(a));if(own.objects.length)r.objects=own.objects;if(own.lamps.length)r.lamps=own.lamps;
+  const own=declared(r,known,rooms);own.assets.forEach(a=>assets.add(a));if(own.objects.length)r.objects=own.objects;if(own.lamps.length)r.lamps=own.lamps;if(own.mechanisms.length)r.mechanisms=own.mechanisms;
   for(const m of own.mechanisms)allMechanisms.push(m);for(const o of own.overlays)allOverlays.push(o.id);
   floor.parts.push(...own.parts.map(p=>{const id='room/'+r.id+'/'+p.id;return {...p,id,pass:passes.indexOf(p.pass),seed:parseInt(digest(id).slice(0,8),16)|0}}));
   floor.sprites.push(...own.sprites.map(sp=>({room:r.id,...sp})));
@@ -221,6 +232,24 @@ export function readAdventure(dir) {
   if (![...rooms.values()].some(r=>r.floor===f.id)) fail('floor '+f.id+' has no rooms');
   f.parts.sort((a,b)=>a.pass-b.pass);
  }
+ // "below":"ground": the floor below, painted first and a little darker, exactly as it is painted there
+ const under=new Map(),lower=id=>{
+  if(under.has(id))return under.get(id);const f=floors.get(id),own=work.get(id),b=f.below;under.set(id,own.parts);
+  if(b===undefined)return own.parts;
+  const g=floors.get(b);if(!g||b===id||(g.level??0)>=(f.level??0))fail('floor '+id+' names a floor below that is not below it: '+b);
+  if(g.size.join()!==f.size.join())fail('floors '+id+' and '+b+' must have the same size, so that they lie on one grid');
+  const things=[...rooms.values()].filter(r=>r.floor===b).flatMap(r=>(r.objects||[]).filter(o=>!['window','wall','secretDoor'].includes(o.kind)&&Number.isFinite(o.x)).map(o=>{
+   const part=o.part||(o.kind==='door'?'leaf':undefined),reach=Math.hypot(...o.size)/2*(o.scale||1)+90;assets.add(o.asset);
+   return{id:'room/'+r.id+'/object-'+o.id,bounds:[o.x-reach,o.y-reach,2*reach,2*reach],data:{asset:o.asset,part,x:o.x,y:o.y,options:{...o.options,...(o.rot!==undefined?{rot:o.rot}:{}),...(o.scale!==undefined?{scale:o.scale}:{})}},
+    code:'data.part?paintAssetPart(L,data.asset,data.part,data.x,data.y,data.options):place(L,data.asset,data.x,data.y,data.options);'}}));
+  const seen=[...lower(b),...things.map(p=>({...p,seed:parseInt(digest(p.id).slice(0,8),16)|0}))].map(p=>({...p,id:'below/'+p.id,pass:-1,code:`const __walls=SIGHT.walls.length;try{\n${p.code}\n}finally{SIGHT.walls.length=__walls}`}));   // walls down there block no sight up here
+  own.parts=[...seen,{id:'below/shade',pass:-1,seed:1,data:null,bounds:[0,0,...f.size],code:"L.a.fillStyle='rgba(14,12,20,.24)';L.a.fillRect(0,0,FW,FH);"},...own.parts];
+  // and its lamps burn up here as they burn down there, unless this floor lies over them
+  const inside=(f.sky?.indoors||[]).filter(boundsOK),host=[...rooms.values()].find(r=>r.floor===id),burning=f.sky===false||!host?[]:[...rooms.values()].filter(r=>r.floor===b).flatMap(r=>(r.lamps||[]).map(l=>({...l,room:r.id}))).filter(l=>!inside.some(([x,y,w,h])=>l.x>=x&&l.x<=x+w&&l.y>=y&&l.y<=y+h));
+  if(burning.length){host.lampsBelow=burning;for(const sprite of new Set(burning.map(l=>l.heat?.sprite).filter(Boolean)))if(!own.sprites.some(s=>s.id===sprite&&s.room===host.id))own.sprites.push({...work.get(b).sprites.find(s=>s.id===sprite),room:host.id})}
+  under.set(id,own.parts);return own.parts;
+ };
+ for(const id of floors.keys())lower(id);
  // every mechanism and scene state of the adventure, checked with the engine's rules: names, stops, references, cycles
  const scripted=[...rooms.keys()].some(id=>fs.existsSync(path.join(at('rooms',id),'logic.js')));
  if(allMechanisms.length||cfg.scenes!==undefined){
@@ -247,6 +276,6 @@ export function readAdventure(dir) {
 /* what runtime/compose.mjs turns into a Dungeon() call */
 export function adventureContent({cfg,floors,logic}){
  return {config:without(cfg,['floors','rooms','connections']),
-  floors:floors.map(f=>({meta:without(cfg.floors.find(({id})=>id===f.id),['art']),reuse:f.reuse,layout:f.layout,parts:f.parts})),
+  floors:floors.map(f=>({meta:without(cfg.floors.find(({id})=>id===f.id),['art','below']),reuse:f.reuse,layout:f.layout,parts:f.parts})),
   rooms:logic.map(r=>({...r,sprites:floors.find(f=>f.id===r.room.floor).sprites.filter(sp=>sp.room===r.room.id)}))};
 }
