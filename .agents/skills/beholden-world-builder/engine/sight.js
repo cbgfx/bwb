@@ -9,7 +9,7 @@
      Fog: each room starts hidden unless revealed:true; the DM reveals or conceals it.
        room.shape = [[x,y,w,h],...] is what Reveal uncovers (default [area]).
    ========================================================================== */
-const SIGHT={rec:false,walls:[],baseSegs:[],segs:[],spellKey:'',ports:[],key:'',ver:0,open:null,doors:[],fogKey:'',fogVersion:0,mask:null,drawn:null};
+const SIGHT={rec:false,walls:[],baseSegs:[],segs:[],spellKey:'',ports:[],key:'',ver:0,open:null,doors:[],fogKey:'',fogVersion:0,secret:null,mask:null,drawn:null};
 /* walls() and friends call this while a map is painted. The blocking line runs 12 units inside the wall */
 function occludeRun(pts,closed){
  if(!SIGHT.rec)return;const n=pts.length,m=closed?n:n-1;
@@ -59,17 +59,27 @@ function sightFrame(){
 }
 /* ---- fog ----------------------------------------------------------------------- */
 const revealed=r=>!!ALL.seen?.[r.id];
+/* Rooms behind a panel nobody has opened. The wall before them keeps its whole thickness, and the light beyond the walls ends at the
+   walls on the whole floor: what lies behind must look like solid ground, or the dark gives the room away */
+function secretRooms(){
+ const out=new Set(),before=new Set();let reach=0;
+ for(const h of typeof ENV==='object'&&ENV?.hiding?ENV.hiding(scene.id):[]){
+  const near=h.rooms.filter(revealed),far=h.rooms.filter(r=>!revealed(r));if(!near.length||!far.length)continue;far.forEach(r=>out.add(r));
+  for(const r of near)before.add(r),reach=Math.max(reach,Math.min(...shapeOf(r).map(([a,b,w,d])=>Math.max(a-h.at[0],h.at[0]-a-w,b-h.at[1],h.at[1]-b-d,0))));
+ }
+ return{rooms:out,before,reach:Math.min(reach,42)+23,key:out.size?[...out,'<',...before].map(r=>r.id||r).join():''};
+}
 function fogMask(){
- const seen=scene.rooms.filter(revealed),key=seen.map(r=>r.id).join();if(key===SIGHT.fogKey&&SIGHT.mask)return;SIGHT.fogKey=key;
+ const seen=scene.rooms.filter(revealed),secret=secretRooms(),key=seen.map(r=>r.id).join()+'|'+secret.key;if(key===SIGHT.fogKey&&SIGHT.mask)return;SIGHT.fogKey=key;SIGHT.secret=secret.rooms;
  SIGHT.fogVersion++;
  // half resolution; on a large floor no more than 2048 pixels across, since the edges are feathered anyway
  const k=maskScale(),mw=Math.round(FW*k),mh=Math.round(FH*k);
  if(SIGHT.mask&&(SIGHT.mask.width!==mw||SIGHT.mask.height!==mh)){SIGHT.mask.width=0;SIGHT.mask=null}
  const c=SIGHT.mask||(SIGHT.mask=Object.assign(document.createElement('canvas'),{width:mw,height:mh})),x=c.getContext('2d',{willReadFrequently:true});
- x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.setTransform(k,0,0,k,0,0);x.filter=`blur(${14*k}px)`;x.fillStyle='#fff';
+ x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.setTransform(k,0,0,k,0,0);const soft=secret.rooms.size?4:14,pad=secret.rooms.size?secret.reach:26;x.filter=`blur(${soft*k}px)`;x.fillStyle='#fff';
  const rects=seen.flatMap(shapeOf),bounds=[FW,FH,0,0];
  for(const[a,b,w,h]of rects){
-  x.fillRect(a-26,b-26,w+52,h+52);
+  x.fillRect(a-pad,b-pad,w+2*pad,h+2*pad);
   // Include the feathered fringe in the material pass's conservative bounds.
   bounds[0]=Math.min(bounds[0],a-80);bounds[1]=Math.min(bounds[1],b-80);
   bounds[2]=Math.max(bounds[2],a+w+80);bounds[3]=Math.max(bounds[3],b+h+80);
@@ -78,6 +88,11 @@ function fogMask(){
  // Keep the soft fringe in unassigned space, but never expose a concealed room's artwork.
  x.filter='none';x.globalCompositeOperation='destination-out';
  for(const r of scene.rooms)if(!revealed(r))for(const rect of shapeOf(r))x.fillRect(...rect);
+ if(secret.rooms.size){
+  // the room before the panel gets its whole wall back; from any other side the hidden room stays as dark as before
+  x.globalCompositeOperation='source-over';x.filter=`blur(${3*k}px)`;for(const r of secret.before)for(const[a,b,w,h]of shapeOf(r))x.fillRect(a-pad,b-pad,w+2*pad,h+2*pad);
+  x.filter='none';x.globalCompositeOperation='destination-out';for(const r of scene.rooms)if(!revealed(r)&&!secret.rooms.has(r))for(const rect of shapeOf(r))x.fillRect(...rect);
+ }
  x.globalCompositeOperation='source-over';
 }
 /* can the players see this point? */

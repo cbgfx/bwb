@@ -32,6 +32,13 @@ This page is all you need to begin. Read a reference only when its row fits the 
 - **No flavour text** for doors, hearths and the like: the DM narrates. No ruined or broken buildings unless asked for.
 - **The table machine is weak:** Firefox on Linux, i7-6700T, Intel HD 530. Never call it verified unless the test ran on it.
 
+## One map, one file
+A finished map is only `dungeons/<slug>.bwb`. It holds what the table plays and every file it was made from.
+- **Change one:** `node <this skill>/scripts/map.mjs open dungeons/<slug>.bwb` lays the files out in `dungeons/<slug>/`. Edit `adventure.json`, `room.json` and the rest there as ordinary files. Never edit inside the `.bwb` or write your own zip.
+- **Finish:** `node <this skill>/scripts/map.mjs close dungeons/<slug>` puts everything back into the one file and removes the folder. It refuses a map that is not built, tested and looked at. `--unfinished` is for work that has to wait; tell the user.
+- A folder in `dungeons/` means somebody is working on that map. Never open or close it over them.
+- After a change to the engine or library: `map.mjs update dungeons/<slug>.bwb`.
+
 ## Workflow
 **1. Interpret.** List what can be operated, what each thing does, the hidden state, how it is won, every failure and its cost, and what the DM will want to override. Settle who built the place, the land and its circumstances; without a word from the user it is human. Fill small gaps yourself and say what you chose. Ask only when the answer would change the whole design.
 
@@ -42,6 +49,7 @@ This page is all you need to begin. Read a reference only when its row fits the 
 **4. Build** in `dungeons/<slug>/`: `adventure.json` plus one folder per room under `rooms/`. Copy the shape of `scripts/fixtures/modular-halls/` (and `scripts/fixtures/declared-hall/` for rooms without code).
 - **Data before code.** Furniture, doors, lamps, hearths and mechanisms are declared in `room.json`; `logic.js` holds only what that cannot say. What a script paints cannot burn, move or be switched.
 - **Every flame is its own lamp:** the fixture in `placements` or `objects`, and `{x,y,flame:true}` in `lamps`.
+- **A round tower:** `node <this skill>/scripts/tower.mjs dungeons/<slug>` makes the whole map from a short plan, `tower.json`. Copy `scripts/fixtures/watchtower/tower.json` and change it. Never work out round walls by hand.
 - **Streets first:** `street()`, `streetHouses()`, `streetBridges()` set the houses and bridges. Never place outside houses by hand.
 - **Ground from the library** (`meadow`, `caveGround`, `flagstones`, `cobbles`, `planks`, `liquidGround`): it repeats and costs nothing.
 - **Outdoors needs `sky`** on the floor, with `indoors` and `windows`. Underground leaves it out. Rock (`boulders`) surrounds only what is cut into rock; elsewhere paint what is really outside, or plain black.
@@ -58,7 +66,7 @@ This page is all you need to begin. Read a reference only when its row fits the 
 
 **Never tell the user a map is done while the test says `FAILED` or `NOT FINISHED`.**
 
-**9. Deliver.** Say where the file is, how it plays, the solution, the rules you invented, what you accepted in `layout.json`, and what you could not test.
+**9. Close and deliver.** `node <this skill>/scripts/map.mjs close dungeons/<slug>`, so that one file is left. Say where it is, how it plays, the solution, the rules you invented, what you accepted in `layout.json`, and what you could not test.
 
 **10. Leave the skill better.** A mistake the next agent could repeat becomes a check in `scripts/`, or else one line where they will look for it. Change text rather than adding to it. Offer reusable art to the library.
 

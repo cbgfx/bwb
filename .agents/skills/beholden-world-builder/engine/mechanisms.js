@@ -290,6 +290,7 @@ function drawWet(r,item,x,y,rot){
  const mask=sceneSprite(r,item.wet.sprite);if(!mask||mask.w<2)return;
  const w=mask.w/Q,h=mask.h/Q,f=item.wet.flow,c=Math.cos(rot),s=Math.sin(rot);
  rippleOver(item.wet.preset,mask,x-w/2,y-h/2,w,h,waterLight(),f&&[f[0]*c-f[1]*s,f[0]*s+f[1]*c],rot,Math.max(.4,Math.min(1,Math.min(w,h)/420)));
+ if(item.wet.boil)effect('boil',x-w/2,y-h/2,w,h,{mask,rot,k:1,c3:[1,1,1],p1:[item.wet.boil,0,0,0]});
 }
 const floorLiquidsInView=()=>!!scene.cfg.liquids?.length&&(!fogOn()||scene.rooms.some(r=>playerRoomInView(r,0)))||!!scene.cfg.wetRooms?.length&&scene.rooms.some(r=>scene.cfg.wetRooms.includes(r.id)&&playerRoomInView(r,0));
 const MECH_ATMOSPHERES=typeof CANONICAL_ATMOSPHERES==='object'?CANONICAL_ATMOSPHERES.presets:{};

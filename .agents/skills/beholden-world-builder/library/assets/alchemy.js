@@ -281,6 +281,17 @@ PROPS.cauldronBase = (L, o = {}) => {
  dropShadow(L, circle(0, 0, r + 2), 20);
  stone(L, circle(0, 0, r), -r, -r, r * 2, r * 2, [58, 60, 70], { top: 215, ink: 3.4, hatch: 5, shine: 165 });
  fill(L, circle(0, 0, r - 9), '#0a080e', mat(145, 40));
+ // brew: a full pot, which bubbles by itself (library/liquids.json). Without it the pot is empty, for a scene that draws its own
+ const brew = { green: ['#0b4d25', '#22b85c', '#98ffbe'], violet: ['#33125c', '#8a48d8', '#dcb4ff'], red: ['#5c1016', '#c83a34', '#ffb09a'], blue: ['#123a6a', '#3a8ed8', '#b4e6ff'], stew: ['#4a2814', '#96602e', '#d8a460'] }[o.brew];
+ if (brew) {
+  const p = circle(0, 0, r - 9), g = L.a.createRadialGradient(-r * .2, -r * .2, 3, 0, 0, r - 8);
+  g.addColorStop(0, brew[2]); g.addColorStop(.52, brew[1]); g.addColorStop(1, brew[0]);
+  fill(L, p, g, mat(195, 220, o.brew === 'stew' ? 20 : 130));
+  clipTo(L, p, () => { for (let i = 0; i < 3; i++) { const q = new Path2D(); for (let t = 0; t < 14; t++) { const a = i * TAU / 3 + t * .27, d = r * (.07 + t * .055); q[t ? 'lineTo' : 'moveTo'](Math.cos(a) * d, Math.sin(a) * d) } ink(L, q, 3, brew[2] + '70') } });
+  liquidMark(L, p);
+  const lip = new Path2D(); lip.arc(0, 0, r + 1, 0, TAU); lip.arc(0, 0, r - 10, 0, TAU, true);
+  stone(L, lip, -r - 2, -r - 2, r * 2 + 4, r * 2 + 4, [72, 76, 88], { top: 238, ink: 2.8, hatch: 2, shine: 195 }); ink(L, circle(0, 0, r - 10), 2.4);
+ }
 };
 reusableProp('cauldronBase', { n: 3, box: 196, turn: 0, sizeBy: ['r', 50, 50] });
 

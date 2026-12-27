@@ -6,7 +6,7 @@
 //   node look.mjs <dungeon-folder>      makes only the sheets (from the .bwb in the folder) and says what looked.json still needs
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {fileURLToPath,pathToFileURL} from 'node:url';
 const SKILL=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
-const SKIP=new Set(['looked.json','layout.json','test.mjs','.bwb-tested','.bwb-cache']);
+const SKIP=new Set(['looked.json','layout.json','test.mjs','.bwb-tested','.bwb-cache','.tower','.bwb-open','.bwb-finished']);
 function digest(dir){const h=crypto.createHash('sha256'),walk=d=>{for(const f of fs.readdirSync(d,{withFileTypes:true}).sort((a,b)=>a.name<b.name?-1:1)){if(SKIP.has(f.name)||/\.(bwb|html|md)$/.test(f.name))continue;const p=path.join(d,f.name);if(f.isDirectory())walk(p);else h.update(path.relative(dir,p).replace(/\\/g,'/')+'\0').update(fs.readFileSync(p))}};walk(dir);return h.digest('hex')}
 const codeOf=(sum,room)=>{const b=crypto.createHash('sha256').update(sum+room).digest(),A='ACDEFHJKLMNPRTUVWXY347';return[0,1,2].map(i=>A[b[i]%A.length]).join('')};
 /* maps of the skill itself are judged by its own tests */

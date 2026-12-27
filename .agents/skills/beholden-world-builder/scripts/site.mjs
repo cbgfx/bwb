@@ -63,6 +63,8 @@ streetBridges=(L,roads,o)=>{for(const s of bridgeSites(roads,o))__note(L,'bridge
 {const body=(L,runs,v0,v1,closed)=>{for(const r of runs){const p=closed?[...r,r[0]]:r;for(let i=1;i<p.length;i++)__note(L,'body','wall',{a:p[i-1],b:p[i],v0,v1})}};
  for(const[f,list,v0,v1]of[[walls,1,0,42],[wallPath,0,0,42],[cottageWalls,0,0,48]]){const g=(L,r,o={})=>{body(L,list?r:[r],v0,o.thick||v1,o.closed);return f(L,r,o)};if(f===walls)walls=g;else if(f===wallPath)wallPath=g;else cottageWalls=g}
  if(typeof folkWalls==='function'){const fw=folkWalls;folkWalls=(L,runs,o={})=>{body(L,runs,-21,21);return fw(L,runs,o)}}
+ if(typeof towerWall==='function'){const rw=towerWall;towerWall=(L,cx,cy,r,o={})=>{const D=Math.PI/180,h=Math.asin(48/(r+21))/D,c=(o.doors||[]).map(d=>((d%360)+360)%360).sort((a,b)=>a-b),A=o.arcs||(c.length?c.map((a,i)=>[a+h,(c[i+1]??c[0]+360)-h]):[[0,360]]);
+  body(L,A.map(([a,b])=>{const n=Math.max(2,Math.ceil((b-a)/6));return Array.from({length:n+1},(_,i)=>{const t=(a+(b-a)*i/n)*D;return[cx+Math.cos(t)*(r+21),cy+Math.sin(t)*(r+21)]})}),-21,21);return rw(L,cx,cy,r,o)}}
  const tw=timberWalls;timberWalls=(L,runs,o={})=>{body(L,runs,-21,21);body(L,o.outer||[],-21,30);return tw(L,runs,o)}}
 occludeRun=(pts,closed)=>{if(!__quiet)__notes.push({kind:'wall',name:'wall',m:[1,0,0,1,0,0],pts:__straight(pts),closed:!!closed})};
 street=(L,roads,o)=>{for(const r of roads)__note(L,'road',r.surface==='none'?'square edge':'street',{pts:chaikin(r.pts,4),w:r.w||120})};

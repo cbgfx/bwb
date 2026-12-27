@@ -1,6 +1,6 @@
 // Every framework regression, the example and fixture browser tests, and with --maps the adventures in dungeons/.
 //   node all.mjs                 everything in the skill
-//   node all.mjs --maps          the same and every map in dungeons/ that has a test.mjs (--maps=a,b only those). Before a release
+//   node all.mjs --maps          the same and every map in dungeons/ (--maps=a,b only those). Before a release
 //   node all.mjs --changed       only the suites that cover the files changed since the last commit, or --changed=engine/env.js,...
 //   node all.mjs --only=a,b      these suites
 //   --fresh                      paint every picture again instead of keeping those whose code did not change
@@ -45,6 +45,8 @@ async function execute({name,args,timeout},alone){
 const LOOK=/^(engine\/(paint|art|reuse|light|tiles|scene-art|modular-art)|library\/|runtime\/compose|scripts\/(bake|build|incremental|paint-trace|artwork-codec|adventure))/;   // what pictures are made of
 const suite=(name,s,covers,lane)=>run(name,[path.join(D,name+'.mjs')],{s,covers,lane:lane||name});
 suite('check-materials',1,/materials|manifest|library\/assets/);
+suite('tower-regression',14,/tower|check-layout|library\/|scripts\/(adventure|build)/);
+suite('map-regression',12,/scripts\/(map|pack|test|build)\.mjs|runtime\/package/);
 suite('layout-regression',20,/check-layout|site\.mjs|look\.mjs|engine\/(paint|reuse|modular-art)|library\/|scripts\/(adventure|build)/);
 suite('identity-regression',10,/identity|search\.json|manifest|scripts\/(adventure|find-asset)|declared-hall/);
 suite('regression',9,LOOK,'shadow-temple');   // compiles examples/shadow-temple/v1.1, as reuse-regression and its own example test do
@@ -78,11 +80,12 @@ fixture('destructible-tavern',75,/engine\/(env|scene-art|map-notes)|materials|de
 suite('gatehouse-regression',28,/engine\/(map-notes|core|dm)|^runtime\/|gatehouse/);
 suite('presentation-regression',28,/engine\/(core|dm|shell|map-notes)|tabletop-presentation/);
 const maps=option('--maps');
-if(maps){const play=path.join(MAPS,'adventures/playthrough.mjs');   // the maps joined, on the installed files
+if(maps){const{readSource}=await import('./map.mjs'),play=path.join(MAPS,'adventures/playthrough.mjs');   // the maps joined, on the installed files
  if(maps===true&&fs.existsSync(play))run('adventures',[play],{s:40});
- const list=fs.existsSync(MAPS)?fs.readdirSync(MAPS).filter(n=>fs.existsSync(path.join(MAPS,n,'test.mjs'))):[],missing=maps===true?[]:maps.filter(n=>!list.includes(n));
- if(missing.length)throw Error('No map with a test.mjs: '+missing.join(', '));
- for(const n of maps===true?list:maps)run('map-'+n,[path.join(D,'test.mjs'),path.join(MAPS,n)],{s:120,timeout:900000})}
+ const closed=fs.existsSync(MAPS)?(await Promise.all(fs.readdirSync(MAPS).filter(n=>n.endsWith('.bwb')).map(async n=>(await readSource(path.join(MAPS,n)))?.has('adventure.json')?n.slice(0,-4):''))).filter(Boolean):[],   // the frozen dungeon.js is not tested here
+  open=fs.existsSync(MAPS)?fs.readdirSync(MAPS).filter(n=>fs.existsSync(path.join(MAPS,n,'adventure.json'))):[],list=[...new Set([...open,...closed])].sort(),missing=maps===true?[]:maps.filter(n=>!list.includes(n));
+ if(missing.length)throw Error('No such map: '+missing.join(', '));
+ for(const n of maps===true?list:maps)run('map-'+n,open.includes(n)?[path.join(D,'test.mjs'),path.join(MAPS,n)]:[path.join(D,'map.mjs'),'test',path.join(MAPS,n+'.bwb')],{s:120,timeout:900000})}
 const only=option('--only'),changed=option('--changed');
 if(only||changed){
  let files=changed&&changed!==true?changed:[];

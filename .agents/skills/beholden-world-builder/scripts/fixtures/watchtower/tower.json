@@ -1,0 +1,27 @@
+{
+ "title": "The Watchtower",
+ "subtitle": "A cellar, three rooms and a roof",
+ "place": "barracks",
+ "context": ["military"],
+ "radius": 270,
+ "door": {"angle": 90, "variant": "riveted iron"},
+ "way": {"angle": 315},
+ "outside": [
+  ["tree", 200, 220, {"r": 80}], ["tree", 1420, 1060, {"r": 84}], ["tree", 1400, 200, {"r": 74}], ["bush", 300, 1000], ["bush", 1240, 1180], ["flowers", 560, 1130]
+ ],
+ "floors": [
+  {"id": "cellar", "name": "Cellar", "cellar": true,
+   "wall": [["wallTorch", 200], ["wallTorch", 60], ["supplyCrate", 150], ["supplyCrate", 134], ["uprightBarrel", 100], ["uprightBarrel", 86], ["sack", 230]]},
+  {"id": "guard", "name": "Guardroom", "windows": [180],
+   "wall": [["wallTorch", 62], ["wallTorch", 118], ["wallTorch", 205], ["wallTorch", 285], ["weaponRack", 232], ["chest", 150], ["bench", 20]],
+   "middle": [["roundTable", -40, 20, {"r": 46, "n": 0}], ["stool", -112, 20], ["stool", 32, 20], ["stool", -40, 92], ["stool", -40, -52]]},
+  {"id": "quarters", "name": "Quarters", "windows": [90, 200],
+   "wall": [["wallTorch", 62], ["wallTorch", 285], ["wallTorch", 176], ["bunkBed", 233], ["bunkBed", 150], ["bunkBed", 122], ["wardrobe", 20]],
+   "middle": [["roundTable", -20, 20, {"r": 36, "n": 0}], ["stool", 44, 20]]},
+  {"id": "watch", "name": "Watch room", "windows": [0, 90, 180, 270],
+   "wall": [["wallTorch", 45], ["wallTorch", 135], ["wallTorch", 225], ["weaponRack", 155], ["chest", 68]],
+   "middle": [["mapTable", -30, 0, {"w": 150, "h": 84}], ["stool", -30, 72]]},
+  {"id": "roof", "name": "Roof", "open": true,
+   "middle": [["brazier", -110, -90], ["supplyCrate", -60, 170], ["uprightBarrel", 130, 130]]}
+ ]
+}

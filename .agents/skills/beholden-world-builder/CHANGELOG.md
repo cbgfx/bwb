@@ -4,6 +4,7 @@ Version numbers were corrected on 2026-12-14: pages built earlier say 1.0.0 (mea
 
 ## 0.8.0 (in progress) · environments
 
+- **A map is one file.** `dungeons/<slug>.bwb` holds the playable map and everything it was made from. `map.mjs open` lays the files out for a change, `close` puts them back, and only a tested map is closed. Maps play as before.
 - **New name: Beholden World Builder (BWB).** Maps are `.bwb`, adventures `.bwa`, the runtime `bwb-runtime.html`, the skill `beholden-world-builder`. Files and saves of the old name no longer open; every picture stayed the same. Entries below keep the old name.
 - **Mistakes stop a map instead of being mentioned.** The layout check now also sees what scripts paint, and fails the test for a piece in a door, stair, road, wall or another piece, for houses that overlap or do not follow their street, and for torches nobody can put out. What is truly meant needs a written reason in `layout.json`.
 - **Streets:** `street` and `streetHouses` lay out a settlement from its roads; the houses line up by themselves.
@@ -16,7 +17,7 @@ Version numbers were corrected on 2026-12-14: pages built earlier say 1.0.0 (mea
 - **No outdated file:** the map test fails when the `.bwb` in the folder is not the map just tested.
 - **Nobody delivers a map unseen:** the test ends with close-up pictures of every room, and passes only when each has been looked at and described.
 - **`place()` refuses an angle outside its options,** and `hippedRoof` stands at exactly the angle given.
-- **Elven halls:** 18 pieces: carved round-cornered walls, leaf door, scrollwork floor and railing, leaf-tiled way and platform, living roots, a throne grown from them, statues, planters, column, lamp, bench, table, chair, bed, harp and moon pool. Added: tall window, open arch, hanging vines and a tree platform.
+- **Elven halls:** 18 pieces: carved round-cornered walls, leaf door, scrollwork floor and railing, leaf-tiled way and platform, living roots, a throne grown from them, statues, planters, column, lamp, bench, table, chair, bed, harp and moon pool. Added: tall window, open arch and hanging vines.
 - **Rope bridge,** fine or worn, for anyone's chasm.
 - **Snow weather redrawn.** It covers the open ground and bridge decks; roofs, awnings, trees and props stay uncovered. Before, it was a patchy tint. Every map gets it with the new runtime.
 - **Arctic pieces:** trodden snow path, ice sheet, snowdrift, icicles, ice block and pillar, storm porch and door, sled, skis, snowshoes and a cairn that marks the way. Lying snow itself is the weather, never painted.
@@ -24,6 +25,11 @@ Version numbers were corrected on 2026-12-14: pages built earlier say 1.0.0 (mea
 - **Briefs:** `find-asset.mjs smithy --culture dwarf` says how these people build and arrange such a place, what it needs, what suits it and what is missing.
 - **Map tests name what is odd:** a place without its equipment, or a piece that does not suit its owner. An exception with a reason is accepted.
 - **Seventeen art packs, 367 pieces:** royal, drow, dwarf, orc, clan, halfling, gnome, dragonborn, desert, jungle and swamp, coast, volcano, farm and road, Bastion rooms, town, poor and broken, temples and planes. Each is a module of its own in `library/assets/`. `folkWalls` builds walls in twelve styles; new grounds: sand, mud, jungle floor, basalt, infernal and celestial.
+- **Wizard towers:** 22 pieces and the painter `towerWall`, a round tower wall with doors and battlements: curved bookshelves, floating steps, levitation disc, starry roof, rune door, desk, grimoire stand, crystal ball, hats, bed, staffs, enchanting table, stirring cauldron, specimen tanks, element pedestals, ley crystal, great orrery, flying books and carpet, chalk workings and spell scars.
+- **A tower from a short plan:** `tower.mjs` makes the whole map, every floor round one middle: walls, furniture against the round wall, stairs or disc, doors, windows, lamps, cellar, battlements and test. It refuses a piece on the stair, and never writes over changes made by hand.
+- **Seen from upstairs as it stands:** lamps under a roof on the floor below no longer shine through it, and things down there keep the direction they are turned in.
+- **Secret rooms leave no trace.** The wall before one, stone or timber, keeps its whole thickness, its shadow and its outline, and nothing of the hidden room shows. Before, the dark ate half the wall. The layout check names a panel whose stones lie the other way round than its wall.
+- **Cauldrons bubble:** the wizard's cauldron the orcs' stew, and the plain cauldron with a `brew` in it. Any marked liquid can, with `boil` in `library/liquids.json`.
 - **Water and lava move by themselves,** in every map: rivers, seas, lava, fountains, baths and fonts. Before, painted liquids stood still unless the map drew them itself.
 - **No animals.** Horse, ox, dog, cat, chicken, pig and riding lizard left the library; stalls, pens and perches are empty. Animals are minifigures.
 - **Redrawn after the first look:** lava with its shore, cliffs, ship, lighthouse, wreck, fishing boat, theatre, organ, ladder, idol, orc throne, table, trophies and pillars, wall banner. New: obelisk, sphinx, pharaoh's sarcophagus, jackal statue, hieroglyph wall, scarab floor.

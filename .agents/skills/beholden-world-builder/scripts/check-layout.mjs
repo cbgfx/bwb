@@ -7,19 +7,22 @@
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {readSite} from './site.mjs';
 const HERE=path.dirname(fileURLToPath(import.meta.url)),read=f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''));
 // lies flat, hangs on a wall or stands on a table: never in the way
-const FLAT=/rug|carpet|window|door|wallTorch|^torch$|sign|awning|flowers|fern|grass|pelt|glass|bread|platter|cuttingBoard|cheese|candle|candelabra|oilLamp|magicLamp|tankard|bottles|scale|tray|cards|puddle|scatter|inlay|conduit|stain|^skis$|snowshoes|net$|^rubble$|runner|dais|grille|vines|litter|moss|banner|tapestry|hanging|icicles|snowdrift|arrowSlit|frame|crack|web|bone|papers|books|chalk|rune|circle|platform|bridge|murderHole|^(greatSeal|courtSun|starFloor|patternBorder|mineRails|slabRoad|courtTiles|sandGarden|cartRuts|goatTrack|cutSteps|ashDrift|tideLine|streetDrain|sewer.*|sludgePool|floorHole|meditationMat|patchedBlanket|chimneyPots|boardwalk|stiltBase|shadeCloth|hammock|laundryLine|dryingLine|openHut|royalPortrait|trophyHead|orcHanging|flowerBox|tallyWall|guildShields|stageCurtain|woodBalcony|tackWall|summonRing|riverFord|mountainStream|waterfall|vegPlot|roseBed|wheatField|wrestlingRing|honourSteps|grandStair|chiefPlace|theatreStage|terraceEdge|ragCurtain|fadedRug|hangingHams|spilledDrawer|chasmEdge|lavaEdge|cliffEdge|shipHatch)$/i;
+export const FLAT=/rug|carpet|window|door|wallTorch|^torch$|sign|awning|flowers|fern|grass|pelt|glass|bread|platter|cuttingBoard|cheese|candle|candelabra|oilLamp|magicLamp|tankard|bottles|scale|tray|cards|puddle|scatter|inlay|conduit|stain|^skis$|snowshoes|net$|^rubble$|runner|dais|grille|vines|litter|moss|banner|tapestry|hanging|icicles|snowdrift|arrowSlit|frame|crack|web|bone|papers|books|chalk|rune|circle|platform|bridge|murderHole|^(greatSeal|spellScar|courtSun|starFloor|patternBorder|mineRails|slabRoad|courtTiles|sandGarden|cartRuts|goatTrack|cutSteps|ashDrift|tideLine|streetDrain|sewer.*|sludgePool|floorHole|meditationMat|patchedBlanket|chimneyPots|boardwalk|stiltBase|shadeCloth|hammock|laundryLine|dryingLine|openHut|royalPortrait|trophyHead|orcHanging|flowerBox|tallyWall|guildShields|stageCurtain|woodBalcony|tackWall|summonRing|riverFord|mountainStream|waterfall|vegPlot|roseBed|wheatField|wrestlingRing|honourSteps|grandStair|chiefPlace|theatreStage|terraceEdge|ragCurtain|fadedRug|hangingHams|spilledDrawer|chasmEdge|lavaEdge|cliffEdge|shipHatch)$/i;
 const PLANT=/tree(?!t)|willow|birch|bush|pine|shrub|brambles|reeds|livingRoots|cypress|mangrove|cactus|bananaPlant|giantFlower|junglePlants|duneGrass|topiary|^hedge$/i,ROOF=/roof$|^(mushroomHouse|smokehouse)$/i;
 const SEAT=/^(chair|stool|elvenChair)$|chair$|stool$/i,TOP=/table|desk|counter|stall|shelf|shelves|cabinet|bench|case$/i,HEAP=/stall|sack|crate|barrel|basket|cask|butt$|coal|firewood|logs|hay|rubble|jars|bales|net$|bloodstain/i;
 // too high to stand before a window, and what people sit on
-const BED=/^(bed|doubleBed|fourPosterBed|bunkBed|elvenBed|royalBed|dwarfBed|orcBed|patchBed|wornBed|silkCanopy)$/,TALL=/^(bookcase|wardrobe|cabinet|clothesRack|apothecaryShelf|goodsShelf|scrollRack|weaponRack|spearRack|instrumentRack|archiveShelf|pantryShelf|partsDrawers|trophyCase|longClock)$/,REST=/^(?!.*work|gem|tinker|automaton|potting|carpenter|kneeling).*(chair|stool|bench|couch|sofa|settle)$/i;
+const BED=/^(bed|doubleBed|fourPosterBed|bunkBed|elvenBed|royalBed|dwarfBed|orcBed|patchBed|wornBed|silkCanopy)$/,TALL=/^(bookcase|curvedShelf|wardrobe|cabinet|clothesRack|apothecaryShelf|goodsShelf|scrollRack|weaponRack|spearRack|instrumentRack|archiveShelf|pantryShelf|partsDrawers|trophyCase|longClock)$/,REST=/^(?!.*work|gem|tinker|automaton|potting|carpenter|kneeling).*(chair|stool|bench|couch|sofa|settle)$/i;
 // what grows needs open ground under its whole crown. Reeds and willows may lean over water
 const CROWN=/tree(?!t)|willow|birch|bush|pine|shrub|bananaPlant/i;
 const KNOWN=new Set(['heat','rot','scale','v','unique','shadow','cast','size','reuse']);
 /* ---- geometry: every piece is a convex outline, so a turned house is measured as it stands ---- */
-const at=(m,[x,y])=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]],turned=(x,y,w,h,rot=0,m=[1,0,0,1,0,0])=>{const c=Math.cos(rot),s=Math.sin(rot);return[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([u,v])=>at(m,[x+u*c-v*s,y+u*s+v*c]))};
-const round=(x,y,r,m)=>Array.from({length:12},(_,i)=>at(m||[1,0,0,1,0,0],[x+Math.cos(i*Math.PI/6)*r,y+Math.sin(i*Math.PI/6)*r]));
+const at=(m,[x,y])=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
+export const turned=(x,y,w,h,rot=0,m=[1,0,0,1,0,0])=>{const c=Math.cos(rot),s=Math.sin(rot);return[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([u,v])=>at(m,[x+u*c-v*s,y+u*s+v*c]))};
+export const round=(x,y,r,m)=>Array.from({length:12},(_,i)=>at(m||[1,0,0,1,0,0],[x+Math.cos(i*Math.PI/6)*r,y+Math.sin(i*Math.PI/6)*r]));
+/* a shelf bent to a round wall: straight in front, round at the back */
+const bent=(o,m)=>{const R=o.wall||330,h=(o.l||210)/R/2,p=(r,a)=>at(m,[Math.sin(a)*r,R-21-Math.cos(a)*r]);return[[R-38,h],[R-38,-h],...[-1,-.6,-.2,.2,.6,1].map(k=>[R-4,k*h])].map(([r,a])=>p(r,a))};
 /* how deep two outlines reach into each other: 0 or less when they do not touch */
-function depth(a,b){let least=Infinity;for(const[p,q]of[[a,b],[b,a]])for(let i=0;i<p.length;i++){const[x,y]=p[i],[X,Y]=p[(i+1)%p.length],l=Math.hypot(X-x,Y-y);if(l<.01)continue;const nx=(Y-y)/l,ny=(x-X)/l,s=o=>o.map(v=>v[0]*nx+v[1]*ny),A=s(p),B=s(q);least=Math.min(least,Math.min(Math.max(...A),Math.max(...B))-Math.max(Math.min(...A),Math.min(...B)));if(least<=0)return least}return least}
+export function depth(a,b){let least=Infinity;for(const[p,q]of[[a,b],[b,a]])for(let i=0;i<p.length;i++){const[x,y]=p[i],[X,Y]=p[(i+1)%p.length],l=Math.hypot(X-x,Y-y);if(l<.01)continue;const nx=(Y-y)/l,ny=(x-X)/l,s=o=>o.map(v=>v[0]*nx+v[1]*ny),A=s(p),B=s(q);least=Math.min(least,Math.min(Math.max(...A),Math.max(...B))-Math.max(Math.min(...A),Math.min(...B)));if(least<=0)return least}return least}
 const middle=p=>[p.reduce((s,v)=>s+v[0],0)/p.length,p.reduce((s,v)=>s+v[1],0)/p.length];
 const pieces=(pts,w)=>pts.slice(1).map((b,i)=>{const a=pts[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);return l<1?null:{core:turned((a[0]+b[0])/2,(a[1]+b[1])/2,l,w/2,Math.atan2(b[1]-a[1],b[0]-a[0])),poly:turned((a[0]+b[0])/2,(a[1]+b[1])/2,l,w,Math.atan2(b[1]-a[1],b[0]-a[0])),a,b,angle:Math.atan2(b[1]-a[1],b[0]-a[0])}}).filter(Boolean);
 const toLine=([x,y],{a,b})=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t)};
@@ -38,7 +41,7 @@ const WALL=15,FIRE=/^(brazier|fireBowl|standingTorch)$/,wetIn=(p,[x,y])=>{let s=
 const inside=([x,y],p)=>{let s=0;for(let i=0;i<p.length;i++){const[a,b]=p[i],[c,d]=p[(i+1)%p.length],k=(c-a)*(y-b)-(d-b)*(x-a);if(k*s<0)return false;if(k)s=k}return true};
 /* the older props list their size with the shadow; this is the piece itself. One number: it is round */
 const BODY={brazier:74,waterButt:52,sack:40,stool:38,lantern:18,crate:[50,50],chest:[64,42],woodpile:[150,44],toolRack:[112,24],dresser:[130,35]};
-function sizeOf(a,o,part){if(a.id==='shipMast')return[34,34];   // its yard and sail hang overhead
+export function sizeOf(a,o,part){if(a.id==='shipMast')return[34,34];   // its yard and sail hang overhead
  let[w,h]=BODY[a.id]&&!part?[BODY[a.id],BODY[a.id]].flat().slice(0,2):part?a.components?.find(c=>c.id===part)?.dimensions||a.dimensions:a.footprint||a.dimensions.map(v=>v*.9);   // a piece without a footprint has a margin for its shadow round it
  if(o.r)w=h=o.r*2;else if(typeof o.size==='number')w=h=o.size;else{if(o.w)w=o.w;if(o.l&&!o.w)w=o.l;if(o.d||o.h)h=o.d||o.h}if(/^(chair|stool)$/.test(a.id))w=h=40;const k=o.scale||1;return[w*k,h*k]}
 
@@ -46,7 +49,7 @@ export function findLayout(dir){
  const site=fs.existsSync(path.join(dir,'adventure.json'))?readSite(dir):null;if(!site)return[];
  const man=new Map(read(path.join(HERE,'../library/manifest.json')).assets.map(a=>[a.id,a])),out=[...site.problems],R=Math.round;
  for(const f of site.floors){
-  const F=site.floors.length>1?f.id+': ':'',rooms=site.rooms.filter(r=>r.floor===f.id),things=[],roofs=[],doors=[],stairs=[],roads=[],walls=[],masses=[],lights=[];let paved=0;const laid=[],water=[],bridges=[],bodies=[],flat=[],boards=[],small=[],panes=[],seats=[];
+  const F=site.floors.length>1?f.id+': ':'',rooms=site.rooms.filter(r=>r.floor===f.id),things=[],roofs=[],doors=[],stairs=[],roads=[],walls=[],masses=[],lights=[];let paved=0;const laid=[],water=[],bridges=[],bodies=[],laidWalls=[],flat=[],boards=[],small=[],panes=[],seats=[];
   const add=(id,name,x,y,rot,o,m,where,part)=>{
    const a=man.get(id);if(!a)return;const q=at(m,[x,y]),turn=(rot||0)+Math.atan2(m[1],m[0]),label=`${name} (${R(q[0])}, ${R(q[1])})`;
    if(a.type==='prop'&&Object.keys(a.parameters||{}).length)for(const k of Object.keys(o))if(!KNOWN.has(k)&&!Object.hasOwn(a.parameters,k))out.push(`${F}${label}: ${id} has no option "${k}", so it does nothing. It knows ${Object.keys(a.parameters).join(', ')}`);
@@ -59,10 +62,10 @@ export function findLayout(dir){
    if(part||FLAT.test(id))return;
    if(ROOF.test(id)){if(id==='hippedRoof'&&(Math.max(w,h)*k<330||Math.min(w,h)*k<240))small.push(`${F}${label} is ${(w*k/60).toFixed(1)} x ${(h*k/60).toFixed(1)} squares: too small to live in beside the buildings the players enter. A house is at least 5.5 x 4 squares; streetHouses makes them so`);
     roofs.push({label,poly:o.r?round(q[0],q[1],o.r):turned(q[0],q[1],(w+16)*k,(h+16)*k,turn),turn,round:!!o.r||id==='conicalRoof',at:q});return}
-   things.push({id,label,poly:(o.r||typeof BODY[id]==='number')&&!PLANT.test(id)?round(q[0],q[1],(o.r?o.r*(o.scale||1):w/2)*k):turned(q[0],q[1],w*k,h*k,turn),plant:PLANT.test(id),span:[w*k,h*k],hollow:!!o.corner,where,at:q,object:!/\//.test(where)})};
+   things.push({id,label,poly:id==='curvedShelf'?bent(o,[Math.cos(turn)*k,Math.sin(turn)*k,-Math.sin(turn)*k,Math.cos(turn)*k,...q]):(o.r||typeof BODY[id]==='number')&&!PLANT.test(id)?round(q[0],q[1],(o.r?o.r*(o.scale||1):w/2)*k):turned(q[0],q[1],w*k,h*k,turn),plant:PLANT.test(id),span:[w*k,h*k],hollow:!!o.corner,where,at:q,object:!/\//.test(where)})};
   for(const r of rooms){
    const zone=r.shape||(r.area?[r.area]:[]),raw=r;
-   for(const o of raw.objects||[]){if(o.kind==='door'||/^(secretDoor|gate)$/.test(o.kind||'')){doors.push({name:o.name||o.id,x:o.x,y:o.y,rot:o.rot||0,room:r.id,secret:o.kind==='secretDoor',len:o.len||96});continue}if(o.kind==='window'||o.kind==='wall'||!Number.isFinite(o.x))continue;
+   for(const o of raw.objects||[]){if(o.kind==='door'||/^(secretDoor|gate)$/.test(o.kind||'')){doors.push({name:o.name||o.id,x:o.x,y:o.y,rot:o.rot||0,room:r.id,secret:o.kind==='secretDoor',stone:o.wall!=='timber',len:o.len||96});continue}if(o.kind==='window'||o.kind==='wall'||!Number.isFinite(o.x))continue;
     add(o.asset,o.name||o.asset,o.x,o.y,o.rot,o.options||{},[1,0,0,1,0,0],r.id,o.part)}
    for(const l of r.lamps||[])lights.push({lamp:!!(l.flame||l.name),steady:!(l.flame||l.name),at:[l.x,l.y]});
    for(const a of r.assemblies||[])things.push({id:'hearth',label:`${a.name||'Hearth'} (${a.x}, ${a.y})`,poly:turned(a.x-13*Math.sin(a.rot||0),a.y+13*Math.cos(a.rot||0),a.w||150,a.d||104,a.rot),at:[a.x,a.y],where:r.id});
@@ -80,7 +83,7 @@ export function findLayout(dir){
    else if(n.kind==='wall')walls.push(...pieces(n.closed?[...n.pts,n.pts[0]]:n.pts,24));
    else if(n.kind==='water'){const p=n.pts.map(p=>at(n.m,p));if(![[1,1],[f.w-1,1],[f.w-1,f.h-1],[1,f.h-1]].every(q=>wetIn(p,q)))water.push(p)}   // a sea or void under the whole map has its land painted over it
    else if(n.kind==='bridge')bridges.push(turned(n.x,n.y,n.l+20,n.w+20,n.rot,n.m));
-   else if(n.kind==='body'){const[a,b]=[at(n.m,n.a),at(n.m,n.b)],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>1){const x=(b[1]-a[1])/l,y=(a[0]-b[0])/l,g=v=>[a,b].map(p=>[p[0]+x*v,p[1]+y*v]),[p,q]=g(n.v0),[r,s]=g(n.v1);bodies.push([p,q,s,r])}}
+   else if(n.kind==='body'){const[a,b]=[at(n.m,n.a),at(n.m,n.b)],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>1){if(n.v0===0)laidWalls.push({a,b,u:[(b[0]-a[0])/l,(b[1]-a[1])/l]});const x=(b[1]-a[1])/l,y=(a[0]-b[0])/l,g=v=>[a,b].map(p=>[p[0]+x*v,p[1]+y*v]),[p,q]=g(n.v0),[r,s]=g(n.v1);bodies.push([p,q,s,r])}}
    else if(n.kind==='paving'){laid.push(turned(n.x+n.w/2,n.y+n.h/2,n.w,n.h,0,n.m));paved+=Math.max(0,Math.min(f.w,n.x+n.w)-Math.max(0,n.x))*Math.max(0,Math.min(f.h,n.y+n.h)-Math.max(0,n.y))}
   }
   // upstairs the floor below stays in sight
@@ -109,6 +112,10 @@ export function findLayout(dir){
   things.forEach((a,i)=>things.slice(i+1).forEach(b=>{const green=t=>t.plant&&t.id!=='hedge';if(a.hollow||b.hollow||green(a)||green(b)||a.plant&&b.plant)return;if(clash(a,b))out.push(`${F}${a.label} and ${b.label} stand in each other`)}));
   const solid=things.filter(t=>!t.hollow);
   for(const d of doors){const zone=turned(d.x,d.y,52,154,d.rot);
+   // the stones of a wall lie one way: small ones to its line, big ones away from it. The panel has to lie as its wall does on both sides
+   if(d.secret&&d.stone){const c=Math.cos(d.rot),n=Math.sin(d.rot),own=p=>{const x=p[0]-d.x,y=p[1]-d.y;return[x*c+y*n,y*c-x*n]},through=laidWalls.map(w=>[own(w.a),own(w.b)]).filter(([p,q])=>Math.abs(p[0]-q[0])<30&&Math.min(p[1],q[1])<-60&&Math.max(p[1],q[1])>60).map(([p])=>p[0]),   // a wall that crosses this one hides what changes beyond it
+     ends=laidWalls.filter(w=>[w.a,w.b].some(p=>{const x=p[0]-d.x,y=p[1]-d.y,u=x*c+y*n;return Math.abs(u)<d.len/2+130&&!through.some(t=>t*u>0&&Math.abs(t)<Math.abs(u)+25)&&Math.abs(Math.abs(x*n-y*c)-21)<8})&&Math.abs(w.u[0]*c+w.u[1]*n)>.99);
+    const wrong=ends.filter(w=>w.u[0]*c+w.u[1]*n<0);if(wrong.length)out.push(`${F}${d.name} shows: ${wrong.length<ends.length?'the stones of the wall change sides close to it. Paint that whole wall as one run with a gap':`its stones lie the other way round than its wall. Turn it to rot ${(Math.atan2(-n,-c)).toFixed(4)}`}`)}
    if(d.secret&&[...bodies,...walls.map(w=>w.core||w.poly)].some(b=>depth(turned(d.x,d.y,d.len-16,12,d.rot),b)>8))out.push(`${F}${d.name} does not lie in its gap: the wall runs on behind it. Its middle is the middle of the gap, and the gap is ${d.len} wide`);
    for(const a of[...solid,...roofs])if(depth(a.poly,zone)>12)out.push(`${F}${a.label} is in the way of ${d.name}`);
    for(const s of stairs)if(depth(s.poly,turned(d.x,d.y,60,158,d.rot))>4)out.push(`${F}${s.label} begin right at ${d.name}. Leave 5 ft of floor between a door and a stair`)}

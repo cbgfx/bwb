@@ -161,6 +161,11 @@
    "pack-brushes",
    "scenic-brushes"
   ],
+  "wizardry": [
+   "pack-brushes",
+   "scenic-brushes",
+   "magic"
+  ],
   "chambers": [
    "pack-brushes",
    "scenic-brushes",
@@ -528,6 +533,19 @@
      "default": 50,
      "kind": "scale",
      "samples": []
+    },
+    "brew": {
+     "default": "none",
+     "values": [
+      "none",
+      "green",
+      "violet",
+      "red",
+      "blue",
+      "stew"
+     ],
+     "description": "what bubbles in it; none leaves it empty",
+     "kind": "enum"
     }
    },
    "dimensions": [
@@ -537,7 +555,13 @@
    "variants": {
     "count": 3,
     "options": [
-     {}
+     {},
+     {
+      "brew": "green"
+     },
+     {
+      "brew": "stew"
+     }
     ]
    },
    "components": [
@@ -587,7 +611,7 @@
    "dependencies": [
     "library-study"
    ],
-   "placement": "Generalized from Alchemist's Workshop; scale via r, layer animated brew & rim in draw().",
+   "placement": "Generalized from Alchemist's Workshop; scale via r. brew fills it and it bubbles by itself; layer brew and rim in draw() only for a puzzle.",
    "scale": {
     "unitsPerSquare": 60,
     "feetPerSquare": 5
@@ -22216,84 +22240,6 @@
    ]
   },
   {
-   "id": "treePlatform",
-   "name": "Tree platform",
-   "category": "Elven halls",
-   "description": "A round deck built about a living trunk, high among the branches: boards laid like rays, a scroll railing, boughs that carry it.",
-   "module": "elven",
-   "generator": "PROPS.treePlatform",
-   "type": "prop",
-   "parameters": {
-    "r": {
-     "default": 150,
-     "kind": "bounded",
-     "min": 100,
-     "max": 210,
-     "integer": false,
-     "samples": [],
-     "description": "radius of the deck"
-    },
-    "trunk": {
-     "default": 38,
-     "kind": "bounded",
-     "min": 24,
-     "max": 60,
-     "integer": false,
-     "samples": [],
-     "description": "radius of the trunk"
-    },
-    "open": {
-     "default": "one",
-     "values": [
-      "none",
-      "one",
-      "two",
-      "corner"
-     ],
-     "description": "gaps in the railing: bottom; bottom and top; bottom and right",
-     "kind": "enum"
-    }
-   },
-   "dimensions": [
-    500,
-    500
-   ],
-   "footprint": [
-    300,
-    300
-   ],
-   "variants": {
-    "count": 1,
-    "options": [
-     {},
-     {
-      "open": "two",
-      "r": 120,
-      "trunk": 30
-     }
-    ]
-   },
-   "components": [],
-   "material": {
-    "colour": true,
-    "relief": true,
-    "separateShadow": true
-   },
-   "estimatedBytes": 9000000,
-   "dependencies": [
-    "scenic-brushes",
-    "religious"
-   ],
-   "placement": "High up: paint darker treetops below it first. A gap is 72 wide and takes a ropeBridge, a ladder or a stair. The trunk blocks sight and movement (a circle in the map's walls); the railing does not block sight.",
-   "scale": {
-    "unitsPerSquare": 60,
-    "feetPerSquare": 5
-   },
-   "staticComponents": [
-    "treePlatform"
-   ]
-  },
-  {
    "id": "ropeBridge",
    "name": "Rope bridge",
    "category": "Elven halls",
@@ -43593,6 +43539,1478 @@
    "parameterReference": "../references/engine-api.md#library",
    "previewScale": "The gallery frames a representative sample; authoring geometry follows the documented painter signature.",
    "words": "hell heaven infernal celestial plane ground floor"
+  },
+  {
+   "id": "curvedShelf",
+   "name": "Curved bookshelf",
+   "category": "Wizard towers",
+   "description": "Shelves bent to the round wall of a tower, two rows of books with a skull, a jar and a crystal among them.",
+   "words": "bookcase bookshelf library round tower",
+   "module": "wizardry",
+   "generator": "PROPS.curvedShelf",
+   "type": "prop",
+   "parameters": {
+    "wall": {
+     "default": 330,
+     "kind": "bounded",
+     "min": 180,
+     "max": 600,
+     "integer": false,
+     "samples": [],
+     "description": "inner radius of the wall it stands on"
+    },
+    "l": {
+     "default": 210,
+     "kind": "bounded",
+     "min": 110,
+     "max": 420,
+     "integer": false,
+     "samples": [],
+     "description": "length along the wall"
+    }
+   },
+   "dimensions": [
+    254,
+    123
+   ],
+   "footprint": [
+    204,
+    49
+   ],
+   "variants": {
+    "count": 3,
+    "options": [
+     {},
+     {
+      "l": 140
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 1124712,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "Its back (top) to the round wall of a tower. At angle a its middle stands at its radius less 21 from the middle of the room, turned by a+90 degrees. Blocks movement.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "curvedShelf"
+   ]
+  },
+  {
+   "id": "floatingSteps",
+   "name": "Floating steps",
+   "category": "Wizard towers",
+   "description": "Loose slabs of stone that hang in the air one above the other, a rune glowing under each.",
+   "words": "stairs levitating magic staircase",
+   "module": "wizardry",
+   "generator": "PROPS.floatingSteps",
+   "type": "prop",
+   "parameters": {
+    "l": {
+     "default": 260,
+     "kind": "bounded",
+     "min": 150,
+     "max": 520,
+     "integer": false,
+     "samples": [],
+     "description": "length along its middle"
+    },
+    "w": {
+     "default": 66,
+     "kind": "bounded",
+     "min": 48,
+     "max": 96,
+     "integer": false,
+     "samples": [],
+     "description": "width of a slab"
+    },
+    "n": {
+     "default": 9,
+     "kind": "bounded",
+     "min": 5,
+     "max": 16,
+     "integer": true,
+     "samples": [],
+     "description": "slabs"
+    },
+    "bend": {
+     "default": 0,
+     "kind": "bounded",
+     "min": 0,
+     "max": 120,
+     "integer": false,
+     "samples": [],
+     "description": "degrees it turns"
+    },
+    "color": {
+     "default": "azure",
+     "values": [
+      "azure",
+      "violet",
+      "emerald",
+      "ember"
+     ],
+     "description": "the light",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    350,
+    176
+   ],
+   "footprint": [
+    260,
+    66
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {},
+     {
+      "bend": 70,
+      "color": "violet"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 2217600,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "Climbs from the left end to the right; bend turns it along a round wall. Open below. Does not block sight. It stands where a stair would, on both floors.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "floatingSteps"
+   ]
+  },
+  {
+   "id": "levitationDisc",
+   "name": "Levitation disc",
+   "category": "Wizard towers",
+   "description": "A disc of dark stone with a ring of runes that hangs in a round shaft and carries people from floor to floor.",
+   "words": "elevator lift shaft magic",
+   "module": "wizardry",
+   "generator": "PROPS.levitationDisc",
+   "type": "prop",
+   "parameters": {
+    "r": {
+     "default": 58,
+     "kind": "bounded",
+     "min": 44,
+     "max": 90,
+     "integer": false,
+     "samples": [],
+     "description": "radius of the disc"
+    },
+    "color": {
+     "default": "azure",
+     "values": [
+      "azure",
+      "violet",
+      "emerald",
+      "ember"
+     ],
+     "description": "the light",
+     "kind": "enum"
+    },
+    "here": {
+     "default": true,
+     "values": [
+      true,
+      false
+     ],
+     "description": "the disc is on this floor",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    188,
+    188
+   ],
+   "footprint": [
+    132,
+    132
+   ],
+   "variants": {
+    "count": 1,
+    "options": [
+     {},
+     {
+      "color": "violet"
+     },
+     {
+      "here": false
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 1272384,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "A way between floors: the same place on each. Opening 2 squares wide. Its light is a fixture.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "levitationDisc"
+   ]
+  },
+  {
+   "id": "starRoof",
+   "name": "Wizard's roof",
+   "category": "Wizard towers",
+   "description": "The tall pointed roof of a wizard's tower seen from above: rows of blue tiles, gold stars and a bent tip with a gilded moon.",
+   "words": "roof tower spire outside",
+   "module": "wizardry",
+   "generator": "PROPS.starRoof",
+   "type": "prop",
+   "parameters": {
+    "r": {
+     "default": 150,
+     "kind": "bounded",
+     "min": 70,
+     "max": 430,
+     "integer": false,
+     "samples": [],
+     "description": "radius"
+    },
+    "tone": {
+     "default": "blue",
+     "values": [
+      "blue",
+      "plum",
+      "green"
+     ],
+     "description": "the tiles",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    356,
+    356
+   ],
+   "footprint": [
+    300,
+    300
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {},
+     {
+      "tone": "plum"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 4562496,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "Over a round tower on a floor above or outside; its radius reaches 30 past the wall. Overhead.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "starRoof"
+   ]
+  },
+  {
+   "id": "wizardDesk",
+   "name": "Wizard's desk",
+   "category": "Wizard towers",
+   "description": "A wide desk with carved star corners, an open spellbook, a star chart, scrolls, bottles, a crystal and two candles.",
+   "words": "study writing spellbook",
+   "module": "wizardry",
+   "generator": "PROPS.wizardDesk",
+   "type": "prop",
+   "parameters": {},
+   "dimensions": [
+    214,
+    134
+   ],
+   "footprint": [
+    158,
+    78
+   ],
+   "variants": {
+    "count": 3,
+    "options": [
+     {}
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 1032336,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "A study; the wizard sits at the top or the bottom. 2.5 by 1.5 squares; blocks movement. Its candles are fixtures.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "wizardDesk"
+   ]
+  },
+  {
+   "id": "grimoireStand",
+   "name": "Grimoire on a stand",
+   "category": "Wizard towers",
+   "description": "A huge old spellbook with brass corners on a carved stand of claws, chained to its foot, its page alight.",
+   "words": "spellbook tome lectern magic",
+   "module": "wizardry",
+   "generator": "PROPS.grimoireStand",
+   "type": "prop",
+   "parameters": {
+    "color": {
+     "default": "violet",
+     "values": [
+      "violet",
+      "azure",
+      "emerald",
+      "ember"
+     ],
+     "description": "the light",
+     "kind": "enum"
+    },
+    "binding": {
+     "default": "red",
+     "values": [
+      "red",
+      "black",
+      "green"
+     ],
+     "description": "its leather",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    140,
+    128
+   ],
+   "footprint": [
+    84,
+    72
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {},
+     {
+      "color": "emerald",
+      "binding": "green"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 645120,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "A study, a sanctum, the middle of a circle; the reader at the bottom. 1.5 squares; blocks its square. Its light is a fixture.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "grimoireStand"
+   ]
+  },
+  {
+   "id": "crystalBallTable",
+   "name": "Crystal ball",
+   "category": "Wizard towers",
+   "description": "A round table under a cloth of stars, a crystal ball on a brass claw and seven cards laid out before it.",
+   "words": "seer fortune teller scrying divination",
+   "module": "wizardry",
+   "generator": "PROPS.crystalBallTable",
+   "type": "prop",
+   "parameters": {
+    "color": {
+     "default": "violet",
+     "values": [
+      "violet",
+      "azure",
+      "emerald",
+      "ember"
+     ],
+     "description": "the light",
+     "kind": "enum"
+    },
+    "cloth": {
+     "default": "plum",
+     "values": [
+      "plum",
+      "night",
+      "crimson"
+     ],
+     "description": "the cloth",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    152,
+    152
+   ],
+   "footprint": [
+    96,
+    96
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {},
+     {
+      "cloth": "night",
+      "color": "azure"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 831744,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "A fortune teller's tent, a seer's or a wizard's room, a chair on each side. 1.5 squares; blocks movement. Its light is a fixture.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "crystalBallTable"
+   ]
+  },
+  {
+   "id": "hatStand",
+   "name": "Robe and hat stand",
+   "category": "Wizard towers",
+   "description": "A robe with stars on its hem and a wide pointed hat on a wooden stand, slippers beside it.",
+   "words": "robe wardrobe clothes",
+   "module": "wizardry",
+   "generator": "PROPS.hatStand",
+   "type": "prop",
+   "parameters": {
+    "color": {
+     "default": "blue",
+     "values": [
+      "blue",
+      "plum",
+      "red"
+     ],
+     "description": "the robe",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    118,
+    114
+   ],
+   "footprint": [
+    62,
+    58
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {},
+     {
+      "color": "plum"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 484272,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "By a door or a bed. 1 square; blocks its square.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "hatStand"
+   ]
+  },
+  {
+   "id": "wizardBed",
+   "name": "Wizard's bed",
+   "category": "Wizard towers",
+   "description": "A bed with a carved half-moon at its head, a night-blue quilt sewn with stars and moons, and a book left open on it.",
+   "words": "bedroom sleep mage",
+   "module": "wizardry",
+   "generator": "PROPS.wizardBed",
+   "type": "prop",
+   "parameters": {
+    "color": {
+     "default": "night",
+     "values": [
+      "night",
+      "plum",
+      "green"
+     ],
+     "description": "the quilt",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    168,
+    202
+   ],
+   "footprint": [
+    112,
+    146
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {},
+     {
+      "color": "plum"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 1221696,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "Its head (top) to a wall. 2 by 2.5 squares; blocks movement.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "wizardBed"
+   ]
+  },
+  {
+   "id": "staffRack",
+   "name": "Rack of staves",
+   "category": "Wizard towers",
+   "description": "Five staves standing in a brass-bound rack: crystal, moon, eye, flame and knotted root.",
+   "words": "staff wand weapons",
+   "module": "wizardry",
+   "generator": "PROPS.staffRack",
+   "type": "prop",
+   "parameters": {},
+   "dimensions": [
+    200,
+    140
+   ],
+   "footprint": [
+    150,
+    62
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {}
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 1008000,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "Its back (top) on a wall. 2.5 by 1 squares; blocks movement.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "staffRack"
+   ]
+  },
+  {
+   "id": "enchantingTable",
+   "name": "Enchanting table",
+   "category": "Wizard towers",
+   "description": "An eight-sided table of dark stone with a lit ring of runes, a crystal at each quarter and a sword or an amulet that hangs above it.",
+   "words": "enchant magic item workshop rune",
+   "module": "wizardry",
+   "generator": "PROPS.enchantingTable",
+   "type": "prop",
+   "parameters": {
+    "color": {
+     "default": "violet",
+     "values": [
+      "violet",
+      "azure",
+      "emerald",
+      "ember"
+     ],
+     "description": "the light",
+     "kind": "enum"
+    },
+    "item": {
+     "default": "sword",
+     "values": [
+      "sword",
+      "amulet",
+      "none"
+     ],
+     "description": "what is being enchanted",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    180,
+    180
+   ],
+   "footprint": [
+    124,
+    124
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {},
+     {
+      "item": "amulet",
+      "color": "ember"
+     },
+     {
+      "item": "none",
+      "color": "azure"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 1166400,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "The middle of a workroom, a square free all round. 2 squares; blocks movement. Its light is a fixture.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "enchantingTable"
+   ]
+  },
+  {
+   "id": "stirringCauldron",
+   "name": "Stirring cauldron",
+   "category": "Wizard towers",
+   "description": "A broad iron cauldron over blue coals, its brew bubbling round a ladle that stirs by itself.",
+   "words": "potion brew witch alchemy",
+   "module": "wizardry",
+   "generator": "PROPS.stirringCauldron",
+   "type": "prop",
+   "parameters": {
+    "brew": {
+     "default": "emerald",
+     "values": [
+      "emerald",
+      "violet",
+      "ember",
+      "azure"
+     ],
+     "description": "the brew",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    152,
+    152
+   ],
+   "footprint": [
+    96,
+    96
+   ],
+   "variants": {
+    "count": 3,
+    "options": [
+     {},
+     {
+      "brew": "violet"
+     },
+     {
+      "brew": "ember"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 831744,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "A workroom or a kitchen. 1.5 squares; blocks movement. Its light is a fixture.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "stirringCauldron"
+   ]
+  },
+  {
+   "id": "specimenTank",
+   "name": "Glass tank",
+   "category": "Wizard towers",
+   "description": "A tall cylinder of glass bound in brass, full of glowing fluid, with something hanging in it.",
+   "words": "laboratory jar homunculus experiment glass",
+   "module": "wizardry",
+   "generator": "PROPS.specimenTank",
+   "type": "prop",
+   "parameters": {
+    "holds": {
+     "default": "brain",
+     "values": [
+      "brain",
+      "eye",
+      "plant",
+      "crystal",
+      "nothing"
+     ],
+     "description": "what hangs in it",
+     "kind": "enum"
+    },
+    "color": {
+     "default": "emerald",
+     "values": [
+      "emerald",
+      "violet",
+      "azure",
+      "ember"
+     ],
+     "description": "the light",
+     "kind": "enum"
+    },
+    "broken": {
+     "default": false,
+     "values": [
+      false,
+      true
+     ],
+     "description": "burst",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    138,
+    138
+   ],
+   "footprint": [
+    82,
+    82
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {},
+     {
+      "holds": "eye",
+      "color": "azure"
+     },
+     {
+      "holds": "plant"
+     },
+     {
+      "broken": true,
+      "color": "violet"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 685584,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "A laboratory, in a row along a wall. 1.5 squares; blocks movement. Its light is a fixture.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "specimenTank"
+   ]
+  },
+  {
+   "id": "elementPedestal",
+   "name": "Element pedestal",
+   "category": "Wizard towers",
+   "description": "A stone pedestal with a brass bowl that holds one element: fire, water, earth or air.",
+   "words": "fire water earth air elemental puzzle",
+   "module": "wizardry",
+   "generator": "PROPS.elementPedestal",
+   "type": "prop",
+   "parameters": {
+    "element": {
+     "default": "fire",
+     "values": [
+      "fire",
+      "water",
+      "earth",
+      "air"
+     ],
+     "description": "what the bowl holds",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    114,
+    114
+   ],
+   "footprint": [
+    58,
+    58
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {},
+     {
+      "element": "water"
+     },
+     {
+      "element": "earth"
+     },
+     {
+      "element": "air"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 467856,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "In fours round a circle or a door. 1 square; blocks its square. Its light is a fixture.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "elementPedestal"
+   ]
+  },
+  {
+   "id": "leyCrystal",
+   "name": "Ley crystal",
+   "category": "Wizard towers",
+   "description": "A crystal taller than a man standing in a ring of brass claws, smaller shards turning round it, lines of light run into the floor.",
+   "words": "power source crystal magic mana",
+   "module": "wizardry",
+   "generator": "PROPS.leyCrystal",
+   "type": "prop",
+   "parameters": {
+    "color": {
+     "default": "azure",
+     "values": [
+      "azure",
+      "violet",
+      "emerald",
+      "ember"
+     ],
+     "description": "the light",
+     "kind": "enum"
+    },
+    "spent": {
+     "default": false,
+     "values": [
+      false,
+      true
+     ],
+     "description": "dark and cracked",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    226,
+    226
+   ],
+   "footprint": [
+    170,
+    170
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {},
+     {
+      "color": "violet"
+     },
+     {
+      "spent": true
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 1838736,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "The heart of a tower, a mine or a vault. 3 squares; the ring blocks movement. Its light is a fixture.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "leyCrystal"
+   ]
+  },
+  {
+   "id": "grandOrrery",
+   "name": "Grand orrery",
+   "category": "Wizard towers",
+   "description": "A brass machine of seven rings as wide as a room: a burning sun, painted worlds on long arms, a moon for one and a ring for another.",
+   "words": "planets astronomy observatory model",
+   "module": "wizardry",
+   "generator": "PROPS.grandOrrery",
+   "type": "prop",
+   "parameters": {
+    "r": {
+     "default": 144,
+     "kind": "bounded",
+     "min": 96,
+     "max": 230,
+     "integer": false,
+     "samples": [],
+     "description": "radius"
+    }
+   },
+   "dimensions": [
+    344,
+    344
+   ],
+   "footprint": [
+    288,
+    288
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {},
+     {
+      "r": 110
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 4260096,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "The middle of an observatory or a study. 5 squares; blocks movement. Its sun is a fixture.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "grandOrrery"
+   ]
+  },
+  {
+   "id": "flyingBooks",
+   "name": "Flying books",
+   "category": "Wizard towers",
+   "description": "Books that flap about under the ceiling like birds, pages for wings, one loose sheet behind them.",
+   "words": "library magic animated",
+   "module": "wizardry",
+   "generator": "PROPS.flyingBooks",
+   "type": "prop",
+   "parameters": {},
+   "dimensions": [
+    232,
+    176
+   ],
+   "footprint": [
+    176,
+    120
+   ],
+   "variants": {
+    "count": 3,
+    "options": [
+     {}
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 1469952,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "A library or a study. Overhead: does not block. 3 squares.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "flyingBooks"
+   ]
+  },
+  {
+   "id": "flyingCarpet",
+   "name": "Flying carpet",
+   "category": "Wizard towers",
+   "description": "A carpet with gold tassels that floats at knee height, its edges rippling, its shadow on the floor below.",
+   "words": "magic rug travel",
+   "module": "wizardry",
+   "generator": "PROPS.flyingCarpet",
+   "type": "prop",
+   "parameters": {
+    "color": {
+     "default": "crimson",
+     "values": [
+      "crimson",
+      "night",
+      "green"
+     ],
+     "description": "the ground",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    230,
+    170
+   ],
+   "footprint": [
+    164,
+    96
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {},
+     {
+      "color": "night"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 1407600,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "Anywhere; it carries two. 2.5 by 1.5 squares. Does not block.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "flyingCarpet"
+   ]
+  },
+  {
+   "id": "chalkWorkings",
+   "name": "Chalk workings",
+   "category": "Wizard towers",
+   "description": "Sums, circles and small diagrams chalked over the floor, half of it rubbed out, a bit of chalk left lying.",
+   "words": "formula magic circle floor",
+   "module": "wizardry",
+   "generator": "PROPS.chalkWorkings",
+   "type": "prop",
+   "parameters": {
+    "w": {
+     "default": 190,
+     "kind": "bounded",
+     "min": 110,
+     "max": 320,
+     "integer": false,
+     "samples": [],
+     "description": "width"
+    },
+    "h": {
+     "default": 130,
+     "kind": "bounded",
+     "min": 80,
+     "max": 240,
+     "integer": false,
+     "samples": [],
+     "description": "depth"
+    }
+   },
+   "dimensions": [
+    246,
+    186
+   ],
+   "footprint": [
+    190,
+    130
+   ],
+   "variants": {
+    "count": 4,
+    "options": [
+     {}
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 1647216,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "On a floor or a wall in a study or a workroom. Flat: does not block.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "chalkWorkings"
+   ]
+  },
+  {
+   "id": "spellScar",
+   "name": "Spell scar",
+   "category": "Wizard towers",
+   "description": "The mark a spell left on the floor: soot and cracks, frost, eaten stone or a burst of raw magic.",
+   "words": "scorch burn frost acid explosion",
+   "module": "wizardry",
+   "generator": "PROPS.spellScar",
+   "type": "prop",
+   "parameters": {
+    "r": {
+     "default": 60,
+     "kind": "bounded",
+     "min": 30,
+     "max": 130,
+     "integer": false,
+     "samples": [],
+     "description": "radius"
+    },
+    "kind": {
+     "default": "fire",
+     "values": [
+      "fire",
+      "frost",
+      "acid",
+      "arcane"
+     ],
+     "description": "the spell",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    176,
+    176
+   ],
+   "footprint": [
+    120,
+    120
+   ],
+   "variants": {
+    "count": 4,
+    "options": [
+     {},
+     {
+      "kind": "frost"
+     },
+     {
+      "kind": "acid"
+     },
+     {
+      "kind": "arcane"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 1115136,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "Where something went wrong. Flat: does not block. 2 squares.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "spellScar"
+   ]
+  },
+  {
+   "id": "runeDoor",
+   "name": "Rune door",
+   "category": "Doors and entrances",
+   "description": "A dark door bound in silver with a line of lit runes along it, between posts with a crystal on each.",
+   "module": "wizardry",
+   "generator": "runeDoor",
+   "type": "assembly",
+   "parameters": {
+    "variant": {
+     "default": "violet",
+     "values": [
+      "violet",
+      "azure",
+      "ember",
+      "asleep"
+     ],
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    120,
+    68
+   ],
+   "variants": {
+    "count": 4,
+    "options": [
+     {
+      "variant": "violet"
+     },
+     {
+      "variant": "azure"
+     },
+     {
+      "variant": "ember"
+     },
+     {
+      "variant": "asleep"
+     }
+    ]
+   },
+   "components": [
+    {
+     "id": "jamb",
+     "generator": "runeDoor.jamb",
+     "dimensions": [
+      120,
+      68
+     ],
+     "motion": "static",
+     "offset": [
+      0,
+      0
+     ],
+     "pivot": [
+      0,
+      0
+     ],
+     "estimatedBytes": 237568
+    },
+    {
+     "id": "leaf",
+     "generator": "runeDoor.leaf",
+     "dimensions": [
+      78,
+      42
+     ],
+     "motion": "rotate",
+     "offset": [
+      0,
+      0
+     ],
+     "pivot": [
+      -30,
+      0
+     ],
+     "estimatedBytes": 104832
+    }
+   ],
+   "placement": "In the 96-unit gap of a tower, a study or a vault; the wall is 42 thick. Hinge 30 units left of centre. A door object needs kind \"door\" and asset \"runeDoor\".",
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": false
+   },
+   "estimatedBytes": 342400,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "jamb"
+   ],
+   "words": "magic door ward"
+  },
+  {
+   "id": "towerWall",
+   "name": "Round tower wall",
+   "category": "Wizard towers",
+   "description": "The round stone wall of a tower in one call, 42 thick outside the room, with gaps for doors at any angle.",
+   "module": "wizardry",
+   "generator": "towerWall",
+   "type": "legacy-painter",
+   "parameters": {},
+   "dimensions": [
+    190,
+    126
+   ],
+   "variants": {
+    "count": 1,
+    "options": [
+     {}
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": null
+   },
+   "estimatedBytes": 861840,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "towerWall(L,cx,cy,r,{doors:[angles],arcs,tone,occlude}): r is the inside of the wall. doors: degrees (0 right, 90 down) of gaps 96 wide; the door stands at r+21, turned by the angle+90 degrees. arcs: [[from,to],...] degrees for part of a ring. A window stands at r+21 too. Furniture at angle a that backs on the wall is turned by a+90 degrees.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "towerWall"
+   ],
+   "parameterReference": "../references/engine-api.md#library",
+   "previewScale": "The gallery frames a representative sample; authoring geometry follows the documented painter signature.",
+   "words": "round wall curved tower"
   }
  ]
 }

@@ -3433,23 +3433,6 @@
       ]
     ],
     "hangingVines": "vegetation",
-    "treePlatform": [
-      [
-        "wood",
-        0.6,
-        "deck"
-      ],
-      [
-        "livingWood",
-        0.35,
-        "trunk"
-      ],
-      [
-        "brass",
-        0.05,
-        "inlay"
-      ]
-    ],
     "ropeBridge": [
       [
         "wood",
@@ -5372,6 +5355,159 @@
     "capstan": "wood",
     "shipHull": "wood",
     "cliffLine": "stone",
-    "lavaShore": "stone"
+    "lavaShore": "stone",
+    "towerWall": "stone",
+    "curvedShelf": [
+      [
+        "wood",
+        0.55,
+        "case"
+      ],
+      [
+        "paper",
+        0.4,
+        "books"
+      ],
+      [
+        "leather",
+        0.05,
+        "bindings"
+      ]
+    ],
+    "floatingSteps": "stone",
+    "levitationDisc": "stone",
+    "starRoof": [
+      [
+        "ceramic",
+        0.75,
+        "tiles"
+      ],
+      [
+        "wood",
+        0.25,
+        "frame"
+      ]
+    ],
+    "wizardDesk": [
+      [
+        "wood",
+        0.85,
+        "desk"
+      ],
+      [
+        "paper",
+        0.15,
+        "pages"
+      ]
+    ],
+    "grimoireStand": [
+      [
+        "wood",
+        0.6,
+        "stand"
+      ],
+      [
+        "paper",
+        0.4,
+        "book"
+      ]
+    ],
+    "crystalBallTable": [
+      [
+        "wood",
+        0.6,
+        "table"
+      ],
+      [
+        "cloth",
+        0.3,
+        "cloth"
+      ],
+      [
+        "glass",
+        0.1,
+        "ball"
+      ]
+    ],
+    "hatStand": [
+      [
+        "cloth",
+        0.7,
+        "robe and hat"
+      ],
+      [
+        "wood",
+        0.3,
+        "stand"
+      ]
+    ],
+    "wizardBed": [
+      [
+        "wood",
+        0.55,
+        "frame"
+      ],
+      [
+        "cloth",
+        0.45,
+        "bedding"
+      ]
+    ],
+    "staffRack": "wood",
+    "enchantingTable": [
+      [
+        "stone",
+        0.7,
+        "top"
+      ],
+      [
+        "wood",
+        0.3,
+        "frame"
+      ]
+    ],
+    "stirringCauldron": "iron",
+    "specimenTank": [
+      [
+        "glass",
+        0.6,
+        "cylinder"
+      ],
+      [
+        "brass",
+        0.4,
+        "fittings"
+      ]
+    ],
+    "elementPedestal": [
+      [
+        "stone",
+        0.8,
+        "pedestal"
+      ],
+      [
+        "brass",
+        0.2,
+        "bowl"
+      ]
+    ],
+    "leyCrystal": "arcaneCrystal",
+    "grandOrrery": "brass",
+    "flyingBooks": "paper",
+    "flyingCarpet": "cloth",
+    "chalkWorkings": "stone",
+    "spellScar": "stone",
+    "runeDoor": [
+      [
+        "wood",
+        0.75,
+        "leaf"
+      ],
+      [
+        "iron",
+        0.25,
+        "bands and posts"
+      ]
+    ]
   }
 }

@@ -58,6 +58,6 @@ Do not make a place rich with gold or poor with dirt.
 Before placing anything, answer in one line each: who built it, what it was for, what has changed since. Let two or three visible things follow from the answers. Record them in the construction plan, not as narration in the map.
 
 ## Example
-`dungeons/smithy-human` and `dungeons/smithy-dwarf`, when present in the checkout, have the same rooms, doors and equipment. Walls, doors, floor, light, forge, anvil and bench, and the arrangement, come from the culture. What lies outside comes from the land: the village smithy stands in a meadow by a dirt road, the dwarven one on a terrace cut into the mountain. Rock closes in behind and beside it, the slope falls away below a slab road, pines and thin grass hold on where there is soil.
+Two smithies, human and dwarven, have the same rooms, doors and equipment. Walls, doors, floor, light, forge, anvil and bench, and the arrangement, come from the culture. What lies outside comes from the land: the village smithy stands in a meadow by a dirt road, the dwarven one on a terrace cut into the mountain. Rock closes in behind and beside it, the slope falls away below a slab road, pines and thin grass hold on where there is soil.
 
 **A place belongs to its land on all four sides.** Changing the ground colour is not enough: ask what stands behind the building, what the road is made of, what grows, and where the land rises and falls.

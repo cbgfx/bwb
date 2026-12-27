@@ -1,0 +1,28 @@
+// map.mjs: a map is one file. Opening gives back exactly what was closed, and nothing anybody made can be lost on the way.
+import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
+import {openMap,closeMap,readSource,withSource,sourceFiles,markFinished,hasSource} from './map.mjs';import {readZip,writeZip} from '../runtime/package.mjs';import {bake} from './bake.mjs';import {launch} from './browser.mjs';import {buildRuntime} from './runtime.mjs';import {testArtifacts} from './test-artifacts.mjs';
+const out=testArtifacts('map');let n=0;const ok=(name,v,info='')=>{n++;assert.ok(v,name+(info?': '+(typeof info==='string'?info:JSON.stringify(info)):''));console.log('PASS  '+name)};
+const refuses=async(name,run,re)=>{let m='';try{await run()}catch(e){m=e.message}ok(name,re.test(m),m||'nothing was refused')};
+const id='declared-hall',dir=path.join(out,id),file=dir+'.bwb',put=(f,v)=>{fs.mkdirSync(path.dirname(path.join(dir,f)),{recursive:true});fs.writeFileSync(path.join(dir,f),v)};
+fs.cpSync(fileURLToPath(new URL('./fixtures/declared-hall',import.meta.url)),dir,{recursive:true,filter:f=>!/\.bwb/.test(f)});const own=JSON.parse(fs.readFileSync(path.join(dir,'adventure.json'),'utf8').replace(/^\uFEFF/,'')).id;assert.equal(own,id);
+put('notes/old plan (2).txt','\uFEFFline one\r\nline two\nÜmlaut 🐉\r\n');put('notes/sketch.bin',Buffer.from(Array.from({length:700},(_,i)=>i*37&255)));put('notes/empty.md','');put('looked.json','{"rooms":{}}\n');
+const b=await bake(dir,path.join(dir,id+'.bwb'),{quiet:true,cacheAs:'map-regression'}),front=Buffer.from([0xff,0xd8,0xff,0xe0,1,2,3,4,0xff,0xd9]);
+{const z=await readZip(new Blob([fs.readFileSync(b.out)]));fs.writeFileSync(b.out,await writeZip(await Promise.all(z.names.map(async k=>[k,await z.bytes(k)])),front))}
+const built=fs.readFileSync(b.out),before=sourceFiles(dir),build=b.manifest.adventure.build,same=(a,c)=>a.size===c.size&&[...a].every(([k,v])=>c.get(k)?.equals(v));
+await refuses('a map nobody tested is not closed',()=>closeMap(dir),/not passed its test/);ok('and stays where it is',same(before,sourceFiles(dir))&&!fs.existsSync(file));
+markFinished(dir,build);put('looked.json','{"rooms":{"x":1}}\n');await refuses('a file changed after the test keeps it open',()=>closeMap(dir),/changed since the last test/);
+put('looked.json','{"rooms":{}}\n');markFinished(dir,'another');await refuses('so does an outdated .bwb',()=>closeMap(dir),/not the map that was tested/);
+markFinished(dir,build);const r=await closeMap(dir);ok('closed, one file is left',!fs.existsSync(dir)&&fs.readdirSync(out).filter(f=>f.startsWith(id)).join()===id+'.bwb'&&r.files===before.size,r);
+const bytes=fs.readFileSync(file),z=await readZip(new Blob([bytes]));ok('the picture for file managers is still in front',bytes.subarray(0,front.length).equals(front));ok('it is the same map',(await z.json('bwb.json')).adventure.build===build);
+ok('the sources come back byte for byte, whatever they are',same(before,await readSource(file)));ok('the files cost little',bytes.length-built.length<60000,String(bytes.length-built.length));
+{const d=await launch(buildRuntime(path.join(out,'runtime.html')).out+'?test',{shots:out,pkg:file});try{ok('it plays',await d.ev('CFG.id')===id&&!d.errors.length,d.errors)}finally{await d.close()}}
+const o=await openMap(file);ok('opened, the folder is as it was',o.dir===dir&&same(before,sourceFiles(dir)));ok('with the built map beside it, the same to the byte',fs.readFileSync(path.join(dir,id+'.bwb')).equals(built));ok('the closed file did not change',fs.readFileSync(file).equals(bytes));
+await refuses('an open map is not opened over',()=>openMap(file),/open already/);markFinished(dir,build);await closeMap(dir);ok('closed again without a change, it is the same file',fs.readFileSync(file).equals(bytes));
+await openMap(file);put('notes/more.txt','more');await closeMap(dir,{unfinished:true});ok('unfinished work can wait inside the file',(await readSource(file)).get('notes/more.txt').toString()==='more');
+await openMap(file);const mine=await withSource(b.out.replace(dir,dir),new Map([['a.txt',Buffer.from('theirs')]]));fs.writeFileSync(file,mine);await refuses('a file somebody else changed meanwhile is not overwritten',()=>closeMap(dir,{unfinished:true}),/changed by somebody else/);
+fs.rmSync(path.join(dir,'.bwb-open'));await refuses('nor is another map with the same id',()=>closeMap(dir,{unfinished:true}),/another map with the same id/);ok('both are still there',fs.readFileSync(file).equals(Buffer.from(mine))&&same(new Map([...before,['notes/more.txt',Buffer.from('more')]].sort((a,c)=>a[0]<c[0]?-1:1)),sourceFiles(dir)));
+fs.rmSync(dir,{recursive:true});
+{const plain=path.join(out,'plain.bwb');fs.writeFileSync(plain,built);ok('a package without sources is recognised',!await hasSource(plain));await refuses('and says why it cannot be opened',()=>openMap(plain),/only the playable map/)}
+for(const bad of['../evil.txt','C:/evil.txt','a\\b.txt','/evil.txt','a//b']){const f=path.join(out,'evil.bwb');fs.writeFileSync(f,built);fs.writeFileSync(f,await withSource(f,new Map([[bad,Buffer.from('x')]])));await refuses('a file that would land outside the folder is refused: '+bad,()=>openMap(f),/impossible name/)}
+ok('nothing was laid out for them',!fs.existsSync(path.join(out,'evil'))&&!fs.existsSync(path.join(out,'evil.txt')));
+console.log(`\nALL PASS (${n})`);process.exit(0);

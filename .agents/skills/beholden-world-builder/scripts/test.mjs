@@ -7,10 +7,10 @@
 // Runs the standard checks below, then <folder>/test.mjs:  export default async d => {...}
 // `d` is documented in references/testing.md. Each run gets its own screenshot directory.
 import path from'node:path';import fs from'node:fs';import{pathToFileURL}from'node:url';import{build,testDigest}from'./build.mjs';import{bake}from'./bake.mjs';import{launch}from'./browser.mjs';import{buildRuntime}from'./runtime.mjs';
-import{testArtifacts}from'./test-artifacts.mjs';import{readZip}from'../runtime/package.mjs';import{checkLayout}from'./check-layout.mjs';import{checkIdentity}from'./identity.mjs';import{mustLook,checkLooked,lookSheets,ASK}from'./look.mjs';
+import{testArtifacts}from'./test-artifacts.mjs';import{readZip}from'../runtime/package.mjs';import{checkLayout}from'./check-layout.mjs';import{checkIdentity}from'./identity.mjs';import{mustLook,checkLooked,lookSheets,ASK}from'./look.mjs';import{FINISHED,markFinished}from'./map.mjs';
 const dir=path.resolve(process.argv[2]||'.'),proof=path.join(dir,'.bwb-tested'),rte=!['--html','--isolated','--baked'].some(f=>process.argv.includes(f)),baked=rte||process.argv.includes('--baked'),isolated=baked||process.argv.includes('--isolated');
 const shots=testArtifacts('dungeon-'+path.basename(dir)+(rte?'-rte':baked?'-baked':''));
-if(!isolated)fs.rmSync(proof,{force:true});
+if(!isolated)fs.rmSync(proof,{force:true});if(rte)fs.rmSync(path.join(dir,FINISHED),{force:true});
 const layout=checkLayout(dir);   // before the build: it takes a second and names every fault at once
 for(const s of layout.wrong)console.log('WRONG '+s);for(const a of layout.accepted)console.log(`ACCEPTED ${a.finding}   because: ${a.why}`);
 if(layout.wrong.length)console.log('Move or turn what is named. Only what is truly meant goes into layout.json with its reason: see the top of scripts/check-layout.mjs');
@@ -96,4 +96,5 @@ d.check('no console errors or warnings',!d.errors.length,d.errors.join('\n'));
 let unseen=[],sheets=[];if(rte&&mustLook(dir)&&!crash&&!d.failed){unseen=checkLooked(dir);if(unseen.length&&!process.env.BWB_SUITE)try{sheets=await lookSheets(d,dir,shots)}catch(e){crash=e;console.log('CRASH '+(e.stack||e))}}
 await d.close();
 if(!isolated&&!d.failed&&!crash&&digest)fs.writeFileSync(proof,digest+'\n');
+if(rte&&mustLook(dir)&&!d.failed&&!crash&&!unseen.length&&!await stale)markFinished(dir,b.manifest.adventure.build);   // map.mjs close asks for it
 console.log(crash?`\nCRASHED after ${d.results.length} checks (${d.failed} failed); the remaining checks did not run`:d.failed?`\n${d.failed} FAILED`:unseen.length&&!process.env.BWB_SUITE?`\nNOT FINISHED: ${d.results.length} checks pass, but nobody has looked at the map as it is now\n`+unseen.map(s=>'LOOK  '+s).join('\n')+'\n'+sheets.map(f=>'SHEET '+f).join('\n')+'\n'+ASK:`\nALL PASS (${d.results.length})`+(unseen.length?', not looked at since its last change':''));console.log('Screenshots in '+shots+'; judge them against references/visual-quality.md');process.exit(d.failed||crash||unseen.length&&!process.env.BWB_SUITE?1:0);

@@ -308,7 +308,7 @@ function frame(ms,clipToPlayer=false){
  else drawFloor(TILES.on?TILES:IMG._map,glow,bake?key+'|'+sample.steady:key,clipped,bake,paintMap,[VIEWR[0],VIEWR[1],VIEWR[2]-VIEWR[0],VIEWR[3]-VIEWR[1]]);
  // layer 0 above the baked floor: liquids (drawTerrain), then terrain items such as scene overlays and collapsed floors
  SCENE_ART.drawSeq++;drawFloorLiquids();each(r=>r.drawTerrain?.(t,dt));drawSceneLayer(rs,'terrain');drawSceneLayer(rs,'architecture');
- drawSceneLayer(rs,'furniture');
+ drawSceneLayer(!picture&&fogOn()&&SIGHT.secret?.size?rs.filter(r=>!SIGHT.secret.has(r)):rs,'furniture');   // nothing of a secret room reaches over its wall
  each(r=>r.draw?.(t,dt));
  drawSceneLayer(rs,'overhead');
  each(r=>r.drawOverhead?.(t,dt));

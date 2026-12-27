@@ -761,7 +761,7 @@
     "rivendell",
     "lothlorien"
    ],
-   "assets": "elvenWalls elvenWindow elvenArch hangingVines treePlatform ropeBridge livingRoots scrollGrille scrollRail leafRunner leafDais rootThrone elvenStatue edgePlanter elvenColumn stemLamp elvenBench elvenTable elvenChair elvenBed elvenHarp moonPool elvenDoor veinedMarble flowers fern vines willow"
+   "assets": "elvenWalls elvenWindow elvenArch hangingVines ropeBridge livingRoots scrollGrille scrollRail leafRunner leafDais rootThrone elvenStatue edgePlanter elvenColumn stemLamp elvenBench elvenTable elvenChair elvenBed elvenHarp moonPool elvenDoor veinedMarble flowers fern vines willow"
   },
   "throne room": {
    "also": [
@@ -798,7 +798,7 @@
   },
   "observatory": {
    "also": [],
-   "assets": "orrery globe mapTable openBook scrollRack writingDesk crystal arcaneMirror scryingBasin orbPedestal magicLamp cosmatiPanel stairs papers brassScale greatTelescope starFloor brassTelescope"
+   "assets": "orrery globe mapTable openBook scrollRack writingDesk crystal arcaneMirror scryingBasin orbPedestal magicLamp cosmatiPanel stairs papers brassScale greatTelescope starFloor brassTelescope grandOrrery wizardDesk starRoof"
   },
   "astral": {
    "also": [
@@ -925,7 +925,7 @@
    "also": [
     "enchanter"
    ],
-   "assets": "wandStand displayCase goodsShelf shopCounter scrollRack potionCluster magicLamp crystal shopSign",
+   "assets": "wandStand displayCase goodsShelf shopCounter scrollRack potionCluster magicLamp crystal shopSign staffRack grimoireStand flyingBooks",
    "needs": [
     "wandStand|displayCase",
     "goodsShelf|scrollRack",
@@ -975,7 +975,7 @@
     "alchemist",
     "lab"
    ],
-   "assets": "alchemistBench alembicStill apothecaryShelf arcaneApparatus brassScale brokenApparatus cauldronBase driedHerbs examTable mortarPestle potionCluster reagentJar reagentSpill bookcase",
+   "assets": "alchemistBench alembicStill apothecaryShelf arcaneApparatus brassScale brokenApparatus cauldronBase driedHerbs examTable mortarPestle potionCluster reagentJar reagentSpill bookcase stirringCauldron specimenTank chalkWorkings spellScar",
    "needs": [
     "alchemistBench"
    ]
@@ -983,9 +983,13 @@
   "wizard tower": {
    "also": [
     "mage",
-    "sanctum"
+    "sanctum",
+    "wizard",
+    "witch",
+    "sorcerer",
+    "spire"
    ],
-   "assets": "arcanePillar arcaneConduit arcaneMirror containmentCage crystal energyReceptacle floatingTome glyphInlay obelisk orbPedestal portalDoorway portalRing ritualCircle ritualComponents runeStone scryingBasin spiralStair magicLamp bookcase orrery"
+   "assets": "arcanePillar arcaneConduit arcaneMirror containmentCage crystal energyReceptacle floatingTome glyphInlay obelisk orbPedestal portalDoorway portalRing ritualCircle ritualComponents runeStone scryingBasin spiralStair magicLamp bookcase orrery towerWall curvedShelf floatingSteps levitationDisc starRoof wizardDesk grimoireStand crystalBallTable hatStand wizardBed staffRack enchantingTable stirringCauldron specimenTank elementPedestal leyCrystal grandOrrery flyingBooks flyingCarpet chalkWorkings spellScar runeDoor teleportCircle greatTelescope starFloor birdPerch alchemistBench"
   },
   "temple": {
    "also": [

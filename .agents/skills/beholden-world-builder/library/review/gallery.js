@@ -50,6 +50,7 @@ function legacyPaint(L,id,w,h,o){
  case 'iceSheet':iceSheet(L,[[-70,-34],[0,-48],[70,-30],[74,24],[6,46],[-68,32]],o);break;
  case 'stormPorch':stormPorch(L,0,-66,{occlude:false});break;
  case 'folkWalls':folkWalls(L,[[[-66,44],[-66,-36],[66,-36],[66,44]]],{...o,occlude:false});break;
+ case 'towerWall':at(L,0,0,()=>towerWall(L,0,70,120,{doors:[270],occlude:false}),0,.62);break;
  case 'sandGround':sandGround(L,floor,bounds);break;
  case 'mudGround':mudGround(L,floor,bounds);break;
  case 'jungleFloor':jungleFloor(L,floor,bounds);break;

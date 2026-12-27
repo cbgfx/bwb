@@ -329,8 +329,12 @@ const ENV_ART=(()=>{
    for(const x of[-len/2,len/2]){const q=[x-7,-22,14,44];wood(L,slab(...q,.4,2),...q,pick(TONE.darkwood).map(v=>v*1.1),{top:240,ink:1.8,knots:0})}
   };
   const intactL=()=>spriteLayer(wide,bh,L=>paint(L),s0);
+  // the shadow and the outline of a wall (wallShade), as much as the gap in the painted wall lacks, or a lighter strip of floor gives the panel away
+  const turn=spec.rot||0,shade=L=>{const p=box(-len/2,-21,len,42);for(const[bl,al]of[[58,.75],[26,.8],[9,.8]]){L.a.save();L.a.shadowColor=`rgba(8,4,12,${al})`;L.a.shadowBlur=bl*Q;L.a.shadowOffsetX=5*Math.sin(turn)*Q;L.a.shadowOffsetY=5*Math.cos(turn)*Q;fill(L,p,'#0a060c');L.a.restore()}
+   cut(L,box(-len/2-200,-25,len+400,50));fill(L,box(-len/2-1,-25.5,len+2,51),INK,mat(60))};
+  const whole=()=>spriteLayer(len+170,bh,L=>{shade(L);paint(L)},s0);
   const out={
-   [N(id,'intact')]:intactL,
+   [N(id,'intact')]:spec.kind==='secretDoor'?whole:intactL,
    [N(id,'damaged')]:()=>spriteLayer(wide,bh,L=>{
     const src=intactL();reseed(s0+1);paint(L);
     for(let i=0;i<5;i++){const x=rr(-len*.42,len*.42),side=R()<.5?-1:1;cut(L,jag(x,side*21,rr(6,13),rr(5,10),8,.4))}
@@ -353,8 +357,8 @@ const ENV_ART=(()=>{
    },s0)
   };
   if(spec.kind==='secretDoor'){
-   out[N(id,'discovered')]=()=>spriteLayer(wide,bh,L=>{
-    paint(L);
+   out[N(id,'discovered')]=()=>spriteLayer(len+170,bh,L=>{
+    shade(L);paint(L);
     atop(L,()=>{
      ink(L,line([-len/2+2,-20],[-len/2+2,20]),2.4,'#09060cd8',mat(85));
      ink(L,line([len/2-2,-20],[len/2-2,20]),2.4,'#09060cd8',mat(85));
@@ -539,6 +543,12 @@ const ENV=(()=>{
   const[a,b]=ob.line,l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,n=[-(b[1]-a[1])/l,(b[0]-a[0])/l],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
   const rooms=SCENES.find(s=>s.id===floorOf(ob.host))?.rooms||[];
   return[1,-1].map(k=>rooms.find(r=>inRects(shapeOf(r),m[0]+n[0]*k*34,m[1]+n[1]*k*34))||null);
+ }
+ /* what still hides a room on this floor: panels and stones nobody has gone through yet */
+ const HIDING=new Map();
+ function hiding(floor){
+  if(!HIDING.has(floor))HIDING.set(floor,SETS.flatMap(S=>S.objects).filter(ob=>['wall','secretDoor'].includes(ob.kind)&&floorOf(ob.host)===floor).map(ob=>({ob,at:ob.centre(),rooms:roomsAcross(ob).filter(Boolean)})));
+  return HIDING.get(floor).filter(h=>h.rooms.length&&!passable(h.ob));
  }
  const passable=(ob,o=ob.state())=>ob.kind==='door'?o.s==='wrecked':ob.kind==='wall'?o.s==='breached':ob.kind==='secretDoor'?(o.s==='breached'||!!o.o):false;
  /* Determine which damage states are reachable so unreachable sprites are not compiled into the page. */
@@ -978,7 +988,7 @@ const ENV=(()=>{
  }
 
  BWB_UNDO.handle('env',{live:d=>!!hostSet(d),undo:d=>revert(d.tx,hostSet(d))});
- return{undoEntries,set,query,preview,apply,revert,endTemporary:revert,undo,temporary,history,spreadProposals:()=>spreadProposals(),navigation,blocksMovement,on,
+ return{hiding,undoEntries,set,query,preview,apply,revert,endTemporary:revert,undo,temporary,history,spreadProposals:()=>spreadProposals(),navigation,blocksMovement,on,
   previewSpell,applySpell,
   object:id=>OBJ.get(id),eligible:(id,a,opts)=>eligible(OBJ.get(id),a,undefined,opts),
   materialOf:ENV_MATERIALS?.ofAsset,ACTIONS,STATE_LABEL,ACTION_LABEL,PROTECTION,lazy:LAZY,materials:ENV_MATERIALS};

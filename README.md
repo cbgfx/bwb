@@ -33,7 +33,11 @@ All commands run from the repository root (requires Node 22+ and Chrome/Edge/Chr
 # Build the runtime page: dist/bwb-runtime.html
 node .agents/skills/beholden-world-builder/scripts/runtime.mjs
 
-# Compile an adventure to dungeons/<slug>/<id>.bwb (--html: a legacy standalone page)
+# Change a finished map: its files are laid out in dungeons/<slug>/, and go back into the one .bwb
+node .agents/skills/beholden-world-builder/scripts/map.mjs open dungeons/<slug>.bwb
+node .agents/skills/beholden-world-builder/scripts/map.mjs close dungeons/<slug>
+
+# Compile an open map to dungeons/<slug>/<id>.bwb (--html: a legacy standalone page)
 node .agents/skills/beholden-world-builder/scripts/build.mjs dungeons/<slug>
 
 # Fast unbaked development build

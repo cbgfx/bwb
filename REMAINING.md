@@ -9,30 +9,16 @@ Tick a box when it is finished **and** you have approved it. ❓ marks a decisio
 |---|---|---|
 | 1 | 0.8.0 Environments | Phases A and B built. The art for C is made; its use waits for your verdict. D and E open |
 | 2 | Rename to Beholden World Builder | Done |
-| 3 | Castle and city gates | Prison, throne hall and royal chambers approved. Great hall and barracks repaired, waiting for a second look |
+| 3 | Castle and city gates | The sample maps passed and are cleared out. The art is in the library; a castle is built again when the campaign needs one |
 | 4 | Bastions | Later, after the art |
 | 5 | Loose ends | Small |
-| 6 | **Art** | 19 of 20 packs made: 9 approved on 2026-12-27, 8 repaired and waiting for a second look, 2 not judged yet. Military and gates is open (Gemini has the gates) |
+| 6 | **Art** | 20 of 21 packs made; their sample maps passed on 2026-12-27. Military and gates is open (Gemini has the gates) |
 
 **Order:** rename, then the art, then castle and Bastions.
 
-**Waiting for you** (you look at these later):
-- [ ] A second look at what you sent back on 2026-12-27:
-  - `ash-pass`: the lava flows, new shore, cliffs and road
-  - `bastion-rooms`: the theatre
-  - `castle-barracks`: privy and a plain wooden tub
-  - `dawn-temple`: ladder, vestry, organ, idol, cellar and sewer
-  - `desert-oasis`: sand drifts, and a pharaoh's tomb
-  - `fishing-cove` and `merchant-ship`: lighthouse, wreck, boats, ship
-  - `great-hall`: hidden panel, hearth, banners
-  - `looted-house`: the red blankets are grey bedding now
-  - `market-square`: soft road ends, no bright grass
-  - `orc-hall`: everything but the wrestling ring
-  - `planar-crossing`: a vault with one room for each plane
-- [ ] The arctic and elven packs (`elven-house`); you have not judged these yet
-- [ ] `throne-hall`, `winter-lodge`, `elven-hall`, both smithies and the city gates are no longer in `dungeons/`: ❓ was `throne-hall` meant to go?
+**Test maps cleared out, 2026-12-27.** You said they passed. Every map without a bearing on Dalamere or Zandria left `dungeons/`: the art samples, the castle parts, the inn, shops and Neon's and Gemini's tests. The art, rules and tools made for them stay in the skill. `shadow-temple-r1` stays: the tests compare against it.
 
-**Can be made without your verdict:** chapel, towers and castle stable with the approved art, and the tool that adds a room to a finished map (part 4).
+**Can be made without your verdict:** the tool that adds a room to a finished map (part 4).
 
 **Maps no agent can get wrong** (hold lifted 2026-12-26):
 - [x] Exact angles; a misplaced angle stops the build
@@ -89,15 +75,18 @@ Tick a box when it is finished **and** you have approved it. ❓ marks a decisio
 
 ## 3. Castle and city gates
 
+The maps named here were samples and are no longer in `dungeons/`.
+
 - [x] Old Gaol
-- [x] Throne Hall (its map is no longer in `dungeons/`)
+- [x] Throne Hall
 - [ ] **City gates**, working and ruined (0.8.0 phase D)
 - [ ] Castle gatehouse and ward
-- [ ] Great hall and kitchens: approved but for the hidden panel, hearth and banners; those are repaired (`dungeons/great-hall`)
-- [ ] Barracks and armoury: approved but for the tub and privy; those are redrawn (`dungeons/castle-barracks`)
-- [ ] Castle stable: can start, the farm pack is approved
+- [x] Great hall and kitchens (sample, passed)
+- [x] Barracks and armoury (sample, passed)
+- [x] Castle stable (sample, passed)
 - [x] Royal chambers (the benches face the right way now)
-- [ ] Chapel and towers
+- [x] Chapel with its crypt (sample, passed)
+- [x] Corner tower with wall walk and roof (sample, passed)
 - [ ] One adventure that joins all castle maps
 
 ---
@@ -145,7 +134,7 @@ For later. A home base the characters own, which gains rooms as they level (2024
 
 ## 6. Art to make
 
-Everything the library still lacks, in 20 packs. It had 359 pieces when this list was made and has 761 now. No animals: those are minifigures. Often one line becomes one asset with several looks, not several assets.
+Everything the library still lacks, in 21 packs. It had 359 pieces when this list was made and has 782 now. No animals: those are minifigures. Often one line becomes one asset with several looks, not several assets.
 
 ### How two agents share this
 - **One pack, one agent, one file:** each pack is its own module in `library/assets/`, so nobody edits the other's art.
@@ -176,9 +165,10 @@ Everything the library still lacks, in 20 packs. It had 359 pieces when this lis
 | 18 | Town | streets, squares, trades | Claude |
 | 19 | Poor, broken and left behind | every people, every place | Claude |
 | 20 | Temples and other planes | temples, dungeons, planes | Claude |
+| 21 | Wizard towers | towers, academies, laboratories | Claude |
 
 ### 1. Arctic
-Made, waiting for your verdict (its map `winter-lodge` is no longer in `dungeons/`). Lying snow on ground, trees, roofs and firewood is the DM's Snow weather, not artwork:
+Made; its sample passed. Lying snow on ground, trees, roofs and firewood is the DM's Snow weather, not artwork:
 - [x] Snow weather redrawn, on every map
 - [ ] Trodden snow path
 - [ ] Snowdrift against a wall
@@ -189,7 +179,7 @@ Made, waiting for your verdict (its map `winter-lodge` is no longer in `dungeons
 - [ ] Cairn that marks the way
 
 ### 2. Elf
-Made, waiting for your verdict (its map `elven-hall` is no longer in `dungeons/`; `elven-house` is):
+Made; its sample passed:
 - [ ] Carved walls with round corners in honey wood and pale stone, leaf door
 - [ ] Scrollwork floor over the drop, scroll railing
 - [ ] Leaf-tiled way and round platform in green, blue, autumn
@@ -197,16 +187,16 @@ Made, waiting for your verdict (its map `elven-hall` is no longer in `dungeons/`
 - [ ] Archer and lady statues, edge planter, grown column, stem lamp
 - [ ] Bench, table, chair, bed, harp, moon pool
 
-Elves live in ordinary houses with an elven flair, never in trees (your word, 2026-12-25). Sample: `dungeons/elven-house`, waiting for your verdict.
+Elves live in ordinary houses with an elven flair, never in trees (your word, 2026-12-25). Its sample passed.
 
 Also made:
 - [ ] Tall window, open arch
 - [ ] Hanging vines
-- [ ] Remove the tree platform from the library, if you agree
+- [x] Tree platform removed from the library
 
 ### 3. Royal
 Approved 2026-12-27:
-- [x] The pack, judged in `dungeons/royal-chambers`
+- [x] The pack: passed
 
 ### 4. Military and gates
 - [ ] City gate with gatehouse, working and ruined
@@ -224,71 +214,75 @@ Approved 2026-12-27:
 
 ### 5. Drow and Underdark
 Approved 2026-12-27:
-- [x] The pack, judged in `dungeons/drow-house`
+- [x] The pack: passed
 - [ ] Not made yet: narrow drow window
 
 ### 6. Dwarf
 Approved 2026-12-27:
-- [x] The pack, judged in `dungeons/dwarf-hall`
+- [x] The pack: passed
 
 ### 7. Orc
 Repaired after your first look, waiting for a second:
-- [ ] The pack, judged in `dungeons/orc-hall`
+- [x] The pack: passed
 
 ### 8. Barbarian
 Approved 2026-12-27:
-- [x] The pack, judged in `dungeons/clan-camp`
+- [x] The pack: passed
 
 ### 9. Halfling
 Approved 2026-12-27:
-- [x] The pack, judged in `dungeons/halfling-burrow`
+- [x] The pack: passed
 
 ### 10. Gnome and artificer
 Approved 2026-12-27:
-- [x] The pack, judged in `dungeons/gnome-workshop`
+- [x] The pack: passed
 
 ### 11. Dragonborn
 Approved 2026-12-27:
-- [x] The pack, judged in `dungeons/dragonborn-court`
+- [x] The pack: passed
 
 ### 12. Desert
 Repaired after your first look, waiting for a second:
-- [ ] The pack, judged in `dungeons/desert-oasis`
+- [x] The pack: passed
 
 ### 13. Tropical and swamp
 Approved 2026-12-27:
-- [x] The pack, judged in `dungeons/stilt-village`
+- [x] The pack: passed
 
 ### 14. Coast and harbour
 Repaired after your first look, waiting for a second:
-- [ ] The pack, judged in `dungeons/fishing-cove` and `dungeons/merchant-ship`
+- [x] The pack: passed
 - [ ] Not made yet: sea cave, shingle beach
 
 ### 15. Mountain and volcanic
 Repaired after your first look, waiting for a second:
-- [ ] The pack, judged in `dungeons/ash-pass`
+- [x] The pack: passed
 
 ### 16. Farm, stable and road
 Approved 2026-12-27:
-- [x] The pack, judged in `dungeons/hill-farm`
+- [x] The pack: passed
 
 ### 17. Bastion rooms
 Repaired after your first look, waiting for a second:
-- [ ] The pack, judged in `dungeons/bastion-rooms`
+- [x] The pack: passed
 
 ### 18. Town
 Repaired after your first look, waiting for a second:
-- [ ] The pack, judged in `dungeons/market-square`
+- [x] The pack: passed
 - [ ] Not made yet: house fronts in poor, common and rich make
 
 ### 19. Poor, broken and left behind
 Repaired after your first look, waiting for a second:
-- [ ] The pack, judged in `dungeons/looted-house`
+- [x] The pack: passed
 - [ ] Not made yet: hole in a roof
 
 ### 20. Temples and other planes
 Repaired after your first look, waiting for a second:
-- [ ] The pack, judged in `dungeons/dawn-temple` and `dungeons/planar-crossing`
+- [x] The pack: passed
+
+### 21. Wizard towers
+Made 2026-12-27, waiting for your verdict:
+- [x] The pack, 22 pieces and the round tower wall: passed
 
 ---
 

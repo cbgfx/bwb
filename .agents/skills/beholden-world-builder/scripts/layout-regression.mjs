@@ -6,7 +6,7 @@ const out=testArtifacts('layout');let n=0;const ok=(name,v,info='')=>{n++;assert
 let count=0;const put=(f,v)=>{fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,typeof v==='string'?v:JSON.stringify(v,null,1))};
 function map({ground='',walls='',room={},library=''},id='m'+ ++count){const d=path.join(out,id);
  put(path.join(d,'adventure.json'),{id,title:'Test '+id,floors:[{id:'ground',name:'Ground',size:[1920,1080],sky:{},art:[{id:'ground',file:'ground.js',pass:'terrain',bounds:[0,0,1920,1080]},{id:'walls',file:'walls.js',pass:'architecture',bounds:[0,0,1920,1080]}]}],rooms:[{id:'yard',floor:'ground'}]});
- put(path.join(d,'artwork.json'),['hippedRoof','marketStall','swingDoor','sack','roundTable','wallTorch','weaponRack','brazier','noticeBoard','oilLamp','window','elvenWindow','doubleBed','bookcase','bench','hedge','townFountain','rock','silkCanopy']);put(path.join(d,'library.js'),library||'const NOTHING=0;\n');put(path.join(d,'floors/ground/ground.js'),ground||';');put(path.join(d,'floors/ground/walls.js'),walls||';');
+ put(path.join(d,'artwork.json'),['hippedRoof','marketStall','swingDoor','sack','roundTable','wallTorch','weaponRack','brazier','noticeBoard','oilLamp','window','elvenWindow','doubleBed','bookcase','bench','hedge','townFountain','rock','silkCanopy','towerWall','curvedShelf','stirringCauldron','timberWalls','cauldronBase']);put(path.join(d,'library.js'),library||'const NOTHING=0;\n');put(path.join(d,'floors/ground/ground.js'),ground||';');put(path.join(d,'floors/ground/walls.js'),walls||';');
  put(path.join(d,'rooms/yard/room.json'),{name:'Yard',area:[0,0,1920,1080],revealed:true,...room});return d}
 const has=(d,re)=>{const l=findLayout(d);return l.some(s=>re.test(s))||l},obj=(id,asset,x,y,o={})=>({id,name:id,asset,x,y,...o}),door=obj('gateDoor','swingDoor',900,500,{kind:'door'});
 const roofs=(l,road="dirtPath(L,[[-50,600],[1970,600]],{w:120});")=>({ground:road,walls:l.map(([x,y,o])=>`place(L,'hippedRoof',${x},${y},{w:340,h:250${o||''}});`).join('\n')}),row=[[200,390],[580,390],[960,390],[1340,390]];
@@ -26,6 +26,15 @@ for(const seed of[1,2,3,4,5]){const d=map({library:T.replace('seed:5','seed:'+se
 /* ---- doors, stairs, roads, walls, furniture */
 ok('a piece before a door is named',has(map({room:{objects:[door,obj('Load','sack',905,545)]}}),/Load .* in the way of gateDoor/)===true);
 ok('a stair at a door is named',has(map({walls:'stairRun(L,860,650,80,5);',room:{objects:[door]}}),/begin right at gateDoor/)===true);
+{const tower="towerWall(L,960,540,330,{doors:[90]});",shelf=(a,r=309)=>obj('Shelf'+Math.round(a*100),'curvedShelf',960+Math.cos(a)*r,540+Math.sin(a)*r,{rot:a>Math.PI/2?a-Math.PI*1.5:a+Math.PI/2,options:{wall:330,l:180}});
+ const good=findLayout(map({walls:tower,room:{objects:[shelf(-.8),shelf(0),shelf(3)]}}));ok('bent shelves along a round wall are accepted',!good.length,good);
+ ok('a piece in a round wall is named',has(map({walls:tower,room:{objects:[obj('Crate','sack',1311,540)]}}),/Crate/)===true);
+ const lit=a=>obj('Glass','window',1290,540,{rot:Math.PI/2}),by=a=>findLayout(map({walls:tower,room:{objects:[lit(),shelf(a)]}})).filter(l=>/across a window/.test(l));
+ ok('a bent shelf across a window is named, one beside it is not',by(0).length===1&&!by(.6).length,[by(0),by(.6)])}
+{const panel=rot=>({id:'panel',name:'Panel',kind:'secretDoor',x:900,y:500,rot}),W="walls(L,[[[500,521],[852,521]],[[948,521],[1300,521]]],{});";
+ const good=findLayout(map({walls:W,room:{objects:[panel(0)]}}));ok('a panel laid like its wall is accepted',!good.length,good);
+ ok('a panel laid the other way round is named',has(map({walls:W,room:{objects:[panel(Math.PI)]}}),/Panel shows: its stones lie the other way round/)===true);
+ ok('a wall whose stones change sides by a panel is named',has(map({walls:"walls(L,[[[500,521],[852,521]],[[1300,479],[948,479]]],{});",room:{objects:[panel(0)]}}),/Panel shows: the stones of the wall change sides/)===true)}
 ok('a rack at the foot of a stair is named, also when a script paints the stair',has(map({walls:'stairs(L,600,400,64,5);',room:{objects:[obj('Rack','weaponRack',632,470)]}}),/Rack .* blocks the foot of the stairs/)===true);
 ok('a stall that a script paints on a road is named',has(map({ground:"dirtPath(L,[[-50,600],[1970,600]],{w:120});place(L,'marketStall',800,600,{rot:.2});"}),/marketStall .* blocks the dirtPath/)===true);
 ok('a table stuck in a wall is named',has(map({walls:'walls(L,[[[200,300],[900,300]]]);',room:{objects:[obj('Table','roundTable',500,310)]}}),/Table .* stuck in a wall/)===true);
@@ -123,5 +132,21 @@ ok('one switch for two torches is named',has(map({room:{mechanisms:[{id:'lights'
   ok('water and lava in the ground move',pool>.03&&lava>.3,{pool,lava});ok('water in a fountain moves',basin>.02,basin);ok('the rock in the water and the grass do not',rock<.01&&grass<.002,{rock,grass});
   await p.ev("ENV.object('fountain').state().s='wrecked';requestFrame();0");await p.sleep(500);const [broken]=await moved([[1100,560,60]]);ok('a wrecked fountain is dry',broken<.004,broken);
   ok('no errors with moving water',!p.errors.length,p.errors)
+ }finally{await p.close()}}
+/* ---- a room behind a panel leaves no trace: the wall before it keeps its thickness, and only the dark lies behind */
+for(const[kind,ground,walls,panel,brew]of[
+ ['stone','flagstones(L,box(0,0,1920,1080),{x:0,y:0,w:1920,h:1080});','walls(L,[[[921,1080],[921,588]],[[921,492],[921,0]]],{});',{},obj('Brew','stirringCauldron',400,540)],
+ ['timber',"fill(L,box(0,0,1920,1080),'#9a8a78',mat(120));",'timberWalls(L,[[[900,1080],[900,588]],[[900,492],[900,0]]],{});',{wall:'timber'},obj('Brew','cauldronBase',400,540,{options:{brew:'green'}})]]){
+ const d=map({ground,walls,room:{area:[0,0,900,1080],objects:[{id:'panel',name:'Panel',kind:'secretDoor',x:900,y:540,rot:-Math.PI/2,...panel},brew]}});
+ const j=path.join(d,'adventure.json'),a=JSON.parse(fs.readFileSync(j,'utf8'));a.rooms.push({id:'cellar',floor:'ground'});a.floors[0].fog=true;put(j,a);put(path.join(d,'rooms/cellar/room.json'),{name:'Cellar',area:[900,0,1020,1080]});
+ const l=findLayout(d);ok('a panel between two rooms is accepted',!l.length,l);
+ const b=await bake(d,path.join(out,kind+'-secret.bwb')),p=await launch(buildRuntime(path.join(out,kind+'-secret-runtime.html')).out+'?test',{shots:out,pkg:b.out});
+ try{await p.rest(1000);const clear=async()=>JSON.parse(await p.ev('JSON.stringify([905,914,960,1200].map(x=>{const m=SIGHT.mask,k=m.width/FW;return m.getContext("2d").getImageData(x*k|0,300*k|0,1,1).data[3]}))')),shut=await clear();
+  ok('the whole wall shows before an unfound room, and nothing behind it',shut[0]>240&&shut[1]>200&&!shut[2]&&!shut[3],shut);
+  const pics=[await p.picture()];await p.sleep(700);pics.push(await p.picture());
+  const share=await p.ev(`(async()=>{const px=[];for(const s of ${JSON.stringify(pics)}){const m=new Image();m.src='data:image/jpeg;base64,'+s;await m.decode();const c=document.createElement('canvas');c.width=m.width;c.height=m.height;const g=c.getContext('2d');g.drawImage(m,0,0);px.push(g)}const k=px[0].canvas.width/(VIEWR[2]-VIEWR[0]),q=px.map(g=>g.getImageData((382-VIEWR[0])*k,(522-VIEWR[1])*k,36*k,36*k).data);let n=0;for(let i=0;i<q[0].length;i+=4)if(Math.abs(q[0][i]-q[1][i])>14)n++;return n/(q[0].length/4)})()`);ok('a brew bubbles before a '+kind+' wall',share>.02,String(share));
+  /* on a plain floor the shadow before the panel is as deep as before the wall */
+  if(kind==='timber'){const[at,by]=JSON.parse(await p.ev(`(async()=>{const m=new Image();m.src='data:image/jpeg;base64,${pics[0]}';await m.decode();const c=document.createElement('canvas');c.width=m.width;c.height=m.height;const g=c.getContext('2d');g.drawImage(m,0,0);const k=c.width/(VIEWR[2]-VIEWR[0]),light=y=>{const q=g.getImageData((858-VIEWR[0])*k,(y-VIEWR[1])*k,10*k,24*k).data;let n=0;for(let i=0;i<q.length;i+=4)n+=q[i]+q[i+1]+q[i+2];return n/q.length};return JSON.stringify([light(508),light(448)])})()`));ok('an unfound timber panel casts the shadow of its wall',Math.abs(at/by-1)<.12,[at,by])}
+  await p.ev("ENV.apply({action:'discover',ids:['panel']});ENV.apply({action:'open',ids:['panel']});0");await p.rest(1500);const open=await clear();ok('an opened panel shows the room',open.every(v=>v>240),open);ok('no errors with a secret room',!p.errors.length,p.errors)
  }finally{await p.close()}}
 console.log(`\nALL PASS (${n})`);process.exit(0);

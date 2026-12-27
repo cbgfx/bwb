@@ -12,7 +12,7 @@ const root=fileURLToPath(new URL('../../../../',import.meta.url));
 const evidence=testArtifacts('presentation-firefox');
 console.log('Artifacts:',evidence);
 // builds its own runtime and fixture package into the test artifacts; dist/ is only for what the user plays
-let [pkg,existing=path.join(root,'dungeons/shadow-temple-r1/shadow-temple-r1.bwb')]=process.argv.slice(2).filter(a=>a!=='--show');
+let [pkg,existing=path.join(root,'dungeons/shadow-temple-r1.bwb')]=process.argv.slice(2).filter(a=>a!=='--show');
 if(!pkg){pkg=path.join(evidence,'tabletop-presentation.bwb');await bake(fileURLToPath(new URL('./fixtures/tabletop-presentation',import.meta.url)),pkg,{quiet:true})}
 const d=await launchFirefox(buildRuntime(path.join(evidence,'runtime.html')).out+'?test',{pkg,width:1450,height:950,show:process.argv.includes('--show')});
 const check=async(label,expression)=>{

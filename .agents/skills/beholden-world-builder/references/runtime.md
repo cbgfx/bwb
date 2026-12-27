@@ -12,6 +12,7 @@ node scripts/build.mjs <folder>               <folder>/<id>.bwb          the usu
 node scripts/build.mjs <folder> --html        <folder>/<id>.html         legacy: a standalone page with everything inside
 node scripts/build.mjs <folder> --both
 node scripts/test.mjs <folder>                the dungeon's own tests, played in the runtime
+node scripts/map.mjs open <map.bwb>           its files in a folder, to change them; close <folder> puts them back into the one file
 ```
 
 Both outputs come from one compilation, and `runtime/compose.mjs` puts the page together in both cases. Never add a second version of anything in one of them.
@@ -55,6 +56,7 @@ Images are stored and read when first needed; text is deflated. The same source 
 | `art/<hash>.webp`, `.png` | Images that belong to this adventure |
 | `scripts/` | `library.js`, and `rooms/<id>.js` or `adventure.js`, when there are any |
 | `data.json`, `style.css`, `assets/` | As in the source folder, when present |
+| `source.json` | Every file the map was made from: `text`, `same` (an image kept elsewhere in the package) and `binary`, by path. `map.mjs close` writes it. The runtime never reads it, and it is not part of the build number. Whoever has the file can read it, solutions included |
 
 Before anything runs, the runtime checks the index, names, checksums, identity, format, interface, features, modules, every image reference and the syntax of scripts. A refusal says what is wrong, what to do, and which BWB versions are involved. A wrong file opened during play shows that message and leaves the game running. If a package has the `id` of an adventure with another title, the runtime asks before it takes over that progress.
 
