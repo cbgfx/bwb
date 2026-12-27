@@ -107,6 +107,8 @@ function skyLight(){
  const d=SKY.d,k=d*d*(3-2*d),c=SKY.cloud,fl=SKY.flash*SKY.storm,grey=[.3,.32,.36],lv=clamp(typeof torch==='number'?torch:1,0,1.3);
  const kc=SKY.DAY.sky.map((v,i)=>lerp(SKY.NIGHT.sky[i],v,k)).map((v,i)=>(lerp(v,(v+grey[i]*k*.9)/2,c)*(1-.35*c)+[.75,.8,1][i]*fl*1.5)*lv);
  return[SKY.DAY.col.map(v=>(v*k*(1-.85*c)+.7*fl)*lv),SKY.NIGHT.col.map((v,i)=>(v*(1-k)*(1-.8*c)+[.6,.65,.8][i]*fl)*lv),kc]}
+/* how bright the open air makes a thing that lies flat and takes no other light: rain, ripples */
+function skyLit(){const[sc,mc,kc]=skyLight();return kc.map((v,i)=>Math.min(1.6,v*1.4+sc[i]*.75+mc[i]*.9+.04))}
 /* called by beginLit with the lit program in use */
 function skyBind(u){
  const on=skyOn();gl.uniform1f(u.sky,on?1:0);bind(3,on&&SKY.tex?SKY.tex:WHITE);gl.uniform1i(u.SK,3);if(!on)return;
@@ -128,7 +130,7 @@ gl_FragColor=vec4(c*o,min(a,.9)*o);}`;
 function drawWeather(t){
  if(!weatherMoving())return;const P=SKY.prog||(SKY.prog=prog(PRE.WFS||WFS)),u=P.u;
  SKY.coverRoof=roofDrawn();
- const[sc,mc,kc]=skyLight(),lit=kc.map((v,i)=>Math.min(1.6,v*1.4+sc[i]*.75+mc[i]*.9+.04));
+ const lit=skyLit();
  gl.useProgram(P.p);bind(3,SKY.tex||WHITE);gl.uniform1i(u.SK,3);gl.uniform4f(u.r,0,0,FW,FH);gl.uniform4f(u.cam,...CAM);gl.uniform2f(u.fsz,1/FW,1/FH);gl.uniform2f(u.rot,1,0);gl.uniform1f(u.t,t);
  gl.uniform1f(u.rain,SKY.rain);gl.uniform1f(u.cover,SKY.coverRoof);gl.uniform2f(u.wind,...(SKY.storm>.5?[.78,.62]:[.4,.9]));gl.uniform3f(u.lit,...lit);
  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);

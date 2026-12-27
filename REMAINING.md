@@ -7,16 +7,34 @@ Tick a box when it is finished **and** you have approved it. ❓ marks a decisio
 
 | | Part | State |
 |---|---|---|
-| 1 | 0.8.0 Environments | Phases A and B built. C, D and E mostly wait for art |
+| 1 | 0.8.0 Environments | Phases A and B built. The art for C is made; its use waits for your verdict. D and E open |
 | 2 | Rename to Beholden World Builder | Done |
-| 3 | Castle and city gates | Prison and throne hall approved, the rest open |
+| 3 | Castle and city gates | Prison, throne hall and royal chambers approved. Great hall and barracks repaired, waiting for a second look |
 | 4 | Bastions | Later, after the art |
 | 5 | Loose ends | Small |
-| 6 | **Art to make** | The full list, in packs |
+| 6 | **Art** | 19 of 20 packs made: 9 approved on 2026-12-27, 8 repaired and waiting for a second look, 2 not judged yet. Military and gates is open (Gemini has the gates) |
 
 **Order:** rename, then the art, then castle and Bastions.
 
-**On hold until you approve this:** maps no agent can get wrong.
+**Waiting for you** (you look at these later):
+- [ ] A second look at what you sent back on 2026-12-27:
+  - `ash-pass`: the lava flows, new shore, cliffs and road
+  - `bastion-rooms`: the theatre
+  - `castle-barracks`: privy and a plain wooden tub
+  - `dawn-temple`: ladder, vestry, organ, idol, cellar and sewer
+  - `desert-oasis`: sand drifts, and a pharaoh's tomb
+  - `fishing-cove` and `merchant-ship`: lighthouse, wreck, boats, ship
+  - `great-hall`: hidden panel, hearth, banners
+  - `looted-house`: the red blankets are grey bedding now
+  - `market-square`: soft road ends, no bright grass
+  - `orc-hall`: everything but the wrestling ring
+  - `planar-crossing`: a vault with one room for each plane
+- [ ] The arctic and elven packs (`elven-house`); you have not judged these yet
+- [ ] `throne-hall`, `winter-lodge`, `elven-hall`, both smithies and the city gates are no longer in `dungeons/`: ❓ was `throne-hall` meant to go?
+
+**Can be made without your verdict:** chapel, towers and castle stable with the approved art, and the tool that adds a room to a finished map (part 4).
+
+**Maps no agent can get wrong** (hold lifted 2026-12-26):
 - [x] Exact angles; a misplaced angle stops the build
 - [x] The layout check sees everything a script paints, and its findings fail the test
 - [x] Streets that set their own houses
@@ -26,7 +44,7 @@ Tick a box when it is finished **and** you have approved it. ❓ marks a decisio
 - [x] An upper floor always shows the floor below it
 - [x] What Neon's first test map (Toller's Ford) got past the check: coals that kept glowing, brazier in the wall, blocked notice board, road through water, tiny houses
 - [x] Stone and timber bridges approved
-- [x] Neon builds a new test map the user accepts (Brindle Mill)
+- [x] Neon builds a new test map the user accepts (Brindle Mill, then The Gilded Quill with the shortened guides)
 - [x] Check: a wardrobe or shelf across a window, or a bed at an elven window, fails the map
 - [x] Check: outdoor seats stand at a wall, path or table, never alone in the grass
 - [x] Check: trees and bushes grow into no roof, wall or water
@@ -43,7 +61,7 @@ Tick a box when it is finished **and** you have approved it. ❓ marks a decisio
 - [ ] Your verdict on the new dwarven pieces: walls, stone door, forge, anvil, bench. (You said the floors look good.)
 
 ### C. Lands and building exteriors
-- [ ] **The art:** packs in part 6.
+- [ ] **The art:** made in 19 packs, see part 6. A few pieces are still missing there.
 - [ ] One sample map per new look, shown to you before it is used anywhere.
 
 ### D. Circumstances and layout
@@ -66,19 +84,20 @@ Tick a box when it is finished **and** you have approved it. ❓ marks a decisio
 - [x] All eleven maps rebuilt; every picture is the same as before
 - [x] GitHub repository renamed to `cbgfx/bwb`; licence notice and this project point to it
 - [x] **Project folder** is `dnd/bwb`; the three links to the skill and Claude's memory moved with it.
-- [ ] **On every computer:** open `windows-previews.reg` once more, so that `.bwb` files show their picture.
 
 ---
 
 ## 3. Castle and city gates
 
 - [x] Old Gaol
-- [x] Throne Hall
+- [x] Throne Hall (its map is no longer in `dungeons/`)
 - [ ] **City gates**, working and ruined (0.8.0 phase D)
 - [ ] Castle gatehouse and ward
-- [ ] Great hall and kitchens
-- [ ] Barracks, armoury and stable (shared with Bastions)
-- [ ] Royal chambers, chapel, towers
+- [ ] Great hall and kitchens: approved but for the hidden panel, hearth and banners; those are repaired (`dungeons/great-hall`)
+- [ ] Barracks and armoury: approved but for the tub and privy; those are redrawn (`dungeons/castle-barracks`)
+- [ ] Castle stable: can start, the farm pack is approved
+- [x] Royal chambers (the benches face the right way now)
+- [ ] Chapel and towers
 - [ ] One adventure that joins all castle maps
 
 ---
@@ -116,17 +135,17 @@ For later. A home base the characters own, which gains rooms as they level (2024
 ## 5. Loose ends
 
 - [ ] **Commit.** Everything since "bda adventure files implemented" is uncommitted.
-- [ ] **Copy to the table PC on Monday** and try both smithies there.
+- [ ] **Copy to the table PC on Monday** and try the new maps there.
 - [ ] Your verdict on the rebuilt Copper Kettle (`fighting-pit-tavern`), the inn with the fighting pit.
 - [x] The test that now and then found a hearth in the wrong state: the test restarted Firefox with an empty profile. Your saves were never at risk. Fixed.
-- [ ] The map tests list small things to look at in older maps, such as two crates that touch or a sack near a door. Go through them once.
+- [x] Every room of every older map has been looked at close up.
 - [ ] Zandria: more Astral Sea places, when the campaign needs them.
 
 ---
 
 ## 6. Art to make
 
-Everything the library still lacks, in 20 packs. It has 359 pieces today. Often one line becomes one asset with several looks, not several assets.
+Everything the library still lacks, in 20 packs. It had 359 pieces when this list was made and has 761 now. No animals: those are minifigures. Often one line becomes one asset with several looks, not several assets.
 
 ### How two agents share this
 - **One pack, one agent, one file:** each pack is its own module in `library/assets/`, so nobody edits the other's art.
@@ -139,27 +158,27 @@ Everything the library still lacks, in 20 packs. It has 359 pieces today. Often 
 |---|---|---|---|
 | 1 | Arctic | Compound of Interest, winter towns | Claude |
 | 2 | Elf | elven halls, Tolkien woodland | Claude |
-| 3 | Royal | castle, throne room, palace | ❓ |
+| 3 | Royal | castle, throne room, palace | Claude |
 | 4 | Military and gates | city gates, barracks, castle ward | ❓ |
-| 5 | Drow and Underdark | drow city, deep places | ❓ |
-| 6 | Dwarf | dwarven halls beyond the smithy | ❓ |
-| 7 | Orc | orc hall and stronghold | ❓ |
-| 8 | Barbarian | clan camps and winter hall | ❓ |
-| 9 | Halfling | burrows and farms | ❓ |
-| 10 | Gnome and artificer | workshops, clockwork | ❓ |
-| 11 | Dragonborn | clan halls | ❓ |
-| 12 | Desert | desert towns | ❓ |
-| 13 | Tropical and swamp | jungle, bayou | ❓ |
-| 14 | Coast and harbour | ports, ships | ❓ |
-| 15 | Mountain and volcanic | high passes, fire lands | ❓ |
-| 16 | Farm, stable and road | villages, inns, castles, Bastions | ❓ |
-| 17 | Bastion rooms | the special rooms | ❓ |
-| 18 | Town | streets, squares, trades | ❓ |
-| 19 | Poor, broken and left behind | every people, every place | ❓ |
-| 20 | Temples and other planes | temples, dungeons, planes | ❓ |
+| 5 | Drow and Underdark | drow city, deep places | Claude |
+| 6 | Dwarf | dwarven halls beyond the smithy | Claude |
+| 7 | Orc | orc hall and stronghold | Claude |
+| 8 | Barbarian | clan camps and winter hall | Claude |
+| 9 | Halfling | burrows and farms | Claude |
+| 10 | Gnome and artificer | workshops, clockwork | Claude |
+| 11 | Dragonborn | clan halls | Claude |
+| 12 | Desert | desert towns | Claude |
+| 13 | Tropical and swamp | jungle, bayou | Claude |
+| 14 | Coast and harbour | ports, ships | Claude |
+| 15 | Mountain and volcanic | high passes, fire lands | Claude |
+| 16 | Farm, stable and road | villages, inns, castles, Bastions | Claude |
+| 17 | Bastion rooms | the special rooms | Claude |
+| 18 | Town | streets, squares, trades | Claude |
+| 19 | Poor, broken and left behind | every people, every place | Claude |
+| 20 | Temples and other planes | temples, dungeons, planes | Claude |
 
 ### 1. Arctic
-Made, waiting for your verdict (map: `dungeons/winter-lodge`). Lying snow on ground, trees, roofs and firewood is the DM's Snow weather, not artwork:
+Made, waiting for your verdict (its map `winter-lodge` is no longer in `dungeons/`). Lying snow on ground, trees, roofs and firewood is the DM's Snow weather, not artwork:
 - [x] Snow weather redrawn, on every map
 - [ ] Trodden snow path
 - [ ] Snowdrift against a wall
@@ -170,7 +189,7 @@ Made, waiting for your verdict (map: `dungeons/winter-lodge`). Lying snow on gro
 - [ ] Cairn that marks the way
 
 ### 2. Elf
-Made, waiting for your verdict (map: `dungeons/elven-hall`):
+Made, waiting for your verdict (its map `elven-hall` is no longer in `dungeons/`; `elven-house` is):
 - [ ] Carved walls with round corners in honey wood and pale stone, leaf door
 - [ ] Scrollwork floor over the drop, scroll railing
 - [ ] Leaf-tiled way and round platform in green, blue, autumn
@@ -183,22 +202,11 @@ Elves live in ordinary houses with an elven flair, never in trees (your word, 20
 Also made:
 - [ ] Tall window, open arch
 - [ ] Hanging vines
-- [ ] Remove the tree platform and `dungeons/elven-treetops`, if you agree
+- [ ] Remove the tree platform from the library, if you agree
 
 ### 3. Royal
-- [ ] Royal bed with canopy, dressing screen, vanity
-- [ ] Throne for a consort, council table with chairs
-- [ ] Royal guard post
-- [ ] Grand staircase, balustrade, gallery rail
-- [ ] Portrait, great tapestry, heraldic floor inlay
-- [ ] Marble column with gilt, stained-glass window with its light
-- [ ] Trophy heads, trophy case
-- [ ] Grand fireplace
-- [ ] Grand piano or spinet, minstrels' stand
-- [ ] Chapel altar rail, royal pew
-- [ ] Crown jewels vault door
-- [ ] Bust, vase on pedestal, clock
-- [ ] Formal garden: hedge, topiary, rose bed, garden statue, fountain
+Approved 2026-12-27:
+- [x] The pack, judged in `dungeons/royal-chambers`
 
 ### 4. Military and gates
 - [ ] City gate with gatehouse, working and ruined
@@ -215,163 +223,72 @@ Also made:
 - [ ] Palisade, wooden gate, ditch with stakes
 
 ### 5. Drow and Underdark
-- [ ] Polished black stone wall with sharp piers, narrow window
-- [ ] Web-silk curtain, silk canopy
-- [ ] Spider statue, spider altar
-- [ ] Drow throne, high-backed chair, low couch
-- [ ] Violet glow lamp, light in glass
-- [ ] Drow door, web gate
-- [ ] Poison table, blade wall
-- [ ] Fungus-wood furniture: table, chair, chest
-- [ ] Giant mushroom house
-- [ ] Stone bridge over a chasm, chasm edge
-- [ ] Rothe pen, fungus field
-- [ ] Lizard mount saddle and stall
+Approved 2026-12-27:
+- [x] The pack, judged in `dungeons/drow-house`
+- [ ] Not made yet: narrow drow window
 
 ### 6. Dwarf
-- [ ] Stone table, bench, bed niche, chest
-- [ ] Great hearth, brewing vat, ale hall counter
-- [ ] Dwarven throne, ancestor statue
-- [ ] Patterned floor border, great seal in the floor
-- [ ] Hall column, stepped arch, vault door
-- [ ] Mine cart, rails, ore pile, support frame, lift
-- [ ] Gem-cutting bench, coin press
-- [ ] Stone bridge with parapet, terrace wall and cliff edge
-- [ ] Slab road with kerb
+Approved 2026-12-27:
+- [x] The pack, judged in `dungeons/dwarf-hall`
 
 ### 7. Orc
-- [ ] Whole-trunk wall and gate
-- [ ] Great fire pit with spit, cauldron rig
-- [ ] Heavy bench, trestle table, chief's seat
-- [ ] Sleeping platform with pelts
-- [ ] Iron-bound chest, weapon stand, war drum
-- [ ] Bold cloth hanging, clan standard
-- [ ] Meat-drying rack, tanning frame
-- [ ] Wrestling ring, boar pen
+Repaired after your first look, waiting for a second:
+- [ ] The pack, judged in `dungeons/orc-hall`
 
 ### 8. Barbarian
-- [ ] Hide tent, round and long, open and closed
-- [ ] Carved post, carved prow, clan totem
-- [ ] Bone and antler rack, drying hides
-- [ ] Travois, pack frame, dugout canoe
-- [ ] Chief's place with pelts, drum, horn
-- [ ] Turf-roofed winter hall
-- [ ] Standing stones, offering cairn
-- [ ] Weaving loom, leather bucket, cooking stones
+Approved 2026-12-27:
+- [x] The pack, judged in `dungeons/clan-camp`
 
 ### 9. Halfling
-- [ ] Round door and round window
-- [ ] Earth-bank wall with turf
-- [ ] Low round-backed chair, small table, settle by the fire
-- [ ] Patchwork quilt bed
-- [ ] Pantry shelf, preserves, hanging hams
-- [ ] Kettle hearth, tea table
-- [ ] Beehives, small vegetable plot, scarecrow, wheelbarrow
-- [ ] Garden gate, flower box, laundry line
+Approved 2026-12-27:
+- [x] The pack, judged in `dungeons/halfling-burrow`
 
 ### 10. Gnome and artificer
-- [ ] Brick-and-copper wall, round brass window
-- [ ] Workbench with lens arm, parts drawers
-- [ ] Boiler, pressure tank, pipe set in copper
-- [ ] Big clockwork, conveyor belt, piston
-- [ ] Automaton: standing, broken, on its bench
-- [ ] Telescope, blueprint table, chalkboard
-- [ ] Adjustable lamp, spark lamp, tesla coil
-- [ ] Folding bed over a desk, spiral slide
-- [ ] Airship mooring, balloon basket
+Approved 2026-12-27:
+- [x] The pack, judged in `dungeons/gnome-workshop`
 
 ### 11. Dragonborn
-- [ ] Warm-stone wall with bronze band, tall double door
-- [ ] Broad steps, heavy column, open court floor
-- [ ] Clan banner band, wall of names
-- [ ] Dragon statue, brazier in bronze
-- [ ] Seat of honour, kneeling bench
-- [ ] Egg cradle, hot-stone bath
-- [ ] Weapon-oath stand
+Approved 2026-12-27:
+- [x] The pack, judged in `dungeons/dragonborn-court`
 
 ### 12. Desert
-- [ ] Sand ground with ripples, drift against a wall
-- [ ] Mud-brick wall, flat roof, inner court tiles
-- [ ] Shade cloth, carpet stall, floor cushions, low table
-- [ ] Palm, cactus, thorn bush
-- [ ] Well with wheel, water jars, camel trough
-- [ ] Clay oven, spice stall
-- [ ] Ruined column, half-buried statue, bones in sand
+Repaired after your first look, waiting for a second:
+- [ ] The pack, judged in `dungeons/desert-oasis`
 
 ### 13. Tropical and swamp
-- [ ] Broad-leaf tree, palm, banana, giant flower, jungle floor
-- [ ] Open-sided hut, woven wall panel, palm roof
-- [ ] Hammock, bamboo table and chair
-- [ ] Boardwalk, stilt house base, mud ground
-- [ ] Mangrove, cypress, hanging moss
-- [ ] Fish trap, punt
-- [ ] Overgrown temple stone
+Approved 2026-12-27:
+- [x] The pack, judged in `dungeons/stilt-village`
 
 ### 14. Coast and harbour
-- [ ] Beach sand, shingle, tide line, dune grass
-- [ ] Sailing ship deck set: mast, hatch, rail, cabin, cannon if wanted
-- [ ] Rowing boat, fishing boat, upturned boat
-- [ ] Harbour crane, crates in net, bollard
-- [ ] Lighthouse, slipway, dry dock
-- [ ] Drying nets, lobster pots, smokehouse
-- [ ] Sea cave, coral, wreck
+Repaired after your first look, waiting for a second:
+- [ ] The pack, judged in `dungeons/fishing-cove` and `dungeons/merchant-ship`
+- [ ] Not made yet: sea cave, shingle beach
 
 ### 15. Mountain and volcanic
-- [ ] Cliff edge up and down, terrace wall
-- [ ] Rope bridge, cut steps, cairn, goat track
-- [ ] Waterfall, mountain stream
-- [ ] Basalt ground, ash drift, lava crack, lava edge, vent
-- [ ] Obsidian outcrop, burnt tree
+Repaired after your first look, waiting for a second:
+- [ ] The pack, judged in `dungeons/ash-pass`
 
 ### 16. Farm, stable and road
-- [ ] Horse stall, hay rack, manger, tack wall, saddle stand
-- [ ] Horse, ox, dog, cat, chicken, pig, seen from above
-- [ ] Cart, covered wagon, carriage
-- [ ] Barn doors, hay bales, hayloft, silo
-- [ ] Plough, water trough, pig sty, chicken coop
-- [ ] Wheat field, orchard tree, vineyard row, scarecrow
-- [ ] Mill: water wheel, windmill, millstones
-- [ ] Signpost, milestone, stone bridge, ford, roadside shrine
+Approved 2026-12-27:
+- [x] The pack, judged in `dungeons/hill-farm`
 
 ### 17. Bastion rooms
-- [ ] Greenhouse: glass wall, potting bench, seed trays, exotic plants
-- [ ] Theatre: stage, curtain, footlights, prop chest, audience bench
-- [ ] Teleportation circle with its ring of light
-- [ ] Menagerie: cages in three sizes, feeding station, perch, terrarium
-- [ ] Gaming hall: card table, dice table, wheel, betting desk
-- [ ] Scriptorium: copy desk, drying line, binding press
-- [ ] Meditation chamber: mat, sand garden, singing bowl
-- [ ] Observatory: great telescope, star floor
-- [ ] Guildhall: long desk, guild shields
-- [ ] Sacristy, reliquary, sanctum: vestment stand, holy font, reliquary niche
-- [ ] Trophy room: mounted heads, trophy case
-- [ ] Demiplane: broken floor floating in void
+Repaired after your first look, waiting for a second:
+- [ ] The pack, judged in `dungeons/bastion-rooms`
 
 ### 18. Town
-- [ ] Town fountain, statue, notice pillar, market cross
-- [ ] Street lamp, bench, planter, drain, cart rut
-- [ ] House front in poor, common and rich make
-- [ ] Shed, outhouse, stairs outside, balcony, dormer, chimney pots
-- [ ] Courthouse dock, bank counter, school desks, bathhouse
-- [ ] Carpenter, potter, weaver, tanner, dyer, chandler, barber, printer
-- [ ] Graveyard gate, mausoleum, bell tower
+Repaired after your first look, waiting for a second:
+- [ ] The pack, judged in `dungeons/market-square`
+- [ ] Not made yet: house fronts in poor, common and rich make
 
 ### 19. Poor, broken and left behind
-- [ ] Mended, broken and looted makes of bed, table, chair, chest, shelf, counter
-- [ ] Straw pallet, patched blanket, rag curtain, makeshift stove
-- [ ] Boarded window and door, barricaded door
-- [ ] Fallen roof beam, hole in floor and roof, burnt wall
-- [ ] Broken statue, toppled column, torn banner
-- [ ] Dust sheets over furniture, faded rug, spilled drawer
-- [ ] Occupiers' marks: crossed-out sign, looted pile, tally wall
+Repaired after your first look, waiting for a second:
+- [ ] The pack, judged in `dungeons/looted-house`
+- [ ] Not made yet: hole in a roof
 
 ### 20. Temples and other planes
-- [ ] Stained glass, holy font, pulpit, organ, confessional
-- [ ] Great idol, sacrificial altar, summoning ring
-- [ ] Library ladder, reading table, archive shelf
-- [ ] Sewer grate, pipe outlet, walkway, sludge
-- [ ] Torture-free interrogation room, oubliette, guard desk
-- [ ] Portal frames, feywild and shadowfell plants, infernal ground, celestial floor
+Repaired after your first look, waiting for a second:
+- [ ] The pack, judged in `dungeons/dawn-temple` and `dungeons/planar-crossing`
 
 ---
 

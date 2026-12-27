@@ -58,18 +58,19 @@ function canonical(){
 }
 /* A lamp with a flame, or one the author named, is a fixture the DM can light and put out: it gets an id and the name of what stands there.
    One that stands on an object goes out for good when that object is destroyed. */
-const FIXTURE=/^(brazier|candelabra|fireBowl|lantern|magicLamp|oilLamp|pricketStand|standingTorch|torch|wallTorch|stemLamp|forge)$/;
+// what burns or shines and can be put out carries "light" in library/manifest.json: flame or glass
+const burns=(asset,catalog)=>asset==='forge'||!!catalog.get(asset)?.light;
 /* ties a fixture to the light that burns on it, a lamp or one light of a mechanism: its coals and glass go dark with it. The fixture is painted cold, the light draws what glows */
 function giveHeat(l,near,catalog,heats){
  const art=near&&!near.part&&catalog.get(near.asset);if(!/prop$/.test(art?.type)||near.options?.heat)return;
- const v=near.options?.v??Math.abs(Math.round(near.x+near.y))%2,options={...near.options,v},side=Math.ceil(Math.max(...art.dimensions)*1.3+24),sprite=`heat:${near.asset}:${digest(options).slice(0,8)}`;
+ const v=near.options?.v??Math.abs(Math.round(near.x+near.y))%(art.type==='prop'?Math.min(2,art.variants.count):2),options={...near.options,v},side=Math.ceil(Math.max(...sizeWith(art,near.options))*1.3+24),sprite=`heat:${near.asset}:${digest(options).slice(0,8)}`;
  near.options={...options,heat:'cold'};heats.set(sprite,{asset:near.asset,options,size:[side,side]});l.heat={x:near.x,y:near.y,rot:near.rot||0,scale:near.scale||1,sprite};
 }
-const fixtureAt=(l,things)=>things.filter(o=>FIXTURE.test(o.asset)&&Math.hypot(o.x-l.x,o.y-l.y)<=60).sort((a,b)=>Math.hypot(a.x-l.x,a.y-l.y)-Math.hypot(b.x-l.x,b.y-l.y))[0];
+const fixtureAt=(l,things,catalog)=>things.filter(o=>burns(o.asset,catalog)&&Math.hypot(o.x-l.x,o.y-l.y)<=60).sort((a,b)=>Math.hypot(a.x-l.x,a.y-l.y)-Math.hypot(b.x-l.x,b.y-l.y))[0];
 function nameLamps(lamps,things,catalog,heats){
  const seen=new Set(),own=lamps.filter(l=>l.flame||l.name);
  for(const l of own){
-  const near=fixtureAt(l,things);
+  const near=fixtureAt(l,things,catalog);
   l.id??=`${Math.round(l.x)}-${Math.round(l.y)}`;if(!validId.test(l.id)||seen.has(l.id))fail('invalid or duplicate lamp '+l.id);seen.add(l.id);
   giveHeat(l,near,catalog,heats);
   l.name??=near?.name||(near?catalog.get(near.asset).name:'Torch');if(near?.id)l.object=near.id;
@@ -77,15 +78,33 @@ function nameLamps(lamps,things,catalog,heats){
  for(const name of new Set(own.map(l=>l.name))){const same=own.filter(l=>l.name===name);if(same.length>1)same.forEach((l,i)=>{l.name=`${name} ${i+1}`})}
  return lamps;
 }
+/* a door is its middle, its turn and the way it opens; everything else follows from the 96-unit gap every door frame of the library fits */
+function openingOf(o,room){
+ if(!['door','secretDoor','wall'].includes(o.kind))return o;
+ const door=o.kind==='door',q={asset:door?'swingDoor':'walls',...o};if(q.line&&(!door||q.hinge))return q;
+ if(!Number.isFinite(q.x)||!Number.isFinite(q.y))fail(`${o.kind} ${o.id} in room ${room} needs x and y`);
+ const c=Math.cos(q.rot||0),s=Math.sin(q.rot||0),at=d=>[q.x+c*d,q.y+s*d].map(v=>Math.round(v*100)/100);
+ if(door){q.arm??=30;q.swing??=1;q.hinge??=at(-q.arm)}else q.len??=96;
+ const half=(door?q.gap||96:q.len)/2;q.line??=[at(-half),at(half)];return q}
+/* how much room an asset takes with these options: its standard size, and more when a measure asks for more than its default.
+   A long measure (l) runs along the side it fits; w then runs across it */
+export function sizeWith(a,options={}){
+ const more=k=>{const v=options?.[k],q=a.parameters?.[k]?.default;return typeof v==='number'&&typeof q==='number'?Math.max(0,v-q):0};
+ let [w,h]=a.dimensions,along=null;const p=a.parameters||{},l=p.l?.default;
+ if(typeof l==='number')along=w>=l&&h>=l?(p.d||p.h?0:p.w?1:h>w?1:0):h>w?1:0;
+ const grow=[more('w'),more('h')+more('d')];if(along===0&&!p.d&&!p.h||along===null&&!p.h&&p.w?.default>w&&p.w.default<=h)grow.reverse();if(along!==null)grow[along]+=more('l');
+ const round=2*more('r')+more('size');return [w+grow[0]+round,h+grow[1]+round];
+}
+let wetAssets;const WET=()=>wetAssets??=JSON.parse(skill('library/liquids.json')).assets;   // artwork with water in it
 const DECLARED_SPRITE='return declaredSprite(data);';
 /* one object in the form every copy shares: the artwork of thirty chairs is prepared, stored and uploaded once */
 export function objectRecipe(o){
  const {catalog}=canonical(),a=catalog.get(o.asset);
  if(!a)fail('unknown asset '+o.asset);
- const kind=o.kind||'furniture',part=o.part||(kind==='door'?'leaf':undefined),size=o.size||a.components.find(c=>c.id===part)?.dimensions||a.dimensions;
+ const kind=o.kind||'furniture',part=o.part||(kind==='door'?'leaf':undefined),size=o.size||a.components.find(c=>c.id===part)?.dimensions||sizeWith(a,o.options);
  return JSON.parse(JSON.stringify({id:'shared',asset:o.asset,kind,part:o.part,options:o.options||{},size,
   materials:o.materials,componentMasks:o.componentMasks,shineKeeps:o.shineKeeps,protection:o.protection==='indestructible'?o.protection:undefined,
-  breaks:o.breaks,allowForceBurn:o.allowForceBurn,allowForceBreak:o.allowForceBreak,w:o.w,len:o.len,tone:o.tone,breach:o.breach,stub:o.stub,debrisSide:o.debrisSide,variant:o.variant,below:o.below,hole:o.hole,fallDir:o.fallDir}));
+  breaks:o.breaks,allowForceBurn:o.allowForceBurn,allowForceBreak:o.allowForceBreak,w:o.w,len:o.len,wall:o.wall,tone:o.tone,breach:o.breach,stub:o.stub,debrisSide:o.debrisSide,variant:o.variant,below:o.below,hole:o.hole,fallDir:o.fallDir}));
 }
 export function objectStates(recipe){
  const {materials}=canonical(),physical=materials.resolve(recipe);
@@ -94,10 +113,11 @@ export function objectStates(recipe){
 function declared(r,known,rooms){
  const parts=[],sprites=[],assets=new Set(),{catalog}=canonical(),listed=(key)=>{const v=r[key]??[];if(!Array.isArray(v))fail(`${key} of room ${r.id} must be an array`);return v};
  const point=(o,what)=>{if(!Number.isFinite(o.x)||!Number.isFinite(o.y))fail(`${what} in room ${r.id} needs x and y`)};
- const clone=o=>({...o}),placed=listed('placements').map(clone),stand=listed('objects').map(clone),heats=new Map();
+ const clone=o=>({...o}),placed=listed('placements').map(clone),stand=listed('objects').map(o=>openingOf(clone(o),r.id)),heats=new Map();
+ for(const o of stand)if(o.pair!==undefined){const q=stand.find(p=>p.id===o.pair);if(o.kind!=='door'||q===o||q?.kind!=='door'||q.pair!==o.id)fail(`door ${o.id} in room ${r.id}: pair names the other leaf of a double door in the same room, and that leaf names this one`)}
  const lamps=nameLamps(listed('lamps').map(l=>{point(l,'lamp');return{...l}}),[...stand,...placed],catalog,heats);
  const mechanisms=listed('mechanisms').map(m=>({...m,...(m?.type==='lights'&&!m.asset&&Array.isArray(m.lights)?{lights:m.lights.map(clone)}:{})}));
- for(const m of mechanisms)if(m.type==='lights'&&!m.asset)for(const l of m.lights||[])giveHeat(l,fixtureAt(l,[...stand,...placed]),catalog,heats);
+ for(const m of mechanisms)if(m.type==='lights'&&!m.asset)for(const l of m.lights||[])giveHeat(l,fixtureAt(l,[...stand,...placed],catalog),catalog,heats);
  for(const[id,data]of heats){assets.add(data.asset);sprites.push({id,lazy:false,code:'return heatSprite(data);',data})}
  for(const [i,p] of placed.entries()){
   const a=catalog.get(p.asset);if(!a)fail(`room ${r.id} places an unknown asset ${p.asset}`);point(p,'placement '+p.asset);assets.add(p.asset);
@@ -119,6 +139,8 @@ function declared(r,known,rooms){
   known.add(o.id);const recipe=objectRecipe(o),s=objectStates(recipe);burns||=s.burns;assets.add(o.asset);
   if(!o.line)point(o,'object '+o.id);
   for(const state of s.states)sprites.push({id:`env:${o.id}:${state}`,lazy:state!=='intact',...(s.made(state)?{made:true}:{}),code:DECLARED_SPRITE,data:{object:recipe,state}});
+  const wet=!o.part&&WET()[o.asset];
+  if(wet){const sprite='wet:'+digest(recipe).slice(0,12);o={...o,wet:{...wet,sprite}};if(!sprites.some(s=>s.id===sprite))sprites.push({id:sprite,lazy:false,code:'return wetSprite(data);',data:{object:recipe,preset:wet.preset}})}
   return {name:catalog.get(o.asset).name,...o,kind:recipe.kind,size:recipe.size};
  });
  if(burns)for(let v=0;v<4;v++)sprites.push({id:`env:decal:scorch:${v}`,lazy:true,code:DECLARED_SPRITE,data:{decal:`env:decal:scorch:${v}`}});
@@ -130,8 +152,8 @@ function declared(r,known,rooms){
    const part=m.part&&a.components.find(c=>c.id===m.part);if(m.part&&!part)fail(`${m.asset} has no part ${m.part}`);
    if(a.type==='assembly'&&!part)fail(`mechanism ${m.id}: ${m.asset} is an assembly; name its moving part`);
    assets.add(m.asset);
-   sprites.push({id:'mech:'+m.id,lazy:false,code:'return mechanismSprite(data);',data:{asset:m.asset,part:m.part,options:m.options||{},size:m.size||part?.dimensions||a.dimensions}});
-   if(m.type==='lights'&&m.offOptions)sprites.push({id:'mech:'+m.id+':off',lazy:false,code:'return mechanismSprite(data);',data:{asset:m.asset,part:m.part,options:{...m.options,...m.offOptions},size:m.size||part?.dimensions||a.dimensions}});
+   sprites.push({id:'mech:'+m.id,lazy:false,code:'return mechanismSprite(data);',data:{asset:m.asset,part:m.part,options:m.options||{},size:m.size||part?.dimensions||sizeWith(a,m.options)}});
+   if(m.type==='lights'&&m.offOptions)sprites.push({id:'mech:'+m.id+':off',lazy:false,code:'return mechanismSprite(data);',data:{asset:m.asset,part:m.part,options:{...m.options,...m.offOptions},size:m.size||part?.dimensions||sizeWith(a,{...m.options,...m.offOptions})}});
   }
   // chains are laid from the library linkedChain run, one sprite for the room
   if(m.type==='transform'&&m.chains?.length&&!sprites.some(s=>s.id==='mech:chain')){assets.add('linkedChain');sprites.push({id:'mech:chain',lazy:false,code:'return mechanismSprite(data);',data:{asset:'linkedChain',part:'run',options:{},size:catalog.get('linkedChain')?.components.find(c=>c.id==='run')?.dimensions}})}
@@ -250,6 +272,17 @@ export function readAdventure(dir) {
   under.set(id,own.parts);return own.parts;
  };
  for(const id of floors.keys())lower(id);
+ // liquids in the ground move: the first room of the floor holds the mask of each (liquidSheet in library/liquids.js)
+ const {presets,assets:wet}=JSON.parse(skill('library/liquids.json')),shared=fs.existsSync(path.join(dir,'library.js'))?read(path.join(dir,'library.js')):'';
+ for(const f of work.values()){
+  const text=f.parts.map(p=>p.code+JSON.stringify(p.data?.asset??'')).join('\n')+shared,room=[...rooms.values()].find(r=>r.floor===f.id).id,found=new Set();
+  if(/\bliquidGround\(/.test(text)){for(const m of text.matchAll(/\bpreset:\s*['"](\w+)['"]/g))if(presets[m[1]])found.add(m[1]);if(/\bliquidGround\((?:(?!preset)[^;])*(?:;|$)/m.test(text))found.add('water')}
+  for(const[asset,{preset}]of Object.entries(wet))if(new RegExp('[\'"]'+asset+'[\'"]').test(text))found.add(preset);
+  const wetRooms=[...new Set(f.sprites.filter(s=>s.id.startsWith('wet:')).map(s=>s.room))];if(wetRooms.length)floors.get(f.id).wetRooms=wetRooms;
+  if(!found.size)continue;
+  floors.get(f.id).liquids=[...found].sort().map(preset=>({preset,room}));
+  for(const preset of [...found].sort())f.sprites.push({room,id:'liquid:'+preset,lazy:false,code:'return liquidSheet(data);',data:{preset}});
+ }
  // every mechanism and scene state of the adventure, checked with the engine's rules: names, stops, references, cycles
  const scripted=[...rooms.keys()].some(id=>fs.existsSync(path.join(at('rooms',id),'logic.js')));
  if(allMechanisms.length||cfg.scenes!==undefined){

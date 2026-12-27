@@ -49,6 +49,15 @@ function legacyPaint(L,id,w,h,o){
  case 'snowPath':fill(L,floor,'#c3cfe2',mat(120,20));snowPath(L,[[-w/2-20,16],[-10,-12],[w/2+20,10]],{w:52});break;
  case 'iceSheet':iceSheet(L,[[-70,-34],[0,-48],[70,-30],[74,24],[6,46],[-68,32]],o);break;
  case 'stormPorch':stormPorch(L,0,-66,{occlude:false});break;
+ case 'folkWalls':folkWalls(L,[[[-66,44],[-66,-36],[66,-36],[66,44]]],{...o,occlude:false});break;
+ case 'sandGround':sandGround(L,floor,bounds);break;
+ case 'mudGround':mudGround(L,floor,bounds);break;
+ case 'jungleFloor':jungleFloor(L,floor,bounds);break;
+ case 'shipHull':at(L,0,0,()=>shipHull(L,0,0,{l:700,w:260,aft:150,fore:110,masts:[0]}),0,.24);break;
+ case 'cliffLine':at(L,0,0,()=>cliffLine(L,[[-200,-20],[-60,-50],[80,-20],[200,-40]],o),0,.45);break;
+ case 'lavaShore':{const pool=[[-66,-30],[0,-46],[66,-28],[70,26],[0,46],[-66,28]].map(p=>p.map(v=>v*2.4));at(L,0,0,()=>{liquidGround(L,smooth(pool),{preset:'lava',x:-180,y:-120,w:360,h:240});lavaShore(L,pool)},0,.42);break}
+ case 'basaltGround':basaltGround(L,floor,bounds);break;
+ case 'planarGround':planarGround(L,floor,{...bounds,...o});break;
  case 'castleWall':castleWall(L,[-85,0],[85,0]);break;
  case 'castleTower':castleTower(L,0,0,64);break;
  case 'castlePier':castlePier(L,0,0);break;

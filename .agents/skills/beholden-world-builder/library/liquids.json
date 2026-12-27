@@ -1,5 +1,11 @@
 {
  "note": "Presets of the one liquid system (engine/mechanisms.js, EFFECTS.liquid). Colours are 0..1. A mechanism may override any field. interactions is DM information only: nothing is applied automatically.",
+ "assets": {
+  "gardenFountain": {"preset": "water"}, "townFountain": {"preset": "water"}, "plungePool": {"preset": "water"}, "moonPool": {"preset": "water"},
+  "bathPool": {"preset": "water"}, "woodenTub": {"preset": "water"}, "copperTub": {"preset": "water"}, "hotStoneBath": {"preset": "water"},
+  "rimstonePool": {"preset": "water"}, "holyFont": {"preset": "water"},
+  "riverFord": {"preset": "river", "flow": [0, 26]}, "mountainStream": {"preset": "river", "flow": [60, 0]}, "waterfall": {"preset": "river", "flow": [0, 130]}
+ },
  "presets": {
   "water": {
    "name": "Fresh water", "material": "water",
@@ -38,7 +44,7 @@
   "lava": {
    "name": "Lava",
    "deep": [0.1, 0.035, 0.025], "shallow": [0.68, 0.16, 0.03], "highlight": [1, 0.68, 0.2],
-   "opacity": 1, "flow": [3.5, 1.2], "distortion": 0.45, "ripples": 0, "reflection": 0, "emission": 1, "scale": 1.35, "crust": 1,
+   "opacity": 1, "flow": [9, 22], "distortion": 0.55, "ripples": 0, "reflection": 0, "emission": 1, "scale": 1.2, "crust": 0.72,
    "light": {"colour": [1, 0.46, 0.14], "strength": 1.8, "radius": 400, "height": 32},
    "particles": {"kind": "embers", "colour": "#ff9242", "rate": 2.6},
    "mist": {"colour": [0.34, 0.17, 0.12], "amount": 0.75},

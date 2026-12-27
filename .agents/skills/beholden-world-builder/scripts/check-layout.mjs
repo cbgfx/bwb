@@ -7,13 +7,13 @@
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {readSite} from './site.mjs';
 const HERE=path.dirname(fileURLToPath(import.meta.url)),read=f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''));
 // lies flat, hangs on a wall or stands on a table: never in the way
-const FLAT=/rug|carpet|window|door|wallTorch|^torch$|sign|awning|flowers|fern|grass|pelt|glass|bread|platter|cuttingBoard|cheese|candle|candelabra|oilLamp|magicLamp|tankard|bottles|scale|tray|cards|puddle|scatter|inlay|conduit|stain|^skis$|snowshoes|net$|^rubble$|runner|dais|grille|vines|litter|moss|banner|tapestry|hanging|icicles|snowdrift|arrowSlit|frame|crack|web|bone|papers|books|chalk|rune|circle|platform|bridge|murderHole/i;
-const PLANT=/tree|willow|birch|bush|pine|shrub|brambles|reeds|livingRoots/i,ROOF=/roof$/i,LIGHT=new Set(['brazier','candelabra','fireBowl','lantern','magicLamp','oilLamp','pricketStand','standingTorch','torch','wallTorch','stemLamp']);
+const FLAT=/rug|carpet|window|door|wallTorch|^torch$|sign|awning|flowers|fern|grass|pelt|glass|bread|platter|cuttingBoard|cheese|candle|candelabra|oilLamp|magicLamp|tankard|bottles|scale|tray|cards|puddle|scatter|inlay|conduit|stain|^skis$|snowshoes|net$|^rubble$|runner|dais|grille|vines|litter|moss|banner|tapestry|hanging|icicles|snowdrift|arrowSlit|frame|crack|web|bone|papers|books|chalk|rune|circle|platform|bridge|murderHole|^(greatSeal|courtSun|starFloor|patternBorder|mineRails|slabRoad|courtTiles|sandGarden|cartRuts|goatTrack|cutSteps|ashDrift|tideLine|streetDrain|sewer.*|sludgePool|floorHole|meditationMat|patchedBlanket|chimneyPots|boardwalk|stiltBase|shadeCloth|hammock|laundryLine|dryingLine|openHut|royalPortrait|trophyHead|orcHanging|flowerBox|tallyWall|guildShields|stageCurtain|woodBalcony|tackWall|summonRing|riverFord|mountainStream|waterfall|vegPlot|roseBed|wheatField|wrestlingRing|honourSteps|grandStair|chiefPlace|theatreStage|terraceEdge|ragCurtain|fadedRug|hangingHams|spilledDrawer|chasmEdge|lavaEdge|cliffEdge|shipHatch)$/i;
+const PLANT=/tree(?!t)|willow|birch|bush|pine|shrub|brambles|reeds|livingRoots|cypress|mangrove|cactus|bananaPlant|giantFlower|junglePlants|duneGrass|topiary|^hedge$/i,ROOF=/roof$|^(mushroomHouse|smokehouse)$/i;
 const SEAT=/^(chair|stool|elvenChair)$|chair$|stool$/i,TOP=/table|desk|counter|stall|shelf|shelves|cabinet|bench|case$/i,HEAP=/stall|sack|crate|barrel|basket|cask|butt$|coal|firewood|logs|hay|rubble|jars|bales|net$|bloodstain/i;
 // too high to stand before a window, and what people sit on
-const BED=/^(bed|doubleBed|fourPosterBed|bunkBed|elvenBed)$/,TALL=/^(bookcase|wardrobe|cabinet|clothesRack|apothecaryShelf|goodsShelf|scrollRack|weaponRack|spearRack|instrumentRack)$/,REST=/^(?!.*work).*(chair|stool|bench|couch|sofa|settle)$/i;
+const BED=/^(bed|doubleBed|fourPosterBed|bunkBed|elvenBed|royalBed|dwarfBed|orcBed|patchBed|wornBed|silkCanopy)$/,TALL=/^(bookcase|wardrobe|cabinet|clothesRack|apothecaryShelf|goodsShelf|scrollRack|weaponRack|spearRack|instrumentRack|archiveShelf|pantryShelf|partsDrawers|trophyCase|longClock)$/,REST=/^(?!.*work|gem|tinker|automaton|potting|carpenter|kneeling).*(chair|stool|bench|couch|sofa|settle)$/i;
 // what grows needs open ground under its whole crown. Reeds and willows may lean over water
-const CROWN=/tree|willow|birch|bush|pine|shrub/i;
+const CROWN=/tree(?!t)|willow|birch|bush|pine|shrub|bananaPlant/i;
 const KNOWN=new Set(['heat','rot','scale','v','unique','shadow','cast','size','reuse']);
 /* ---- geometry: every piece is a convex outline, so a turned house is measured as it stands ---- */
 const at=(m,[x,y])=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]],turned=(x,y,w,h,rot=0,m=[1,0,0,1,0,0])=>{const c=Math.cos(rot),s=Math.sin(rot);return[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([u,v])=>at(m,[x+u*c-v*s,y+u*s+v*c]))};
@@ -38,7 +38,8 @@ const WALL=15,FIRE=/^(brazier|fireBowl|standingTorch)$/,wetIn=(p,[x,y])=>{let s=
 const inside=([x,y],p)=>{let s=0;for(let i=0;i<p.length;i++){const[a,b]=p[i],[c,d]=p[(i+1)%p.length],k=(c-a)*(y-b)-(d-b)*(x-a);if(k*s<0)return false;if(k)s=k}return true};
 /* the older props list their size with the shadow; this is the piece itself. One number: it is round */
 const BODY={brazier:74,waterButt:52,sack:40,stool:38,lantern:18,crate:[50,50],chest:[64,42],woodpile:[150,44],toolRack:[112,24],dresser:[130,35]};
-function sizeOf(a,o,part){let[w,h]=BODY[a.id]&&!part?[BODY[a.id],BODY[a.id]].flat().slice(0,2):part?a.components?.find(c=>c.id===part)?.dimensions||a.dimensions:a.footprint||a.dimensions.map(v=>v*.9);   // a piece without a footprint has a margin for its shadow round it
+function sizeOf(a,o,part){if(a.id==='shipMast')return[34,34];   // its yard and sail hang overhead
+ let[w,h]=BODY[a.id]&&!part?[BODY[a.id],BODY[a.id]].flat().slice(0,2):part?a.components?.find(c=>c.id===part)?.dimensions||a.dimensions:a.footprint||a.dimensions.map(v=>v*.9);   // a piece without a footprint has a margin for its shadow round it
  if(o.r)w=h=o.r*2;else if(typeof o.size==='number')w=h=o.size;else{if(o.w)w=o.w;if(o.l&&!o.w)w=o.l;if(o.d||o.h)h=o.d||o.h}if(/^(chair|stool)$/.test(a.id))w=h=40;const k=o.scale||1;return[w*k,h*k]}
 
 export function findLayout(dir){
@@ -49,9 +50,9 @@ export function findLayout(dir){
   const add=(id,name,x,y,rot,o,m,where,part)=>{
    const a=man.get(id);if(!a)return;const q=at(m,[x,y]),turn=(rot||0)+Math.atan2(m[1],m[0]),label=`${name} (${R(q[0])}, ${R(q[1])})`;
    if(a.type==='prop'&&Object.keys(a.parameters||{}).length)for(const k of Object.keys(o))if(!KNOWN.has(k)&&!Object.hasOwn(a.parameters,k))out.push(`${F}${label}: ${id} has no option "${k}", so it does nothing. It knows ${Object.keys(a.parameters).join(', ')}`);
-   const own=!/\//.test(where)||/\/placement-/.test(where);if(LIGHT.has(id)&&!part)lights.push({id,label,at:q,script:!own});
+   const own=!/\//.test(where)||/\/placement-/.test(where);if(a.light&&!part)lights.push({id,label,at:q,script:!own,reach:Math.max(90,...(a.footprint||[]).map(v=>v/2))});
    const[w,h]=sizeOf(a,o),k=Math.hypot(m[0],m[1]);if(id==='noticeBoard')boards.push({label,front:turned(q[0]-Math.sin(turn)*(h/2+34)*k,q[1]+Math.cos(turn)*(h/2+34)*k,w*k*.8,60*k,turn),at:q});
-   if(/^(window|elvenWindow)$/.test(id)&&!part&&!panes.some(p=>Math.hypot(p.at[0]-q[0],p.at[1]-q[1])<40))panes.push({at:q,elven:id==='elvenWindow',poly:turned(q[0],q[1],w*k*.8,130*k,turn)});
+   if(/^(window|elvenWindow|roundWindow|brassWindow)$/.test(id)&&!part&&!panes.some(p=>Math.hypot(p.at[0]-q[0],p.at[1]-q[1])<40))panes.push({at:q,elven:id==='elvenWindow',poly:turned(q[0],q[1],w*k*.8,130*k,turn)});
    if(REST.test(id)&&!part)seats.push({label,at:q,near:turned(q[0],q[1],w*k+150,h*k+150,turn)});
    if(/bridge/i.test(id))bridges.push(turned(q[0],q[1],w*k,h*k,turn));
    if(/\//.test(where)&&!part&&!/rug|carpet|runner|stain|puddle|dais|platform|bridge/i.test(id))flat.push({label,poly:turned(q[0],q[1],w*k*.8,h*k*.8,turn),at:q});
@@ -61,10 +62,10 @@ export function findLayout(dir){
    things.push({id,label,poly:(o.r||typeof BODY[id]==='number')&&!PLANT.test(id)?round(q[0],q[1],(o.r?o.r*(o.scale||1):w/2)*k):turned(q[0],q[1],w*k,h*k,turn),plant:PLANT.test(id),span:[w*k,h*k],hollow:!!o.corner,where,at:q,object:!/\//.test(where)})};
   for(const r of rooms){
    const zone=r.shape||(r.area?[r.area]:[]),raw=r;
-   for(const o of raw.objects||[]){if(o.kind==='door'||/^(secretDoor|gate)$/.test(o.kind||'')){doors.push({name:o.name||o.id,x:o.x,y:o.y,rot:o.rot||0,room:r.id});continue}if(o.kind==='window'||o.kind==='wall'||!Number.isFinite(o.x))continue;
+   for(const o of raw.objects||[]){if(o.kind==='door'||/^(secretDoor|gate)$/.test(o.kind||'')){doors.push({name:o.name||o.id,x:o.x,y:o.y,rot:o.rot||0,room:r.id,secret:o.kind==='secretDoor',len:o.len||96});continue}if(o.kind==='window'||o.kind==='wall'||!Number.isFinite(o.x))continue;
     add(o.asset,o.name||o.asset,o.x,o.y,o.rot,o.options||{},[1,0,0,1,0,0],r.id,o.part)}
    for(const l of r.lamps||[])lights.push({lamp:!!(l.flame||l.name),steady:!(l.flame||l.name),at:[l.x,l.y]});
-   for(const a of r.assemblies||[])things.push({id:'hearth',label:`${a.name||'Hearth'} (${a.x}, ${a.y})`,poly:turned(a.x,a.y,a.w||150,a.d||70,a.rot),at:[a.x,a.y],where:r.id});
+   for(const a of r.assemblies||[])things.push({id:'hearth',label:`${a.name||'Hearth'} (${a.x}, ${a.y})`,poly:turned(a.x-13*Math.sin(a.rot||0),a.y+13*Math.cos(a.rot||0),a.w||150,a.d||104,a.rot),at:[a.x,a.y],where:r.id});
    for(const m of r.mechanisms||[])if(m.type==='lights'){for(const l of m.lights||[])lights.push({lamp:true,at:[l.x,l.y]});const n=(m.lights||[]).filter(l=>l.flame).length;if(n>1)out.push(`${F}${r.id}: "${m.name||m.id}" switches ${n} flames with one click. Give the room lamps:[{x,y,flame:true}] instead: each can then be put out by itself`)}
    if(zone.length)for(const o of raw.objects||[])if(o.kind!=='door'&&o.kind!=='window'&&o.kind!=='wall'&&Number.isFinite(o.x)&&!zone.some(q=>o.x>=q[0]-1&&o.x<=q[0]+q[2]+1&&o.y>=q[1]-1&&o.y<=q[1]+q[3]+1))out.push(`${F}${r.id}: ${o.name||o.asset} (${o.x}, ${o.y}) lies outside its room`);
   }
@@ -105,15 +106,16 @@ export function findLayout(dir){
    if(paved>f.w*f.h*.45)out.push(`${F}paving covers ${R(100*paved/f.w/f.h)}% of the floor. A town stands on trodden earth and grass; pave what someone would have paid for`);
   }
   // furniture
-  things.forEach((a,i)=>things.slice(i+1).forEach(b=>{if(a.hollow||b.hollow||a.plant||b.plant)return;if(clash(a,b))out.push(`${F}${a.label} and ${b.label} stand in each other`)}));
+  things.forEach((a,i)=>things.slice(i+1).forEach(b=>{const green=t=>t.plant&&t.id!=='hedge';if(a.hollow||b.hollow||green(a)||green(b)||a.plant&&b.plant)return;if(clash(a,b))out.push(`${F}${a.label} and ${b.label} stand in each other`)}));
   const solid=things.filter(t=>!t.hollow);
   for(const d of doors){const zone=turned(d.x,d.y,52,154,d.rot);
+   if(d.secret&&[...bodies,...walls.map(w=>w.core||w.poly)].some(b=>depth(turned(d.x,d.y,d.len-16,12,d.rot),b)>8))out.push(`${F}${d.name} does not lie in its gap: the wall runs on behind it. Its middle is the middle of the gap, and the gap is ${d.len} wide`);
    for(const a of[...solid,...roofs])if(depth(a.poly,zone)>12)out.push(`${F}${a.label} is in the way of ${d.name}`);
    for(const s of stairs)if(depth(s.poly,turned(d.x,d.y,60,158,d.rot))>4)out.push(`${F}${s.label} begin right at ${d.name}. Leave 5 ft of floor between a door and a stair`)}
   for(const s of stairs){for(const a of solid)if(depth(a.poly,s.poly)>8||depth(a.poly,s.foot)>8)out.push(`${F}${a.label} blocks the ${s.end} of the ${s.label}`);
    if(walls.some(w=>depth(w.poly,s.foot)>14))out.push(`${F}the ${s.end} of the ${s.label} runs into a wall`)}
   // a road that leaves the map keeps its middle half empty; a lane or yard inside the map keeps at least one square to walk
-  for(const r of roads)for(const a of solid)if(!a.plant&&!/bridge|boat|cart|wagon|sled/i.test(a.id)&&r.parts.some(p=>r.through?depth(a.poly,p.core)>4:roomBeside(a.poly,p,r.w)<48))out.push(`${F}${a.label} blocks the ${r.label}${r.through?': keep the middle half of every road empty':''}`);
+  for(const r of roads)for(const a of solid)if(!a.plant&&!/bridge|boat|cart|wagon|sled|(garden|graveyard)Gate/i.test(a.id)&&r.parts.some(p=>r.through?depth(a.poly,p.core)>4:roomBeside(a.poly,p,r.w)<48))out.push(`${F}${a.label} blocks the ${r.label}${r.through?': keep the middle half of every road empty':''}`);
   // a piece stuck in a wall
   for(const a of solid)if(!a.plant&&!/^(hearth|leverBase|hippedRoof)$/.test(a.id)&&walls.some(w=>depth(a.poly,w.poly)>18))out.push(`${F}${a.label} is stuck in a wall`);
   // the thickness of a wall counts, too, not only its middle line
@@ -123,7 +125,7 @@ export function findLayout(dir){
   for(const a of solid)if(panes.some(p=>(TALL.test(a.id)||p.elven&&BED.test(a.id))&&depth(a.poly,p.poly)>12))out.push(`${F}${a.label} stands across a window${BED.test(a.id)?', which looks like a door from above':''}. Move it along the wall or to a wall without one`);
   // out of doors people sit at something, never alone in the grass
   if(f.open)for(const s of seats)if(!f.indoors.some(([x,y,w,h])=>s.at[0]>=x&&s.at[0]<=x+w&&s.at[1]>=y&&s.at[1]<=y+h)){
-   const by=[...walls.map(w=>w.poly),...bodies,...masses.map(m=>m.poly),...roofs.map(r=>r.poly),...roads.flatMap(r=>r.parts.map(p=>p.poly)),...water,...laid,...things.filter(t=>TOP.test(t.id)&&!REST.test(t.id)||FIRE.test(t.id)||/hearth|well|fountain|statue|forge|woodpile|tree|willow|birch|pine/i.test(t.id)).map(t=>t.poly)];
+   const by=[...walls.map(w=>w.poly),...bodies,...masses.map(m=>m.poly),...roofs.map(r=>r.poly),...roads.flatMap(r=>r.parts.map(p=>p.poly)),...water,...laid,...things.filter(t=>TOP.test(t.id)&&!REST.test(t.id)||FIRE.test(t.id)||/hearth|fire|cookingStones|well|fountain|statue|forge|woodpile|tree|willow|birch|pine/i.test(t.id)).map(t=>t.poly)];
    if(!by.some(p=>depth(s.near,p)>0||wetIn(p,s.at)))out.push(`${F}${s.label} stands alone in the open. Outdoors a seat belongs at a wall, a path, a table, a fire or a tree`)}
   // a board is there to be read
   for(const b of boards)for(const a of solid)if(!a.plant&&a.id!=='noticeBoard'&&!SEAT.test(a.id)&&!/bench/i.test(a.id)&&depth(a.poly,b.front)>10)out.push(`${F}${a.label} stands before ${b.label}: nobody can read it. Keep one square free in front`);
@@ -137,8 +139,8 @@ export function findLayout(dir){
   for(const r of roads){const first=r.parts.flatMap(p=>[.25,.75].map(u=>[p.a[0]+(p.b[0]-p.a[0])*u,p.a[1]+(p.b[1]-p.a[1])*u])).find(q=>q[0]>0&&q[1]>0&&q[0]<f.w&&q[1]<f.h&&wet(q)&&!bridges.some(b=>inside(q,b)));
    if(first)out.push(`${F}the ${r.label} runs through water at (${R(first[0])}, ${R(first[1])}) without a bridge. Give street() the outline as water:[[x,y],...] and add streetBridges(L,STREETS,{water}) after it`)}
   // every fixture works
-  for(const l of lights)if(!l.lamp&&!l.steady){const q=lights.filter(q=>q.lamp).map(q=>[Math.hypot(q.at[0]-l.at[0],q.at[1]-l.at[1]),q]).sort((a,b)=>a[0]-b[0])[0];if(q&&q[0]<90&&l.script)out.push(`${F}${l.label} keeps glowing when its light is put out, because an art script paints it. List it in room.json, in placements or objects, with an entry in lamps at the same place`)}
-  const lamps=lights.filter(l=>l.lamp);for(const l of lights)if(!l.lamp&&!l.steady&&!lamps.some(q=>Math.hypot(q.at[0]-l.at[0],q.at[1]-l.at[1])<90))out.push(`${F}${l.label} gives light nobody can put out. Add it to the room's lamps: {"x":${R(l.at[0])},"y":${R(l.at[1])},"flame":true}; a lamp of glass takes "name":"..." instead of the flame`);
+  for(const l of lights)if(!l.lamp&&!l.steady){const q=lights.filter(q=>q.lamp).map(q=>[Math.hypot(q.at[0]-l.at[0],q.at[1]-l.at[1]),q]).sort((a,b)=>a[0]-b[0])[0];if(q&&q[0]<l.reach&&l.script)out.push(`${F}${l.label} keeps glowing when its light is put out, because an art script paints it. List it in room.json, in placements or objects, with an entry in lamps at the same place`)}
+  const lamps=lights.filter(l=>l.lamp);for(const l of lights)if(!l.lamp&&!l.steady&&!lamps.some(q=>Math.hypot(q.at[0]-l.at[0],q.at[1]-l.at[1])<=l.reach))out.push(`${F}${l.label} gives light nobody can put out. Add it to the room's lamps: {"x":${R(l.at[0])},"y":${R(l.at[1])},"flame":true}; a lamp of glass takes "name":"..." instead of the flame`);
  }
  return[...new Set(out)];
 }

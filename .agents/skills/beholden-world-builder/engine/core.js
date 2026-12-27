@@ -219,6 +219,7 @@ function drawSceneLayer(rs,kind){
    if(!!item.mark!==marks)groundOnly(marks=!!item.mark);
    if(item.w&&item.h)draw(s,x-item.w/2,y-item.h/2,item.w,item.h,opt);
    else put(s,x,y,opt);
+   if(item.wet)drawWet(r,item,x,y,opt.rot);
   }
  });
  if(marks)groundOnly(false);
@@ -250,7 +251,7 @@ function requestFrame(dirty=true){
   const ms=performance.now(),full=animated||inMotion();
   if(DIAG){if(DIAG.lastMs>0){const gap=ms-DIAG.lastMs;DIAG.gaps.push(gap);if(DIAG.gaps.length>600)DIAG.gaps.shift()}DIAG.lastMs=ms}
   if(dirtyFrame||full||ms-lastPaint>=1000/30-1){dirtyFrame=false;lastPaint=ms;frame(ms,true)}
-  const ambient=weatherMoving()||spellAmbient()||parts.length||rings.length||scene.rooms.some(atmospheric)||
+  const ambient=floorLiquidsInView()||weatherMoving()||spellAmbient()||parts.length||rings.length||scene.rooms.some(atmospheric)||
    (environmentalSample?.steady.some(steady=>!steady)&&(!fogOn()||scene.rooms.some(r=>playerRoomInView(r,80))))||
    (sampledFloor&&!environmentalSample);   // bake the settled lights once a mechanism stops
   if((full||ambient||dirtyFrame)&&!document.hidden||OVT<0&&overviewVisible())requestFrame(false);   // the second part: until the DM's picture is taken
@@ -306,7 +307,7 @@ function frame(ms,clipToPlayer=false){
  if(sample&&!bake)paintMap();
  else drawFloor(TILES.on?TILES:IMG._map,glow,bake?key+'|'+sample.steady:key,clipped,bake,paintMap,[VIEWR[0],VIEWR[1],VIEWR[2]-VIEWR[0],VIEWR[3]-VIEWR[1]]);
  // layer 0 above the baked floor: liquids (drawTerrain), then terrain items such as scene overlays and collapsed floors
- SCENE_ART.drawSeq++;each(r=>r.drawTerrain?.(t,dt));drawSceneLayer(rs,'terrain');drawSceneLayer(rs,'architecture');
+ SCENE_ART.drawSeq++;drawFloorLiquids();each(r=>r.drawTerrain?.(t,dt));drawSceneLayer(rs,'terrain');drawSceneLayer(rs,'architecture');
  drawSceneLayer(rs,'furniture');
  each(r=>r.draw?.(t,dt));
  drawSceneLayer(rs,'overhead');

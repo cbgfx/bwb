@@ -270,6 +270,28 @@ function liquidSurface(preset,x,y,w,h,{mask,look,amt=1,flow,source,front=0,depth
  effect(P.surface||'liquid',x,y,w,h,{mask,amt,k:P.opacity??.75,c1:col(P.deep),c2:col(P.shallow),c3:P.highlight.map(v=>v*(.6+.4*lit)),
   p1:[...(flow||P.flow||[0,0]),P.distortion??.5,P.ripples??0],p2:[P.reflection??0,P.emission??0,P.scale??1,P.crust??0],p3:[...(source||[0,0]),front,depth]});
 }
+/* The liquids painted into a floor move by themselves. The build found where each one shows (liquidSheet in library/liquids.js) and
+   gave the mask to a room of the floor; cfg.liquids lists them. Lava and the Astral Sea are drawn anew, water only gets its ripples */
+function drawFloorLiquids(){
+ const c=scene.cfg;if(!c.liquids?.length)return;
+ let day;
+ for(const{preset,room:id}of c.liquids){
+  const r=scene.rooms.find(r=>r.id===id),mask=r&&sceneSprite(r,'liquid:'+preset),P=MECH_LIQUIDS[preset];if(!mask||mask.w<2)continue;
+  if(P.surface||P.emission>=.99)liquidSurface(preset,0,0,FW,FH,{mask});else rippleOver(preset,mask,0,0,FW,FH,day??=waterLight());
+ }
+}
+const waterLight=()=>{const c=scene.cfg;return skyOn()?skyLit():(typeof c.ambient==='function'?inRoom(room,()=>c.ambient(now)):c.ambient||[.43,.4,.52]).map(v=>v*(.6+.6*torch))};
+function rippleOver(preset,mask,x,y,w,h,day,flow,rot=0,scale){
+ const P=MECH_LIQUIDS[preset];effect('ripple',x,y,w,h,{mask,rot,k:1,c3:P.highlight.map((v,i)=>v*(day[i]+P.emission)),p1:[...(flow||P.flow),P.distortion,P.ripples],p2:[P.reflection,P.emission,scale||P.scale,P.crust]});
+}
+/* water that belongs to an object (a fountain, a bath) moves over its artwork as long as it stands whole. The mask is made by wetSprite
+   in library/liquids.js; the smaller the water, the finer its ripples */
+function drawWet(r,item,x,y,rot){
+ const mask=sceneSprite(r,item.wet.sprite);if(!mask||mask.w<2)return;
+ const w=mask.w/Q,h=mask.h/Q,f=item.wet.flow,c=Math.cos(rot),s=Math.sin(rot);
+ rippleOver(item.wet.preset,mask,x-w/2,y-h/2,w,h,waterLight(),f&&[f[0]*c-f[1]*s,f[0]*s+f[1]*c],rot,Math.max(.4,Math.min(1,Math.min(w,h)/420)));
+}
+const floorLiquidsInView=()=>!!scene.cfg.liquids?.length&&(!fogOn()||scene.rooms.some(r=>playerRoomInView(r,0)))||!!scene.cfg.wetRooms?.length&&scene.rooms.some(r=>scene.cfg.wetRooms.includes(r.id)&&playerRoomInView(r,0));
 const MECH_ATMOSPHERES=typeof CANONICAL_ATMOSPHERES==='object'?CANONICAL_ATMOSPHERES.presets:{};
 const MECH_TINTS=typeof CANONICAL_ATMOSPHERES==='object'?CANONICAL_ATMOSPHERES.tints||{}:{};
 /* the artwork a declared transform names: a canonical asset part, or a whole prop. The compiler prepares it under mech:<id> */

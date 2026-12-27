@@ -5,7 +5,9 @@
    of the preset's colours. shore: width of the light band inside the edge (46; 0 = none). The open surface repeats
    (GROUND_REPEAT in engine/reuse.js) and is stored once, so a sea costs little more than its coast.
    Give x,y,w,h around a pond or river on a large floor: map tiles it misses then skip it.
-   This is a still picture. For a surface that moves, lay a liquid mechanism or a masked effect over it.
+   It moves by itself: the build finds where each liquid shows on the finished floor, with piers, boats and rocks left out
+   (liquidSheet below), and the runtime lays the moving surface there. still:true keeps it a picture, for a room that draws its own.
+   Artwork that contains a liquid of its own marks it with liquidMark(L, path, preset): a pool, a stream, a crack of lava.
    ========================================================================== */
 const liquidLook=o=>{
  const P=CANONICAL_LIQUIDS.presets[o.preset||'water'];if(!P)throw Error('Unknown liquid: '+o.preset);
@@ -13,10 +15,39 @@ const liquidLook=o=>{
  return{deep,shallow,highlight,ripples:P.ripples,emission:P.emission,crust:P.crust,...(P.surface?{surface:P.surface}:{})};
 };
 const liquidInk=(c,al)=>tint(c.map(v=>v*255),al);
+/* While liquidSheet looks for one liquid, that liquid is painted in one flat colour. The same floor painted in two colours differs
+   exactly where the liquid shows, and by how much: shadows, clear edges and whatever stands on it are all accounted for */
+let LIQUID_FIND=null;
+function liquidMark(L,path,preset='water'){
+ if(!LIQUID_FIND)return false;
+ if(LIQUID_FIND.preset===preset)fill(L,path,LIQUID_FIND.colour);
+ return true;
+}
+/* where the liquid of one object shows on its own sprite: the same comparison, on the sprite. Drawn over the object while it stands whole */
+function wetSprite({object,preset}){
+ const own=LIQUID_FIND,was=seed,paint=colour=>{LIQUID_FIND={preset,colour};seed=was;const g=declaredSprite({object,state:'intact'}).a;return g.getImageData(0,0,g.canvas.width,g.canvas.height)};
+ try{return liquidShown(paint('#000'),paint('#fff'))}finally{LIQUID_FIND=own}
+}
+function liquidShown(A,B,strong=1){
+ const {width:w,height:h,data:a}=A,b=B.data,c=document.createElement('canvas'),g=c.getContext('2d'),out=g.createImageData(w,h);let shown=0;
+ for(let i=0;i<a.length;i+=4){const k=b[i+1]-a[i+1];if(k>12){out.data[i+3]=Math.min(255,k*strong);shown++}}
+ if(shown<40){c.width=c.height=1;return{a:c.getContext('2d')}}
+ c.width=w;c.height=h;g.putImageData(out,0,0);return{a:g};
+}
+/* where a liquid shows on a floor, as a mask over the whole floor; one transparent pixel if it shows nowhere. Runs in the build */
+function liquidSheet({preset}){
+ const P=CANONICAL_LIQUIDS.presets[preset],q=Math.min(1,1280/FW),was=TILES.plan,own=LIQUID_FIND;
+ const paint=colour=>{LIQUID_FIND={preset,colour};TILES.plan={i:0,seeds:[],next:[],record:false};return paintArea(0,0,FW,FH,q).a};
+ try{
+  // what glows shows no shadow, and covers its own still picture to the edge
+  TILES.sc=scene;return liquidShown(paint('#000'),paint('#fff'),P.surface||P.emission>=.99?1.8:1);
+ }finally{LIQUID_FIND=own;TILES.plan=was}
+}
 GROUNDS.liquid=(L,look)=>{const v=viewOf(L);openLiquid(L,look,[v[0]-9,v[1]-9,v[2]-v[0]+18,v[3]-v[1]+18])};
 function liquidGround(L,path,o={}){
  const look=liquidLook(o),area=[o.x??0,o.y??0,o.w??FW,o.h??FH],shore=o.shore??46,was=seed;
  if(!inView(viewOf(L),...area,60))return;
+ if(!o.still&&liquidMark(L,path,o.preset||'water'))return;
  repeats('liquid',look);
  clipTo(L,path,()=>{
   openLiquid(L,look,area);

@@ -33,6 +33,7 @@ export default async d=>{
 | `shot(name)`, `dmShot(name)` | screenshots |
 | `artifactPath(filename)` | absolute path for an auxiliary file in this run's output directory |
 | `openDM()`, then `dm('command:args')` | clicks the real DM button. On a floor with several rooms the button is `dm('room>command')`; on a single-room floor it has no prefix. Floor buttons are `dm('floor:1')` |
+| `dm('daynight:night')`, `'daynight:day'`, `'weather:snow'` | the time and the weather (`clear`, `rain`, `snow`, `storm`), after `openDM()`. Light and lamps change over about 2 seconds: wait with `d.until('lampLit(x,y)>.98',5000)` |
 | `playerText()`, `dmText()` | visible text |
 | `reload()` | refreshes and re-enters; the DM window closes |
 | `restartBrowser()` | closes the whole browser as a person would, starts it again on the same profile and reopens the dungeon: proves the save survives |

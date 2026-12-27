@@ -29,14 +29,15 @@ const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(t
 const button=(textContent,onclick,className='bwb-button')=>el('button',{type:'button',textContent,onclick,className});
 function notice(text,buttons=[],error=false){const n=$('notice');n.hidden=!text;n.className=error?'error':'';n.replaceChildren(...(text?[el('p',{textContent:text}),...(buttons.length?[el('div',{className:'row'},...buttons)]:[])]:[]))}
 const size=b=>b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toFixed(1)+' MB';
+const LISTED=10;   // the start page shows the ones opened last; an older one stays kept, and comes back when it is opened or another is removed
 async function showList(){
- const all=(await shelf()).sort((a,b)=>(b.kind==='bwa')-(a.kind==='bwa'));   // adventures first, each kind by when it was last opened
+ const kept=await shelf(),all=kept.slice(0,LISTED).sort((a,b)=>(b.kind==='bwa')-(a.kind==='bwa'));   // adventures first, each kind by when it was last opened
  $('recent').hidden=!all.length;
  $('list').replaceChildren(...all.map(entry=>{
   const saved=hasProgress(entry),bwa=entry.kind==='bwa',opened=new Date(entry.openedAt).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
   const details=`${bwa?entry.plan.places.map(p=>p.title).join(' → '):'Map'} · ${saved?'Progress saved':'Not started'} · last opened ${opened}${bwa?'':' · '+size(entry.bytes)}`;
   const remove=button('Remove',async()=>{
-   const users=bwa?[]:all.filter(e=>e.kind==='bwa'&&e.plan.places.some(p=>p.map===entry.id));
+   const users=bwa?[]:kept.filter(e=>e.kind==='bwa'&&e.plan.places.some(p=>p.map===entry.id));
    if(users.length){beginOpen();scrollTo(0,0);if(!await confirmOpen(`${users.map(u=>`"${u.title}"`).join(' and ')} ${users.length>1?'use':'uses'} this map and cannot be played without it. Remove it anyway?`))return}
    await stored('readwrite',(entries,files)=>{entries.delete(entry.id);files.delete(entry.id);files.delete('pictures:'+entry.id)});
    showList();

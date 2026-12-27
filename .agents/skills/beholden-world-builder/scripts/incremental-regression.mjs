@@ -88,6 +88,13 @@ assert.equal(warm.hash,cold.hash);
  const whole=await compile(wall,true);
  assert.deepEqual(part.prepared,whole.prepared,'a build that reuses pictures and a clean one are the same');
  console.log('An edited wall painter painted '+built+' of '+whole.summary.built.length+' pictures again');
+ // a constant of library.js that only the map's own code names (a coast, say)
+ const coast=v=>{const b=captureBuild(dir);let n=0;b.artworkLib=[...b.artworkLib,'const WIDE='+v+';\nconst COAST=[WIDE];'];
+  for(const f of b.adventure.floors)for(const p of f.parts)if(p.code?.includes('w:98')){n++;p.code=p.code.replace('w:98','w:COAST[0]')}assert.ok(n,'a part to edit');return b};
+ const before=await compile(coast(98),false),moved=await compile(coast(130),false),fresh=await compile(coast(130),true);
+ assert.notDeepEqual(moved.prepared,before.prepared,'an edited constant of library.js is drawn');
+ assert.deepEqual(moved.prepared,fresh.prepared,'and drawn as a clean build draws it');
+ assert.ok(moved.summary.reused.length>0,'only the pictures whose code names it');
  unchanged(cold,await bake(dir,html,{quiet:true,clean:true}),cold.summary.built);
 }
 

@@ -230,14 +230,25 @@ const ENV_ART=(()=>{
  const N=(id,s)=>`env:${id}:${s}`;
  const seedOf=id=>(hashText('env:'+id)>>>0)%100000;
  const artSeed=spec=>seedOf(spec.artKey||(spec.asset?`${spec.kind}:${spec.asset}:${(spec.size||[]).join('x')}:${spec.w||''}:${spec.len||''}`:spec.id));
+ /* a sheet that holds the whole piece: 12 units round its size, and more where a tall shadow or a jutting part reaches further. Measured when it is painted */
+ const reach=new WeakMap();
+ function wholeLayer(spec,fn,s0){
+  const [w,h]=spec.size;let more=reach.get(spec);
+  if(!more){
+   const P=120,L=spriteLayer(w+24+2*P,h+24+2*P,L=>spec.paint(L),s0),{width:W,height:H}=L.a.canvas,d=L.a.getImageData(0,0,W,H).data,k=W/(w+24+2*P);more=[0,0];let n=0;
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>10){const u=Math.abs(x/k-w/2-12-P)-w/2-12,v=Math.abs(y/k-h/2-12-P)-h/2-12;if(u>0||v>0){n++;if(u>more[0])more[0]=u;if(v>more[1])more[1]=v}}
+   more=n>20?more.map(v=>v?Math.ceil(v)+2:0):[0,0];free(L);reach.set(spec,more);
+  }
+  return spriteLayer(w+24+2*more[0],h+24+2*more[1],fn,s0);
+ }
  function burnable(spec){
   const {id,paint}=spec,[w,h]=spec.size,s0=artSeed(spec),bw=w+24,bh=h+24,tree=spec.asset==='tree',wide=tree?12:spec.breaks==='hull'?70:Math.max(w,h)*.45+40;
-  const intactL=()=>spriteLayer(bw,bh,L=>paint(L),s0);
-  const charredL=()=>spriteLayer(bw,bh,L=>{paint(L);reseed(s0+3);burnLayer(L,spec,L=>{char(L,.9,w,h,7);bites(L,w,h,spec.kind==='vegetation'?7:5,Math.min(w,h)*.14)})},s0);
+  const intactL=()=>wholeLayer(spec,L=>paint(L),s0);
+  const charredL=()=>wholeLayer(spec,L=>{paint(L);reseed(s0+3);burnLayer(L,spec,L=>{char(L,.9,w,h,7);bites(L,w,h,spec.kind==='vegetation'?7:5,Math.min(w,h)*.14)})},s0);
   const standsInAsh=(spec.physical?.resists||[]).reduce((n,c)=>n+c.share,0)>=.5;
   return{
    [N(id,'intact')]:intactL,
-   [N(id,'scorched')]:()=>spriteLayer(bw,bh,L=>{paint(L);reseed(s0+2);burnLayer(L,spec,L=>char(L,.4,w,h,2))},s0),
+   [N(id,'scorched')]:()=>wholeLayer(spec,L=>{paint(L);reseed(s0+2);burnLayer(L,spec,L=>char(L,.4,w,h,2))},s0),
    [N(id,'charred')]:charredL,
    [N(id,'wrecked')]:()=>spriteLayer(w+wide*2,h+wide*2,L=>{
     const src=intactL();reseed(s0+4);if(tree){treeWreck(L,src,w,h,false);free(src);return}
@@ -265,10 +276,10 @@ const ENV_ART=(()=>{
  function door(spec){
   const {id,paint}=spec,[w,h]=spec.size,s0=artSeed(spec),bw=w+24,bh=h+24,side=spec.debrisSide||1,stub=spec.stub||14;
   const out=burnable({...spec,kind:'door'});
-  const intactL=()=>spriteLayer(bw,bh,L=>paint(L),s0);
-  const charredL=()=>spriteLayer(bw,bh,L=>{paint(L);reseed(s0+3);burnLayer(L,spec,L=>char(L,.9,w,h,7))},s0);
+  const intactL=()=>wholeLayer(spec,L=>paint(L),s0);
+  const charredL=()=>wholeLayer(spec,L=>{paint(L);reseed(s0+3);burnLayer(L,spec,L=>char(L,.9,w,h,7))},s0);
   out[N(id,'charred')]=charredL;
-  out[N(id,'damaged')]=()=>spriteLayer(bw,bh,L=>{
+  out[N(id,'damaged')]=()=>wholeLayer(spec,L=>{
    paint(L);reseed(s0+6);
    cut(L,jag(rr(-4,10),rr(-h*.2,h*.2),w*.13,h*.32,9,.5));
    atop(L,()=>{for(let i=0;i<9;i++)crack(L,rr(-w*.35,w*.4),rr(-h*.3,h*.3),rr(8,20),R()<.5?0:Math.PI,1.1)});
@@ -308,21 +319,26 @@ const ENV_ART=(()=>{
  }
  function wallSection(spec){
   const {id,len}=spec,s0=artSeed(spec),tone=spec.tone,gap=spec.breach||Math.min(110,len*.55),bh=42+170;
+  // timber: the same beams and daub as timberWalls, with a post over each end, so that an unfound door is one more bay of the wall
+  const timber=spec.wall==='timber',wide=len+(timber?22:8);if(spec.wall&&!timber&&spec.wall!=='stone')throw Error(id+": wall is 'stone' or 'timber', not "+spec.wall);
   const paint=L=>{
    fill(L,box(-len/2,-21,len,42),INK,mat(150));
-   at(L,-len/2,21,()=>wallSlab(L,len,{tone}));
+   if(!timber){at(L,-len/2,21,()=>wallSlab(L,len,{tone}));return}
+   for(const v of[-21,14])wood(L,box(-len/2,v,len,7),-len/2,v,len,7,pick(TONE.darkwood),{top:232,ink:1.6,knots:.5});
+   const z=seed,k=rr(.8,1.16);seed=z;stone(L,box(-len/2-3,-14,len+6,28),-400,-400,800,800,(tone||TONE.daub[0]).map(v=>v/k),{top:222,ink:3,hatch:60,shine:10});   // blotched as widely as a whole house, or the panel is greyer than its wall
+   for(const x of[-len/2,len/2]){const q=[x-7,-22,14,44];wood(L,slab(...q,.4,2),...q,pick(TONE.darkwood).map(v=>v*1.1),{top:240,ink:1.8,knots:0})}
   };
-  const intactL=()=>spriteLayer(len+8,bh,L=>paint(L),s0);
+  const intactL=()=>spriteLayer(wide,bh,L=>paint(L),s0);
   const out={
    [N(id,'intact')]:intactL,
-   [N(id,'damaged')]:()=>spriteLayer(len+8,bh,L=>{
+   [N(id,'damaged')]:()=>spriteLayer(wide,bh,L=>{
     const src=intactL();reseed(s0+1);paint(L);
     for(let i=0;i<5;i++){const x=rr(-len*.42,len*.42),side=R()<.5?-1:1;cut(L,jag(x,side*21,rr(6,13),rr(5,10),8,.4))}
     atop(L,()=>{for(let i=0;i<6;i++)crack(L,rr(-len*.4,len*.4),rr(-16,16),rr(16,40),R()*TAU,1.6)});
     for(const side of[-1,1])scatter(L,src,{n:5,from:[-len/2,-21,len,42],to:[-len*.4,side>0?26:-52,len*.8,26],size:[8,15]});
     free(src);
    },s0),
-   [N(id,'breached')]:()=>spriteLayer(len+8,bh,L=>{
+   [N(id,'breached')]:()=>spriteLayer(wide,bh,L=>{
     const src=intactL();reseed(s0+2);
     for(const side of[-1,1])at(L,0,side*58,()=>dust(L,gap*.9,40));
     paint(L);
@@ -337,7 +353,7 @@ const ENV_ART=(()=>{
    },s0)
   };
   if(spec.kind==='secretDoor'){
-   out[N(id,'discovered')]=()=>spriteLayer(len+8,bh,L=>{
+   out[N(id,'discovered')]=()=>spriteLayer(wide,bh,L=>{
     paint(L);
     atop(L,()=>{
      ink(L,line([-len/2+2,-20],[-len/2+2,20]),2.4,'#09060cd8',mat(85));
@@ -354,9 +370,9 @@ const ENV_ART=(()=>{
     pillars, arches and statues fall towards fallDir and leave a stump in their rubble. No physics: the DM chooses. */
  function structureSet(spec){
   const {id,paint}=spec,[w,h]=spec.size,s0=artSeed(spec),variant=spec.variant||'pillar',pit=variant==='floor'||variant==='bridge';
-  const bw=w+24,bh=h+24,intactL=()=>spriteLayer(bw,bh,L=>paint(L),s0);
+  const bw=w+24,bh=h+24,intactL=()=>wholeLayer(spec,L=>paint(L),s0);
   const out={[N(id,'intact')]:intactL};
-  out[N(id,'damaged')]=()=>spriteLayer(bw,bh,L=>{
+  out[N(id,'damaged')]=()=>wholeLayer(spec,L=>{
    const src=intactL();reseed(s0+1);paint(L);
    for(let i=0;i<4;i++){const a=R()*TAU;cut(L,jag(Math.cos(a)*w*.42,Math.sin(a)*h*.42,rr(5,11),rr(4,9),8,.4))}
    atop(L,()=>{for(let i=0;i<7;i++)crack(L,rr(-w*.35,w*.35),rr(-h*.35,h*.35),rr(14,Math.max(18,Math.min(w,h)*.5)),R()*TAU,1.5)});
@@ -365,7 +381,7 @@ const ENV_ART=(()=>{
   },s0);
   if(pit){
    const hole=spec.hole??.72,below=spec.below||(variant==='bridge'?'reveal':'void');
-   out[N(id,'collapsed')]=()=>spriteLayer(bw,bh,L=>{
+   out[N(id,'collapsed')]=()=>wholeLayer(spec,L=>{
     const src=intactL();reseed(s0+2);paint(L);
     const edge=jagPts(rr(-w*.04,w*.04),rr(-h*.04,h*.04),w*hole/2,h*hole/2,variant==='bridge'?9:14,variant==='bridge'?.42:.28),path=poly(edge);
     cut(L,path);
@@ -598,7 +614,7 @@ const ENV=(()=>{
    const pose=ob.pose();return ob.occlude.map(s=>segOf(ob,s,pose));
   }
   const glowOf=ob=>{const o=ob.state();if(ob.kind==='window')return ob.glow??.35;return o.f?1.05+.25*Math.sin((typeof now==='number'?now:0)*7.3+ob.radius):ob.hit&&hoverId===ob.hit?.35:0};
-  function item(ob){const pose=ob.pose();return{id:'env-'+ob.id,x:pose.x,y:pose.y,rot:pose.rot,...shown(ob),glow:glowOf(ob),occlude:()=>occluders(ob)}}
+  function item(ob){const pose=ob.pose();return{id:'env-'+ob.id,x:pose.x,y:pose.y,rot:pose.rot,...shown(ob),wet:ob.wet&&ob.state().s==='intact'&&!ob.state().f?ob.wet:undefined,glow:glowOf(ob),occlude:()=>occluders(ob)}}
   const above=objects.some(ob=>ob.above);   // drawn over what the room's own draw() shows, such as a ship on a liquid
   S.layers={
    ...(above?{overhead:()=>objects.filter(ob=>ob.above).map(item)}:{}),
@@ -622,7 +638,7 @@ const ENV=(()=>{
     const vert=Math.abs(Math.sin(ob.rot||0))>.7,hw=Math.max(vert?56:ob.len,56),hh=Math.max(vert?ob.len:56,56);
     return{id:ob.id,label:ob.name,x,y,w:hw,h:hh,cursor:'pointer',click(){apply({action:ob.state().o?'close':'open',ids:[ob.id],source:'Player'})}};
    }
-   return{id:ob.id,label:ob.name,x,y,w:64,h:64,door:true,click(){const o=ob.state();o.o=o.o?0:1;save()}};
+   return{id:ob.id,label:ob.name,x,y,w:64,h:64,door:true,click(){const o=ob.state(),twin=ob.pair&&OBJ.get(ob.pair);o.o=o.o?0:1;if(twin&&twin.state().s!=='wrecked')twin.state().o=o.o;save()}};
   });
   S.enter=()=>{
    const a=A();for(const ob of objects){if(ob.kind==='door'||ob.kind==='secretDoor')a.door[ob.id]=ob.state().o}a.smoke={};a.shown={};

@@ -1,8 +1,13 @@
 // .bwa adventures: made on the start page, played across maps with one DM window, saved as a whole. Real Firefox, real clicks and files.
 import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
-import {bake} from './bake.mjs';import {readAdventure} from './adventure.mjs';import {launchFirefox,hasFirefox} from './firefox.mjs';import {buildRuntime} from './runtime.mjs';import {testArtifacts} from './test-artifacts.mjs';import {readPlan,writePlan,freshPlanId} from '../runtime/plan.mjs';
+import {bake} from './bake.mjs';import {readAdventure,objectRecipe} from './adventure.mjs';import {launchFirefox,hasFirefox} from './firefox.mjs';import {buildRuntime} from './runtime.mjs';import {testArtifacts} from './test-artifacts.mjs';import {readPlan,writePlan,freshPlanId} from '../runtime/plan.mjs';
 const shots=testArtifacts('adventure'),at=(...p)=>path.join(shots,...p),put=(f,v)=>{fs.mkdirSync(path.dirname(at(f)),{recursive:true});fs.writeFileSync(at(f),typeof v==='string'?v:JSON.stringify(v))};
 let n=0;const ok=(name,v,info='')=>{n++;assert.ok(v,name+(info===''?'':': '+(typeof info==='string'?info:JSON.stringify(info))));console.log('PASS  '+name)};
+/* an object larger than its standard size is not cut off at the standard size */
+{const size=(asset,options)=>objectRecipe({id:'x',asset,options}).size,std=size('hippedRoof');
+ ok('an object keeps its standard size',std.join()===size('hippedRoof',{w:200,tone:'plum'}).join(),std);
+ ok('and grows with its measures',size('hippedRoof',{w:380,h:260}).join()===[std[0]+160,std[1]+110].join());
+ ok('a longer mast grows along the mast',(([w,h],[a,b])=>a===w&&b>h)(size('shipMast'),size('shipMast',{w:520})))}
 /* ---- two maps that know nothing of each other ---- */
 const ground="flagstones(L,box(0,0,data.w,data.h),{x:0,y:0,w:data.w,h:data.h});",floor=(id,name,w,h,extra={})=>({id,name,size:[w,h],ambient:[.6,.6,.6],art:[{id:'g',file:'g.js',pass:'terrain',bounds:[0,0,w,h],data:{w,h}}],...extra});
 put('pier/adventure.json',{id:'test-pier',title:'Test Pier',floors:[floor('dock','Dock',1920,1080,{sky:{start:'day'},fog:true}),floor('cellar','Cellar',1200,720,{level:-1})],rooms:[{id:'quay',floor:'dock'},{id:'shed',floor:'dock'},{id:'vault',floor:'cellar'}],
@@ -99,6 +104,10 @@ try{
  await leave();
  {const l=await list();ok('the list shows adventures first, named and coloured apart from maps',l.length===3&&l[0].join('|')==='bwa|Adventure: Road <Trip>|Resume'&&l.slice(1).every(x=>x[0]==='bwb'),l)}
  {const y=await J('(()=>{scrollTo(0,1e6);const y=scrollY,f=document.querySelector("footer").getBoundingClientRect(),l=document.querySelector("#list").getBoundingClientRect();scrollTo(0,0);return[y,f.top-l.bottom,getComputedStyle(document.body).overflowY]})()','top');ok('a long list scrolls, and the footer stays below it',y[1]>=0&&y[2]==='visible',y)}
+ /* twelve more maps: ten are listed, the rest wait on the shelf */
+ const fill=(n,del)=>d.top(`new Promise((done,no)=>{const q=indexedDB.open('bwb-runtime');q.onerror=no;q.onsuccess=()=>{const t=q.result.transaction(['adventures'],'readwrite'),s=t.objectStore('adventures');for(let i=0;i<${n};i++)${del?"s.delete('extra-'+i)":"s.put({id:'extra-'+i,kind:'bwb',title:'Extra '+i,stateVersion:1,openedAt:Date.now()+1000+i,bytes:9})"};t.oncomplete=()=>{q.result.close();done(1)}}})`);
+ await fill(12);await d.top('location.reload();0');ok('the start page lists the ten opened last, never more',await until(`document.querySelectorAll('#list li').length===10&&/Extra 11/.test(document.querySelector('#list').textContent)&&!/Extra 1<|Road/.test(document.querySelector('#list').textContent)`,'top'),await list());
+ await fill(12,true);await d.top('location.reload();0');ok('the older ones come back when there is room',await until(`document.querySelectorAll('#list li').length===3`,'top'),await list());
  await shot('05-start','top');
  /* ---- Create Adventure ---- */
  await topClick('#create');ok('Create Adventure opens an empty page',await until(`document.body.classList.contains('editing')&&!!document.querySelector('#ed-title')`,'top'));

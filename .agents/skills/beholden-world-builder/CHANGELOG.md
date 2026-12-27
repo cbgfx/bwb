@@ -12,6 +12,7 @@ Version numbers were corrected on 2026-12-14: pages built earlier say 1.0.0 (mea
 - **Bridges:** `streetBridges` lays a stone or timber bridge wherever a street meets water; a road through water fails the layout check.
 - **Houses at their real size:** `streetHouses` builds them 6 to 8 squares long, to match the buildings the players enter. Smaller ones fail the check, as do braziers against a wall, a stall before a notice board, small things painted under the table they should stand on, a wardrobe or shelf across a window, a bed at an elven window, a seat alone in the open, and a tree or bush that grows into a roof, a wall or water. Roofs made with `buildingRoof` are checked like all others.
 - **Shorter guides:** `SKILL.md` is a quarter of its former length and says what to read for which job. Towns, inns, shops, prisons and castles are in `references/places.md`, tracing a map in `references/import.md`. Engine work has its own half of `references/testing.md`.
+- **Doors need only their place** in `room.json`: hinge, leaf and opening follow. **Double doors** open as one when both leaves name each other in `pair`. **Secret doors in timber walls:** `"wall":"timber"`; posts hide the joints until the door is found.
 - **No outdated file:** the map test fails when the `.bwb` in the folder is not the map just tested.
 - **Nobody delivers a map unseen:** the test ends with close-up pictures of every room, and passes only when each has been looked at and described.
 - **`place()` refuses an angle outside its options,** and `hippedRoof` stands at exactly the angle given.
@@ -22,6 +23,19 @@ Version numbers were corrected on 2026-12-14: pages built earlier say 1.0.0 (mea
 - **Culture, geography and context.** A map, a building or a room can say who built it, in what land and in what circumstances. The nearest level wins; without a word it is human and temperate. Nothing of it reaches the package, and existing maps rebuild with the same contents.
 - **Briefs:** `find-asset.mjs smithy --culture dwarf` says how these people build and arrange such a place, what it needs, what suits it and what is missing.
 - **Map tests name what is odd:** a place without its equipment, or a piece that does not suit its owner. An exception with a reason is accepted.
+- **Seventeen art packs, 367 pieces:** royal, drow, dwarf, orc, clan, halfling, gnome, dragonborn, desert, jungle and swamp, coast, volcano, farm and road, Bastion rooms, town, poor and broken, temples and planes. Each is a module of its own in `library/assets/`. `folkWalls` builds walls in twelve styles; new grounds: sand, mud, jungle floor, basalt, infernal and celestial.
+- **Water and lava move by themselves,** in every map: rivers, seas, lava, fountains, baths and fonts. Before, painted liquids stood still unless the map drew them itself.
+- **No animals.** Horse, ox, dog, cat, chicken, pig and riding lizard left the library; stalls, pens and perches are empty. Animals are minifigures.
+- **Redrawn after the first look:** lava with its shore, cliffs, ship, lighthouse, wreck, fishing boat, theatre, organ, ladder, idol, orc throne, table, trophies and pillars, wall banner. New: obelisk, sphinx, pharaoh's sarcophagus, jackal statue, hieroglyph wall, scarab floor.
+- **Roads join without a seam,** and streets run into a paved square with a loose edge (`square`).
+- **The start page lists ten** maps and adventures, the ones opened last. Older ones are kept and come back.
+- **More mistakes stop a map:** a chair in the fireplace, a hidden panel beside its gap, furniture on a hedge, a couch on a hung bed.
+- **Shadows are whole.** The shadow of a tall piece, such as a fire bowl or bookcase, could end in a straight line.
+- **No thin dark line across a map.** At some zooms the edge between two pieces of the floor picture was left out.
+- **Large shapes are shaded whole.** Shade and light on a piece painted across the map stopped 400 units from the corner.
+- **An edited constant is drawn.** A shape kept as a constant in a map's `library.js`, such as a coastline, stayed as it was in later builds until the build cache was cleared. Pictures now remember the constants the map's own code names.
+- **Large objects are whole.** An object in `room.json` made larger than its standard size (`w`, `h`, `r`, `l`, `d`) was cut off at the standard size.
+- **What can be put out** is marked in the manifest (`"light":"flame"` or `"glass"`), so new lamps and fires join the light switches by themselves.
 - **Dwarven building:** great clamped stone walls, stone doors, a free-standing forge, a block anvil and a stone bench.
 
 ## 0.7.0 (2026-12-24) · adventures

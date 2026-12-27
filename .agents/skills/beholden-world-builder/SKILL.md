@@ -54,7 +54,7 @@ This page is all you need to begin. Read a reference only when its row fits the 
 
 **7. Build and test.** `node <this skill>/scripts/build.mjs dungeons/<slug>` writes the `.bwb`. Write `dungeons/<slug>/test.mjs` (the solution, each wrong answer, shortcuts, reset in the middle, overrides, refresh), then `node <this skill>/scripts/test.mjs dungeons/<slug>`. Build again after every change, or the test says the file is outdated.
 
-**8. Look.** When all checks pass, the test still says `NOT FINISHED` and lists `SHEET` pictures. Open each one, repair what is wrong, and write `looked.json` with the code from each picture and what you saw. Judge beauty with `references/visual-quality.md`.
+**8. Look.** When all checks pass, the test still says `NOT FINISHED` and lists `SHEET` pictures. Open each one, repair what is wrong, and write `looked.json` with the code from each picture and a full sentence (40 characters or more) on what you saw: `{"rooms":{"shop":{"code":"HVH","saw":"..."}}}`. Judge beauty with `references/visual-quality.md`.
 
 **Never tell the user a map is done while the test says `FAILED` or `NOT FINISHED`.**
 

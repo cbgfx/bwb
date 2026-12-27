@@ -3461,6 +3461,1917 @@
         0.3,
         "ropes"
       ]
-    ]
+    ],
+    "folkWalls": "stone",
+    "drowDoor": [
+      [
+        "stone",
+        0.6,
+        "posts and leaf"
+      ],
+      [
+        "silver",
+        0.4,
+        "inlay"
+      ]
+    ],
+    "dwarfDoor": [
+      [
+        "stone",
+        0.7,
+        "posts and leaf"
+      ],
+      [
+        "bronze",
+        0.3,
+        "bands"
+      ]
+    ],
+    "orcDoor": [
+      [
+        "wood",
+        0.8,
+        "planks"
+      ],
+      [
+        "iron",
+        0.2,
+        "straps"
+      ]
+    ],
+    "roundDoor": "wood",
+    "gnomeDoor": [
+      [
+        "brass",
+        0.7,
+        "leaf"
+      ],
+      [
+        "iron",
+        0.3,
+        "frame"
+      ]
+    ],
+    "dragonDoor": [
+      [
+        "stone",
+        0.5,
+        "posts"
+      ],
+      [
+        "bronze",
+        0.5,
+        "leaf"
+      ]
+    ],
+    "mudDoor": "wood",
+    "barnDoor": "wood",
+    "vaultDoor": "steel",
+    "royalBed": [
+      [
+        "wood",
+        0.4,
+        "frame"
+      ],
+      [
+        "cloth",
+        0.55,
+        "bedding and drapes"
+      ],
+      [
+        "gold",
+        0.05,
+        "gilding"
+      ]
+    ],
+    "dressingScreen": [
+      [
+        "wood",
+        0.4,
+        "frames"
+      ],
+      [
+        "cloth",
+        0.6,
+        "panels"
+      ]
+    ],
+    "vanityTable": [
+      [
+        "wood",
+        0.75,
+        "table"
+      ],
+      [
+        "glass",
+        0.2,
+        "mirror and bottles"
+      ],
+      [
+        "gold",
+        0.05,
+        "gilding"
+      ]
+    ],
+    "consortThrone": [
+      [
+        "wood",
+        0.6,
+        "frame"
+      ],
+      [
+        "cloth",
+        0.3,
+        "cushions"
+      ],
+      [
+        "gold",
+        0.1,
+        "gilding"
+      ]
+    ],
+    "councilTable": [
+      [
+        "wood",
+        0.95,
+        "table"
+      ],
+      [
+        "paper",
+        0.05,
+        "papers"
+      ]
+    ],
+    "guardPost": [
+      [
+        "wood",
+        0.9,
+        "box"
+      ],
+      [
+        "iron",
+        0.1,
+        "halberd"
+      ]
+    ],
+    "grandStair": [
+      [
+        "marble",
+        0.9,
+        "steps"
+      ],
+      [
+        "cloth",
+        0.1,
+        "carpet"
+      ]
+    ],
+    "balustrade": "marble",
+    "marbleColumn": [
+      [
+        "marble",
+        0.95,
+        "column"
+      ],
+      [
+        "gold",
+        0.05,
+        "collar"
+      ]
+    ],
+    "trophyHead": [
+      [
+        "fur",
+        0.5,
+        "head"
+      ],
+      [
+        "bone",
+        0.3,
+        "horns"
+      ],
+      [
+        "wood",
+        0.2,
+        "shield"
+      ]
+    ],
+    "trophyCase": [
+      [
+        "wood",
+        0.6,
+        "case"
+      ],
+      [
+        "glass",
+        0.35,
+        "glass"
+      ],
+      [
+        "gold",
+        0.05,
+        "trophies"
+      ]
+    ],
+    "grandPiano": [
+      [
+        "wood",
+        0.95,
+        "case"
+      ],
+      [
+        "bronze",
+        0.05,
+        "strings"
+      ]
+    ],
+    "musicStand": [
+      [
+        "wood",
+        0.8,
+        "stool and lute"
+      ],
+      [
+        "paper",
+        0.2,
+        "music"
+      ]
+    ],
+    "altarRail": [
+      [
+        "wood",
+        0.85,
+        "rail"
+      ],
+      [
+        "cloth",
+        0.15,
+        "kneeler"
+      ]
+    ],
+    "marbleBust": "marble",
+    "pedestalVase": [
+      [
+        "ceramic",
+        0.5,
+        "vase"
+      ],
+      [
+        "marble",
+        0.4,
+        "stand"
+      ],
+      [
+        "vegetation",
+        0.1,
+        "flowers"
+      ]
+    ],
+    "longClock": [
+      [
+        "wood",
+        0.85,
+        "case"
+      ],
+      [
+        "brass",
+        0.15,
+        "works"
+      ]
+    ],
+    "heraldicInlay": "marble",
+    "hedge": "vegetation",
+    "topiary": [
+      [
+        "vegetation",
+        0.7,
+        "tree"
+      ],
+      [
+        "stone",
+        0.3,
+        "tub"
+      ]
+    ],
+    "roseBed": [
+      [
+        "vegetation",
+        0.8,
+        "roses"
+      ],
+      [
+        "stone",
+        0.2,
+        "edge"
+      ]
+    ],
+    "gardenFountain": [
+      [
+        "stone",
+        0.8,
+        "basin"
+      ],
+      [
+        "water",
+        0.2,
+        "water"
+      ]
+    ],
+    "royalPortrait": [
+      [
+        "wood",
+        0.6,
+        "frame"
+      ],
+      [
+        "cloth",
+        0.35,
+        "canvas"
+      ],
+      [
+        "gold",
+        0.05,
+        "gilding"
+      ]
+    ],
+    "stainedGlass": [
+      [
+        "glass",
+        0.8,
+        "panes"
+      ],
+      [
+        "stone",
+        0.2,
+        "frame"
+      ]
+    ],
+    "grandFireplace": "marble",
+    "royalPew": [
+      [
+        "wood",
+        0.85,
+        "box"
+      ],
+      [
+        "cloth",
+        0.15,
+        "cushions"
+      ]
+    ],
+    "drowThrone": [
+      [
+        "stone",
+        0.85,
+        "seat"
+      ],
+      [
+        "silver",
+        0.05,
+        "edges"
+      ],
+      [
+        "cloth",
+        0.1,
+        "cushion"
+      ]
+    ],
+    "drowChair": "wood",
+    "drowCouch": [
+      [
+        "wood",
+        0.4,
+        "frame"
+      ],
+      [
+        "cloth",
+        0.6,
+        "silk"
+      ]
+    ],
+    "drowTable": "wood",
+    "drowChest": "wood",
+    "drowLamp": [
+      [
+        "silver",
+        0.6,
+        "cage"
+      ],
+      [
+        "glass",
+        0.4,
+        "globe"
+      ]
+    ],
+    "spiderStatue": "stone",
+    "spiderAltar": "stone",
+    "webCurtain": "cloth",
+    "silkCanopy": [
+      [
+        "cloth",
+        0.8,
+        "silk"
+      ],
+      [
+        "wood",
+        0.2,
+        "frame"
+      ]
+    ],
+    "poisonTable": [
+      [
+        "wood",
+        0.7,
+        "bench"
+      ],
+      [
+        "glass",
+        0.3,
+        "vials"
+      ]
+    ],
+    "bladeWall": [
+      [
+        "steel",
+        0.6,
+        "blades"
+      ],
+      [
+        "wood",
+        0.4,
+        "panel"
+      ]
+    ],
+    "mushroomHouse": "organic",
+    "chasmBridge": "stone",
+    "chasmEdge": "stone",
+    "fungusField": "organic",
+    "rothePen": [
+      [
+        "bone",
+        0.6,
+        "rails"
+      ],
+      [
+        "iron",
+        0.4,
+        "posts"
+      ]
+    ],
+    "webInlay": "stone",
+    "dwarfTable": [
+      [
+        "stone",
+        0.92,
+        "slab"
+      ],
+      [
+        "bronze",
+        0.08,
+        "edge"
+      ]
+    ],
+    "dwarfBench": "stone",
+    "dwarfBed": [
+      [
+        "stone",
+        0.6,
+        "frame"
+      ],
+      [
+        "fur",
+        0.4,
+        "furs"
+      ]
+    ],
+    "dwarfChest": [
+      [
+        "stone",
+        0.6,
+        "box"
+      ],
+      [
+        "bronze",
+        0.4,
+        "bands"
+      ]
+    ],
+    "dwarfHearth": "stone",
+    "brewVat": [
+      [
+        "wood",
+        0.7,
+        "staves"
+      ],
+      [
+        "copper",
+        0.3,
+        "hoops"
+      ]
+    ],
+    "aleBar": [
+      [
+        "stone",
+        0.85,
+        "counter"
+      ],
+      [
+        "bronze",
+        0.15,
+        "rail"
+      ]
+    ],
+    "dwarfThrone": [
+      [
+        "stone",
+        0.8,
+        "seat"
+      ],
+      [
+        "bronze",
+        0.2,
+        "knotwork"
+      ]
+    ],
+    "ancestorStatue": "stone",
+    "greatSeal": "stone",
+    "patternBorder": "stone",
+    "dwarfColumn": [
+      [
+        "stone",
+        0.9,
+        "column"
+      ],
+      [
+        "bronze",
+        0.1,
+        "band"
+      ]
+    ],
+    "steppedArch": "stone",
+    "mineRails": [
+      [
+        "iron",
+        0.5,
+        "rails"
+      ],
+      [
+        "wood",
+        0.5,
+        "sleepers"
+      ]
+    ],
+    "mineCart": [
+      [
+        "wood",
+        0.6,
+        "box"
+      ],
+      [
+        "iron",
+        0.4,
+        "bands"
+      ]
+    ],
+    "orePile": "stone",
+    "mineFrame": "wood",
+    "mineLift": [
+      [
+        "wood",
+        0.7,
+        "platform"
+      ],
+      [
+        "iron",
+        0.3,
+        "chains"
+      ]
+    ],
+    "gemBench": [
+      [
+        "wood",
+        0.8,
+        "bench"
+      ],
+      [
+        "steel",
+        0.2,
+        "tools"
+      ]
+    ],
+    "coinPress": [
+      [
+        "iron",
+        0.7,
+        "press"
+      ],
+      [
+        "wood",
+        0.3,
+        "table"
+      ]
+    ],
+    "terraceEdge": "stone",
+    "slabRoad": "stone",
+    "orcFirePit": [
+      [
+        "stone",
+        0.7,
+        "boulders"
+      ],
+      [
+        "iron",
+        0.3,
+        "spit"
+      ]
+    ],
+    "cauldronRig": [
+      [
+        "iron",
+        0.7,
+        "cauldron"
+      ],
+      [
+        "wood",
+        0.3,
+        "tripod"
+      ]
+    ],
+    "orcBench": "wood",
+    "orcTable": [
+      [
+        "wood",
+        0.9,
+        "trunks"
+      ],
+      [
+        "iron",
+        0.1,
+        "straps"
+      ]
+    ],
+    "orcThrone": [
+      [
+        "wood",
+        0.6,
+        "trunks"
+      ],
+      [
+        "bone",
+        0.2,
+        "tusks"
+      ],
+      [
+        "fur",
+        0.2,
+        "hide"
+      ]
+    ],
+    "orcBed": [
+      [
+        "wood",
+        0.4,
+        "logs"
+      ],
+      [
+        "fur",
+        0.6,
+        "pelts"
+      ]
+    ],
+    "orcChest": [
+      [
+        "wood",
+        0.6,
+        "planks"
+      ],
+      [
+        "iron",
+        0.4,
+        "straps"
+      ]
+    ],
+    "orcWeapons": [
+      [
+        "wood",
+        0.5,
+        "log"
+      ],
+      [
+        "iron",
+        0.5,
+        "blades"
+      ]
+    ],
+    "warDrum": [
+      [
+        "leather",
+        0.5,
+        "skin"
+      ],
+      [
+        "wood",
+        0.5,
+        "body"
+      ]
+    ],
+    "clanStandard": [
+      [
+        "cloth",
+        0.6,
+        "cloth"
+      ],
+      [
+        "wood",
+        0.2,
+        "pole"
+      ],
+      [
+        "bone",
+        0.2,
+        "skull"
+      ]
+    ],
+    "orcHanging": "cloth",
+    "meatRack": [
+      [
+        "wood",
+        0.6,
+        "frame"
+      ],
+      [
+        "organic",
+        0.4,
+        "meat"
+      ]
+    ],
+    "tanningFrame": [
+      [
+        "wood",
+        0.4,
+        "frame"
+      ],
+      [
+        "leather",
+        0.6,
+        "hide"
+      ]
+    ],
+    "wrestlingRing": "earth",
+    "boarPen": [
+      [
+        "wood",
+        0.8,
+        "stakes"
+      ],
+      [
+        "iron",
+        0.2,
+        "gate"
+      ]
+    ],
+    "hideTent": [
+      [
+        "leather",
+        0.85,
+        "hides"
+      ],
+      [
+        "wood",
+        0.15,
+        "poles"
+      ]
+    ],
+    "hideLongTent": [
+      [
+        "leather",
+        0.85,
+        "hides"
+      ],
+      [
+        "wood",
+        0.15,
+        "poles"
+      ]
+    ],
+    "carvedPost": "wood",
+    "carvedProw": "wood",
+    "clanTotem": "wood",
+    "antlerRack": [
+      [
+        "bone",
+        0.6,
+        "antlers"
+      ],
+      [
+        "wood",
+        0.4,
+        "beam"
+      ]
+    ],
+    "dryingHides": [
+      [
+        "leather",
+        0.8,
+        "hides"
+      ],
+      [
+        "wood",
+        0.2,
+        "posts"
+      ]
+    ],
+    "travois": [
+      [
+        "wood",
+        0.4,
+        "poles"
+      ],
+      [
+        "leather",
+        0.6,
+        "load"
+      ]
+    ],
+    "packFrame": [
+      [
+        "wood",
+        0.4,
+        "frame"
+      ],
+      [
+        "leather",
+        0.6,
+        "pack"
+      ]
+    ],
+    "dugoutCanoe": "wood",
+    "chiefPlace": [
+      [
+        "fur",
+        0.6,
+        "pelts"
+      ],
+      [
+        "wood",
+        0.4,
+        "seat"
+      ]
+    ],
+    "turfRoof": "earth",
+    "standingStone": "stone",
+    "offeringCairn": "stone",
+    "weavingLoom": [
+      [
+        "wood",
+        0.6,
+        "frame"
+      ],
+      [
+        "cloth",
+        0.4,
+        "cloth"
+      ]
+    ],
+    "hideBucket": "leather",
+    "cookingStones": "stone",
+    "roundWindow": [
+      [
+        "wood",
+        0.6,
+        "frame"
+      ],
+      [
+        "glass",
+        0.4,
+        "panes"
+      ]
+    ],
+    "roundChair": [
+      [
+        "wood",
+        0.6,
+        "chair"
+      ],
+      [
+        "cloth",
+        0.4,
+        "cushion"
+      ]
+    ],
+    "smallTable": "wood",
+    "teaTable": [
+      [
+        "wood",
+        0.7,
+        "table"
+      ],
+      [
+        "ceramic",
+        0.3,
+        "tea set"
+      ]
+    ],
+    "settle": [
+      [
+        "wood",
+        0.75,
+        "settle"
+      ],
+      [
+        "cloth",
+        0.25,
+        "cushions"
+      ]
+    ],
+    "patchBed": [
+      [
+        "wood",
+        0.4,
+        "frame"
+      ],
+      [
+        "cloth",
+        0.6,
+        "quilt"
+      ]
+    ],
+    "pantryShelf": [
+      [
+        "wood",
+        0.6,
+        "shelf"
+      ],
+      [
+        "ceramic",
+        0.4,
+        "food"
+      ]
+    ],
+    "preserves": "glass",
+    "hangingHams": [
+      [
+        "wood",
+        0.3,
+        "beam"
+      ],
+      [
+        "organic",
+        0.7,
+        "food"
+      ]
+    ],
+    "kettleHearth": "masonry",
+    "beehives": "dryVegetation",
+    "vegPlot": "vegetation",
+    "scarecrow": [
+      [
+        "cloth",
+        0.6,
+        "coat"
+      ],
+      [
+        "dryVegetation",
+        0.4,
+        "straw"
+      ]
+    ],
+    "wheelbarrow": "wood",
+    "gardenGate": [
+      [
+        "wood",
+        0.6,
+        "arch"
+      ],
+      [
+        "vegetation",
+        0.4,
+        "roses"
+      ]
+    ],
+    "flowerBox": [
+      [
+        "ceramic",
+        0.5,
+        "box"
+      ],
+      [
+        "vegetation",
+        0.5,
+        "flowers"
+      ]
+    ],
+    "laundryLine": "cloth",
+    "brassWindow": [
+      [
+        "glass",
+        0.5,
+        "glass"
+      ],
+      [
+        "brass",
+        0.5,
+        "ring"
+      ]
+    ],
+    "tinkerBench": [
+      [
+        "wood",
+        0.7,
+        "bench"
+      ],
+      [
+        "brass",
+        0.3,
+        "tools"
+      ]
+    ],
+    "partsDrawers": [
+      [
+        "wood",
+        0.9,
+        "cabinet"
+      ],
+      [
+        "brass",
+        0.1,
+        "pulls"
+      ]
+    ],
+    "copperBoiler": "copper",
+    "pressureTank": "brass",
+    "copperPipes": "copper",
+    "bigClockwork": [
+      [
+        "brass",
+        0.7,
+        "wheels"
+      ],
+      [
+        "iron",
+        0.3,
+        "frame"
+      ]
+    ],
+    "conveyorBelt": [
+      [
+        "leather",
+        0.6,
+        "belt"
+      ],
+      [
+        "brass",
+        0.4,
+        "frame"
+      ]
+    ],
+    "steamPiston": [
+      [
+        "steel",
+        0.5,
+        "rod"
+      ],
+      [
+        "brass",
+        0.5,
+        "cylinder"
+      ]
+    ],
+    "automaton": "copper",
+    "brokenAutomaton": "copper",
+    "automatonBench": [
+      [
+        "wood",
+        0.5,
+        "table"
+      ],
+      [
+        "copper",
+        0.5,
+        "automaton"
+      ]
+    ],
+    "brassTelescope": "brass",
+    "blueprintTable": [
+      [
+        "wood",
+        0.85,
+        "table"
+      ],
+      [
+        "paper",
+        0.15,
+        "plans"
+      ]
+    ],
+    "chalkboard": [
+      [
+        "stone",
+        0.6,
+        "slate"
+      ],
+      [
+        "wood",
+        0.4,
+        "frame"
+      ]
+    ],
+    "sparkLamp": [
+      [
+        "brass",
+        0.7,
+        "arm"
+      ],
+      [
+        "glass",
+        0.3,
+        "bulb"
+      ]
+    ],
+    "teslaCoil": "copper",
+    "foldingBed": [
+      [
+        "wood",
+        0.6,
+        "frame"
+      ],
+      [
+        "cloth",
+        0.4,
+        "bedding"
+      ]
+    ],
+    "spiralSlide": "copper",
+    "airshipMooring": [
+      [
+        "wood",
+        0.7,
+        "mast"
+      ],
+      [
+        "iron",
+        0.3,
+        "ring"
+      ]
+    ],
+    "balloonBasket": "wicker",
+    "honourSteps": "stone",
+    "heavyColumn": [
+      [
+        "stone",
+        0.85,
+        "column"
+      ],
+      [
+        "bronze",
+        0.15,
+        "scales"
+      ]
+    ],
+    "clanBanner": "cloth",
+    "wallOfNames": "stone",
+    "dragonStatue": "bronze",
+    "bronzeBrazier": "bronze",
+    "honourSeat": [
+      [
+        "stone",
+        0.7,
+        "seat"
+      ],
+      [
+        "bronze",
+        0.3,
+        "wings"
+      ]
+    ],
+    "kneelingBench": [
+      [
+        "wood",
+        0.6,
+        "bench"
+      ],
+      [
+        "cloth",
+        0.3,
+        "cushion"
+      ],
+      [
+        "bronze",
+        0.1,
+        "rail"
+      ]
+    ],
+    "eggCradle": [
+      [
+        "bronze",
+        0.6,
+        "nest"
+      ],
+      [
+        "fur",
+        0.4,
+        "lining"
+      ]
+    ],
+    "hotStoneBath": [
+      [
+        "stone",
+        0.7,
+        "rim"
+      ],
+      [
+        "water",
+        0.3,
+        "water"
+      ]
+    ],
+    "oathStand": [
+      [
+        "stone",
+        0.6,
+        "block"
+      ],
+      [
+        "steel",
+        0.4,
+        "sword"
+      ]
+    ],
+    "courtSun": "stone",
+    "palmTree": "livingWood",
+    "cactus": "vegetation",
+    "thornBush": "dryVegetation",
+    "sandDrift": "earth",
+    "shadeCloth": "cloth",
+    "carpetStall": "cloth",
+    "floorCushions": "cloth",
+    "lowTable": "brass",
+    "wheelWell": [
+      [
+        "masonry",
+        0.7,
+        "well"
+      ],
+      [
+        "wood",
+        0.3,
+        "wheel"
+      ]
+    ],
+    "waterJars": "ceramic",
+    "camelTrough": "masonry",
+    "clayOven": "ceramic",
+    "spiceStall": [
+      [
+        "cloth",
+        0.5,
+        "sacks"
+      ],
+      [
+        "wood",
+        0.5,
+        "table"
+      ]
+    ],
+    "flatRoof": "masonry",
+    "courtTiles": "ceramic",
+    "buriedStatue": "stone",
+    "desertBones": "bone",
+    "sandGround": "earth",
+    "broadleafTree": "livingWood",
+    "bananaPlant": "vegetation",
+    "giantFlower": "vegetation",
+    "junglePlants": "vegetation",
+    "openHut": [
+      [
+        "wood",
+        0.4,
+        "posts"
+      ],
+      [
+        "dryVegetation",
+        0.6,
+        "thatch"
+      ]
+    ],
+    "hammock": "cloth",
+    "bambooTable": "wood",
+    "bambooChair": "wood",
+    "boardwalk": "wood",
+    "stiltBase": "wood",
+    "mangrove": "livingWood",
+    "cypress": "livingWood",
+    "hangingMoss": "vegetation",
+    "fishTrap": "wicker",
+    "punt": "wood",
+    "templeStone": "stone",
+    "mudGround": "earth",
+    "jungleFloor": "earth",
+    "duneGrass": "dryVegetation",
+    "tideLine": "organic",
+    "shipMast": [
+      [
+        "wood",
+        0.6,
+        "mast"
+      ],
+      [
+        "cloth",
+        0.4,
+        "sail"
+      ]
+    ],
+    "shipHatch": "wood",
+    "shipRail": "wood",
+    "shipCabin": "wood",
+    "shipCannon": [
+      [
+        "iron",
+        0.7,
+        "gun"
+      ],
+      [
+        "wood",
+        0.3,
+        "carriage"
+      ]
+    ],
+    "rowingBoat": "wood",
+    "fishingBoat": "wood",
+    "upturnedBoat": "wood",
+    "harbourCrane": "wood",
+    "cratesInNet": [
+      [
+        "wood",
+        0.8,
+        "crates"
+      ],
+      [
+        "rope",
+        0.2,
+        "net"
+      ]
+    ],
+    "bollard": "iron",
+    "lighthouse": "masonry",
+    "slipway": "wood",
+    "dryingNets": "rope",
+    "lobsterPots": "wood",
+    "smokehouse": "wood",
+    "coral": "stone",
+    "wreckRibs": "wood",
+    "dryDockProps": "wood",
+    "cliffEdge": "stone",
+    "cutSteps": "stone",
+    "goatTrack": "earth",
+    "waterfall": "water",
+    "mountainStream": "water",
+    "ashDrift": "earth",
+    "lavaCrack": "stone",
+    "lavaEdge": "stone",
+    "steamVent": "stone",
+    "obsidianOutcrop": "glass",
+    "burntTree": "dryWood",
+    "loosescree": "stone",
+    "basaltGround": "stone",
+    "horseStall": "wood",
+    "hayRack": [
+      [
+        "wood",
+        0.6,
+        "rack"
+      ],
+      [
+        "dryVegetation",
+        0.4,
+        "hay"
+      ]
+    ],
+    "tackWall": [
+      [
+        "leather",
+        0.7,
+        "tack"
+      ],
+      [
+        "wood",
+        0.3,
+        "board"
+      ]
+    ],
+    "saddleStand": [
+      [
+        "leather",
+        0.7,
+        "saddle"
+      ],
+      [
+        "wood",
+        0.3,
+        "stand"
+      ]
+    ],
+    "handcart": "wood",
+    "coveredWagon": [
+      [
+        "wood",
+        0.4,
+        "wagon"
+      ],
+      [
+        "cloth",
+        0.6,
+        "canvas"
+      ]
+    ],
+    "carriage": "wood",
+    "hayBale": "dryVegetation",
+    "hayloft": [
+      [
+        "wood",
+        0.6,
+        "floor"
+      ],
+      [
+        "dryVegetation",
+        0.4,
+        "hay"
+      ]
+    ],
+    "silo": "wood",
+    "plough": [
+      [
+        "wood",
+        0.7,
+        "beam"
+      ],
+      [
+        "iron",
+        0.3,
+        "share"
+      ]
+    ],
+    "waterTrough": "wood",
+    "pigSty": [
+      [
+        "stone",
+        0.7,
+        "walls"
+      ],
+      [
+        "wood",
+        0.3,
+        "roof"
+      ]
+    ],
+    "chickenCoop": "wood",
+    "wheatField": "dryVegetation",
+    "orchardTree": "livingWood",
+    "vineyardRow": "vegetation",
+    "millWheel": "wood",
+    "windmill": [
+      [
+        "masonry",
+        0.6,
+        "tower"
+      ],
+      [
+        "wood",
+        0.4,
+        "sails"
+      ]
+    ],
+    "millstones": [
+      [
+        "stone",
+        0.6,
+        "stones"
+      ],
+      [
+        "wood",
+        0.4,
+        "case"
+      ]
+    ],
+    "signpost": "wood",
+    "milestone": "stone",
+    "stoneBridge": "masonry",
+    "riverFord": "water",
+    "roadShrine": "stone",
+    "pottingBench": [
+      [
+        "wood",
+        0.8,
+        "bench"
+      ],
+      [
+        "ceramic",
+        0.2,
+        "pots"
+      ]
+    ],
+    "seedTrays": "wood",
+    "exoticPlant": "vegetation",
+    "theatreStage": "wood",
+    "stageCurtain": "cloth",
+    "footlights": "iron",
+    "propChest": [
+      [
+        "wood",
+        0.6,
+        "chest"
+      ],
+      [
+        "cloth",
+        0.4,
+        "costumes"
+      ]
+    ],
+    "audienceBench": "wood",
+    "teleportCircle": "arcaneCrystal",
+    "menagerieCage": "iron",
+    "feedingStation": "wood",
+    "birdPerch": "wood",
+    "terrarium": [
+      [
+        "glass",
+        0.7,
+        "glass"
+      ],
+      [
+        "wood",
+        0.3,
+        "frame"
+      ]
+    ],
+    "cardTable": [
+      [
+        "wood",
+        0.6,
+        "table"
+      ],
+      [
+        "cloth",
+        0.4,
+        "felt"
+      ]
+    ],
+    "diceTable": [
+      [
+        "wood",
+        0.6,
+        "table"
+      ],
+      [
+        "cloth",
+        0.4,
+        "felt"
+      ]
+    ],
+    "gameWheel": "wood",
+    "bettingDesk": "wood",
+    "copyDesk": [
+      [
+        "wood",
+        0.85,
+        "desk"
+      ],
+      [
+        "paper",
+        0.15,
+        "pages"
+      ]
+    ],
+    "dryingLine": "paper",
+    "bindingPress": [
+      [
+        "wood",
+        0.8,
+        "press"
+      ],
+      [
+        "iron",
+        0.2,
+        "screw"
+      ]
+    ],
+    "meditationMat": "cloth",
+    "sandGarden": [
+      [
+        "earth",
+        0.7,
+        "sand"
+      ],
+      [
+        "stone",
+        0.3,
+        "stones"
+      ]
+    ],
+    "singingBowl": "bronze",
+    "greatTelescope": "brass",
+    "starFloor": "stone",
+    "guildDesk": "wood",
+    "guildShields": "wood",
+    "vestmentStand": "cloth",
+    "reliquaryNiche": [
+      [
+        "stone",
+        0.7,
+        "niche"
+      ],
+      [
+        "gold",
+        0.3,
+        "casket"
+      ]
+    ],
+    "voidShards": "stone",
+    "townFountain": [
+      [
+        "stone",
+        0.8,
+        "basin"
+      ],
+      [
+        "water",
+        0.2,
+        "water"
+      ]
+    ],
+    "townStatue": "bronze",
+    "noticePillar": "masonry",
+    "marketCross": "stone",
+    "streetLamp": "iron",
+    "parkBench": "wood",
+    "stonePlanter": [
+      [
+        "stone",
+        0.6,
+        "trough"
+      ],
+      [
+        "vegetation",
+        0.4,
+        "plants"
+      ]
+    ],
+    "streetDrain": "iron",
+    "cartRuts": "earth",
+    "shedRoof": "wood",
+    "outhouse": "wood",
+    "outsideStairs": "wood",
+    "woodBalcony": "wood",
+    "dormerWindow": "wood",
+    "chimneyPots": "masonry",
+    "courtDock": "wood",
+    "bankCounter": "wood",
+    "schoolDesk": "wood",
+    "plungePool": [
+      [
+        "ceramic",
+        0.6,
+        "tiles"
+      ],
+      [
+        "water",
+        0.4,
+        "water"
+      ]
+    ],
+    "carpenterBench": "wood",
+    "potterWheel": [
+      [
+        "wood",
+        0.6,
+        "wheel"
+      ],
+      [
+        "ceramic",
+        0.4,
+        "pots"
+      ]
+    ],
+    "floorLoom": [
+      [
+        "wood",
+        0.6,
+        "frame"
+      ],
+      [
+        "cloth",
+        0.4,
+        "cloth"
+      ]
+    ],
+    "tanningVats": "wood",
+    "dyeVats": [
+      [
+        "wood",
+        0.6,
+        "vats"
+      ],
+      [
+        "cloth",
+        0.4,
+        "cloth"
+      ]
+    ],
+    "chandlerRack": [
+      [
+        "wood",
+        0.6,
+        "rack"
+      ],
+      [
+        "wax",
+        0.4,
+        "candles"
+      ]
+    ],
+    "barberChair": [
+      [
+        "wood",
+        0.6,
+        "chair"
+      ],
+      [
+        "steel",
+        0.4,
+        "razors"
+      ]
+    ],
+    "printingPress": [
+      [
+        "wood",
+        0.7,
+        "press"
+      ],
+      [
+        "iron",
+        0.3,
+        "screw"
+      ]
+    ],
+    "graveyardGate": [
+      [
+        "iron",
+        0.6,
+        "gate"
+      ],
+      [
+        "stone",
+        0.4,
+        "piers"
+      ]
+    ],
+    "mausoleumRoof": "stone",
+    "bellTower": [
+      [
+        "stone",
+        0.7,
+        "tower"
+      ],
+      [
+        "bronze",
+        0.3,
+        "bell"
+      ]
+    ],
+    "wornBed": [
+      [
+        "wood",
+        0.5,
+        "frame"
+      ],
+      [
+        "cloth",
+        0.5,
+        "bedding"
+      ]
+    ],
+    "wornTable": "wood",
+    "wornChair": "wood",
+    "lootedChest": "wood",
+    "ransackedShelf": "wood",
+    "wreckedCounter": "wood",
+    "strawPallet": "dryVegetation",
+    "patchedBlanket": "cloth",
+    "ragCurtain": "cloth",
+    "makeshiftStove": "iron",
+    "boardedWindow": "wood",
+    "boardedDoor": "wood",
+    "barricadedDoor": "wood",
+    "fallenBeam": "wood",
+    "floorHole": "wood",
+    "burntWall": "wood",
+    "brokenStatue": "stone",
+    "toppledColumn": "stone",
+    "tornBanner": "cloth",
+    "dustSheet": "cloth",
+    "fadedRug": "cloth",
+    "spilledDrawer": "wood",
+    "lootPile": [
+      [
+        "gold",
+        0.3,
+        "silver and gold"
+      ],
+      [
+        "wood",
+        0.7,
+        "the rest"
+      ]
+    ],
+    "tallyWall": "masonry",
+    "holyFont": "stone",
+    "pulpit": "wood",
+    "greatOrgan": [
+      [
+        "wood",
+        0.6,
+        "case"
+      ],
+      [
+        "steel",
+        0.4,
+        "pipes"
+      ]
+    ],
+    "confessional": "wood",
+    "greatIdol": "stone",
+    "bloodAltar": "stone",
+    "summonRing": "wax",
+    "libraryLadder": "wood",
+    "readingTable": [
+      [
+        "wood",
+        0.9,
+        "table"
+      ],
+      [
+        "paper",
+        0.1,
+        "books"
+      ]
+    ],
+    "archiveShelf": [
+      [
+        "wood",
+        0.6,
+        "shelf"
+      ],
+      [
+        "paper",
+        0.4,
+        "records"
+      ]
+    ],
+    "sewerGrate": "iron",
+    "pipeOutlet": "masonry",
+    "sewerWalk": "stone",
+    "sludgePool": "organic",
+    "questionTable": "wood",
+    "oubliette": "stone",
+    "guardDesk": "wood",
+    "planarGate": "arcaneCrystal",
+    "feyPlant": "vegetation",
+    "shadowTree": "dryWood",
+    "infernalSpikes": "iron",
+    "planarGround": "stone",
+    "sphinx": "stone",
+    "pharaohSarcophagus": [
+      [
+        "gold",
+        0.5,
+        "coffin"
+      ],
+      [
+        "stone",
+        0.5,
+        "bier"
+      ]
+    ],
+    "jackalStatue": "stone",
+    "sunObelisk": "stone",
+    "hieroglyphWall": "stone",
+    "scarabInlay": "stone",
+    "orcPillar": "wood",
+    "orcTrophies": [
+      [
+        "wood",
+        0.7,
+        "beam and shields"
+      ],
+      [
+        "bone",
+        0.3,
+        "skull and horns"
+      ]
+    ],
+    "capstan": "wood",
+    "shipHull": "wood",
+    "cliffLine": "stone",
+    "lavaShore": "stone"
   }
 }

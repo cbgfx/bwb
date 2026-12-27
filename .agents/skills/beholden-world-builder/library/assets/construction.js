@@ -183,7 +183,7 @@ PROPS.hippedRoof = (L, o = {}) => {
    for (let i = 0; i < Wd * Hd / 700; i++) fill(L, box(X + R() * Wd, Y + R() * Hd, rr(5, 11), rr(3, 5), 1), R() < .5 ? rgb(c, k * 1.14) : rgb(c, k * .8), mat(top));
   });
  }
- for (const q of [[NW, r0], [SW, r0], [NE, r1], [SE, r1], [r0, r1]]) {
+ for (const q of hor ? [[NW, r0], [SW, r0], [NE, r1], [SE, r1], [r0, r1]] : [[NW, r0], [NE, r0], [SW, r1], [SE, r1], [r0, r1]]) {
   ink(L, line(...q), 5, INK, mat(246));
   ink(L, line(...q), 2.4, rgb(c, 1.45), mat(252, 80));
  }

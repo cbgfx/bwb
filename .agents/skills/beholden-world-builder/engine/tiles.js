@@ -99,11 +99,13 @@ function tileLevel(){
 }
 function tilesIn(q,[x0,y0,x1,y1],ring){const U=TILES.T/q,o=[],nx=Math.ceil(FW/U)-1,ny=Math.ceil(FH/U)-1;
  for(let iy=Math.max(0,Math.floor(y0/U)-ring);iy<=Math.min(ny,Math.floor((y1-1e-6)/U)+ring);iy++)for(let ix=Math.max(0,Math.floor(x0/U)-ring);ix<=Math.min(nx,Math.floor((x1-1e-6)/U)+ring);ix++)o.push([ix,iy]);return o}
+/* neighbours share a hair of ground: a pixel exactly on the edge would otherwise be left out by both, a dark line across the map */
+const tileClip=(x,y,U)=>[x-.03,y-.03,x+U+.03,y+U+.03];
 /* called for the floor pass of a frame; a tile not painted yet shows the low-resolution map in its place */
 function drawTiles(glow){
  const q=tileLevel();if(!q){draw(TILES.base,0,0,FW,FH,{glow,ground:true});return}
  const U=TILES.T/q,a=TILES.A/q;
- for(const[ix,iy]of tilesIn(q,VIEWR,0)){const x=ix*U,y=iy*U,clip=[x,y,x+U,y+U],t=TILES.map.get(tileKey(TILES.sc.id,q,ix,iy));
+ for(const[ix,iy]of tilesIn(q,VIEWR,0)){const x=ix*U,y=iy*U,clip=tileClip(x,y,U),t=TILES.map.get(tileKey(TILES.sc.id,q,ix,iy));
   if(t){t.seen=TILES.frame;draw(t,x-a,y-a,U+2*a,U+2*a,{glow,clip,ground:true})}else{draw(TILES.base,0,0,FW,FH,{glow,clip,ground:true});wantTiles()}}
 }
 TILES.paint=null;TILES.paintFrame=0;
@@ -242,10 +244,10 @@ function overviewPixels(cw,ch,t,v){
  const px=new Uint8Array(cw*ch*4);
  try{CAM=[v[0],v[1],2/v[2],2/v[3]];gl.useProgram(P1.p);if(TILES.on)gl.uniform1f(P1.u.occ,0);   // on a tiled floor the masks cover only the player's view
   draw(TILES.base||IMG._map,0,0,FW,FH,{glow:FRAMEGLOW,ground:true});
-  for(const[q,ix,iy,tile]of overviewTiles(v)){const U=TILES.T/q,a=TILES.A/q,x=ix*U,y=iy*U;draw(tile,x-a,y-a,U+2*a,U+2*a,{glow:FRAMEGLOW,clip:[x,y,x+U,y+U],ground:true})}
+  for(const[q,ix,iy,tile]of overviewTiles(v)){const U=TILES.T/q,a=TILES.A/q,x=ix*U,y=iy*U;draw(tile,x-a,y-a,U+2*a,U+2*a,{glow:FRAMEGLOW,clip:tileClip(x,y,U),ground:true})}
   // the same order as frame()
   const rs=scene.rooms,each=f=>{for(const r of rs)inRoom(r,()=>f(r))};
-  each(r=>r.drawTerrain?.(t,0));for(const kind of['terrain','architecture','furniture'])drawSceneLayer(rs,kind);each(r=>r.draw?.(t,0));drawSceneLayer(rs,'overhead');each(r=>r.drawOverhead?.(t,0));drawSpells(true);
+  drawFloorLiquids();each(r=>r.drawTerrain?.(t,0));for(const kind of['terrain','architecture','furniture'])drawSceneLayer(rs,kind);each(r=>r.draw?.(t,0));drawSceneLayer(rs,'overhead');each(r=>r.drawOverhead?.(t,0));drawSpells(true);
   gl.readPixels(0,0,cw,ch,gl.RGBA,gl.UNSIGNED_BYTE,px)}
  finally{CAM=was;gl.useProgram(P1.p);gl.uniform1f(P1.u.occ,lightOcclusionOn()?1:0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,gl.canvas.width,gl.canvas.height);if(scissor)gl.enable(gl.SCISSOR_TEST);gl.deleteFramebuffer(fb);gl.deleteRenderbuffer(sb);gl.deleteTexture(tx)}
  if(OVI.width!==cw||OVI.height!==ch){OVI.width=cw;OVI.height=ch}

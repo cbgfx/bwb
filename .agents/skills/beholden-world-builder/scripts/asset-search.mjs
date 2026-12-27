@@ -11,7 +11,7 @@ export function searchAssets(assets,data,query){
  }).filter(Boolean);
  const hits=[];
  for(const a of assets){
-  const id=a.id.toLowerCase(),title=new Set([...searchWords(a.id),...searchWords(a.name),id]),family=new Set(searchWords([a.category,a.family,a.module].join(' '))),text=new Set(searchWords(a.description)),place=new Set(searchWords(a.placement));
+  const id=a.id.toLowerCase(),title=new Set([...searchWords(a.id),...searchWords(a.name),id]),family=new Set(searchWords([a.category,a.family,a.module,a.words].join(' '))),text=new Set(searchWords(a.description)),place=new Set(searchWords(a.placement));
   let n=0,score=0;
   for(const w of asked){
    const s=synonyms.get(w)?.includes(a.id)?12:title.has(w)?10:[...title].some(t=>w.length>3&&t.endsWith(w)||w.length>4&&t.startsWith(w))?7:settings.some(s=>s.by.includes(w)&&s.ids.has(a.id))?6:family.has(w)?6:text.has(w)?3:place.has(w)?1:0;

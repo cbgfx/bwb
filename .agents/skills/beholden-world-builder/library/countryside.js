@@ -85,17 +85,32 @@ function leafDetail(L,path,X0,Y0,w,h,cols,o){
 }
 
 /* worn dirt track along a list of points. w = width */
-function dirtPath(L,pts,o={}){
- const w=o.w||84,p=chaikin(pts,4),P=line(...p),tone=o.tone||TONE.earth;
- L.a.save();L.a.filter=`blur(${6*Q}px)`;if(!o.fade)ink(L,P,w+22,tint([40,34,20],.55));L.a.restore();
- // o.fade: length over which the end of the path runs out into the ground, for a path that stops in the open
- const end=p[p.length-1],E=o.fade&&along(p,4).findLast(q=>Math.hypot(q[0]-end[0],q[1]-end[1])>=o.fade)||null,out=(c,s)=>{if(!E)return s;const g=c.createLinearGradient(end[0],end[1],E[0],E[1]),v=s.match(/[\d.]+/g).slice(0,3).join();g.addColorStop(0,`rgba(${v},0)`);g.addColorStop(.3,`rgba(${v},.12)`);g.addColorStop(1,`rgba(${v},1)`);return g},near=(x,y,k)=>E&&Math.hypot(x-end[0],y-end[1])<o.fade*k;
- for(const[k,c,h]of[[w+6,rgb(tone[1],.72),mat(100,6)],[w,rgb(tone[0]),mat(108,10)],[w*.55,rgb(tone[2],1.08),mat(104,14)]])ink(L,P,k,out(L.a,c),out(L.m,h));
- const v=viewOf(L);for(const[x,y,d]of along(p,2))for(let i=0;i<5;i++){const s=rr(-.5,.5)*w;speck(L,x-Math.sin(d)*s+rr(-2,2),y+Math.cos(d)*s+rr(-2,2),v)}
- for(const side of[-.22,.22]){const q=along(p,4).filter(([x,y])=>!near(x,y,.8)).map(([x,y,d])=>[x-Math.sin(d)*w*side+rr(-1,1),y+Math.cos(d)*w*side+rr(-1,1)]);ink(L,line(...q),5,'#3a281640',mat(92));L.a.save();L.a.translate(1.2,1.6);ink(L,line(...q),1.6,'#e8c89a26');L.a.restore()}
- for(const[x,y,d]of o.pebbles===0?[]:along(p,o.pebbles??36)){const s=rr(-.45,.45)*w,cx=x-Math.sin(d)*s,cy=y+Math.cos(d)*s,r=rr(2,4.6);region(L,cx-r,cy-r,r*2,r*2,()=>{const q=smooth(ngon(6,r,R(),r*rr(.7,1)).map(v=>[v[0]+cx,v[1]+cy]));dropShadow(L,q,3);stone(L,q,cx-r,cy-r,r*2,r*2,pick([[168,156,140],[150,142,132],[180,166,146]]),{top:190,hatch:0,ink:1.1})},20)}
- const edge=[];for(const[x,y,d]of along(p,3))for(const side of[-1,1]){const s=side*(w/2+rr(-8,6));if(!near(x,y,.7))edge.push([x-Math.sin(d)*s,y+Math.cos(d)*s])}grassBlades(L,edge,{n:2,k:.95,tone:o.grass});
+function dirtPath(L,pts,o={}){dirtRoads(L,[{...o,pts}])}
+/* Any number of tracks as one piece of ground: every layer is laid for all of them before the next, so that roads run into each other without a seam.
+   Each road: {pts,w,tone,fade,pebbles,grass}. square: outline of trodden earth the roads open into */
+function dirtRoads(L,list,o={}){
+ const v=viewOf(L),roads=list.map(r=>{const w=r.w||84,p=chaikin(r.pts,4),P=line(...p),end=p[p.length-1],E=r.fade&&along(p,4).findLast(q=>Math.hypot(q[0]-end[0],q[1]-end[1])>=r.fade)||null;
+  // fade: length over which the end of the path runs out into the ground, for a path that stops in the open
+  const out=(c,s)=>{if(!E)return s;const g=c.createLinearGradient(end[0],end[1],E[0],E[1]),v=(s[0]==='#'?[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)):s.match(/[\d.]+/g).slice(0,3)).join(),k=s[0]!=='#'&&s.startsWith('rgba')?+s.match(/[\d.]+/g)[3]:1;g.addColorStop(0,`rgba(${v},0)`);g.addColorStop(.3,`rgba(${v},${.12*k})`);g.addColorStop(1,`rgba(${v},${k})`);return g};
+  const wob=[rr(0,9),rr(0,9),rr(0,9),rr(0,9)],side=(k,e,s)=>along(p,9).map(([x,y,d],i)=>{const n=(Math.sin(i*.9+wob[s>0?0:1])+Math.sin(i*2.3+wob[s>0?2:3])*.7)*e,q=s*(w/2*k+n);return[x-Math.sin(d)*q,y+Math.cos(d)*q]});
+  const body=(k,e)=>line(...side(k,e,1),...side(k,e,-1).reverse());
+  return{...r,w,p,P,tone:r.tone||TONE.earth,out,body,near:(x,y,k)=>E&&Math.hypot(x-end[0],y-end[1])<r.fade*k}});
+ const sq=o.square&&smooth(o.square),T0=roads[0]?.tone||TONE.earth,onOther=(me,x,y,m)=>roads.some(r=>r!==me&&r.p.some(([a,b],i)=>i&&segGap(r.p[i-1],[a,b],x,y)<r.w/2+m))||sq&&inWater(waterEdge(o.square),x,y);
+ // the ground turns to earth little by little
+ L.a.save();for(const[g,b,k]of[[30,14,.42],[12,6,.6]]){L.a.filter=`blur(${b*Q}px)`;if(sq)fill({a:L.a,m:{fill(){}}},sq,tint(T0[1],k,.8)),ink({a:L.a,m:{stroke(){},save(){},restore(){}}},sq,g*1.6,tint(T0[1],k,.8));for(const r of roads){L.a.lineCap='butt';ink(L,r.P,r.w+g,r.out(L.a,tint(r.tone[1],k,.8)))}}L.a.restore();
+ const flat=(P,c,h)=>{L.a.fillStyle=c;L.a.fill(P);L.m.fillStyle=h;L.m.fill(P)};
+ for(const[k,e,c,h]of[[1,2.6,r=>rgb(r.tone[0],.93),mat(106,10)],[.9,3,r=>rgb(r.tone[0]),mat(108,10)],[.56,4,r=>rgb(r.tone[2],1.05),mat(105,14)]]){if(sq)flat(sq,c({tone:T0}),h);for(const r of roads)flat(r.body(k,e*Math.min(1,r.w/70)),r.out(L.a,c(r)),r.out(L.m,h))}
+ for(const r of roads){const{p,w,near}=r;
+  for(const[x,y,d]of along(p,2))for(let i=0;i<5;i++){const s=rr(-.5,.5)*w;speck(L,x-Math.sin(d)*s+rr(-2,2),y+Math.cos(d)*s+rr(-2,2),v)}
+  // crumbs of earth beyond the edge
+  for(const[x,y,d]of along(p,7))for(const s of[-1,1]){const q=s*(w/2+rr(-3,9)),X=x-Math.sin(d)*q,Y=y+Math.cos(d)*q,c=rr(1,3.4),hue=rgb(r.tone[R()*2|0],rr(.8,1));if(!near(X,Y,.8)&&inView(v,X,Y,0,0,5))fill(L,circle(X,Y,c),hue,null)}
+  // ruts break off where another road crosses
+  for(const side of[-.22,.22]){let run=[];const lay=()=>{if(run.length>2){ink(L,line(...run),5,'#3a281636',mat(92));L.a.save();L.a.translate(1.2,1.6);ink(L,line(...run),1.6,'#e8c89a26');L.a.restore()}run=[]};for(const[x,y,d]of along(p,4)){const X=x-Math.sin(d)*w*side+rr(-1,1),Y=y+Math.cos(d)*w*side+rr(-1,1);if(near(x,y,.8)||onOther(r,X,Y,-4))lay();else run.push([X,Y])}lay()}
+  for(const[x,y,d]of r.pebbles===0?[]:along(p,r.pebbles??36)){const s=rr(-.45,.45)*w,cx=x-Math.sin(d)*s,cy=y+Math.cos(d)*s,q=rr(2,4.6);region(L,cx-q,cy-q,q*2,q*2,()=>{const u=smooth(ngon(6,q,R(),q*rr(.7,1)).map(v=>[v[0]+cx,v[1]+cy]));dropShadow(L,u,3);stone(L,u,cx-q,cy-q,q*2,q*2,pick([[168,156,140],[150,142,132],[180,166,146]]),{top:190,hatch:0,ink:1.1})},20)}
+  // grass: colours of the blades that hang over the edge; none without it
+  if(r.grass){const edge=[];for(const[x,y,d]of along(p,3))for(const side of[-1,1]){const s=side*(w/2+rr(-8,6)),X=x-Math.sin(d)*s,Y=y+Math.cos(d)*s;if(!near(x,y,.7)&&!onOther(r,X,Y,8))edge.push([X,Y])}grassBlades(L,edge,{n:2,k:.95,tone:r.grass})}}
 }
+const segGap=([ax,ay],[bx,by],x,y)=>{const u=bx-ax,w=by-ay,t=Math.max(0,Math.min(1,((x-ax)*u+(y-ay)*w)/(u*u+w*w||1)));return Math.hypot(ax+u*t-x,ay+w*t-y)};
 const speck=(L,x,y,v)=>{const c=R()<.5?'#20140a38':'#f0d8a824',w=rr(.8,2.6),h=rr(.6,1.8);if(inView(v,x,y,w,h)){L.a.fillStyle=c;L.a.fillRect(x,y,w,h)}};   // v: viewOf(L), to skip marks a tile cannot see
 
 /* ---- streets ----------------------------------------------------------------
@@ -106,6 +121,7 @@ const speck=(L,x,y,v)=>{const c=R()<.5?'#20140a38':'#f0d8a824',w=rr(.8,2.6),h=rr
    water:[[x,y],...] in the options is the outline of a river, moat or lake, the same points as in liquidGround(L,smooth(WATER),...): no house stands in it,
    the road stops at its bank, and
      streetBridges(L,TOWN,{water})            after the water and the street in the ground art: a bridge wherever a street meets it; bridge:'stone' (default) or 'wood'
+   square:[[x,y],...] in the options is the outline of a square paved with cobbles that the streets open into; paving:{tone,size} its stones.
    surface: 'earth' (default), or 'none' for a street painted by other means. houses: 'both', 'left', 'right' (seen walking along pts) or 'none'.
    keep:[[x,y,w,h],...] stays free of houses: walls, squares, gates, anything of your own. seed: another number, another town.
    houseSites(TOWN,o) gives what stands where: {x,y,w,h,rot,tone,chimney,door:[x,y],step:[x,y]}. */
@@ -177,10 +193,18 @@ function houseSites(roads,o={}){
 function street(L,roads,o={}){
  if(!Array.isArray(roads)||!roads.every(r=>Array.isArray(r?.pts)&&r.pts.length>1))throw Error('street(L,[{pts:[[x,y],[x,y]],w,surface,houses}],{keep,seed}) takes a list of streets');
  if(o.water)both(L,c=>{c.save();const dry=new Path2D();dry.rect(-1e4,-1e4,4e4,4e4);dry.addPath(smooth(o.water));c.clip(dry,'evenodd')});
- for(const s of houseSites(roads,o))dirtPath(L,[s.step,[(s.step[0]+s.door[0])/2,(s.step[1]+s.door[1])/2],s.door],{w:30,pebbles:0,grass:o.grass,tone:o.tone});
- for(const r of roads){const kind=r.surface||'earth';if(!['earth','none'].includes(kind))throw Error("street: surface is 'earth' or 'none', not "+kind);if(kind==='earth')dirtPath(L,r.pts,{w:r.w||120,grass:o.grass,tone:o.tone})}
+ for(const r of roads)if(!['earth','none'].includes(r.surface||'earth'))throw Error("street: surface is 'earth' or 'none', not "+r.surface);
+ const earth=roads.filter(r=>r.surface!=='none'),open=(me,[x,y])=>x>20&&y>20&&x<FW-20&&y<FH-20&&!earth.some(r=>r!==me&&r.pts.some((b,i)=>i&&segGap(r.pts[i-1],b,x,y)<(r.w||120)))&&!(o.square&&inWater(waterEdge(o.square),x,y));
+ dirtRoads(L,[...houseSites(roads,o).map(s=>({pts:[s.step,[(s.step[0]+s.door[0])/2,(s.step[1]+s.door[1])/2],s.door],w:30,pebbles:0,grass:o.grass,tone:o.tone})),
+  // a street that stops in the open runs out into the ground
+  ...earth.map(r=>{const w=r.w||120,a=open(r,r.pts[0]),b=open(r,r.pts[r.pts.length-1]);return{pts:a&&!b?r.pts.slice().reverse():r.pts,w,grass:o.grass,tone:o.tone,...(a||b?{fade:w*1.3}:{})}})],{square:o.square});
+ if(o.square)squarePaving(L,o.square,o.paving);
  if(o.water)both(L,c=>c.restore());
 }
+/* cobbles laid by hand: whole stones at the edge, and loose ones trodden out into the earth */
+function squarePaving(L,pts,o={}){const q=waterEdge(pts),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),x=Math.min(...xs)-6,y=Math.min(...ys)-6,w=Math.max(...xs)+6-x,h=Math.max(...ys)+6-y,tone=o.tone||TONE.floor,s=o.size||30;
+ cobbles(L,smooth(pts),{...o,x,y,w,h});const ring=[...q,q[0]];
+ for(const[e,far,gap]of[[-3,5,s*.8],[s*.75,9,s*1.5],[s*1.5,14,s*4]])for(const[X,Y,d]of along(ring,gap)){const u=e+rr(-far,far)*.6,k=inWater(q,X+Math.sin(d)*6,Y-Math.cos(d)*6)?-1:1,cx=X+Math.sin(d)*u*k,cy=Y-Math.cos(d)*u*k;region(L,cx-s/2,cy-s/2,s,s,()=>stamp(L,'cobble',cx,cy,{s,tone,scale:rr(.72,1)}),10)}}
 function streetHouses(L,roads,o={}){
  if(!PROPS.hippedRoof)throw Error('streetHouses needs hippedRoof in artwork.json');
  for(const s of houseSites(roads,o))place(L,'hippedRoof',s.x,s.y,{w:s.w,h:s.h,tone:s.tone,chimney:s.chimney,rot:s.rot});

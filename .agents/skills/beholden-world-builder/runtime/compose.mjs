@@ -16,7 +16,7 @@ export function artworkModules(manifest,requested){
  };
  for(const id of requested){
   const a=assets.get(id)||assets.get(canonicalArtworkId(id));
-  if(!a||!a.type.startsWith('legacy-'))visit(a?.module??id);
+  if(!a||!a.type.startsWith('legacy-')||Object.hasOwn(manifest.modules,a.module))visit(a?.module??id);
  }
  return [...ordered];
 }

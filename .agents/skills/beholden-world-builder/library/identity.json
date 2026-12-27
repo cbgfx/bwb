@@ -365,7 +365,17 @@
     "fireBowl",
     "pillar",
     "strongbox",
-    "ingotStack"
+    "ingotStack",
+    "folkWalls",
+    "dwarfDoor",
+    "dwarfTable",
+    "dwarfBench",
+    "dwarfHearth",
+    "dwarfColumn",
+    "ancestorStatue",
+    "greatSeal",
+    "patternBorder",
+    "brewVat"
    ]
   },
   "orc": {
@@ -452,7 +462,16 @@
     "bench",
     "standingTorch",
     "furPelt",
-    "brazier"
+    "brazier",
+    "folkWalls",
+    "orcDoor",
+    "orcFirePit",
+    "orcTable",
+    "orcBench",
+    "orcThrone",
+    "warDrum",
+    "clanStandard",
+    "orcHanging"
    ]
   },
   "barbarian": {
@@ -538,7 +557,14 @@
     "campfirePit",
     "bedroll",
     "campRack",
-    "log"
+    "log",
+    "hideTent",
+    "hideLongTent",
+    "carvedPost",
+    "clanTotem",
+    "dryingHides",
+    "packFrame",
+    "chiefPlace"
    ]
   },
   "gnome": {
@@ -634,7 +660,16 @@
     "orrery",
     "magicLamp",
     "toolRack",
-    "writingDesk"
+    "writingDesk",
+    "folkWalls",
+    "gnomeDoor",
+    "brassWindow",
+    "tinkerBench",
+    "partsDrawers",
+    "copperBoiler",
+    "copperPipes",
+    "bigClockwork",
+    "sparkLamp"
    ]
   },
   "halfling": {
@@ -727,7 +762,17 @@
     "hearth",
     "stoneOven",
     "flowers",
-    "fence"
+    "fence",
+    "folkWalls",
+    "roundDoor",
+    "roundWindow",
+    "kettleHearth",
+    "roundChair",
+    "teaTable",
+    "patchBed",
+    "pantryShelf",
+    "vegPlot",
+    "gardenGate"
    ]
   },
   "drow": {
@@ -834,7 +879,16 @@
     "magicLamp",
     "glowcaps",
     "obelisk",
-    "candelabra"
+    "candelabra",
+    "folkWalls",
+    "drowDoor",
+    "drowLamp",
+    "drowChair",
+    "drowTable",
+    "drowCouch",
+    "drowThrone",
+    "spiderStatue",
+    "webInlay"
    ]
   },
   "dragonborn": {
@@ -930,7 +984,16 @@
     "fireBowl",
     "dais",
     "royalBanner",
-    "weaponRack"
+    "weaponRack",
+    "folkWalls",
+    "dragonDoor",
+    "heavyColumn",
+    "clanBanner",
+    "honourSteps",
+    "honourSeat",
+    "bronzeBrazier",
+    "courtSun",
+    "wallOfNames"
    ]
   }
  },
@@ -947,7 +1010,17 @@
     "fern",
     "tallGrass"
    ],
-   "ground": "meadow"
+   "ground": "meadow",
+   "add": [
+    "hedge",
+    "orchardTree",
+    "wheatField",
+    "vineyardRow",
+    "hayBale",
+    "signpost",
+    "milestone",
+    "stoneBridge"
+   ]
   },
   "arctic": {
    "summary": "Cold decides everything: heat is kept in and snow kept off.",
@@ -987,13 +1060,23 @@
    "exterior": "Sand, drifts against walls, wells and water jars.",
    "plants": [
     "rockOutcrop",
-    "deadTree"
+    "deadTree",
+    "palmTree",
+    "cactus",
+    "thornBush"
    ],
-   "ground": "drift sand",
+   "ground": "sandGround",
    "add": [
     "ceramicJars",
     "drawWell",
-    "shopAwning"
+    "shopAwning",
+    "sandDrift",
+    "flatRoof",
+    "shadeCloth",
+    "waterJars",
+    "clayOven",
+    "courtTiles",
+    "desertBones"
    ],
    "options": {
     "looseGround": {
@@ -1015,9 +1098,21 @@
     "fern",
     "vines",
     "flowers",
-    "bush"
+    "bush",
+    "palmTree",
+    "broadleafTree",
+    "bananaPlant",
+    "giantFlower",
+    "junglePlants"
    ],
-   "ground": "wet earth"
+   "ground": "jungleFloor or mudGround",
+   "add": [
+    "openHut",
+    "boardwalk",
+    "hammock",
+    "bambooTable",
+    "bambooChair"
+   ]
   },
   "mountain": {
    "summary": "Stone, wind and slope.",
@@ -1034,7 +1129,15 @@
     "tree": {
      "kind": "pine"
     }
-   }
+   },
+   "add": [
+    "cliffEdge",
+    "cutSteps",
+    "goatTrack",
+    "waterfall",
+    "mountainStream",
+    "loosescree"
+   ]
   },
   "coastal": {
    "summary": "Salt, wind and boats.",
@@ -1043,13 +1146,21 @@
    "plants": [
     "reeds",
     "tallGrass",
-    "rock"
+    "rock",
+    "duneGrass",
+    "palmTree"
    ],
-   "ground": "sand and shingle",
+   "ground": "sandGround and shingle",
    "add": [
     "fishingNet",
     "hempCoil",
-    "mooringBitts"
+    "mooringBitts",
+    "tideLine",
+    "rowingBoat",
+    "upturnedBoat",
+    "dryingNets",
+    "lobsterPots",
+    "bollard"
    ],
    "options": {
     "pierDeck": {
@@ -1067,12 +1178,20 @@
     "lilyPads",
     "mossCarpet",
     "fern",
-    "deadTree"
+    "deadTree",
+    "cypress",
+    "mangrove",
+    "hangingMoss",
+    "junglePlants"
    ],
-   "ground": "mud and dark water",
+   "ground": "mudGround and dark water (liquidGround)",
    "add": [
     "raft",
-    "pierDeck"
+    "pierDeck",
+    "boardwalk",
+    "stiltBase",
+    "punt",
+    "fishTrap"
    ]
   },
   "underdark": {
@@ -1085,13 +1204,19 @@
     "puffballs",
     "shelfFungus",
     "mossCarpet",
-    "stalagmite"
+    "stalagmite",
+    "fungusField"
    ],
    "ground": "caveGround",
    "avoid": [
     "window",
     "thatchRoof",
     "meadow"
+   ],
+   "add": [
+    "chasmEdge",
+    "chasmBridge",
+    "mushroomHouse"
    ]
   },
   "astral": {
@@ -1107,7 +1232,8 @@
    "ground": "astral",
    "add": [
     "starLantern",
-    "colorPool"
+    "colorPool",
+    "voidShards"
    ]
   },
   "volcanic": {
@@ -1117,9 +1243,10 @@
    "plants": [
     "deadTree",
     "rockOutcrop",
-    "boulders"
+    "boulders",
+    "burntTree"
    ],
-   "ground": "basalt and ash",
+   "ground": "basaltGround",
    "avoid": [
     "thatchRoof",
     "meadow",
@@ -1129,7 +1256,14 @@
     "rockOutcrop": {
      "tone": "dark"
     }
-   }
+   },
+   "add": [
+    "lavaCrack",
+    "lavaEdge",
+    "steamVent",
+    "obsidianOutcrop",
+    "ashDrift"
+   ]
   }
  },
  "contexts": {
@@ -2622,6 +2756,958 @@
   "treePlatform": {
    "cultures": [
     "elf"
+   ]
+  },
+  "drowDoor": {
+   "cultures": [
+    "drow"
+   ]
+  },
+  "dwarfDoor": {
+   "cultures": [
+    "dwarf"
+   ]
+  },
+  "orcDoor": {
+   "cultures": [
+    "orc"
+   ]
+  },
+  "roundDoor": {
+   "cultures": [
+    "halfling"
+   ]
+  },
+  "gnomeDoor": {
+   "cultures": [
+    "gnome"
+   ]
+  },
+  "dragonDoor": {
+   "cultures": [
+    "dragonborn"
+   ]
+  },
+  "drowThrone": {
+   "cultures": [
+    "drow"
+   ]
+  },
+  "drowChair": {
+   "cultures": [
+    "drow"
+   ]
+  },
+  "drowCouch": {
+   "cultures": [
+    "drow"
+   ]
+  },
+  "drowTable": {
+   "cultures": [
+    "drow"
+   ]
+  },
+  "drowChest": {
+   "cultures": [
+    "drow"
+   ]
+  },
+  "drowLamp": {
+   "cultures": [
+    "drow"
+   ]
+  },
+  "spiderStatue": {
+   "cultures": [
+    "drow"
+   ]
+  },
+  "spiderAltar": {
+   "cultures": [
+    "drow"
+   ]
+  },
+  "webCurtain": {
+   "cultures": [
+    "drow"
+   ]
+  },
+  "silkCanopy": {
+   "cultures": [
+    "drow"
+   ]
+  },
+  "poisonTable": {
+   "cultures": [
+    "drow"
+   ]
+  },
+  "bladeWall": {
+   "cultures": [
+    "drow"
+   ]
+  },
+  "mushroomHouse": {
+   "geographies": [
+    "underdark"
+   ]
+  },
+  "chasmBridge": {
+   "geographies": [
+    "underdark"
+   ]
+  },
+  "chasmEdge": {
+   "geographies": [
+    "underdark",
+    "mountain",
+    "volcanic"
+   ]
+  },
+  "fungusField": {
+   "geographies": [
+    "underdark"
+   ]
+  },
+  "rothePen": {
+   "geographies": [
+    "underdark"
+   ]
+  },
+  "webInlay": {
+   "cultures": [
+    "drow"
+   ]
+  },
+  "dwarfTable": {
+   "cultures": [
+    "dwarf"
+   ]
+  },
+  "dwarfBench": {
+   "cultures": [
+    "dwarf"
+   ]
+  },
+  "dwarfBed": {
+   "cultures": [
+    "dwarf"
+   ]
+  },
+  "dwarfChest": {
+   "cultures": [
+    "dwarf"
+   ]
+  },
+  "dwarfHearth": {
+   "cultures": [
+    "dwarf"
+   ]
+  },
+  "aleBar": {
+   "cultures": [
+    "dwarf"
+   ]
+  },
+  "dwarfThrone": {
+   "cultures": [
+    "dwarf"
+   ]
+  },
+  "ancestorStatue": {
+   "cultures": [
+    "dwarf"
+   ]
+  },
+  "greatSeal": {
+   "cultures": [
+    "dwarf"
+   ]
+  },
+  "patternBorder": {
+   "cultures": [
+    "dwarf"
+   ]
+  },
+  "dwarfColumn": {
+   "cultures": [
+    "dwarf"
+   ]
+  },
+  "steppedArch": {
+   "cultures": [
+    "dwarf"
+   ]
+  },
+  "mineRails": {
+   "cultures": [
+    "dwarf"
+   ]
+  },
+  "mineCart": {
+   "cultures": [
+    "dwarf"
+   ]
+  },
+  "orePile": {
+   "cultures": [
+    "dwarf"
+   ]
+  },
+  "mineFrame": {
+   "cultures": [
+    "dwarf"
+   ]
+  },
+  "mineLift": {
+   "cultures": [
+    "dwarf"
+   ]
+  },
+  "gemBench": {
+   "cultures": [
+    "dwarf",
+    "gnome"
+   ]
+  },
+  "terraceEdge": {
+   "cultures": [
+    "dwarf"
+   ],
+   "geographies": [
+    "mountain"
+   ]
+  },
+  "slabRoad": {
+   "cultures": [
+    "dwarf"
+   ]
+  },
+  "orcFirePit": {
+   "cultures": [
+    "orc",
+    "barbarian"
+   ]
+  },
+  "cauldronRig": {
+   "cultures": [
+    "orc",
+    "barbarian"
+   ]
+  },
+  "orcBench": {
+   "cultures": [
+    "orc"
+   ]
+  },
+  "orcTable": {
+   "cultures": [
+    "orc"
+   ]
+  },
+  "orcThrone": {
+   "cultures": [
+    "orc"
+   ]
+  },
+  "orcBed": {
+   "cultures": [
+    "orc",
+    "barbarian"
+   ]
+  },
+  "orcChest": {
+   "cultures": [
+    "orc"
+   ]
+  },
+  "orcWeapons": {
+   "cultures": [
+    "orc"
+   ]
+  },
+  "warDrum": {
+   "cultures": [
+    "orc",
+    "barbarian"
+   ]
+  },
+  "clanStandard": {
+   "cultures": [
+    "orc"
+   ]
+  },
+  "orcHanging": {
+   "cultures": [
+    "orc"
+   ]
+  },
+  "meatRack": {
+   "cultures": [
+    "orc",
+    "barbarian"
+   ]
+  },
+  "wrestlingRing": {
+   "cultures": [
+    "orc",
+    "barbarian"
+   ]
+  },
+  "boarPen": {
+   "cultures": [
+    "orc"
+   ]
+  },
+  "hideTent": {
+   "cultures": [
+    "barbarian"
+   ]
+  },
+  "hideLongTent": {
+   "cultures": [
+    "barbarian"
+   ]
+  },
+  "carvedPost": {
+   "cultures": [
+    "barbarian",
+    "orc"
+   ]
+  },
+  "carvedProw": {
+   "cultures": [
+    "barbarian"
+   ]
+  },
+  "clanTotem": {
+   "cultures": [
+    "barbarian",
+    "orc"
+   ]
+  },
+  "antlerRack": {
+   "cultures": [
+    "barbarian"
+   ]
+  },
+  "dryingHides": {
+   "cultures": [
+    "barbarian"
+   ]
+  },
+  "travois": {
+   "cultures": [
+    "barbarian"
+   ]
+  },
+  "packFrame": {
+   "cultures": [
+    "barbarian"
+   ]
+  },
+  "chiefPlace": {
+   "cultures": [
+    "barbarian"
+   ]
+  },
+  "turfRoof": {
+   "cultures": [
+    "barbarian"
+   ]
+  },
+  "standingStone": {
+   "cultures": [
+    "barbarian"
+   ]
+  },
+  "offeringCairn": {
+   "cultures": [
+    "barbarian"
+   ]
+  },
+  "hideBucket": {
+   "cultures": [
+    "barbarian"
+   ]
+  },
+  "cookingStones": {
+   "cultures": [
+    "barbarian",
+    "orc"
+   ]
+  },
+  "roundWindow": {
+   "cultures": [
+    "halfling"
+   ]
+  },
+  "roundChair": {
+   "cultures": [
+    "halfling"
+   ]
+  },
+  "smallTable": {
+   "cultures": [
+    "halfling"
+   ]
+  },
+  "teaTable": {
+   "cultures": [
+    "halfling"
+   ]
+  },
+  "kettleHearth": {
+   "cultures": [
+    "halfling"
+   ]
+  },
+  "brassWindow": {
+   "cultures": [
+    "gnome"
+   ]
+  },
+  "tinkerBench": {
+   "cultures": [
+    "gnome"
+   ]
+  },
+  "partsDrawers": {
+   "cultures": [
+    "gnome"
+   ]
+  },
+  "pressureTank": {
+   "cultures": [
+    "gnome"
+   ]
+  },
+  "copperPipes": {
+   "cultures": [
+    "gnome"
+   ]
+  },
+  "bigClockwork": {
+   "cultures": [
+    "gnome"
+   ]
+  },
+  "conveyorBelt": {
+   "cultures": [
+    "gnome"
+   ]
+  },
+  "steamPiston": {
+   "cultures": [
+    "gnome"
+   ]
+  },
+  "automaton": {
+   "cultures": [
+    "gnome"
+   ]
+  },
+  "brokenAutomaton": {
+   "cultures": [
+    "gnome"
+   ]
+  },
+  "automatonBench": {
+   "cultures": [
+    "gnome"
+   ]
+  },
+  "sparkLamp": {
+   "cultures": [
+    "gnome"
+   ]
+  },
+  "teslaCoil": {
+   "cultures": [
+    "gnome"
+   ]
+  },
+  "foldingBed": {
+   "cultures": [
+    "gnome"
+   ]
+  },
+  "spiralSlide": {
+   "cultures": [
+    "gnome"
+   ]
+  },
+  "balloonBasket": {
+   "cultures": [
+    "gnome"
+   ]
+  },
+  "honourSteps": {
+   "cultures": [
+    "dragonborn"
+   ]
+  },
+  "heavyColumn": {
+   "cultures": [
+    "dragonborn"
+   ]
+  },
+  "clanBanner": {
+   "cultures": [
+    "dragonborn"
+   ]
+  },
+  "wallOfNames": {
+   "cultures": [
+    "dragonborn",
+    "dwarf"
+   ]
+  },
+  "dragonStatue": {
+   "cultures": [
+    "dragonborn"
+   ]
+  },
+  "bronzeBrazier": {
+   "cultures": [
+    "dragonborn"
+   ]
+  },
+  "honourSeat": {
+   "cultures": [
+    "dragonborn"
+   ]
+  },
+  "kneelingBench": {
+   "cultures": [
+    "dragonborn"
+   ]
+  },
+  "eggCradle": {
+   "cultures": [
+    "dragonborn"
+   ]
+  },
+  "hotStoneBath": {
+   "cultures": [
+    "dragonborn",
+    "dwarf"
+   ]
+  },
+  "oathStand": {
+   "cultures": [
+    "dragonborn"
+   ]
+  },
+  "courtSun": {
+   "cultures": [
+    "dragonborn"
+   ]
+  },
+  "palmTree": {
+   "geographies": [
+    "desert",
+    "tropical",
+    "coastal"
+   ]
+  },
+  "cactus": {
+   "geographies": [
+    "desert"
+   ]
+  },
+  "thornBush": {
+   "geographies": [
+    "desert"
+   ]
+  },
+  "sandDrift": {
+   "geographies": [
+    "desert",
+    "coastal"
+   ]
+  },
+  "shadeCloth": {
+   "geographies": [
+    "desert",
+    "tropical"
+   ]
+  },
+  "carpetStall": {
+   "geographies": [
+    "desert"
+   ]
+  },
+  "floorCushions": {
+   "geographies": [
+    "desert"
+   ]
+  },
+  "lowTable": {
+   "geographies": [
+    "desert"
+   ]
+  },
+  "wheelWell": {
+   "geographies": [
+    "desert"
+   ]
+  },
+  "waterJars": {
+   "geographies": [
+    "desert",
+    "tropical"
+   ]
+  },
+  "camelTrough": {
+   "geographies": [
+    "desert"
+   ]
+  },
+  "clayOven": {
+   "geographies": [
+    "desert"
+   ]
+  },
+  "spiceStall": {
+   "geographies": [
+    "desert",
+    "tropical"
+   ]
+  },
+  "flatRoof": {
+   "geographies": [
+    "desert"
+   ]
+  },
+  "courtTiles": {
+   "geographies": [
+    "desert"
+   ]
+  },
+  "buriedStatue": {
+   "geographies": [
+    "desert"
+   ]
+  },
+  "desertBones": {
+   "geographies": [
+    "desert"
+   ]
+  },
+  "broadleafTree": {
+   "geographies": [
+    "tropical",
+    "swamp"
+   ]
+  },
+  "bananaPlant": {
+   "geographies": [
+    "tropical"
+   ]
+  },
+  "giantFlower": {
+   "geographies": [
+    "tropical",
+    "swamp"
+   ]
+  },
+  "junglePlants": {
+   "geographies": [
+    "tropical",
+    "swamp"
+   ]
+  },
+  "openHut": {
+   "geographies": [
+    "tropical",
+    "swamp"
+   ]
+  },
+  "hammock": {
+   "geographies": [
+    "tropical",
+    "coastal"
+   ]
+  },
+  "bambooTable": {
+   "geographies": [
+    "tropical"
+   ]
+  },
+  "bambooChair": {
+   "geographies": [
+    "tropical"
+   ]
+  },
+  "boardwalk": {
+   "geographies": [
+    "swamp",
+    "tropical",
+    "coastal"
+   ]
+  },
+  "stiltBase": {
+   "geographies": [
+    "swamp",
+    "tropical",
+    "coastal"
+   ]
+  },
+  "mangrove": {
+   "geographies": [
+    "swamp",
+    "coastal"
+   ]
+  },
+  "cypress": {
+   "geographies": [
+    "swamp"
+   ]
+  },
+  "hangingMoss": {
+   "geographies": [
+    "swamp"
+   ]
+  },
+  "fishTrap": {
+   "geographies": [
+    "swamp",
+    "tropical",
+    "coastal"
+   ]
+  },
+  "punt": {
+   "geographies": [
+    "swamp",
+    "coastal",
+    "tropical"
+   ]
+  },
+  "templeStone": {
+   "geographies": [
+    "tropical"
+   ]
+  },
+  "duneGrass": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "tideLine": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "shipMast": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "shipHatch": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "shipRail": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "shipCabin": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "shipCannon": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "rowingBoat": {
+   "geographies": [
+    "coastal",
+    "swamp"
+   ]
+  },
+  "fishingBoat": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "upturnedBoat": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "harbourCrane": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "cratesInNet": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "bollard": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "lighthouse": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "slipway": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "dryingNets": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "lobsterPots": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "smokehouse": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "coral": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "wreckRibs": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "dryDockProps": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "cliffEdge": {
+   "geographies": [
+    "mountain",
+    "coastal"
+   ]
+  },
+  "cutSteps": {
+   "geographies": [
+    "mountain"
+   ]
+  },
+  "goatTrack": {
+   "geographies": [
+    "mountain"
+   ]
+  },
+  "waterfall": {
+   "geographies": [
+    "mountain",
+    "tropical"
+   ]
+  },
+  "mountainStream": {
+   "geographies": [
+    "mountain"
+   ]
+  },
+  "ashDrift": {
+   "geographies": [
+    "volcanic"
+   ]
+  },
+  "lavaCrack": {
+   "geographies": [
+    "volcanic"
+   ]
+  },
+  "lavaEdge": {
+   "geographies": [
+    "volcanic"
+   ]
+  },
+  "steamVent": {
+   "geographies": [
+    "volcanic"
+   ]
+  },
+  "obsidianOutcrop": {
+   "geographies": [
+    "volcanic",
+    "underdark"
+   ]
+  },
+  "burntTree": {
+   "geographies": [
+    "volcanic"
+   ]
+  },
+  "loosescree": {
+   "geographies": [
+    "mountain",
+    "volcanic"
+   ]
+  },
+  "voidShards": {
+   "geographies": [
+    "astral"
+   ]
+  },
+  "sphinx": {
+   "geographies": [
+    "desert"
+   ]
+  },
+  "pharaohSarcophagus": {
+   "geographies": [
+    "desert"
+   ]
+  },
+  "jackalStatue": {
+   "geographies": [
+    "desert"
+   ]
+  },
+  "sunObelisk": {
+   "geographies": [
+    "desert"
+   ]
+  },
+  "hieroglyphWall": {
+   "geographies": [
+    "desert"
+   ]
+  },
+  "scarabInlay": {
+   "geographies": [
+    "desert"
+   ]
+  },
+  "orcPillar": {
+   "cultures": [
+    "orc"
+   ]
+  },
+  "orcTrophies": {
+   "cultures": [
+    "orc"
+   ]
+  },
+  "capstan": {
+   "geographies": [
+    "coastal"
    ]
   }
  }

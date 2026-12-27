@@ -9,7 +9,7 @@ const Inked={
  /* one solid piece: colour, a crescent of shade and one of light, ink. d: how thick the crescents are. drop, ink: 0 for none */
  body(L,p,c,top=216,o={}){
   const d=o.d??1.5;if(o.drop!==0)dropShadow(L,p,o.drop??4);fill(L,p,rgb(c),mat(top,o.shine??40));
-  const[x,y]=Inked.away(L,d),side=(k,col)=>{const q=new Path2D();q.rect(-400,-400,800,800);q.addPath(p,new DOMMatrix([1,0,0,1,x*k,y*k]));L.a.fillStyle=col;L.a.fill(q,'evenodd')};
+  const[x,y]=Inked.away(L,d),side=(k,col)=>{const q=new Path2D();q.rect(-2e4,-2e4,4e4,4e4);q.addPath(p,new DOMMatrix([1,0,0,1,x*k,y*k]));L.a.fillStyle=col;L.a.fill(q,'evenodd')};
   L.a.save();L.a.clip(p);side(-1,`rgba(52,10,26,${o.shade??.34})`);side(.62,`rgba(255,244,208,${o.light??.34})`);L.a.restore();
   if(o.ink!==0)ink(L,p,o.ink??1.4)},
  /* the same for something long and thin that follows a path */

@@ -105,7 +105,7 @@ function heated(L,name,x,y,o){if(!PROPS[name])throw Error('No prop called '+name
 function variant(name,o,i){
  const K=REUSE.kinds[name];if(!K)throw Error('No reusable artwork called '+name);
  if(!Number.isInteger(i)||i<0||i>=K.n)throw RangeError('Variant outside the registered artwork set: '+name);
- const {heat,...plain}=o;if(heat)o=plain;const look=keyOf(K,name,o),key=heat?look+'|'+heat:look,entry=JSON.stringify(['variant',key,i]);let set=REUSE.sets.get(key);if(!set)REUSE.sets.set(key,set=[]);if(set[i]){touchReuse(entry);return set[i]}
+ const {heat,...plain}=o;if(heat)o=plain;const look=keyOf(K,name,o),key=(heat?look+'|'+heat:look)+(LIQUID_FIND?JSON.stringify(LIQUID_FIND):''),entry=JSON.stringify(['variant',key,i]);let set=REUSE.sets.get(key);if(!set)REUSE.sets.set(key,set=[]);if(set[i]){touchReuse(entry);return set[i]}
  const t=performance.now(),wasQ=Q,wasSeed=seed,rec=STAMPS.rec;let [w,h]=boxOf(K,o);
  Q=2;STAMPS.rec=null;let v,bytes;   // what is painted inside a picture is not placed on the floor
  try{for(let grown=0;!v;grown++){reseed(hashText(look)+i*7919);const L=layer(w,h,CPU),S=document.createElement('canvas');S.q=1;S.width=w;S.height=h;L.s=S.getContext('2d',CPU);L.s.lineJoin=L.s.lineCap='round';L.fine=K.finish>0;L.inked=true;

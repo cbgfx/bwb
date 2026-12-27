@@ -4,7 +4,7 @@
    ========================================================================== */
 /* bath water inside path p over [x,y,w,h]: flat colour, darker along its rim, a few curved ripples of light */
 function bathWater(L,p,[x,y,w,h],c=[74,146,152],o={}){fill(L,p,rgb(c),mat(92,235));clipTo(L,p,()=>{
-  ink(L,p,Math.min(w,h)*.24,rgb(c,.68));ink(L,p,Math.min(w,h)*.1,rgb(c,.46));
+  ink(L,p,Math.min(w,h)*.24,rgb(c,.68));ink(L,p,Math.min(w,h)*.1,rgb(c,.46));liquidMark(L,p);
   for(let i=0,n=Math.max(3,w*h/900);i<n;i++){const u=x+w*rr(.12,.8),v=y+h*rr(.14,.86),l=rr(8,20)*Math.min(1.6,Math.max(.7,Math.min(w,h)/70)),q=new Path2D();q.moveTo(u,v);q.quadraticCurveTo(u+l*.5,v+rr(-4,4),u+l,v+rr(-1.5,1.5));ink(L,q,rr(.9,1.7),i%3?'rgba(214,244,240,.42)':'rgba(12,40,52,.34)')}
   if(o.suds)for(let i=0;i<o.suds;i++){const a=R()*TAU,u=x+w*(.5+Math.cos(a)*rr(.18,.36)),v=y+h*(.5+Math.sin(a)*rr(.14,.34));for(let k=0;k<6;k++){const r=rr(1.6,4),q=circle(u+rr(-6,6),v+rr(-4,4),r);fill(L,q,'#eef4f0',mat(112,150));ink(L,q,.7,'#6c8c90b0')}}
   if(o.petals)for(let i=0;i<o.petals;i++)inkLeaf(L,x+w*rr(.18,.8),y+h*rr(.18,.8),R()*TAU,rr(4,5.5),pick([[206,84,100],[226,150,160]]),1,100,{ink:.8});

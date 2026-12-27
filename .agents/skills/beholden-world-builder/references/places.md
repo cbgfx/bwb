@@ -19,7 +19,8 @@ Contents: Sizes · Rooms and furniture · Walls, doors and windows · Towns · T
 ## Walls, doors and windows
 - Walls run down the middle of a grid line, 21 units each side. `timberWalls` takes those lines as they are; for `walls` and `wallPath` offset by 21 and record the middle with `occludeRun`.
 - All walls of a floor in one call. `cottageWalls` is for outer walls only. Timber in a stone house: the stone first, then `timberWalls` inside a `clipTo` of the inner face.
-- Declare a door as an object with `kind:"door"`: one position gives leaf, opening, light and click. The frame matches the wall: `timberDoorway` in timber, the `jamb` of `swingDoor` in stone. Hinged leaves swing on their pins (`hingeDoorLeaf`, `swingDoubleDoor` when you draw them yourself); portcullises and stone slabs slide into the wall. Double doors are two objects hinged at the outer sides, and one hit in `logic.js` that opens both.
+- A door is an object in `room.json`: `{"id":"shopDoor","name":"Shop door","kind":"door","x":600,"y":468,"rot":1.5708}`. Leave a gap of 96 units in the wall, `x,y` in its middle, `rot` along the wall; leaf, hinge, light and click follow. `"swing":-1` opens to the other side, a half turn more in `rot` puts the hinge at the other end. Paint the frame at the same point after the walls: `paintAssetPart(L,'timberDoorway','frame',600,468,{rot:TAU/4})`. The frame matches the wall: `timberDoorway` in timber, the `jamb` of `swingDoor` in stone. Hinged leaves swing on their pins (`hingeDoorLeaf`, `swingDoubleDoor` when you draw them yourself); portcullises and stone slabs slide into the wall. Double doors are two door objects hinged at the outer sides that name each other in `pair`: `{"id":"left","x":681,"y":600,"hinge":[653,600],"arm":29,"gap":58,"swing":1,"pair":"right"}` and `{"id":"right","x":739,"y":600,"hinge":[767,600],"rot":3.1416,"arm":29,"gap":58,"swing":-1,"pair":"left"}` open as one in a gap of 120 with `grandFrame(L,710,600)`.
+- **A secret door** is the same with `"kind":"secretDoor"`, and `"wall":"timber"` between `timberWalls` (stone without it). The gap is `len` wide, 96 by default. Until it is found it is a piece of the wall and cannot be clicked. The DM finds it in Interactions; a puzzle does it in `logic.js` with `ENV.apply({action:'discover',ids:['panel']})`, then `'open'`. Never paint one yourself.
 - `window` stands on the inner wall line; its `windowGlass`, like any door, in the middle of the wall, 21 units further out. Run the inner floor 42 units under window and door frames, or grass shows there. List windows in `sky.windows`, so daylight comes in and lamplight goes out.
 - Wardrobes and shelves never cover a window. A bed may have its head under one, but not under an elven window, which looks like a door from above.
 - Room shapes meet on the grid lines one unit apart, so a door lies in neither. An open arch joins two spaces: make them one room with a `shape` of several rectangles.
@@ -40,7 +41,8 @@ const TOWN={seed:3,keep:[[1200,760,400,300]],grass:LAWN,water:RIVER};      // ke
 - Ground from the bottom: trodden earth (`caveGround`), turf in uneven patches where nobody walks (`meadow`), lanes. Pave only where someone would have paid for it: before the inn, round the well, with a ragged edge.
 - One open square with a well, fountain or statue a little off the middle. Stalls along the road at odd angles, wares painted before `marketStall` so the awning hangs over them. Keep a square free before a notice board and every counter.
 - Roads stay clear from end to end. Bushes keep to corners, trees to the turf with open ground under the whole crown (a tree with `r` 70 is 2.3 squares wide), flowers to edges. A seat stands at a wall, path, table, fire or tree.
-- Small lanes first, the main road last. A path that stops in the open needs `fade`.
+- Roads that meet are laid in one call: `street()` or `dirtRoads(L,[...])`, never one `dirtPath` over another. A path that stops in the open needs `fade`.
+- A paved square: `square:[[x,y],...]` in the options of `street()`; the streets run into it.
 - Harbours: `astralVessel` is 100 x 25 ft at scale 1; size piers to it. A pier is a road.
 
 ## Two floors, inns
@@ -58,7 +60,7 @@ const TOWN={seed:3,keep:[[1200,760,400,300]],grass:LAWN,water:RIVER};      // ke
 - Read it from its guards: one front door, a registry desk, one door to the cell block, the turnkey's desk where it sees the corridor, the lever and the stairs beside it. Guards' room, office and stored belongings lie before the cells.
 - Barred cells belong to the room of their corridor; only a cell with a solid door is a room of its own.
 - Cell gates are mechanisms, `locked:true`, without `passage`. They slide by their width plus 8 along the longer row of bars, 17 units out on the corridor face. One lever works them all; the DM can unlock one alone.
-- There is always a way out to be found: loosened stones (`kind:"wall"`), a drain behind a `secretDoor`. Turn a secret door by `Math.PI` where the wall is painted with the room below it.
+- There is always a way out to be found: loosened stones (`kind:"wall"`), a drain behind a secret door. Turn a secret door by `Math.PI` where the wall is painted with the room below it.
 
 ## Throne rooms and castles
 - **One axis:** double doors, carpet, velvet ropes, dais, throne. Columns and fire bowls in two rows, benches along the walls. A waiting hall before it; council, chancellor and the sovereign's own door beside the dais.

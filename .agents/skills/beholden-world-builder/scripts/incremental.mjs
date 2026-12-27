@@ -212,7 +212,9 @@ export async function compileAdventure(bundle,{quality,bakeTiles,allLevels,clean
  }
  const areas=[],lists={},book={floors:{},art:{}},artIds={},all=list=>Promise.all(list);
  const register=(id,record)=>{records[id]=artRecord(intern,record)};
- const floors=bundle.adventure.floors,list=(d,f)=>{d.floors.add(f.id);return evaluate(d,`window.__bwbOutput=JSON.stringify(window.__bwbStampList(${JSON.stringify(f.id)}))`)};
+ // the map's own code runs without notes, so it carries the constants it names (a coast kept in library.js, for one)
+ const own=p=>({...p,constants:code.constants(p.code||'')});
+ const floors=bundle.adventure.floors.map(f=>({...f,parts:f.parts.map(own),sprites:f.sprites.map(own)})),list=(d,f)=>{d.floors.add(f.id);return evaluate(d,`window.__bwbOutput=JSON.stringify(window.__bwbStampList(${JSON.stringify(f.id)}))`)};
  // a compiler page holds a floor's stamps once something on that floor has to be encoded there
  const holdStamps=async (d,id)=>{
   if(d.stamps.has(id)||!book.floors[id])return;
@@ -268,7 +270,7 @@ export async function compileAdventure(bundle,{quality,bakeTiles,allLevels,clean
    };
    const sprites=f.sprites.filter(sp=>!sp.made).map(async sp=>{   // the runtime makes the others from the whole object
     const id=`sprite/${f.id}/${sp.room}/${sp.id}`;
-    return [id,await cached(id,digest([base,'sprite',f.layout.w,f.layout.h,sp.code,sp.data]),()=>painted(async d=>{
+    return [id,await cached(id,digest([base,'sprite',f.layout.w,f.layout.h,sp.code,sp.data,sp.constants,...(sp.id.startsWith('liquid:')?[f.parts]:[])]),()=>painted(async d=>{
      const encoded=await evaluate(d,`(async()=>{
       const {sc,entry}=window.__bwbFloor(${JSON.stringify(f.id)}),r=sc.rooms.find(r=>r.id===${JSON.stringify(sp.room)});
       const L=withSceneArt(sc,entry,false,()=>{setRoom(r);reseed(40);return (r.sprites?.[${JSON.stringify(sp.id)}]||r.lazySprites[${JSON.stringify(sp.id)}])()});

@@ -89,21 +89,16 @@ registerScenicProp('carpetRunner',{cat:'royal',name:'Processional carpet',desc:'
   ink(L,p,2);
   for(const s of[-1,1])for(let u=x+3;u<x+w-1;u+=4.6)ink(L,line([u,s*h/2],[u+rr(-.8,.8),s*(h/2+7)]),1.3,'#d6b25ecc')}});
 
-registerScenicProp('royalBanner',{cat:'royal',name:'Heraldic banner',desc:'A broad banner of state, quartered in two colours under a gilded crown rail, bearing a crown, tower, sword or chevron.',
+registerScenicProp('royalBanner',{cat:'royal',name:'Heraldic banner',desc:'A banner of state hanging from a gilded rail on the wall, parted in two colours, its device on a shield in the middle, seen from above.',
  params:{color:{def:'crimson',values:Object.keys(CLOTH),desc:'main cloth'},field:{def:'white',values:Object.keys(CLOTH),desc:'second colour'},charge:{def:'crown',values:Object.keys(ROYAL_CHARGES),desc:'device'}},
- n:2,box:[110,170],foot:[76,130],gallery:[{color:'blue',field:'white',charge:'tower'},{color:'green',field:'violet',charge:'sword'}],
- place:'Against walls, between pillars, on both sides of a throne: the rail at the top touches the wall. Scenery; does not block.',
- make:(L,o)=>{const c=CLOTH[o.color||'crimson'],f=CLOTH[o.field||'white'],p=poly([[-35,-58],[35,-58],[35,40],[0,62],[-35,40]]);dropShadow(L,p,10);
-  royalWeave(L,p,-35,-58,70,120,c);
-  clipTo(L,p,()=>{for(const q of[[0,-58,35,48],[-35,-10,35,74]]){L.a.globalAlpha=.86;fill(L,box(...q),rgb(f,.92));L.a.globalAlpha=1}
-   ink(L,line([0,-58],[0,62]),1.6,'#d6b25e');ink(L,line([-35,-10],[35,-10]),1.6,'#d6b25e');
-   const g=L.a.createLinearGradient(-35,0,35,0);for(const[k,v]of[[0,'#00000048'],[.16,'#ffffff18'],[.33,'#00000038'],[.5,'#ffffff1c'],[.68,'#00000034'],[.84,'#ffffff18'],[1,'#00000050']])g.addColorStop(k,v);fill(L,p,g);
-   const m=L.m.createLinearGradient(-35,0,35,0);for(const[k,v]of[[0,140],[.16,178],[.33,146],[.5,182],[.68,148],[.84,176],[1,138]])m.addColorStop(k,mat(v));fill(L,p,null,m)});
-  const sh=smooth([[-20,-34],[20,-34],[20,-2],[12,14],[0,22],[-12,14],[-20,-2]]);fill(L,sh,rgb(c,.6),mat(196,30));ink(L,sh,2.6,'#d6b25e',mat(206,180));ink(L,sh,.8);
-  at(L,0,-10,()=>{const q=ROYAL_CHARGES[o.charge||'crown']();fill(L,q,'#e6c878',mat(216,170));ink(L,q,1.3,'#2a1608')},0,.8);
-  ink(L,poly([[-31,-54],[31,-54],[31,38],[0,57],[-31,38]]),1.6,'#d6b25e');ink(L,p,2.2);
-  for(let i=0;i<=10;i++){const u=-35+i*7,v=40+22*(1-Math.abs(u)/35);ink(L,line([u,v],[u,v+6]),1.7,'#d6b25e')}
-  metal(L,line([-43,-61],[43,-61]),5.4,232,TONE.gold,'#fff2c0b0');for(const x of[-45,45]){const q=circle(x,-61,5);ScenicBrush.metalFill(L,q,TONE.gold,{b:[x-5,-66,10,10],top:246,ink:1.3})}}});
+ n:2,box:[136,76],foot:[104,26],gallery:[{color:'blue',field:'white',charge:'tower'},{color:'green',field:'violet',charge:'sword'}],
+ place:'On a wall, between windows or on both sides of a throne: the rail at the top touches the wall. Does not block.',
+ make:(L,o)=>{const c=CLOTH[o.color||'crimson'],f=CLOTH[o.field||'white'],q=[],n=10;for(let i=0;i<=n;i++)q.push([44-i*8.8,(i%2?13:18)+(1-Math.abs(i-5)/5)*4]);const low=chaikin(q,2),p=poly([[-44,-10],[44,-10],...low]);dropShadow(L,p,13);
+  fill(L,p,rgb(c),mat(208,16));clipTo(L,p,()=>{fill(L,box(-44,-12,44,40),rgb(f,.94));for(let i=0;i<=n;i++){const x=-44+i*8.8;ink(L,line([x,-10],[x+(i-5)*.5,24]),3.2,'#1a081a4c',mat(190));ink(L,line([x+4,-10],[x+4+(i-5)*.5,24]),1.8,'#fff4dc40')}
+   const g=L.a.createLinearGradient(0,-12,0,24);g.addColorStop(0,'#12060c80');g.addColorStop(.4,'#12060c00');g.addColorStop(1,'#12060c30');L.a.fillStyle=g;L.a.fill(p)});
+  ink(L,line([0,-10],[0,21]),1.8,'#d6b25e',mat(214,160));ink(L,line(...low),5.4,INK,mat(204));ink(L,line(...low),3.4,'#d6b25e',mat(214,170));for(let i=0;i<=16;i++){const k=low[Math.round(i*(low.length-1)/16)];ink(L,line(k,[k[0],k[1]+5]),1.6,'#d6b25e')}
+  const sh=smooth([[-14,-7],[14,-7],[14,6],[8,15],[0,18],[-8,15],[-14,6]]);fill(L,sh,rgb(c,.62),mat(222,40));ink(L,sh,3.4,INK);ink(L,sh,2,'#d6b25e',mat(228,180));at(L,0,4,()=>{const k=ROYAL_CHARGES[o.charge||'crown']();fill(L,k,'#e6c878',mat(230,170));ink(L,k,1.6,'#2a1608')},0,.5);
+  ink(L,p,1.9);metal(L,line([-52,-13],[52,-13]),6,236,TONE.gold,'#fff2c0b0');for(const x of[-54,54]){const k=circle(x,-13,5.6);ScenicBrush.metalFill(L,k,TONE.gold,{b:[x-6,-19,12,12],top:248,ink:1.4})}}});
 
 registerScenicProp('crownDisplay',{cat:'royal',name:'Crown on a pedestal',desc:'A jewelled crown on a tasselled cushion, upon a marble pedestal. The crown is a separate sprite, so it can be stolen.',
  params:{color:{def:'violet',values:Object.keys(CLOTH),desc:'cushion'},metal:{def:'gold',values:Object.keys(ROYAL_METAL),desc:'crown'}},

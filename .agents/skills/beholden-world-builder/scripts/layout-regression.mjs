@@ -6,7 +6,7 @@ const out=testArtifacts('layout');let n=0;const ok=(name,v,info='')=>{n++;assert
 let count=0;const put=(f,v)=>{fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,typeof v==='string'?v:JSON.stringify(v,null,1))};
 function map({ground='',walls='',room={},library=''},id='m'+ ++count){const d=path.join(out,id);
  put(path.join(d,'adventure.json'),{id,title:'Test '+id,floors:[{id:'ground',name:'Ground',size:[1920,1080],sky:{},art:[{id:'ground',file:'ground.js',pass:'terrain',bounds:[0,0,1920,1080]},{id:'walls',file:'walls.js',pass:'architecture',bounds:[0,0,1920,1080]}]}],rooms:[{id:'yard',floor:'ground'}]});
- put(path.join(d,'artwork.json'),['hippedRoof','marketStall','swingDoor','sack','roundTable','wallTorch','weaponRack','brazier','noticeBoard','oilLamp','window','elvenWindow','doubleBed','bookcase','bench']);put(path.join(d,'library.js'),library||'const NOTHING=0;\n');put(path.join(d,'floors/ground/ground.js'),ground||';');put(path.join(d,'floors/ground/walls.js'),walls||';');
+ put(path.join(d,'artwork.json'),['hippedRoof','marketStall','swingDoor','sack','roundTable','wallTorch','weaponRack','brazier','noticeBoard','oilLamp','window','elvenWindow','doubleBed','bookcase','bench','hedge','townFountain','rock','silkCanopy']);put(path.join(d,'library.js'),library||'const NOTHING=0;\n');put(path.join(d,'floors/ground/ground.js'),ground||';');put(path.join(d,'floors/ground/walls.js'),walls||';');
  put(path.join(d,'rooms/yard/room.json'),{name:'Yard',area:[0,0,1920,1080],revealed:true,...room});return d}
 const has=(d,re)=>{const l=findLayout(d);return l.some(s=>re.test(s))||l},obj=(id,asset,x,y,o={})=>({id,name:id,asset,x,y,...o}),door=obj('gateDoor','swingDoor',900,500,{kind:'door'});
 const roofs=(l,road="dirtPath(L,[[-50,600],[1970,600]],{w:120});")=>({ground:road,walls:l.map(([x,y,o])=>`place(L,'hippedRoof',${x},${y},{w:340,h:250${o||''}});`).join('\n')}),row=[[200,390],[580,390],[960,390],[1340,390]];
@@ -31,12 +31,24 @@ ok('a stall that a script paints on a road is named',has(map({ground:"dirtPath(L
 ok('a table stuck in a wall is named',has(map({walls:'walls(L,[[[200,300],[900,300]]]);',room:{objects:[obj('Table','roundTable',500,310)]}}),/Table .* stuck in a wall/)===true);
 ok('two pieces in each other are named',has(map({room:{objects:[obj('One','roundTable',500,500),obj('Two','roundTable',530,520)]}}),/One .* and Two .* stand in each other/)===true);
 ok('a misspelt option is named',has(map({walls:"place(L,'hippedRoof',500,500,{colour:'red'});"}),/no option "colour"/)===true);
+/* ---- doors need only their place */
+{const f=readAdventure(map({room:{objects:[{id:'d',name:'Door',kind:'door',x:600,y:400,rot:Math.PI/2},{id:'s',name:'Panel',kind:'secretDoor',wall:'timber',x:300,y:400}]}})),[D,P]=f.logic[0].room.objects;
+ ok('a door takes hinge, leaf and opening from its place',JSON.stringify([D.asset,D.hinge,D.arm,D.line])===JSON.stringify(['swingDoor',[600,370],30,[[600,352],[600,448]]]),D);
+ ok('and a secret door its opening',JSON.stringify([P.asset,P.len,P.line])===JSON.stringify(['walls',96,[[252,400],[348,400]]]),P)}
+{const leaf=(id,pair,x)=>({id,name:id,kind:'door',x,y:400,pair}),why=(...o)=>{try{readAdventure(map({room:{objects:o}}));return''}catch(e){return e.message}};
+ ok('two leaves that name each other are accepted',why(leaf('a','b',600),leaf('b','a',660))==='');
+ ok('a leaf whose pair does not name it back is refused',/pair names/.test(why(leaf('a','b',600),leaf('b',undefined,660))))}
 /* ---- windows and seats */
 ok('a bookcase across a window is named',has(map({room:{placements:[{asset:'window',x:500,y:300}],objects:[obj('Books','bookcase',500,345)]}}),/Books .* stands across a window/)===true);
 ok('a bed with its head under a window is accepted',!findLayout(map({room:{placements:[{asset:'window',x:500,y:300}],objects:[obj('Bed','doubleBed',500,390)]}})).some(s=>/across a window/.test(s)));
 ok('a bed at an elven window is named, which looks like a door',has(map({room:{placements:[{asset:'elvenWindow',x:500,y:300}],objects:[obj('Bed','doubleBed',500,390)]}}),/Bed .* looks like a door/)===true);
 ok('a bench alone in the grass is named',has(map({room:{objects:[obj('Bench','bench',900,800)]}}),/Bench .* stands alone in the open/)===true);
 ok('a bench along a path is accepted',!findLayout(map({ground:'dirtPath(L,[[-50,600],[1970,600]],{w:120});',room:{objects:[obj('Bench','bench',900,690)]}})).length);
+ok('a hidden panel beside its gap in the wall is named',has(map({walls:'walls(L,[[[200,300],[452,300]],[[548,300],[900,300]]]);',room:{objects:[{id:'panel',name:'Panel',kind:'secretDoor',x:560,y:300}]}}),/[Pp]anel/)===true);
+ok('a panel in its gap is accepted',!findLayout(map({walls:'walls(L,[[[200,300],[452,300]],[[548,300],[900,300]]]);',room:{objects:[{id:'panel',name:'Panel',kind:'secretDoor',x:500,y:300}]}})).some(s=>/[Pp]anel/.test(s)));
+ok('a chair in the fireplace is named',has(map({room:{assemblies:[{type:'hearth',x:500,y:300,w:150}],objects:[obj('Chair','roundTable',500,350)]}}),/Chair/)===true);
+ok('a couch on a hung bed is named',has(map({room:{objects:[obj('Canopy','silkCanopy',500,350),obj('Couch','bench',500,350)]}}),/stand in each other/)===true);
+ok('a bench on a hedge is named',has(map({ground:'dirtPath(L,[[-50,600],[1970,600]],{w:120});',room:{objects:[obj('Hedge','hedge',900,700),obj('Bench','bench',900,690)]}}),/stand in each other/)===true);
 /* ---- trees and bushes keep clear */
 ok('a tree in a roof is named',has(map({ground:"place(L,'tree',300,300,{r:70});",walls:"place(L,'hippedRoof',500,300,{w:340,h:250});"}),/tree .* grows into a roof/)===true);
 ok('a tree in a large roof is named, too',has(map({ground:"place(L,'tree',300,300,{r:70});",walls:'buildingRoof(L,330,170,400,300,{});'}),/tree .* grows into a roof/)===true);
@@ -78,7 +90,7 @@ ok('one switch for two torches is named',has(map({room:{mechanisms:[{id:'lights'
  w({accepted:[{finding:f,why:'The barricade the guards built against this very door'}]});ok('an exception with a reason does',!checkLayout(d).wrong.length&&checkLayout(d).accepted.length===1);
  put(path.join(d,'rooms/yard/room.json'),{name:'Yard',area:[0,0,1920,1080],objects:[door,obj('Load','sack',900,550)]});ok('a piece that moved is judged again, and the old exception must go',checkLayout(d).wrong.length===2)}
 /* ---- in the runtime: every lamp by itself, and the sheets to look at */
-{const d=map({library:T,ground:'street(L,TOWN,PLAN);',walls:'streetHouses(L,TOWN,PLAN);',room:{placements:[{asset:'brazier',x:400,y:1000},{asset:'wallTorch',x:700,y:980}],lamps:[{x:400,y:1000,flame:true},{x:700,y:1000,flame:true},{x:1500,y:900,power:.4}]}},'lamps');
+{const d=map({library:T,ground:'street(L,TOWN,PLAN);',walls:'streetHouses(L,TOWN,PLAN);',room:{placements:[{asset:'brazier',x:400,y:1000},{asset:'wallTorch',x:700,y:980}],lamps:[{x:400,y:1000,flame:true},{x:700,y:1000,flame:true},{x:1500,y:900,power:.4}],objects:[['left','right',1100,0,1],['right','left',1158,Math.PI,-1]].map(([id,pair,x,rot,swing])=>({id,name:id,kind:'door',x,y:1030,rot,swing,pair,arm:29,gap:58}))}},'lamps');
  const b=await bake(d,path.join(out,'lamps.bwb')),p=await launch(buildRuntime(path.join(out,'runtime.html')).out+'?test',{shots:out,pkg:b.out});
  try{
   await p.rest(1200);const lit=()=>p.ev('JSON.stringify(room.dmObjects().filter(o=>o.kind==="lamp").map(o=>o.status))'),bright=()=>p.ev('environmentalSample=null,LPa.length');
@@ -91,6 +103,7 @@ ok('one switch for two torches is named',has(map({room:{mechanisms:[{id:'lights'
   ok('it stays out after a restart',await lit()==='["Out","Lit"]',await lit());
   await p.openDM();ok('the DM window names both',/Brazier[\s\S]*Wall torch/.test(await p.dmEv('document.body.textContent')));
   await p.ev('command("yard>lamp:400-1000")');await p.sleep(100);ok('and lights it again',await lit()==='["Lit","Lit"]',await lit());
+  const leaves=()=>p.ev('["left","right"].map(id=>ENV.object(id).state().o||0).join()');await p.tapAt(1100,1030);await p.sleep(200);ok('a click on one leaf of a double door opens both',await leaves()==='1,1',await leaves());await p.tapAt(1158,1030);await p.sleep(200);ok('and the other leaf shuts both',await leaves()==='0,0',await leaves());
   await p.ev('resetRoom()');ok('reset lights all',await lit()==='["Lit","Lit"]');
   const sheets=await lookSheets(p,d,out);ok('the rooms come on a sheet',sheets.length===1&&fs.statSync(sheets[0]).size>50000);
   ok('no errors',!p.errors.length,p.errors)
@@ -98,4 +111,17 @@ ok('one switch for two torches is named',has(map({room:{mechanisms:[{id:'lights'
  ok('nobody has looked yet',mustLook(d)&&checkLooked(d).length===1);put(path.join(d,'looked.json'),{rooms:{yard:{code:'000',saw:'Two rows of houses along a cobbled street, two torches below'}}});ok('a guessed code is refused',/code is not the one/.test(checkLooked(d)[0]));
  ok('maps of the skill itself are not asked',!mustLook(fileURLToPath(new URL('./fixtures/declared-hall',import.meta.url))));
 }
+/* ---- water moves by itself: painted into the ground, and inside a fountain that stands on it */
+{const d=map({ground:"meadow(L,box(0,0,1920,1080),{x:0,y:0,w:1920,h:1080});liquidGround(L,box(100,300,600,500),{preset:'water',x:100,y:300,w:600,h:500});place(L,'rock',400,560,{r:90});liquidGround(L,box(1500,300,300,500),{preset:'lava',x:1500,y:300,w:300,h:500});",room:{objects:[obj('fountain','townFountain',1100,560)]}});
+ const b=await bake(d,path.join(out,'water.bwb')),p=await launch(buildRuntime(path.join(out,'water-runtime.html')).out+'?test',{shots:out,pkg:b.out});
+ try{
+  await p.rest(1200);const cfg=JSON.parse(await p.ev('JSON.stringify([scene.cfg.liquids,scene.cfg.wetRooms])'));ok('the build notes which liquids a floor holds',JSON.stringify(cfg)==='[[{"preset":"lava","room":"yard"},{"preset":"water","room":"yard"}],["yard"]]',cfg);
+  /* how much of a square of the floor changes within a second or so */
+  const moved=async spots=>{const pics=[await p.picture()];await p.sleep(1100);pics.push(await p.picture());return JSON.parse(await p.ev(`(async()=>{const px=[];for(const s of ${JSON.stringify(pics)}){const m=new Image();m.src='data:image/jpeg;base64,'+s;await m.decode();const c=document.createElement('canvas');c.width=m.width;c.height=m.height;const g=c.getContext('2d');g.drawImage(m,0,0);px.push(g)}
+   return JSON.stringify(${JSON.stringify(spots)}.map(([x,y,r])=>{const k=px[0].canvas.width/(VIEWR[2]-VIEWR[0]),q=px.map(g=>g.getImageData((x-r-VIEWR[0])*k,(y-r-VIEWR[1])*k,2*r*k,2*r*k).data);let n=0;for(let i=0;i<q[0].length;i+=4)if(Math.abs(q[0][i]-q[1][i])+Math.abs(q[0][i+1]-q[1][i+1])+Math.abs(q[0][i+2]-q[1][i+2])>14)n++;return n*4/q[0].length}))})()`))};
+  const [pool,lava,basin,rock,grass]=await moved([[220,420,80],[1650,550,110],[1100,560,60],[400,560,24],[900,900,80]]);
+  ok('water and lava in the ground move',pool>.03&&lava>.3,{pool,lava});ok('water in a fountain moves',basin>.02,basin);ok('the rock in the water and the grass do not',rock<.01&&grass<.002,{rock,grass});
+  await p.ev("ENV.object('fountain').state().s='wrecked';requestFrame();0");await p.sleep(500);const [broken]=await moved([[1100,560,60]]);ok('a wrecked fountain is dry',broken<.004,broken);
+  ok('no errors with moving water',!p.errors.length,p.errors)
+ }finally{await p.close()}}
 console.log(`\nALL PASS (${n})`);process.exit(0);

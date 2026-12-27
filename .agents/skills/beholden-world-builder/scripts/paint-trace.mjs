@@ -95,6 +95,7 @@ function split(text){
 }
 /* sources -> the pieces of all of them, and the same sources with notes for the compiler page.
    uses(ran)  -> what to remember about a picture: pass the numbers of the functions that ran
+   constants(text) -> the constants that code of the map's own names, which no function note covers
    same(uses) -> would the code paint that picture again exactly as it did? */
 export function paintCode(sources){
  const pieces=[],noted=[];
@@ -116,7 +117,8 @@ export function paintCode(sources){
   return {code:sha([...all].map(known).sort().join()),named:[...named].filter(k=>!all.has(byKey.get(k))).sort()}};
  const kept=new Map();
  const of=keys=>{const id=keys.join();if(!kept.has(id)){const ran=keys.map(k=>byKey.get(k));kept.set(id,ran.every(Boolean)?closure(ran):null)}return kept.get(id)};
- return {sources:noted,size:pieces.length,pieces,
+ const constants=text=>{const all=new Set(),add=t=>{for(const n of new Set(t.match(/[A-Za-z_$][\w$]*/g)||[]))for(const q of byName.get(n)||[])if(q.kind==='data'&&!all.has(q)){all.add(q);add(q.text)}};add(text);return sha([...all].map(known).sort().join())};
+ return {sources:noted,size:pieces.length,pieces,constants,
   uses(ran){const keys=[...new Set(ran.map(i=>pieces[i].key))].sort();return {ran:keys,...of(keys)}},
   // a function that appeared since, under a name this code already used, counts as a change too
   same(uses){const now=uses&&Array.isArray(uses.ran)&&of(uses.ran);return !!now&&now.code===uses.code&&now.named.join()===uses.named.join()}};

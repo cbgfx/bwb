@@ -704,11 +704,11 @@
    ],
    "assets": "tavernCounter barStool liquorStand cradledKeg tappedTavernKeg smallAleKeg largeBeerCask uprightBarrel weatheredBarrel tankardCluster wineBottles servingTray foodPlatter diceCards noticeBoard tavernSign roundTable longTable chair bench stool hearth candles oilLamp planks rug crate brokenFurniture bottleCluster banquetTable armchair ornateRug",
    "needs": [
-    "tavernCounter|shopCounter",
-    "liquorStand|cradledKeg|tappedTavernKeg|largeBeerCask",
-    "roundTable|longTable|banquetTable",
-    "chair|bench|stool|barStool",
-    "hearth|cookingHearth|campfirePit|brazier|fireBowl"
+    "tavernCounter|shopCounter|aleBar",
+    "liquorStand|cradledKeg|tappedTavernKeg|largeBeerCask|brewVat",
+    "roundTable|longTable|banquetTable|councilTable|dwarfTable|orcTable|drowTable|smallTable|teaTable|lowTable|bambooTable|wornTable",
+    "chair|bench|stool|barStool|drowChair|dwarfBench|orcBench|roundChair|settle|bambooChair|floorCushions|wornChair|drowCouch",
+    "hearth|cookingHearth|campfirePit|brazier|fireBowl|grandFireplace|dwarfHearth|kettleHearth|orcFirePit|cookingStones|clayOven|makeshiftStove|bronzeBrazier|drowLamp|cauldronRig"
    ]
   },
   "inn": {
@@ -718,7 +718,7 @@
    ],
    "assets": "washstand chamberPot woodenTub copperTub towelRack privySeat armchair ornateRug bed doubleBed bunkBed fourPosterBed wardrobe dresser cabinet sideTable wallMirror roomDivider rug furPelt cushion chair stool chest hearth oilLamp candles window doorLeaf stairs planks tavernCounter barStool roundTable tavernSign noticeBoard uprightBarrel",
    "needs": [
-    "bed|doubleBed|fourPosterBed|bunkBed|bedroll",
+    "bed|doubleBed|fourPosterBed|bunkBed|bedroll|royalBed|dwarfBed|orcBed|patchBed|foldingBed|wornBed|strawPallet|silkCanopy",
     "washstand|waterButt|chamberPot"
    ]
   },
@@ -729,8 +729,8 @@
    ],
    "assets": "cookingHearth stoneOven cuttingBoard potsPans breadLoaves cheeseWheel meatFishPlatter produceBasket spiceJars longTable sack crate uprightBarrel wovenBasket ceramicJars driedHerbs waterButt woodpile",
    "needs": [
-    "cookingHearth|hearth|stoneOven|campfirePit",
-    "cuttingBoard|longTable"
+    "cookingHearth|hearth|stoneOven|campfirePit|grandFireplace|dwarfHearth|kettleHearth|orcFirePit|cookingStones|clayOven|makeshiftStove|bronzeBrazier|drowLamp|cauldronRig",
+    "cuttingBoard|longTable|councilTable|dwarfTable|orcTable|drowTable|smallTable|teaTable|lowTable|bambooTable|wornTable"
    ]
   },
   "prison": {
@@ -739,7 +739,7 @@
     "dungeon",
     "gaol"
    ],
-   "assets": "barRow barGate gateRail ironCage floorManacles woodenStocks barredGate portcullis linkedChain bench bunkBed bedroll bones skeleton bloodstain cobweb rubble floorHatch wallTorch floorCrack flagstones concealedPit weaponRack",
+   "assets": "barRow barGate gateRail ironCage floorManacles woodenStocks barredGate portcullis linkedChain bench bunkBed bedroll bones skeleton bloodstain cobweb rubble floorHatch wallTorch floorCrack flagstones concealedPit weaponRack questionTable oubliette guardDesk strawPallet tallyWall",
    "needs": [
     "barredGate|ironCage|portcullis|barRow|containmentCage"
    ]
@@ -771,9 +771,9 @@
     "royal",
     "noble"
    ],
-   "assets": "grandFrame castleWall castleTower castlePier throne dais carpetRunner royalBanner crownDisplay ropeBarrier banquetTable veinedMarble cosmatiPanel ringTiles rug tapestry statue pillar masonryArch standingTorch candelabra fireBowl gargoyle armourStand longTable chair stairs templeBanner treasurePile windowGlass fancyChair ornateRug couch ottoman rootThrone leafDais leafRunner elvenStatue",
+   "assets": "grandFrame castleWall castleTower castlePier throne dais carpetRunner royalBanner crownDisplay ropeBarrier banquetTable veinedMarble cosmatiPanel ringTiles rug tapestry statue pillar masonryArch standingTorch candelabra fireBowl gargoyle armourStand longTable chair stairs templeBanner treasurePile windowGlass fancyChair ornateRug couch ottoman rootThrone leafDais leafRunner elvenStatue consortThrone guardPost grandStair balustrade marbleColumn heraldicInlay stainedGlass councilTable",
    "needs": [
-    "throne|rootThrone"
+    "throne|rootThrone|drowThrone|dwarfThrone|orcThrone|consortThrone|honourSeat"
    ]
   },
   "bedroom": {
@@ -783,7 +783,7 @@
    ],
    "assets": "washstand chamberPot woodenTub copperTub towelRack privySeat chaiseLongue armchair ornateRug ottoman bed doubleBed fourPosterBed wardrobe dresser cabinet sideTable wallMirror roomDivider rug furPelt cushion tapestry chair writingDesk bookcase chest candles oilLamp hearth window planks elvenBed",
    "needs": [
-    "bed|doubleBed|fourPosterBed|bunkBed|bedroll|elvenBed"
+    "bed|doubleBed|fourPosterBed|bunkBed|bedroll|elvenBed|royalBed|dwarfBed|orcBed|patchBed|foldingBed|wornBed|strawPallet|silkCanopy"
    ]
   },
   "library": {
@@ -791,14 +791,14 @@
     "study",
     "archive"
    ],
-   "assets": "armchair ornateRug bookcase bookStack globe inkQuill lectern mapTable openBook orrery scrollRack writingDesk papers chair rug candelabra oilLamp floatingTome",
+   "assets": "armchair ornateRug bookcase bookStack globe inkQuill lectern mapTable openBook orrery scrollRack writingDesk papers chair rug candelabra oilLamp floatingTome libraryLadder readingTable archiveShelf",
    "needs": [
-    "bookcase|scrollRack|bookStack"
+    "bookcase|scrollRack|bookStack|archiveShelf"
    ]
   },
   "observatory": {
    "also": [],
-   "assets": "orrery globe mapTable openBook scrollRack writingDesk crystal arcaneMirror scryingBasin orbPedestal magicLamp cosmatiPanel stairs papers brassScale"
+   "assets": "orrery globe mapTable openBook scrollRack writingDesk crystal arcaneMirror scryingBasin orbPedestal magicLamp cosmatiPanel stairs papers brassScale greatTelescope starFloor brassTelescope"
   },
   "astral": {
    "also": [
@@ -815,7 +815,7 @@
     "docks",
     "ship"
    ],
-   "assets": "pierDeck pierEnd mooringBitts hempCoil stockAnchor fishingNet brokenRowboat raft shipHelm astralVessel crate uprightBarrel weatheredBarrel sack windlass snatchBlock planks lantern deckBallista starLantern"
+   "assets": "pierDeck pierEnd mooringBitts hempCoil stockAnchor fishingNet brokenRowboat raft shipHelm astralVessel crate uprightBarrel weatheredBarrel sack windlass snatchBlock planks lantern deckBallista starLantern bollard harbourCrane cratesInNet rowingBoat fishingBoat lobsterPots dryingNets smokehouse slipway dryDockProps"
   },
   "town": {
    "also": [
@@ -824,7 +824,7 @@
     "street",
     "city"
    ],
-   "assets": "marketStall drawWell cobbles street streetHouses streetBridges dirtPath fence cottageWalls timberWalls timberDoorway thatchRoof hippedRoof conicalRoof chimneyTop noticeBoard tavernSign lantern waterButt woodpile gardenBed produceBasket crate sack flowers tree bush"
+   "assets": "marketStall drawWell cobbles street streetHouses streetBridges dirtPath fence cottageWalls timberWalls timberDoorway thatchRoof hippedRoof conicalRoof chimneyTop noticeBoard tavernSign lantern waterButt woodpile gardenBed produceBasket crate sack flowers tree bush townFountain townStatue noticePillar marketCross streetLamp parkBench stonePlanter streetDrain cartRuts shedRoof outhouse outsideStairs woodBalcony dormerWindow chimneyPots"
   },
   "home": {
    "also": [
@@ -835,11 +835,11 @@
    ],
    "assets": "bed doubleBed bedroll hearth cookingHearth roundTable longTable chair stool bench cabinet dresser wardrobe chest washstand chamberPot potsPans woodpile waterButt rug window candles oilLamp gardenBed",
    "needs": [
-    "bed|doubleBed|fourPosterBed|bunkBed|bedroll|elvenBed",
-    "hearth|cookingHearth|campfirePit|brazier",
-    "roundTable|longTable|sideTable|bench|elvenTable",
-    "chair|stool|bench|cushion|elvenChair|elvenBench",
-    "chest|wardrobe|cabinet|dresser"
+    "bed|doubleBed|fourPosterBed|bunkBed|bedroll|elvenBed|royalBed|dwarfBed|orcBed|patchBed|foldingBed|wornBed|strawPallet|silkCanopy",
+    "hearth|cookingHearth|campfirePit|brazier|grandFireplace|dwarfHearth|kettleHearth|orcFirePit|cookingStones|clayOven|makeshiftStove|bronzeBrazier|drowLamp|cauldronRig",
+    "roundTable|longTable|sideTable|bench|elvenTable|councilTable|dwarfTable|orcTable|drowTable|smallTable|teaTable|lowTable|bambooTable|wornTable",
+    "chair|stool|bench|cushion|elvenChair|elvenBench|drowChair|dwarfBench|orcBench|roundChair|settle|bambooChair|floorCushions|wornChair|drowCouch",
+    "chest|wardrobe|cabinet|dresser|drowChest|dwarfChest|orcChest|pantryShelf|lootedChest"
    ]
   },
   "bakery": {
@@ -850,7 +850,7 @@
    "needs": [
     "stoneOven",
     "sack|grainBins",
-    "longTable|displayTable|cuttingBoard",
+    "longTable|displayTable|cuttingBoard|councilTable|dwarfTable|orcTable|drowTable|smallTable|teaTable|lowTable|bambooTable|wornTable",
     "shopCounter|marketStall"
    ]
   },
@@ -861,7 +861,7 @@
    "assets": "meatRail cuttingBoard shopCounter meatFishPlatter longTable shopSign uprightBarrel waterButt bloodstain",
    "needs": [
     "meatRail",
-    "cuttingBoard|longTable",
+    "cuttingBoard|longTable|councilTable|dwarfTable|orcTable|drowTable|smallTable|teaTable|lowTable|bambooTable|wornTable",
     "shopCounter|marketStall"
    ]
   },
@@ -917,7 +917,7 @@
    ],
    "assets": "bookcase goodsShelf displayTable shopCounter bookStack scrollRack lectern shopSign",
    "needs": [
-    "bookcase|goodsShelf",
+    "bookcase|goodsShelf|archiveShelf",
     "shopCounter"
    ]
   },
@@ -993,9 +993,9 @@
     "shrine",
     "chapel"
    ],
-   "assets": "altar incenseBurner offeringBowl pew prayerBench relicDisplay ritualCircle ritualVessels statue templeBanner wayShrine lectern pricketStand candelabra candles pillar masonryArch veinedMarble moonPool",
+   "assets": "altar incenseBurner offeringBowl pew prayerBench relicDisplay ritualCircle ritualVessels statue templeBanner wayShrine lectern pricketStand candelabra candles pillar masonryArch veinedMarble moonPool holyFont pulpit greatOrgan confessional altarRail royalPew stainedGlass vestmentStand reliquaryNiche",
    "needs": [
-    "altar|statue|offeringBowl|wayShrine"
+    "altar|statue|offeringBowl|wayShrine|bloodAltar|spiderAltar"
    ]
   },
   "crypt": {
@@ -1028,14 +1028,14 @@
     "marsh",
     "bog"
    ],
-   "assets": "reeds lilyPads willow deadTree mossCarpet mossPatch vines roots log raft liquidGround puffballs brokenRowboat"
+   "assets": "reeds lilyPads willow deadTree mossCarpet mossPatch vines roots log raft liquidGround puffballs brokenRowboat mudGround mangrove cypress hangingMoss boardwalk stiltBase fishTrap punt"
   },
   "sewer": {
    "also": [
     "drain",
     "undercity"
    ],
-   "assets": "pipe valve sluiceGate liquidGround barredGate rungLadder floorHatch mossPatch bones cobweb brokenMasonry cobbles"
+   "assets": "pipe valve sluiceGate liquidGround barredGate rungLadder floorHatch mossPatch bones cobweb brokenMasonry cobbles sewerGrate pipeOutlet sewerWalk sludgePool"
   },
   "camp": {
    "also": [
@@ -1050,7 +1050,7 @@
     "ruined",
     "destroyed"
    ],
-   "assets": "brokenMasonry collapsedStonework damagedFloor exposedFoundation splinteredBridge repairedWall brokenFurniture rubble floorCrack cobweb vines mossPatch brokenTomb"
+   "assets": "brokenMasonry collapsedStonework damagedFloor exposedFoundation splinteredBridge repairedWall brokenFurniture rubble floorCrack cobweb vines mossPatch brokenTomb fallenBeam floorHole burntWall brokenStatue toppledColumn tornBanner"
   },
   "bathroom": {
    "also": [
@@ -1059,7 +1059,7 @@
     "privy",
     "spa"
    ],
-   "assets": "bathPool woodenTub copperTub bathBoiler bathStool washstand towelRack privySeat garderobe chamberPot roomDivider bench wallMirror"
+   "assets": "bathPool woodenTub copperTub bathBoiler bathStool washstand towelRack privySeat garderobe chamberPot roomDivider bench wallMirror plungePool hotStoneBath"
   },
   "lounge": {
    "also": [
@@ -1069,6 +1069,336 @@
     "boudoir"
    ],
    "assets": "couch armchair chaiseLongue ottoman fancyChair ornateRug hearth sideTable roundTable bookcase liquorStand wallMirror tapestry candelabra cushion orrery elvenBench elvenHarp"
+  },
+  "royal chamber": {
+   "also": [
+    "royal bedroom",
+    "palace"
+   ],
+   "assets": "royalBed dressingScreen vanityTable royalPortrait grandFireplace pedestalVase marbleBust longClock grandPiano musicStand marbleColumn wardrobe armchair ornateRug"
+  },
+  "council chamber": {
+   "also": [
+    "war room"
+   ],
+   "assets": "councilTable trophyHead trophyCase royalPortrait grandFireplace guardPost longClock"
+  },
+  "garden": {
+   "also": [
+    "palace garden",
+    "park"
+   ],
+   "assets": "hedge topiary roseBed gardenFountain balustrade marbleBust gardenGate parkBench stonePlanter flowerBox gardenBed flowers bush tree"
+  },
+  "drow hall": {
+   "also": [
+    "drow",
+    "drow house"
+   ],
+   "assets": "folkWalls drowDoor drowThrone drowChair drowCouch drowTable drowChest drowLamp spiderStatue spiderAltar webCurtain webInlay silkCanopy poisonTable bladeWall"
+  },
+  "underdark": {
+   "also": [
+    "drow city"
+   ],
+   "assets": "mushroomHouse chasmBridge chasmEdge fungusField rothePen giantMushroom glowcaps caveGround stalagmite"
+  },
+  "dwarf hall": {
+   "also": [
+    "dwarven hall",
+    "dwarfhold"
+   ],
+   "assets": "folkWalls dwarfDoor dwarfTable dwarfBench dwarfBed dwarfChest dwarfHearth aleBar dwarfThrone ancestorStatue greatSeal patternBorder dwarfColumn steppedArch terraceEdge slabRoad"
+  },
+  "mine": {
+   "also": [
+    "mines",
+    "quarry"
+   ],
+   "assets": "mineRails mineCart orePile mineFrame mineLift caveGround crate lantern"
+  },
+  "brewery": {
+   "also": [
+    "distillery"
+   ],
+   "assets": "brewVat largeBeerCask cradledKeg uprightBarrel grainBins copperBoiler"
+  },
+  "mint": {
+   "also": [
+    "coin mint"
+   ],
+   "assets": "coinPress ingotStack strongbox vaultDoor"
+  },
+  "orc hall": {
+   "also": [
+    "orc",
+    "orc camp"
+   ],
+   "assets": "folkWalls orcDoor orcFirePit cauldronRig orcBench orcTable orcThrone orcBed orcChest orcWeapons warDrum clanStandard orcHanging meatRack tanningFrame wrestlingRing boarPen orcPillar orcTrophies"
+  },
+  "clan camp": {
+   "also": [
+    "barbarian camp",
+    "barbarian",
+    "nomad camp"
+   ],
+   "assets": "hideTent hideLongTent carvedPost carvedProw clanTotem antlerRack dryingHides travois packFrame dugoutCanoe chiefPlace turfRoof standingStone offeringCairn weavingLoom hideBucket cookingStones"
+  },
+  "halfling burrow": {
+   "also": [
+    "burrow",
+    "halfling",
+    "hobbit hole"
+   ],
+   "assets": "folkWalls roundDoor roundWindow roundChair smallTable teaTable settle patchBed pantryShelf preserves hangingHams kettleHearth beehives vegPlot scarecrow wheelbarrow gardenGate flowerBox laundryLine"
+  },
+  "gnome workshop": {
+   "also": [
+    "gnome",
+    "clockwork workshop",
+    "factory"
+   ],
+   "assets": "folkWalls gnomeDoor brassWindow tinkerBench partsDrawers copperBoiler pressureTank copperPipes bigClockwork conveyorBelt steamPiston automaton brokenAutomaton automatonBench blueprintTable chalkboard sparkLamp teslaCoil foldingBed spiralSlide"
+  },
+  "airship dock": {
+   "also": [
+    "airship"
+   ],
+   "assets": "airshipMooring balloonBasket"
+  },
+  "dragonborn court": {
+   "also": [
+    "dragonborn"
+   ],
+   "assets": "folkWalls dragonDoor honourSteps heavyColumn clanBanner wallOfNames dragonStatue bronzeBrazier honourSeat kneelingBench eggCradle hotStoneBath oathStand courtSun"
+  },
+  "desert": {
+   "also": [
+    "desert village",
+    "oasis",
+    "bazaar"
+   ],
+   "assets": "sandGround folkWalls mudDoor palmTree cactus thornBush sandDrift shadeCloth carpetStall floorCushions lowTable wheelWell waterJars camelTrough clayOven spiceStall flatRoof courtTiles buriedStatue desertBones sphinx sunObelisk scarabInlay"
+  },
+  "jungle": {
+   "also": [
+    "jungle village",
+    "tropical village",
+    "rainforest"
+   ],
+   "assets": "jungleFloor mudGround broadleafTree palmTree bananaPlant giantFlower junglePlants openHut hammock bambooTable bambooChair boardwalk templeStone"
+  },
+  "beach": {
+   "also": [
+    "shore",
+    "coast"
+   ],
+   "assets": "sandGround duneGrass tideLine upturnedBoat rowingBoat coral wreckRibs lighthouse palmTree dryingNets"
+  },
+  "ship deck": {
+   "also": [
+    "deck",
+    "sailing ship"
+   ],
+   "assets": "shipMast shipHatch shipRail shipCabin shipCannon shipHelm hempCoil shipHull capstan stockAnchor"
+  },
+  "mountain pass": {
+   "also": [
+    "mountain",
+    "cliff"
+   ],
+   "assets": "cliffEdge cutSteps goatTrack waterfall mountainStream loosescree rockOutcrop cliffLine"
+  },
+  "volcano": {
+   "also": [
+    "volcanic",
+    "lava field"
+   ],
+   "assets": "basaltGround ashDrift lavaCrack lavaEdge steamVent obsidianOutcrop burntTree cliffLine lavaShore"
+  },
+  "farm": {
+   "also": [
+    "farmyard",
+    "barn"
+   ],
+   "assets": "barnDoor hayRack hayBale hayloft silo plough waterTrough pigSty chickenCoop wheatField orchardTree vineyardRow handcart scarecrow vegPlot"
+  },
+  "stable": {
+   "also": [
+    "stables"
+   ],
+   "assets": "horseStall hayRack tackWall saddleStand waterTrough hayBale barnDoor"
+  },
+  "mill": {
+   "also": [
+    "windmill",
+    "watermill"
+   ],
+   "assets": "millWheel windmill millstones sack handcart"
+  },
+  "road": {
+   "also": [
+    "roadside",
+    "crossroads"
+   ],
+   "assets": "signpost milestone stoneBridge riverFord roadShrine coveredWagon carriage handcart"
+  },
+  "greenhouse": {
+   "also": [],
+   "assets": "folkWalls pottingBench seedTrays exoticPlant terrarium"
+  },
+  "theatre": {
+   "also": [
+    "theater",
+    "stage"
+   ],
+   "assets": "theatreStage stageCurtain footlights propChest audienceBench"
+  },
+  "gaming hall": {
+   "also": [
+    "casino",
+    "gambling den"
+   ],
+   "assets": "cardTable diceTable gameWheel bettingDesk diceCards tavernCounter barStool"
+  },
+  "scriptorium": {
+   "also": [
+    "bindery",
+    "printer"
+   ],
+   "assets": "copyDesk dryingLine bindingPress printingPress archiveShelf"
+  },
+  "meditation chamber": {
+   "also": [
+    "shrine garden",
+    "dojo"
+   ],
+   "assets": "meditationMat sandGarden singingBowl"
+  },
+  "guildhall": {
+   "also": [
+    "guild"
+   ],
+   "assets": "guildDesk guildShields noticeBoard archiveShelf bankCounter"
+  },
+  "menagerie": {
+   "also": [
+    "zoo"
+   ],
+   "assets": "menagerieCage feedingStation birdPerch terrarium"
+  },
+  "town square": {
+   "also": [
+    "plaza",
+    "market square"
+   ],
+   "assets": "townFountain townStatue noticePillar marketCross streetLamp parkBench stonePlanter marketStall shopAwning"
+  },
+  "courthouse": {
+   "also": [
+    "law court"
+   ],
+   "assets": "courtDock guardDesk audienceBench bankCounter"
+  },
+  "bank": {
+   "also": [
+    "moneylender"
+   ],
+   "assets": "bankCounter vaultDoor strongbox guardDesk"
+  },
+  "school": {
+   "also": [
+    "classroom",
+    "academy"
+   ],
+   "assets": "schoolDesk chalkboard bookcase globe"
+  },
+  "workshop": {
+   "also": [
+    "craft shop"
+   ],
+   "assets": "carpenterBench potterWheel floorLoom chandlerRack printingPress toolRack"
+  },
+  "dye works": {
+   "also": [
+    "tannery",
+    "dyer"
+   ],
+   "assets": "dyeVats tanningVats tanningFrame"
+  },
+  "barber": {
+   "also": [
+    "barber shop",
+    "surgeon"
+   ],
+   "assets": "barberChair wallMirror"
+  },
+  "graveyard": {
+   "also": [
+    "cemetery"
+   ],
+   "assets": "graveyardGate mausoleumRoof shadowTree"
+  },
+  "slum": {
+   "also": [
+    "poor quarter",
+    "squat",
+    "hovel"
+   ],
+   "assets": "folkWalls wornBed wornTable wornChair strawPallet patchedBlanket ragCurtain makeshiftStove fadedRug"
+  },
+  "looted house": {
+   "also": [
+    "ransacked house",
+    "burgled house"
+   ],
+   "assets": "lootedChest ransackedShelf wreckedCounter spilledDrawer wornBed wornTable wornChair"
+  },
+  "abandoned house": {
+   "also": [
+    "haunted house"
+   ],
+   "assets": "boardedWindow boardedDoor dustSheet fadedRug cobweb wornChair floorHole"
+  },
+  "occupied town": {
+   "also": [
+    "garrison"
+   ],
+   "assets": "barricadedDoor lootPile tornBanner tallyWall"
+  },
+  "evil temple": {
+   "also": [
+    "cult",
+    "dark temple"
+   ],
+   "assets": "greatIdol bloodAltar summonRing spiderAltar infernalSpikes"
+  },
+  "feywild": {
+   "also": [
+    "fey"
+   ],
+   "assets": "planarGate feyPlant moonPool"
+  },
+  "shadowfell": {
+   "also": [],
+   "assets": "planarGate shadowTree"
+  },
+  "hell": {
+   "also": [
+    "infernal",
+    "avernus"
+   ],
+   "assets": "planarGround infernalSpikes planarGate lavaCrack"
+  },
+  "teleport chamber": {
+   "also": [
+    "portal room"
+   ],
+   "assets": "teleportCircle planarGate"
+  },
+  "desert tomb": {
+   "also": [],
+   "assets": "sphinx pharaohSarcophagus jackalStatue sunObelisk hieroglyphWall scarabInlay sandGround flatRoof"
   }
  }
 }

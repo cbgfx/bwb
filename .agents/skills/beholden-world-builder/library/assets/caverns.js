@@ -64,11 +64,11 @@ registerScenicProp('flowstone',{cat:'cavern',name:'Flowstone',desc:'A sheet of m
 
 registerScenicProp('rimstonePool',{cat:'cavern',name:'Rimstone pools',desc:'Stepped gour pools: lobed mineral dams holding still, clear water.',
  params:{tone:{def:'limestone',values:Object.keys(CAVE),desc:'mineral colour'}},n:4,box:[220,180],turn:TAU,mirror:true,foot:[190,150],
- place:'Low points of a cave floor, under drips. Shallow water: no swimming. Overlay a masked water effect in draw() if it should ripple. 3 x 2 squares.',
+ place:'Low points of a cave floor, under drips. Shallow water: no swimming. 3 x 2 squares.',
  make:(L,o)=>{const tones=CAVE[o.tone||'limestone'],c=pick(tones),pools=[[-46,-28,46],[24,-6,52],[-10,44,38]].map(([x,y,r])=>[x+rr(-6,6),y+rr(-6,6),r*rr(.9,1.05)]);
   for(const[x,y,r]of pools){const rim=ScenicBrush.blobPath(x,y,r,15,.14,r*.8),inner=ScenicBrush.blobPath(x+1,y+1,r*.8,15,.08,r*.62);dropShadow(L,rim,8);
    fill(L,rim,rgb(c,.95),mat(176,60));ink(L,rim,2);
-   const g=L.a.createRadialGradient(x-r*.2,y-r*.2,r*.1,x,y,r);g.addColorStop(0,'#3f8a92');g.addColorStop(1,'#163842');fill(L,inner,g,mat(112,250));
+   const g=L.a.createRadialGradient(x-r*.2,y-r*.2,r*.1,x,y,r);g.addColorStop(0,'#3f8a92');g.addColorStop(1,'#163842');fill(L,inner,g,mat(112,250));liquidMark(L,inner);
    clipTo(L,inner,()=>{for(let i=0;i<4;i++){const yy=y+rr(-r*.4,r*.4);ink(L,line([x-r*.4,yy],[x+r*.1,yy-2]),1.2,'#c8f4ff38',mat(118,255))};ink(L,inner,5,'#0a1c2470',mat(100,200))});
    ink(L,inner,1.6,'#0e161c');ink(L,smooth(ngon(15,r*.9,0,r*.72).map(([u,v])=>[x+u,y+v])),1,'#fff6e070',mat(200,180))}}});
 
