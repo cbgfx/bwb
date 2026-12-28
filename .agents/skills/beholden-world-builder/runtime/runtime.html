@@ -40,15 +40,16 @@ body.over #drop{border-color:var(--bwb-primary);background:var(--bwb-primary-was
 #home button.main{border:1px solid transparent}
 #home button:focus-visible{outline:2px solid var(--bwb-focus);outline-offset:2px}
 #open,#create,#show-guide,#home dialog button{min-height:38px}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px;margin:0;padding:0;list-style:none}
-#list li{display:flex;flex-direction:column;min-width:0;border:1px solid var(--bwb-border);border-radius:var(--bwb-panel-radius);background:var(--bwb-panel);overflow:hidden}
-.recent-preview{position:relative;display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;background:var(--bwb-bg);border-bottom:1px solid var(--bwb-border)}
+#list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+#list li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:12px;min-width:0;padding:8px 10px;border:1px solid var(--bwb-border);border-radius:var(--bwb-panel-radius);background:var(--bwb-panel)}
+.recent-preview{position:relative;display:grid;place-items:center;aspect-ratio:16/10;overflow:hidden;border-radius:var(--bwb-radius);background:var(--bwb-bg)}
 .recent-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.recent-kind{position:absolute;left:9px;bottom:9px;padding:3px 7px;border:1px solid var(--bwb-border);border-radius:var(--bwb-radius);background:var(--bwb-chrome);color:var(--bwb-muted);font-size:var(--bwb-small)}
-#list .who{display:grid;gap:4px;padding:13px 14px 10px}
+.recent-kind{color:var(--bwb-muted);font-size:var(--bwb-small)}
+.recent-preview img + .recent-kind{visibility:hidden}
+#list .who{display:grid;gap:3px;min-width:0}
 #list b{overflow-wrap:anywhere}
 #list .who span{color:var(--bwb-muted);font-size:var(--bwb-subtitle);overflow-wrap:anywhere}
-.recent-actions{display:flex;flex-wrap:wrap;gap:7px;padding:0 14px 14px;margin-top:auto}
+.recent-actions{display:flex;flex-wrap:wrap;gap:7px}
 body.editing .library,body.editing #recent{display:none}
 body:not(.editing) #editor{display:none}
 #editor{display:grid;gap:18px}
@@ -110,6 +111,8 @@ body:not(.editing) #editor{display:none}
  #home footer div{grid-column:1/-1}
  #show-about{justify-self:start;padding-left:0}
  .library-actions{grid-template-columns:1fr}
+ #list li{grid-template-columns:72px minmax(0,1fr);gap:8px 10px}
+ .recent-actions{grid-column:2}
 }
 </style>
 </head>
