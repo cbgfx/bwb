@@ -26,6 +26,7 @@ This page is all you need to begin. Read a reference only when its row fits the 
 - **Style:** dark ink outlines and flat colour, painted stone and wood, warm light against saturated magic. Not photo-real, soft or pixel art.
 - **The DM makes every click.** Players only look at the table screen. No option, label or note speaks of what players can click. Damage, DCs, solutions and secret names stay off that screen; numbers go to `dmLog()`.
 - **No player-safe or DM map mode.** The DM always works directly on the main map. Never add a switch for it.
+- **Few words.** Output costs the user money. No reports between steps, no plan or file repeated in the chat; change a file in place instead of writing it anew.
 - **No rules tracking:** no combat, initiative, spell slots, rounds or tokens. No sound, servers or accounts.
 - **The engine owns** the DM window, zoom, pan, grid, Light Level, Day / Night, the four weathers, spells, undo and saves. Never rebuild, hide or repeat them. Lying snow is the Snow weather, never paint.
 - **One place, one `.bwb`,** which names no other place. A `.bwa` joins maps and holds the story. Give every map `exits` where people come and go. Standalone HTML only when the user asks.
@@ -40,7 +41,7 @@ A finished map is only `dungeons/<slug>.bwb`. It holds what the table plays and 
 - After a change to the engine or library: `map.mjs update dungeons/<slug>.bwb`.
 
 ## Workflow
-**1. Interpret.** List what can be operated, what each thing does, the hidden state, how it is won, every failure and its cost, and what the DM will want to override. Settle who built the place, the land and its circumstances; without a word from the user it is human. Fill small gaps yourself and say what you chose. Ask only when the answer would change the whole design.
+**1. Interpret.** List what can be operated, what each thing does, the hidden state, how it is won, every failure and its cost, and what the DM will want to override. Settle who built the place, the land and its circumstances; without a word from the user it is human. Fill small gaps yourself. Ask only when the answer would change the whole design.
 
 **2. Compose on the grid.** One square is 5 ft = **60 units**; 1 ft = 12 units. Choose a silhouette, one focal point, two or three main colours and an accent, the light sources, and what moves at rest. A floor is 1920 x 1080 unless it sets `size:[w,h]`; make it as large as the design needs. Doors are at least 60 units clear, double doors 120. Write the coordinates down before any code: rooms, wall lines, doors, streets. Late layout changes cost the most.
 
@@ -62,11 +63,11 @@ A finished map is only `dungeons/<slug>.bwb`. It holds what the table plays and 
 
 **7. Build and test.** `node <this skill>/scripts/build.mjs dungeons/<slug>` writes the `.bwb`. Write `dungeons/<slug>/test.mjs` (the solution, each wrong answer, shortcuts, reset in the middle, overrides, refresh), then `node <this skill>/scripts/test.mjs dungeons/<slug>`. Build again after every change, or the test says the file is outdated.
 
-**8. Look.** When all checks pass, the test still says `NOT FINISHED` and lists `SHEET` pictures. Open each one, repair what is wrong, and write `looked.json` with the code from each picture and a full sentence (40 characters or more) on what you saw: `{"rooms":{"shop":{"code":"HVH","saw":"..."}}}`. Judge beauty with `references/visual-quality.md`.
+**8. Look.** When all checks pass, the test still says `NOT FINISHED` and lists `SHEET` pictures. Open each one, repair what is wrong, and then give the code from each picture with a few words on what is there: `node <this skill>/scripts/look.mjs dungeons/<slug> --seen shop=HVH:"counter by the wall, door clear"`. After a later change the codes alone are enough. Judge beauty with `references/visual-quality.md`.
 
 **Never tell the user a map is done while the test says `FAILED` or `NOT FINISHED`.**
 
-**9. Close and deliver.** `node <this skill>/scripts/map.mjs close dungeons/<slug>`, so that one file is left. Say where it is, how it plays, the solution, the rules you invented, what you accepted in `layout.json`, and what you could not test.
+**9. Close and deliver.** `node <this skill>/scripts/map.mjs close dungeons/<slug>`, so that one file is left. Then **five short lines or less**: the file, the solution if there is one, rules you invented, `layout.json` entries, anything unfinished. Never list rooms, furniture, checks or what went well; the user opens the map and sees it.
 
 **10. Leave the skill better.** A mistake the next agent could repeat becomes a check in `scripts/`, or else one line where they will look for it. Change text rather than adding to it. Offer reusable art to the library.
 

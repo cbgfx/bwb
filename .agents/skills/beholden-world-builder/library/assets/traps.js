@@ -10,17 +10,18 @@
     {core: '#7ef28d', mid: '#2fa84f', glow: '#a8ffae88'}
   ];
 
+  // ordinary 2×2 flagstones with zero visual giveaways: the lid of both pits
+  const pitCover = ['cover', [128, 128], 'static', (L, i) => {
+    for (let gx = -1; gx <= 0; gx++) for (let gy = -1; gy <= 0; gy++) {
+      stone(L, slab(gx * 60 + 1, gy * 60 + 1, 58, 58, .8, 2.5), gx * 60 + 1, gy * 60 + 1, 58, 58, ashlar[i], {top: 152, ink: 1.5, hatch: 2});
+    }
+  }];
+
   /* 1. Concealed pit trap: seamless cover, discovered hairline seams, and open beveled pit */
   define('traps', 'concealedPit', 'Concealed pit trap',
     'A 2×2-square pit trap with a seamless undiscovered flagstone cover, a discovered seam cue, and an open deep shaft.',
     stoneFinish,
-    [['cover', [128, 128], 'static', (L, i) => {
-      const st = ashlar[i];
-      // ordinary 2×2 flagstones with zero visual giveaways
-      for (let gx = -1; gx <= 0; gx++) for (let gy = -1; gy <= 0; gy++) {
-        stone(L, slab(gx * 60 + 1, gy * 60 + 1, 58, 58, .8, 2.5), gx * 60 + 1, gy * 60 + 1, 58, 58, st, {top: 152, ink: 1.5, hatch: 2});
-      }
-    }], ['seams', [128, 128], 'static', (L, i) => {
+    [pitCover, ['seams', [128, 128], 'static', (L, i) => {
       const ir = darkIron[i];
       // subtle discovered gap outline, dust line and tiny flush hinge pins
       ink(L, box(-56, -56, 112, 112, 2), 2.2, '#1a141d99', mat(112));
@@ -62,12 +63,7 @@
   define('traps', 'spikePit', 'Iron spike pit',
     'A 2×2-square pit trap with a seamless false floor and an open masonry shaft lined with forged iron spikes.',
     stoneFinish,
-    [['cover', [128, 128], 'static', (L, i) => {
-      const st = ashlar[i];
-      for (let gx = -1; gx <= 0; gx++) for (let gy = -1; gy <= 0; gy++) {
-        stone(L, slab(gx * 60 + 1, gy * 60 + 1, 58, 58, .8, 2.5), gx * 60 + 1, gy * 60 + 1, 58, 58, st, {top: 152, ink: 1.5, hatch: 2});
-      }
-    }], ['openPit', [128, 128], 'replace', (L, i) => {
+    [pitCover, ['openPit', [128, 128], 'replace', (L, i) => {
       const st = ashlar[i], ir = darkIron[i];
       for (const s of [-1, 1]) {
         block(L, -60, s > 0 ? 50 : -60, 60, 10, st, 186);

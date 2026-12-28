@@ -35,7 +35,8 @@ try{
   const hv=await d.ev(`(()=>{const p=${AT(o[1],o[2])};hit.dispatchEvent(new PointerEvent('pointermove',{clientX:p[0],clientY:p[1],bubbles:true}));return String(hoverId)})()`);
   d.check('pointer over an object finds it while zoomed',hv===String(o[0]),hv+' instead of '+o[0]);
   const c0=await d.ev('[view.cx,view.cy]');const from=JSON.parse(await d.ev(`JSON.stringify([[960,540],[760,540],[1160,540],[960,380],[960,700],[620,400]].find(([x,y])=>!find(...pt({clientX:x,clientY:y}))?.drag)||[960,540])`));   // not on something that is itself dragged
-  await d.viewDrag(...from,-300,-200);const c1=await d.ev('[view.cx,view.cy]');d.check('dragging with the left button moves the map',c1[0]>c0[0]&&c1[1]>c0[1],c0+' -> '+c1);
+  const more=await d.ev('(()=>{const z=pt({clientX:innerWidth,clientY:innerHeight});return[z[0]<FW-2,z[1]<FH-2]})()');   // a tall map can still show its whole width: only an axis with more to show can move
+  await d.viewDrag(...from,-300,-200);const c1=await d.ev('[view.cx,view.cy]');d.check('dragging with the left button moves the map',(more[0]||more[1])&&more.every((m,i)=>m?c1[i]>c0[i]:c1[i]===c0[i]),c0+' -> '+c1);
   await d.viewDrag(...from,60,40,'right');d.check('the right button never moves it',(await d.ev('[view.cx,view.cy]')).join()===c1.join());await d.key('Escape');
   await d.shot('01b-zoomed');}
  await d.key('0');d.check('0 fits the whole map again',await d.ev(T)===t0&&await d.ev('view.z')===1);
@@ -90,7 +91,7 @@ try{
 }catch(e){crash=e;console.log('CRASH '+(e.stack||e))}
 // what the user opens is the .bwb in the folder; the package just tested says whether it is the same map
 const stale=(()=>{if(!rte||!mustLook(dir))return'';const f=path.join(dir,b.manifest.adventure.id+'.bwb'),sum=file=>readZip(new Blob([fs.readFileSync(file)])).then(z=>z.json('bwb.json')).then(m=>m.adventure.build);return fs.existsSync(f)?sum(f).then(v=>v===b.manifest.adventure.build?'':path.basename(f)+' is an older build than the map just tested'):path.basename(f)+' does not exist yet'})();
-{const s=await stale;if(s&&process.env.BWB_SUITE)console.log('LOOK  '+s+': run build.mjs');else if(rte&&mustLook(dir))d.check('the .bwb in the folder is this map',!s,s+': run node scripts/build.mjs '+path.relative(process.cwd(),dir).replace(/\\/g,'/')+' and test again')}
+{const s=await stale;if(rte&&mustLook(dir))d.check('the .bwb in the folder is this map',!s,s+(process.env.BWB_CLOSED?': run node scripts/map.mjs update '+path.relative(process.cwd(),process.env.BWB_CLOSED).replace(/\\/g,'/'):': run node scripts/build.mjs '+path.relative(process.cwd(),dir).replace(/\\/g,'/')+' and test again'))}
 d.check('no console errors or warnings',!d.errors.length,d.errors.join('\n'));
 // the last step is a pair of eyes: see look.mjs. In all.mjs it is only mentioned
 let unseen=[],sheets=[];if(rte&&mustLook(dir)&&!crash&&!d.failed){unseen=checkLooked(dir);if(unseen.length&&!process.env.BWB_SUITE)try{sheets=await lookSheets(d,dir,shots)}catch(e){crash=e;console.log('CRASH '+(e.stack||e))}}

@@ -4,6 +4,17 @@ Version numbers were corrected on 2026-12-14: pages built earlier say 1.0.0 (mea
 
 ## 0.8.0 (in progress) · environments
 
+- **Doors side by side open the same way:** the layout check names the door that swings against its neighbours in the same wall.
+- **Tables bring their chairs:** `"seats":8` on a table sets eight chairs at its edge and makes the table long enough. Chairs placed by hand out of reach of their table fail the layout check. `longTable` and `roundTable` take any size.
+- **Everybody can walk everywhere:** the layout check finds furniture that cuts a door off from the rest of the house, and names the piece. It measures benches, pews and sofas at the length they are drawn. Painted snow is refused; the Snow weather makes it.
+- **Fewer words:** agents report a finished map in five lines or less and note what they saw with one short command (`look.mjs --seen`) instead of writing `looked.json` anew after every change.
+- **A desk pushed into a bookcase fails the layout check.** A shelf or bed counted as a small thing standing on the table.
+- **Homes and small rooms:** thin inner walls with a slim door, a narrow bed, a wall desk and a kitchen worktop, for rooms two squares wide. A guide for bastions, also from a campaign export, and the place `bastion`.
+- **Tall maps pass the drag check.** The test expected a map to move sideways even when its whole width was in view.
+- **War and sieges:** 19 new pieces: catapult, trebuchet, field ballista, battering ram, siege tower, shield wall, field watchtower, palisade with gate, ditch with stakes, breach in a wall, field kitchen, hospital cot, campaign desk, war table, foot locker, kit shelf, archery butt, sparring ring. Guides for a city gate and a siege.
+- **Dice are named, not rolled:** Dalamere and the Tidewell example log "2d12" and leave the throw to the table.
+- **A size or option a piece cannot take fails the layout check.** It used to be drawn at its normal size without a word.
+- **Repairs after an audit by Codex:** closing a map never drops a file written meanwhile, and a renamed map keeps its name; a damaged adventure save is refused before it replaces anything; the editor no longer says Saved when the browser is full; Beholden imports join areas with two headings; adventure files with names that are not text, two images of one name, and impossible dice are refused; long narrow rooms are looked at too; `all.mjs --changed` names code no suite covers, and `--maps` fails for an outdated map.
 - **A map is one file.** `dungeons/<slug>.bwb` holds the playable map and everything it was made from. `map.mjs open` lays the files out for a change, `close` puts them back, and only a tested map is closed. Maps play as before.
 - **New name: Beholden World Builder (BWB).** Maps are `.bwb`, adventures `.bwa`, the runtime `bwb-runtime.html`, the skill `beholden-world-builder`. Files and saves of the old name no longer open; every picture stayed the same. Entries below keep the old name.
 - **Mistakes stop a map instead of being mentioned.** The layout check now also sees what scripts paint, and fails the test for a piece in a door, stair, road, wall or another piece, for houses that overlap or do not follow their street, and for torches nobody can put out. What is truly meant needs a written reason in `layout.json`.
@@ -20,7 +31,7 @@ Version numbers were corrected on 2026-12-14: pages built earlier say 1.0.0 (mea
 - **Elven halls:** 18 pieces: carved round-cornered walls, leaf door, scrollwork floor and railing, leaf-tiled way and platform, living roots, a throne grown from them, statues, planters, column, lamp, bench, table, chair, bed, harp and moon pool. Added: tall window, open arch and hanging vines.
 - **Rope bridge,** fine or worn, for anyone's chasm.
 - **Snow weather redrawn.** It covers the open ground and bridge decks; roofs, awnings, trees and props stay uncovered. Before, it was a patchy tint. Every map gets it with the new runtime.
-- **Arctic pieces:** trodden snow path, ice sheet, snowdrift, icicles, ice block and pillar, storm porch and door, sled, skis, snowshoes and a cairn that marks the way. Lying snow itself is the weather, never painted.
+- **Arctic pieces:** trodden snow path, ice sheet, snowdrift, ice block and pillar, storm porch and door, sled, skis, snowshoes and a cairn that marks the way. Lying snow itself is the weather, never painted.
 - **Culture, geography and context.** A map, a building or a room can say who built it, in what land and in what circumstances. The nearest level wins; without a word it is human and temperate. Nothing of it reaches the package, and existing maps rebuild with the same contents.
 - **Briefs:** `find-asset.mjs smithy --culture dwarf` says how these people build and arrange such a place, what it needs, what suits it and what is missing.
 - **Map tests name what is odd:** a place without its equipment, or a piece that does not suit its owner. An exception with a reason is accepted.

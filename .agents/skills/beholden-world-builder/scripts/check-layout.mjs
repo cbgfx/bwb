@@ -7,13 +7,15 @@
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {readSite} from './site.mjs';
 const HERE=path.dirname(fileURLToPath(import.meta.url)),read=f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''));
 // lies flat, hangs on a wall or stands on a table: never in the way
-export const FLAT=/rug|carpet|window|door|wallTorch|^torch$|sign|awning|flowers|fern|grass|pelt|glass|bread|platter|cuttingBoard|cheese|candle|candelabra|oilLamp|magicLamp|tankard|bottles|scale|tray|cards|puddle|scatter|inlay|conduit|stain|^skis$|snowshoes|net$|^rubble$|runner|dais|grille|vines|litter|moss|banner|tapestry|hanging|icicles|snowdrift|arrowSlit|frame|crack|web|bone|papers|books|chalk|rune|circle|platform|bridge|murderHole|^(greatSeal|spellScar|courtSun|starFloor|patternBorder|mineRails|slabRoad|courtTiles|sandGarden|cartRuts|goatTrack|cutSteps|ashDrift|tideLine|streetDrain|sewer.*|sludgePool|floorHole|meditationMat|patchedBlanket|chimneyPots|boardwalk|stiltBase|shadeCloth|hammock|laundryLine|dryingLine|openHut|royalPortrait|trophyHead|orcHanging|flowerBox|tallyWall|guildShields|stageCurtain|woodBalcony|tackWall|summonRing|riverFord|mountainStream|waterfall|vegPlot|roseBed|wheatField|wrestlingRing|honourSteps|grandStair|chiefPlace|theatreStage|terraceEdge|ragCurtain|fadedRug|hangingHams|spilledDrawer|chasmEdge|lavaEdge|cliffEdge|shipHatch)$/i;
+export const FLAT=/rug|carpet|window|door|wallTorch|^torch$|sign|awning|flowers|fern|grass|pelt|glass|bread|platter|cuttingBoard|cheese|candle|candelabra|oilLamp|magicLamp|tankard|bottles|scale|tray|cards|puddle|scatter|inlay|conduit|stain|^skis$|snowshoes|net$|^rubble$|runner|dais|grille|vines|litter|moss|banner|tapestry|hanging|snowdrift|arrowSlit|frame|crack|web|bone|papers|books|chalk|rune|circle|platform|bridge|murderHole|^(greatSeal|spellScar|sparringRing|stakeDitch|wallBreach|courtSun|starFloor|patternBorder|mineRails|slabRoad|courtTiles|sandGarden|cartRuts|goatTrack|cutSteps|ashDrift|tideLine|streetDrain|sewer.*|sludgePool|floorHole|meditationMat|patchedBlanket|chimneyPots|boardwalk|stiltBase|shadeCloth|hammock|laundryLine|dryingLine|openHut|royalPortrait|trophyHead|orcHanging|flowerBox|tallyWall|guildShields|stageCurtain|woodBalcony|tackWall|summonRing|riverFord|mountainStream|waterfall|vegPlot|roseBed|wheatField|wrestlingRing|honourSteps|grandStair|chiefPlace|theatreStage|terraceEdge|ragCurtain|fadedRug|hangingHams|spilledDrawer|chasmEdge|lavaEdge|cliffEdge|shipHatch)$/i;
 const PLANT=/tree(?!t)|willow|birch|bush|pine|shrub|brambles|reeds|livingRoots|cypress|mangrove|cactus|bananaPlant|giantFlower|junglePlants|duneGrass|topiary|^hedge$/i,ROOF=/roof$|^(mushroomHouse|smokehouse)$/i;
+const TOPLESS=/^(displayTable|tailorTable|vanityTable|poisonTable|tollTable)$/;   // nobody sits round these
 const SEAT=/^(chair|stool|elvenChair)$|chair$|stool$/i,TOP=/table|desk|counter|stall|shelf|shelves|cabinet|bench|case$/i,HEAP=/stall|sack|crate|barrel|basket|cask|butt$|coal|firewood|logs|hay|rubble|jars|bales|net$|bloodstain/i;
 // too high to stand before a window, and what people sit on
-const BED=/^(bed|doubleBed|fourPosterBed|bunkBed|elvenBed|royalBed|dwarfBed|orcBed|patchBed|wornBed|silkCanopy)$/,TALL=/^(bookcase|curvedShelf|wardrobe|cabinet|clothesRack|apothecaryShelf|goodsShelf|scrollRack|weaponRack|spearRack|instrumentRack|archiveShelf|pantryShelf|partsDrawers|trophyCase|longClock)$/,REST=/^(?!.*work|gem|tinker|automaton|potting|carpenter|kneeling).*(chair|stool|bench|couch|sofa|settle)$/i;
+const BED=/^(bed|doubleBed|fourPosterBed|bunkBed|elvenBed|royalBed|dwarfBed|orcBed|patchBed|wornBed|narrowBed|silkCanopy)$/,TALL=/^(bookcase|curvedShelf|wardrobe|cabinet|clothesRack|apothecaryShelf|goodsShelf|scrollRack|weaponRack|spearRack|instrumentRack|archiveShelf|kitShelf|pantryShelf|partsDrawers|trophyCase|longClock)$/,REST=/^(?!.*work|gem|tinker|automaton|potting|carpenter|kneeling).*(chair|stool|bench|couch|sofa|settle)$/i;
 // what grows needs open ground under its whole crown. Reeds and willows may lean over water
 const CROWN=/tree(?!t)|willow|birch|bush|pine|shrub|bananaPlant/i;
+const SIZES=new Set(['w','l','d','h','r','size']);   // sizeOf knows these
 const KNOWN=new Set(['heat','rot','scale','v','unique','shadow','cast','size','reuse']);
 /* ---- geometry: every piece is a convex outline, so a turned house is measured as it stands ---- */
 const at=(m,[x,y])=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
@@ -35,7 +37,7 @@ const narrow=p=>Math.min(...p.map((a,i)=>{const n=[a,p[(i+1)%p.length]];const l=
 function clash(a,b){
  if(a.id==='hearth'&&b.id==='hearth')return false;
  const d=depth(a.poly,b.poly);if(d<=8)return false;
- for(const[s,t]of[[a,b],[b,a]]){if(SEAT.test(s.id)&&TOP.test(t.id)&&!inside(s.at,t.poly))return false;if(TOP.test(t.id)&&!SEAT.test(s.id)&&inside(s.at,t.poly)&&narrow(s.poly)<narrow(t.poly)*.9)return false}
+ for(const[s,t]of[[a,b],[b,a]]){if(SEAT.test(s.id)&&TOP.test(t.id)&&!inside(s.at,t.poly))return false;if(TOP.test(t.id)&&!SEAT.test(s.id)&&!TALL.test(s.id)&&!BED.test(s.id)&&inside(s.at,t.poly)&&narrow(s.poly)<narrow(t.poly)*.9)return false}
  return d>Math.max(14,Math.min(narrow(a.poly),narrow(b.poly))*(HEAP.test(a.id)||HEAP.test(b.id)?.5:.3))}
 const WALL=15,FIRE=/^(brazier|fireBowl|standingTorch)$/,wetIn=(p,[x,y])=>{let s=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[c,d]=p[j];if(b>y!==d>y&&x<(c-a)*(y-b)/(d-b)+a)s=!s}return s};
 const inside=([x,y],p)=>{let s=0;for(let i=0;i<p.length;i++){const[a,b]=p[i],[c,d]=p[(i+1)%p.length],k=(c-a)*(y-b)-(d-b)*(x-a);if(k*s<0)return false;if(k)s=k}return true};
@@ -45,6 +47,23 @@ export function sizeOf(a,o,part){if(a.id==='shipMast')return[34,34];   // its ya
  let[w,h]=BODY[a.id]&&!part?[BODY[a.id],BODY[a.id]].flat().slice(0,2):part?a.components?.find(c=>c.id===part)?.dimensions||a.dimensions:a.footprint||a.dimensions.map(v=>v*.9);   // a piece without a footprint has a margin for its shadow round it
  if(o.r)w=h=o.r*2;else if(typeof o.size==='number')w=h=o.size;else{if(o.w)w=o.w;if(o.l&&!o.w)w=o.l;if(o.d||o.h)h=o.d||o.h}if(/^(chair|stool)$/.test(a.id))w=h=40;const k=o.scale||1;return[w*k,h*k]}
 
+/* Can everybody walk everywhere? The floor in cells of 10; a person needs 40 units. What the walls join, furniture must not part.
+   Chairs are pushed aside and plants pushed through. Returns [door, piece in the way] */
+function shutIn(f,walls,things,spots){
+ const C=10,W=Math.ceil(f.w/C),H=Math.ceil(f.h/C),base=new Uint8Array(W*H);
+ const put=(g,p,v)=>{const x=p.map(q=>q[0]),y=p.map(q=>q[1]),i0=Math.max(0,Math.floor((Math.min(...x)-20)/C)),i1=Math.min(W-1,Math.ceil((Math.max(...x)+20)/C)),j0=Math.max(0,Math.floor((Math.min(...y)-20)/C)),j1=Math.min(H-1,Math.ceil((Math.max(...y)+20)/C));
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=[i*C+5,j*C+5];if(inside(q,p)||p.some((a,k)=>toLine(q,{a,b:p[(k+1)%p.length]})<19))g[j*W+i]=v}};
+ for(const p of walls)put(base,p,1);
+ const parts=g=>{const l=new Int32Array(W*H);let n=0;for(let s=0;s<l.length;s++)if(!g[s]&&!l[s]){l[s]=++n;const q=[s];while(q.length){const c=q.pop(),x=c%W;for(const e of[x&&c-1,x<W-1&&c+1,c>=W&&c-W,c<W*(H-1)&&c+W])if(e!==false&&e>=0&&!g[e]&&!l[e]){l[e]=n;q.push(e)}}}return l};
+ const near=(l,[x,y])=>{let best=0,far=1e9;for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){const X=Math.floor(x/C)+i,Y=Math.floor(y/C)+j,v=X>=0&&Y>=0&&X<W&&Y<H?l[Y*W+X]:0;if(v&&i*i+j*j<far){far=i*i+j*j;best=v}}return best};
+ const full=l=>{const g=base.slice();for(const t of l)put(g,t.poly,1);return parts(g)},free=parts(base),now=full(things),groups=new Map(),out=[];
+ for(const s of spots){const k=near(free,s.at);if(k)(groups.get(k)||groups.set(k,[]).get(k)).push({...s,part:near(now,s.at)})}
+ for(const g of groups.values()){const c=new Map();for(const s of g)c.set(s.part,(c.get(s.part)||0)+(s.part?1:0));const main=[...c].sort((a,b)=>b[1]-a[1])[0]?.[0];if(!main)continue;
+  for(const part of new Set(g.map(s=>s.part))){if(!part||part===main)continue;const lost=g.filter(s=>s.part===part),from=g.find(s=>s.part===main);
+   const beside=t=>{const x=t.poly.map(q=>q[0]),y=t.poly.map(q=>q[1]),i0=Math.max(0,Math.floor((Math.min(...x)-50)/C)),i1=Math.min(W-1,Math.ceil((Math.max(...x)+50)/C));let A=0,B=0;for(let j=Math.max(0,Math.floor((Math.min(...y)-50)/C));j<=Math.min(H-1,Math.ceil((Math.max(...y)+50)/C));j++)for(let i=i0;i<=i1;i++){const v=now[j*W+i];if(v===part)A=1;if(v===main)B=1}return A&&B};
+   const by=things.filter(beside).find(t=>{const l=full(things.filter(u=>Math.hypot(u.at[0]-t.at[0],u.at[1]-t.at[1])>30));return near(l,lost[0].at)===near(l,from.at)});
+   out.push([lost.map(s=>s.name),by?.label])}}
+ return out}
 export function findLayout(dir){
  const site=fs.existsSync(path.join(dir,'adventure.json'))?readSite(dir):null;if(!site)return[];
  const man=new Map(read(path.join(HERE,'../library/manifest.json')).assets.map(a=>[a.id,a])),out=[...site.problems],R=Math.round;
@@ -53,19 +72,22 @@ export function findLayout(dir){
   const add=(id,name,x,y,rot,o,m,where,part)=>{
    const a=man.get(id);if(!a)return;const q=at(m,[x,y]),turn=(rot||0)+Math.atan2(m[1],m[0]),label=`${name} (${R(q[0])}, ${R(q[1])})`;
    if(a.type==='prop'&&Object.keys(a.parameters||{}).length)for(const k of Object.keys(o))if(!KNOWN.has(k)&&!Object.hasOwn(a.parameters,k))out.push(`${F}${label}: ${id} has no option "${k}", so it does nothing. It knows ${Object.keys(a.parameters).join(', ')}`);
+   if(a.type==='prop')for(const[k,v]of Object.entries(o)){const p=Object.hasOwn(a.parameters||{},k)?a.parameters[k]:null;if(p&&v!==undefined&&(p.kind==='bounded'?!(Number.isFinite(v)&&v>=p.min&&v<=p.max&&(!p.integer||Number.isInteger(v))):p.kind==='enum'&&!p.values.some(q=>JSON.stringify(q)===JSON.stringify(v))))out.push(`${F}${label}: ${id} cannot take ${k}: ${JSON.stringify(v)}, so it is drawn as ${JSON.stringify(p.default)}. It takes ${p.kind==='bounded'?`${p.integer?'a whole number':'a number'} from ${p.min} to ${p.max}`:p.values.map(q=>JSON.stringify(q)).join(', ')}`)}
    const own=!/\//.test(where)||/\/placement-/.test(where);if(a.light&&!part)lights.push({id,label,at:q,script:!own,reach:Math.max(90,...(a.footprint||[]).map(v=>v/2))});
-   const[w,h]=sizeOf(a,o),k=Math.hypot(m[0],m[1]);if(id==='noticeBoard')boards.push({label,front:turned(q[0]-Math.sin(turn)*(h/2+34)*k,q[1]+Math.cos(turn)*(h/2+34)*k,w*k*.8,60*k,turn),at:q});
+   const more=part||a.type!=='prop'||!Object.keys(o).some(q=>!KNOWN.has(q)&&!SIZES.has(q))?[0,0]:site.grow(id,{...Object.fromEntries(Object.entries(o).filter(([q])=>!SIZES.has(q))),__plain:Object.fromEntries(Object.entries(a.parameters||{}).map(([q,p])=>[q,p.default]))});
+   const[w,h]=sizeOf(a,o).map((v,i)=>v+more[i]*(o.scale||1)),k=Math.hypot(m[0],m[1]);if(id==='noticeBoard')boards.push({label,front:turned(q[0]-Math.sin(turn)*(h/2+34)*k,q[1]+Math.cos(turn)*(h/2+34)*k,w*k*.8,60*k,turn),at:q});
    if(/^(window|elvenWindow|roundWindow|brassWindow)$/.test(id)&&!part&&!panes.some(p=>Math.hypot(p.at[0]-q[0],p.at[1]-q[1])<40))panes.push({at:q,elven:id==='elvenWindow',poly:turned(q[0],q[1],w*k*.8,130*k,turn)});
    if(REST.test(id)&&!part)seats.push({label,at:q,near:turned(q[0],q[1],w*k+150,h*k+150,turn)});
    if(/bridge/i.test(id))bridges.push(turned(q[0],q[1],w*k,h*k,turn));
    if(/\//.test(where)&&!part&&!/rug|carpet|runner|stain|puddle|dais|platform|bridge/i.test(id))flat.push({label,poly:turned(q[0],q[1],w*k*.8,h*k*.8,turn),at:q});
+   if(id==='snowdrift'&&f.open)out.push(`${F}${label} is painted snow. Leave it out: the Snow weather covers the ground by itself, and it goes when the weather clears`);
    if(part||FLAT.test(id))return;
    if(ROOF.test(id)){if(id==='hippedRoof'&&(Math.max(w,h)*k<330||Math.min(w,h)*k<240))small.push(`${F}${label} is ${(w*k/60).toFixed(1)} x ${(h*k/60).toFixed(1)} squares: too small to live in beside the buildings the players enter. A house is at least 5.5 x 4 squares; streetHouses makes them so`);
     roofs.push({label,poly:o.r?round(q[0],q[1],o.r):turned(q[0],q[1],(w+16)*k,(h+16)*k,turn),turn,round:!!o.r||id==='conicalRoof',at:q});return}
-   things.push({id,label,poly:id==='curvedShelf'?bent(o,[Math.cos(turn)*k,Math.sin(turn)*k,-Math.sin(turn)*k,Math.cos(turn)*k,...q]):(o.r||typeof BODY[id]==='number')&&!PLANT.test(id)?round(q[0],q[1],(o.r?o.r*(o.scale||1):w/2)*k):turned(q[0],q[1],w*k,h*k,turn),plant:PLANT.test(id),span:[w*k,h*k],hollow:!!o.corner,where,at:q,object:!/\//.test(where)})};
+   things.push({id,label,poly:id==='curvedShelf'?bent(o,[Math.cos(turn)*k,Math.sin(turn)*k,-Math.sin(turn)*k,Math.cos(turn)*k,...q]):(o.r||typeof BODY[id]==='number')&&!PLANT.test(id)?round(q[0],q[1],(o.r?o.r*(o.scale||1):w/2)*k):turned(q[0],q[1],w*k,h*k,turn),plant:PLANT.test(id),span:[w*k,h*k],hollow:!!o.corner,where,at:q,rot:turn,object:!/\//.test(where)})};
   for(const r of rooms){
    const zone=r.shape||(r.area?[r.area]:[]),raw=r;
-   for(const o of raw.objects||[]){if(o.kind==='door'||/^(secretDoor|gate)$/.test(o.kind||'')){doors.push({name:o.name||o.id,x:o.x,y:o.y,rot:o.rot||0,room:r.id,secret:o.kind==='secretDoor',stone:o.wall!=='timber',len:o.len||96});continue}if(o.kind==='window'||o.kind==='wall'||!Number.isFinite(o.x))continue;
+   for(const o of raw.objects||[]){if(o.kind==='door'||/^(secretDoor|gate)$/.test(o.kind||'')){doors.push({name:o.name||o.id,x:o.x,y:o.y,rot:o.rot||0,room:r.id,secret:o.kind==='secretDoor',stone:o.wall!=='timber',len:o.len||96,leaf:o.kind==='door'&&!o.pair,swing:o.swing||1});continue}if(o.kind==='window'||o.kind==='wall'||!Number.isFinite(o.x))continue;
     add(o.asset,o.name||o.asset,o.x,o.y,o.rot,o.options||{},[1,0,0,1,0,0],r.id,o.part)}
    for(const l of r.lamps||[])lights.push({lamp:!!(l.flame||l.name),steady:!(l.flame||l.name),at:[l.x,l.y]});
    for(const a of r.assemblies||[])things.push({id:'hearth',label:`${a.name||'Hearth'} (${a.x}, ${a.y})`,poly:turned(a.x-13*Math.sin(a.rot||0),a.y+13*Math.cos(a.rot||0),a.w||150,a.d||104,a.rot),at:[a.x,a.y],where:r.id});
@@ -111,6 +133,13 @@ export function findLayout(dir){
   // furniture
   things.forEach((a,i)=>things.slice(i+1).forEach(b=>{const green=t=>t.plant&&t.id!=='hedge';if(a.hollow||b.hollow||green(a)||green(b)||a.plant&&b.plant)return;if(clash(a,b))out.push(`${F}${a.label} and ${b.label} stand in each other`)}));
   const solid=things.filter(t=>!t.hollow);
+  // doors side by side in one wall open to the same side. Two leaves of one doorway (less than 96 apart) are no neighbours, nor are doors more than four squares apart
+  {const left=doors.filter(d=>d.leaf&&Number.isFinite(d.x)&&Number.isFinite(d.y)),to=d=>[-Math.sin(d.rot)*Math.sign(d.swing),Math.cos(d.rot)*Math.sign(d.swing)],same=(a,b)=>to(a)[0]*to(b)[0]+to(a)[1]*to(b)[1]>0;
+   const beside=(a,b)=>{const x=b.x-a.x,y=b.y-a.y,l=Math.hypot(x,y);return Math.abs(Math.sin(a.rot-b.rot))<.02&&Math.abs(y*Math.cos(a.rot)-x*Math.sin(a.rot))<6&&l>=96&&l<=240};
+   const single=left.filter(a=>!left.some(b=>b!==a&&Math.hypot(a.x-b.x,a.y-b.y)<96)),seen=new Set();
+   for(const d of single)if(!seen.has(d)){const row=[d];seen.add(d);for(const a of row)for(const b of single)if(!seen.has(b)&&beside(a,b)){seen.add(b);row.push(b)}
+    const one=row.filter(q=>same(q,d)),two=row.filter(q=>!same(q,d)),odd=two.length>one.length?one:two;
+    for(const q of odd)out.push(`${F}${q.name} (${R(q.x)}, ${R(q.y)}) opens to the other side than the doors next to it in the same wall. Give it "swing":${-Math.sign(q.swing)}`)}}
   for(const d of doors){const zone=turned(d.x,d.y,52,154,d.rot);
    // the stones of a wall lie one way: small ones to its line, big ones away from it. The panel has to lie as its wall does on both sides
    if(d.secret&&d.stone){const c=Math.cos(d.rot),n=Math.sin(d.rot),own=p=>{const x=p[0]-d.x,y=p[1]-d.y;return[x*c+y*n,y*c-x*n]},through=laidWalls.map(w=>[own(w.a),own(w.b)]).filter(([p,q])=>Math.abs(p[0]-q[0])<30&&Math.min(p[1],q[1])<-60&&Math.max(p[1],q[1])>60).map(([p])=>p[0]),   // a wall that crosses this one hides what changes beyond it
@@ -119,6 +148,15 @@ export function findLayout(dir){
    if(d.secret&&[...bodies,...walls.map(w=>w.core||w.poly)].some(b=>depth(turned(d.x,d.y,d.len-16,12,d.rot),b)>8))out.push(`${F}${d.name} does not lie in its gap: the wall runs on behind it. Its middle is the middle of the gap, and the gap is ${d.len} wide`);
    for(const a of[...solid,...roofs])if(depth(a.poly,zone)>12)out.push(`${F}${a.label} is in the way of ${d.name}`);
    for(const s of stairs)if(depth(s.poly,turned(d.x,d.y,60,158,d.rot))>4)out.push(`${F}${s.label} begin right at ${d.name}. Leave 5 ft of floor between a door and a stair`)}
+  {const spots=[...doors.flatMap(d=>[-1,1].map(s=>({name:d.name,at:[d.x-Math.sin(d.rot)*52*s,d.y+Math.cos(d.rot)*52*s]}))),...stairs.map(s=>({name:s.label,at:middle(s.foot)}))];
+   const way=solid.filter(t=>!SEAT.test(t.id)&&(!t.plant||t.id==='hedge'));
+   if(spots.length>2)for(const[names,by]of shutIn(f,[...bodies,...walls.map(w=>w.core),...masses.map(m=>m.poly)],way,spots))out.push(`${F}nobody can walk to ${[...new Set(names)].slice(0,4).join(', ')}${names.length>4?' and more':''}: ${by?by+' fills the way':'furniture fills the way'}. Leave a square to pass`)}
+  if(f.open&&roads.some(r=>r.label==='snowPath'))out.push(`${F}snowPath paints snow that stays when the weather clears. Use dirtPath: under the Snow weather it becomes a trodden path by itself`);
+  // a chair that faces a table stands at it
+  {const far=new Map();for(const c of things)if(/^(chair|elvenChair)$/.test(c.id)){const front=[c.at[0]-Math.sin(c.rot)*18,c.at[1]+Math.cos(c.rot)*18];let best=null;
+    for(const t of things)if(/table$/i.test(t.id)&&!TOPLESS.test(t.id)){const gap=inside(front,t.poly)?0:Math.min(...t.poly.map((a,i)=>toLine(front,{a,b:t.poly[(i+1)%t.poly.length]})));if(gap<110&&(t.at[1]-c.at[1])*Math.cos(c.rot)-(t.at[0]-c.at[0])*Math.sin(c.rot)>0&&(!best||gap<best.gap))best={gap,t}}
+    if(best&&best.gap>24)far.set(best.t,(far.get(best.t)||0)+1)}
+   for(const[t,n]of far)out.push(`${F}${n>1?n+' chairs do':'a chair does'} not reach ${t.label}. Give the table "seats":8 (as many as you need) in room.json and leave its chairs out: it grows to fit them and they stand at its edge`)}
   for(const s of stairs){for(const a of solid)if(depth(a.poly,s.poly)>8||depth(a.poly,s.foot)>8)out.push(`${F}${a.label} blocks the ${s.end} of the ${s.label}`);
    if(walls.some(w=>depth(w.poly,s.foot)>14))out.push(`${F}the ${s.end} of the ${s.label} runs into a wall`)}
   // a road that leaves the map keeps its middle half empty; a lane or yard inside the map keeps at least one square to walk

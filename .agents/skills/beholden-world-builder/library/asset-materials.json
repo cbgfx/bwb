@@ -3200,7 +3200,6 @@
     "iceSheet": "ice",
     "stormPorch": "wood",
     "snowdrift": "ice",
-    "icicles": "ice",
     "iceBlock": "ice",
     "icePillar": "ice",
     "sled": [
@@ -5507,6 +5506,280 @@
         "iron",
         0.25,
         "bands and posts"
+      ]
+    ],
+    "catapult": [
+      [
+        "wood",
+        0.75,
+        "frame and arm"
+      ],
+      [
+        "rope",
+        0.15,
+        "skein"
+      ],
+      [
+        "iron",
+        0.1,
+        "fittings"
+      ]
+    ],
+    "trebuchet": [
+      [
+        "wood",
+        0.8,
+        "frame and arm"
+      ],
+      [
+        "stone",
+        0.1,
+        "counterweight"
+      ],
+      [
+        "iron",
+        0.1,
+        "axle"
+      ]
+    ],
+    "fieldBallista": [
+      [
+        "wood",
+        0.8,
+        "bow and carriage"
+      ],
+      [
+        "iron",
+        0.2,
+        "fittings"
+      ]
+    ],
+    "batteringRam": [
+      [
+        "wood",
+        0.6,
+        "trunk and frame"
+      ],
+      [
+        "leather",
+        0.25,
+        "roof"
+      ],
+      [
+        "iron",
+        0.15,
+        "head"
+      ]
+    ],
+    "siegeTower": [
+      [
+        "wood",
+        0.75,
+        "frame and decks"
+      ],
+      [
+        "leather",
+        0.2,
+        "hides"
+      ],
+      [
+        "iron",
+        0.05,
+        "chains"
+      ]
+    ],
+    "pavises": [
+      [
+        "wood",
+        0.9,
+        "boards"
+      ],
+      [
+        "iron",
+        0.1,
+        "bosses"
+      ]
+    ],
+    "fieldTower": "wood",
+    "stakeDitch": [
+      [
+        "earth",
+        0.7,
+        "ditch and bank"
+      ],
+      [
+        "wood",
+        0.3,
+        "stakes"
+      ]
+    ],
+    "wallBreach": "masonry",
+    "campaignDesk": [
+      [
+        "wood",
+        0.8,
+        "desk"
+      ],
+      [
+        "paper",
+        0.2,
+        "orders"
+      ]
+    ],
+    "warTable": [
+      [
+        "wood",
+        0.75,
+        "table"
+      ],
+      [
+        "paper",
+        0.25,
+        "map"
+      ]
+    ],
+    "fieldKitchen": [
+      [
+        "iron",
+        0.5,
+        "kettles and rail"
+      ],
+      [
+        "stone",
+        0.3,
+        "hearth"
+      ],
+      [
+        "wood",
+        0.2,
+        "board"
+      ]
+    ],
+    "fieldCot": [
+      [
+        "wood",
+        0.4,
+        "poles"
+      ],
+      [
+        "cloth",
+        0.6,
+        "canvas and blanket"
+      ]
+    ],
+    "footLocker": [
+      [
+        "wood",
+        0.85,
+        "chest"
+      ],
+      [
+        "iron",
+        0.15,
+        "bands"
+      ]
+    ],
+    "kitShelf": [
+      [
+        "wood",
+        0.6,
+        "shelves"
+      ],
+      [
+        "cloth",
+        0.2,
+        "blankets"
+      ],
+      [
+        "iron",
+        0.2,
+        "helmets"
+      ]
+    ],
+    "archeryButt": [
+      [
+        "wood",
+        0.3,
+        "easel"
+      ],
+      [
+        "dryVegetation",
+        0.7,
+        "target"
+      ]
+    ],
+    "sparringRing": [
+      [
+        "earth",
+        0.8,
+        "sand"
+      ],
+      [
+        "wood",
+        0.2,
+        "rail"
+      ]
+    ],
+    "palisade": "wood",
+    "palisadeGate": [
+      [
+        "wood",
+        0.9,
+        "logs"
+      ],
+      [
+        "iron",
+        0.1,
+        "straps"
+      ]
+    ],
+    "narrowBed": [
+      [
+        "wood",
+        0.4,
+        "frame"
+      ],
+      [
+        "cloth",
+        0.6,
+        "mattress and blanket"
+      ]
+    ],
+    "wallDesk": [
+      [
+        "wood",
+        0.85,
+        "desk"
+      ],
+      [
+        "paper",
+        0.15,
+        "papers and book"
+      ]
+    ],
+    "kitchenCounter": [
+      [
+        "wood",
+        0.7,
+        "top"
+      ],
+      [
+        "stone",
+        0.3,
+        "tiles"
+      ]
+    ],
+    "partitions": "wood",
+    "roomDoor": [
+      [
+        "wood",
+        0.9,
+        "boards"
+      ],
+      [
+        "iron",
+        0.1,
+        "straps"
       ]
     ]
   }

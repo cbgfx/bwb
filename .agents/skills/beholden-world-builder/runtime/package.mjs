@@ -38,7 +38,7 @@ export async function readZip(blob){
  if(e<0)throw bad('This file is not a .bwb adventure, or it is damaged');
  const count=tail.getUint16(e+10,true),size=tail.getUint32(e+12,true),start=tail.getUint32(e+16,true),files=new Map(),dec=new TextDecoder();
  if(start+size>blob.size)throw bad('The adventure file is cut short. Copy it again');
- const d=await view(start,size);let o=0;
+ const d=await view(start,size);let o=0,prefix=start;
  for(let i=0;i<count;i++){
   if(o+46>size||d.getUint32(o,true)!==0x02014b50)throw bad('The adventure file has a damaged index');
   const method=d.getUint16(o+10,true),crc=d.getUint32(o+16,true),packed=d.getUint32(o+20,true),length=d.getUint32(o+24,true),n=d.getUint16(o+28,true),skip=d.getUint16(o+30,true)+d.getUint16(o+32,true),at=d.getUint32(o+42,true);
@@ -46,7 +46,7 @@ export async function readZip(blob){
   const name=dec.decode(new Uint8Array(d.buffer,o+46,n));
   if(!packageEntryName(name)||files.has(name))throw bad('The adventure file contains an unexpected name: '+name);
   if(method!==0&&method!==8||at+30+n+packed>start||length>268435456)throw bad('The adventure file has a damaged entry: '+name);
-  files.set(name,{method,crc,packed,length,at,n});o+=46+n+skip;
+  files.set(name,{method,crc,packed,length,at,n});prefix=Math.min(prefix,at);o+=46+n+skip;
  }
  const bytes=async name=>{
   const f=files.get(name);if(!f)throw bad('The adventure file has no '+name);
@@ -56,7 +56,7 @@ export async function readZip(blob){
   if(b.length!==f.length||crc32(b)!==f.crc)throw bad('The adventure file is damaged at '+name);
   return b;
  };
- return{names:[...files.keys()],has:n=>files.has(n),size:n=>files.get(n)?.packed??0,bytes,text:async n=>dec.decode(await bytes(n)),json:async n=>{const t=dec.decode(await bytes(n));try{return JSON.parse(t)}catch{throw bad(n+' in the adventure file is not valid JSON')}}};
+ return{prefix,names:[...files.keys()],has:n=>files.has(n),size:n=>files.get(n)?.packed??0,bytes,text:async n=>dec.decode(await bytes(n)),json:async n=>{const t=dec.decode(await bytes(n));try{return JSON.parse(t)}catch{throw bad(n+' in the adventure file is not valid JSON')}}};
 }
 const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v),strings=v=>Array.isArray(v)&&v.every(s=>typeof s==='string');
 /* reads and checks everything about a package except its images. runtime: {version, modules:[ids], shared:hash=>bool} */

@@ -27,7 +27,7 @@ The old floor stays in the file, unreachable to players, so restoring costs noth
 - **Ownership by order:** when one object exists in two places but only the first use counts, stamp each placement with a counter (`S.ord[v+c]=++S.n`) and derive ownership: the earlier stamp wins. Removing it deletes the stamp. No "owner" field can go stale.
 - **Gauges from a pure function:** a gate, needle or water level eases toward `goal(S)`, a plain function of the state (`gateGoal(S,'W')`). `enter`, `update` and `animating` all call the same function, and the test can call it in `d.ev`.
 - **Judging after a delay:** keep the timer handle (`judging=later(900,judge)`), `cancel` it in resets and overrides, and in `enter()` re-start any judgement a refresh interrupted (three items placed, no verdict yet).
-- **Damage the DM can trust:** roll the dice in the rule, log `roll('2d12')` to `dmLog` and a short history in `S.log`, and show what the next failure will cost. Escalating dice from a failure count are a table (`[1,2,4][min(n,3)-1]`d6), not a formula, so the cap is obvious.
+- **Damage the DM can trust:** name the dice and never roll them: `dmLog` says "2d12 Fire" and the DM throws them. Keep a short history in `S.log`, and show what the next failure will cost. Escalating dice from a failure count are a table (`[1,2,4][min(n,3)-1]`d6), not a formula, so the cap is obvious.
 
 ## Drawing techniques
 - **A doubled or unstable object:** draw the same sprite two or three times in `draw(t)` at offsets that drift with `Math.sin(t*k)`, alpha .6 to .8. Time-based motion in `draw` runs on the decorative frames and does not keep the page at full rate.

@@ -21,13 +21,13 @@ async function askClose(){
  if(draftText()!==draftSaved){beginOpen();scrollTo(0,0);if(!await confirmOpen('This adventure has changes you have not saved. Close it without them?'))return}
  closeEditor();
 }
-async function saveDraft(){
+async function saveDraft({file=false}={}){   // file: the .bwa is downloaded anyway, so a full browser does not stop it
  notice('');let plan;
  if(!draft.title.trim()){notice('Give the adventure a name first.',[],true);scrollTo(0,0);$('ed-title').focus();return null}
  if(!draft.places.length){notice('Add at least one map first.',[],true);scrollTo(0,0);return null}
  if(!draft.id){const taken=new Set((await shelf()).map(e=>e.id));draft.id=freshPlanId(draft.title,id=>taken.has(tripKey(id)))}
  try{plan=readPlan(draft)}catch(e){notice(e.message,[],true);scrollTo(0,0);return null}
- if(!await keepPlan(plan,(await entryOf(tripKey(plan.id)))?.openedAt)){notice('This browser has no room to keep the adventure. Download the .bwa file instead.',[],true);scrollTo(0,0)}
+ if(!await keepPlan(plan,(await entryOf(tripKey(plan.id)))?.openedAt)){notice('This browser has no room to keep the adventure. Download the .bwa file instead.',[],true);scrollTo(0,0);$('ed-state').textContent='Not saved in this browser.';return file?plan:null}
  draftSaved=draftText();$('ed-state').textContent='Saved in this browser at '+new Date().toLocaleTimeString([],{timeStyle:'short'})+'.';return plan;
 }
 /* maps from the shelf or from files: [{id,title}] */
@@ -94,7 +94,7 @@ function drawEditor(){
   section('Maps in order',n?'Drag a map by its handle to reorder. The same map may be used more than once.':'Add maps from this browser, or drop .bwb files anywhere on this page.',stops,ready)];
  if(n)parts.push(connectionsPart(section),encountersPart(section),notesPart(section));
  const state=el('span',{id:'ed-state',role:'status'});
- parts.push(el('div',{className:'ed-foot'},button('Save and play',async()=>{const p=await saveDraft();if(p){closeEditor();openAdventure(p.id)}},'bwb-button main'),quiet('Save',saveDraft),quiet('Download .bwa',async()=>{const p=await saveDraft();if(p)downloadPlan(p)}),state));
+ parts.push(el('div',{className:'ed-foot'},button('Save and play',async()=>{const p=await saveDraft();if(p){closeEditor();openAdventure(p.id)}},'bwb-button main'),quiet('Save',saveDraft),quiet('Download .bwa',async()=>{const p=await saveDraft({file:true});if(p)downloadPlan(p)}),state));
  $('editor').replaceChildren(...parts);
  for(const b of boards)b.start();
 }

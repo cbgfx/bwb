@@ -1,6 +1,6 @@
 // map.mjs: a map is one file. Opening gives back exactly what was closed, and nothing anybody made can be lost on the way.
 import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
-import {openMap,closeMap,readSource,withSource,sourceFiles,markFinished,hasSource} from './map.mjs';import {readZip,writeZip} from '../runtime/package.mjs';import {bake} from './bake.mjs';import {launch} from './browser.mjs';import {buildRuntime} from './runtime.mjs';import {testArtifacts} from './test-artifacts.mjs';
+import {openMap,closeMap,readSource,withSource,sourceFiles,markFinished,hasSource} from './map.mjs';import {readZip,writeZip} from '../runtime/package.mjs';import {bake} from './bake.mjs';import {launch} from './browser.mjs';import {buildRuntime} from './runtime.mjs';import {testArtifacts} from './test-artifacts.mjs';import {captureBuild} from './build.mjs';import {spawnSync} from 'node:child_process';
 const out=testArtifacts('map');let n=0;const ok=(name,v,info='')=>{n++;assert.ok(v,name+(info?': '+(typeof info==='string'?info:JSON.stringify(info)):''));console.log('PASS  '+name)};
 const refuses=async(name,run,re)=>{let m='';try{await run()}catch(e){m=e.message}ok(name,re.test(m),m||'nothing was refused')};
 const id='declared-hall',dir=path.join(out,id),file=dir+'.bwb',put=(f,v)=>{fs.mkdirSync(path.dirname(path.join(dir,f)),{recursive:true});fs.writeFileSync(path.join(dir,f),v)};
@@ -19,10 +19,23 @@ ok('the sources come back byte for byte, whatever they are',same(before,await re
 const o=await openMap(file);ok('opened, the folder is as it was',o.dir===dir&&same(before,sourceFiles(dir)));ok('with the built map beside it, the same to the byte',fs.readFileSync(path.join(dir,id+'.bwb')).equals(built));ok('the closed file did not change',fs.readFileSync(file).equals(bytes));
 await refuses('an open map is not opened over',()=>openMap(file),/open already/);markFinished(dir,build);await closeMap(dir);ok('closed again without a change, it is the same file',fs.readFileSync(file).equals(bytes));
 await openMap(file);put('notes/more.txt','more');await closeMap(dir,{unfinished:true});ok('unfinished work can wait inside the file',(await readSource(file)).get('notes/more.txt').toString()==='more');
+/* an edit that lands while the map is being closed */
+await openMap(file);{const p=closeMap(dir,{unfinished:true}).then(()=>'closed',e=>e.message);put('notes/late.txt','written meanwhile');const m=await p;
+ ok('a file written while the map is closing is not lost',/still working in the folder \(notes\/late\.txt\)|folder stays/.test(m)&&fs.readFileSync(path.join(dir,'notes/late.txt'),'utf8')==='written meanwhile'&&same(new Map([...sourceFiles(dir)].filter(([k])=>k!=='notes/late.txt')),new Map([...await readSource(file)])),m)}
+await closeMap(dir,{unfinished:true});ok('and goes along the next time',(await readSource(file)).has('notes/late.txt'));
+/* a copy under a name of its own */
+{const other=path.join(out,'my copy.bwb'),was=fs.readFileSync(file);fs.copyFileSync(file,other);const o=await openMap(other);fs.writeFileSync(path.join(o.dir,'notes/copy.txt'),'x');const r=await closeMap(o.dir,{unfinished:true});
+ ok('a renamed map closes under its own name, and only that',r.out===other&&(await readSource(other)).has('notes/copy.txt')&&fs.readFileSync(file).equals(was)&&!fs.existsSync(o.dir));fs.rmSync(other)}
 await openMap(file);const mine=await withSource(b.out.replace(dir,dir),new Map([['a.txt',Buffer.from('theirs')]]));fs.writeFileSync(file,mine);await refuses('a file somebody else changed meanwhile is not overwritten',()=>closeMap(dir,{unfinished:true}),/changed by somebody else/);
-fs.rmSync(path.join(dir,'.bwb-open'));await refuses('nor is another map with the same id',()=>closeMap(dir,{unfinished:true}),/another map with the same id/);ok('both are still there',fs.readFileSync(file).equals(Buffer.from(mine))&&same(new Map([...before,['notes/more.txt',Buffer.from('more')]].sort((a,c)=>a[0]<c[0]?-1:1)),sourceFiles(dir)));
+fs.rmSync(path.join(dir,'.bwb-open'));await refuses('nor is another map with the same id',()=>closeMap(dir,{unfinished:true}),/another map with the same id/);ok('both are still there',fs.readFileSync(file).equals(Buffer.from(mine))&&same(new Map([...before,['notes/more.txt',Buffer.from('more')],['notes/late.txt',Buffer.from('written meanwhile')]].sort((a,c)=>a[0]<c[0]?-1:1)),sourceFiles(dir)));
 fs.rmSync(dir,{recursive:true});
 {const plain=path.join(out,'plain.bwb');fs.writeFileSync(plain,built);ok('a package without sources is recognised',!await hasSource(plain));await refuses('and says why it cannot be opened',()=>openMap(plain),/only the playable map/)}
 for(const bad of['../evil.txt','C:/evil.txt','a\\b.txt','/evil.txt','a//b']){const f=path.join(out,'evil.bwb');fs.writeFileSync(f,built);fs.writeFileSync(f,await withSource(f,new Map([[bad,Buffer.from('x')]])));await refuses('a file that would land outside the folder is refused: '+bad,()=>openMap(f),/impossible name/)}
 ok('nothing was laid out for them',!fs.existsSync(path.join(out,'evil'))&&!fs.existsSync(path.join(out,'evil.txt')));
+/* ---- what goes into a map: images by name, and notes out of Beholden */
+{const d=path.join(out,'pictures');fs.cpSync(fileURLToPath(new URL('./fixtures/declared-hall',import.meta.url)),d,{recursive:true,filter:f=>!/\.bwb/.test(f)});fs.mkdirSync(path.join(d,'assets'));for(const f of['door.png','door.webp'])fs.writeFileSync(path.join(d,'assets',f),'x');fs.writeFileSync(path.join(d,'assets/CREDITS.md'),'x');
+ await refuses('two images of one name are refused, both named',async()=>captureBuild(d),/door\.png and door\.webp/)}
+{const f=path.join(out,'x.adventure.json'),to=path.join(out,'import');fs.writeFileSync(f,JSON.stringify({format:'beholden.adventure',adventure:{name:'X',notes:[{title:'One',sort:1,text:'Area 1 - Hall: first\nmore of the first\nArea 2 - Yard: second\nArea 1 - Hall: again\nstill the hall'},{title:'Two',sort:2,text:'A general note'}],encounters:[],treasure:[]}}));
+ const run=spawnSync(process.execPath,[fileURLToPath(new URL('./read-adventure.mjs',import.meta.url)),f,'--out',to],{encoding:'utf8'}),a=JSON.parse(fs.readFileSync(path.join(to,'adventure.json'),'utf8')).areas;
+ ok('an area with two headings keeps all its text, and no other area gets it',a[1].text==='first\nmore of the first\nagain\nstill the hall'&&a[2].text==='second'&&/Area 1 has more than one heading/.test(run.stdout),a)}
 console.log(`\nALL PASS (${n})`);process.exit(0);

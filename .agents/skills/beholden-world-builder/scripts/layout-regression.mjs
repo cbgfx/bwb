@@ -1,12 +1,12 @@
 // The checks that keep a careless author from delivering a bad map: check-layout.mjs, street(), look.mjs, and lamps the DM switches one by one.
 import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
-import {findLayout,checkLayout} from './check-layout.mjs';import {readAdventure} from './adventure.mjs';import {checkLooked,lookSheets,mustLook} from './look.mjs';import {bake} from './bake.mjs';import {launch} from './browser.mjs';import {buildRuntime} from './runtime.mjs';import {testArtifacts} from './test-artifacts.mjs';
+import {findLayout,checkLayout} from './check-layout.mjs';import {readAdventure} from './adventure.mjs';import {checkLooked,lookSheets,mustLook,writeLooked} from './look.mjs';import {bake} from './bake.mjs';import {launch} from './browser.mjs';import {buildRuntime} from './runtime.mjs';import {testArtifacts} from './test-artifacts.mjs';
 const out=testArtifacts('layout');let n=0;const ok=(name,v,info='')=>{n++;assert.ok(v,name+(info?': '+(typeof info==='string'?info:JSON.stringify(info)):''));console.log('PASS  '+name)};
 /* a one-room map from its art and its room.json */
 let count=0;const put=(f,v)=>{fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,typeof v==='string'?v:JSON.stringify(v,null,1))};
 function map({ground='',walls='',room={},library=''},id='m'+ ++count){const d=path.join(out,id);
  put(path.join(d,'adventure.json'),{id,title:'Test '+id,floors:[{id:'ground',name:'Ground',size:[1920,1080],sky:{},art:[{id:'ground',file:'ground.js',pass:'terrain',bounds:[0,0,1920,1080]},{id:'walls',file:'walls.js',pass:'architecture',bounds:[0,0,1920,1080]}]}],rooms:[{id:'yard',floor:'ground'}]});
- put(path.join(d,'artwork.json'),['hippedRoof','marketStall','swingDoor','sack','roundTable','wallTorch','weaponRack','brazier','noticeBoard','oilLamp','window','elvenWindow','doubleBed','bookcase','bench','hedge','townFountain','rock','silkCanopy','towerWall','curvedShelf','stirringCauldron','timberWalls','cauldronBase']);put(path.join(d,'library.js'),library||'const NOTHING=0;\n');put(path.join(d,'floors/ground/ground.js'),ground||';');put(path.join(d,'floors/ground/walls.js'),walls||';');
+ put(path.join(d,'artwork.json'),['hippedRoof','marketStall','swingDoor','sack','roundTable','wallTorch','weaponRack','brazier','noticeBoard','oilLamp','window','elvenWindow','doubleBed','bookcase','bench','hedge','townFountain','rock','silkCanopy','towerWall','curvedShelf','stirringCauldron','timberWalls','cauldronBase','longTable','chair','stool','elvenTable','teaTable','privySeat','washstand','snowdrift','snowPath','dirtPath','greatWalls']);put(path.join(d,'library.js'),library||'const NOTHING=0;\n');put(path.join(d,'floors/ground/ground.js'),ground||';');put(path.join(d,'floors/ground/walls.js'),walls||';');
  put(path.join(d,'rooms/yard/room.json'),{name:'Yard',area:[0,0,1920,1080],revealed:true,...room});return d}
 const has=(d,re)=>{const l=findLayout(d);return l.some(s=>re.test(s))||l},obj=(id,asset,x,y,o={})=>({id,name:id,asset,x,y,...o}),door=obj('gateDoor','swingDoor',900,500,{kind:'door'});
 const roofs=(l,road="dirtPath(L,[[-50,600],[1970,600]],{w:120});")=>({ground:road,walls:l.map(([x,y,o])=>`place(L,'hippedRoof',${x},${y},{w:340,h:250${o||''}});`).join('\n')}),row=[[200,390],[580,390],[960,390],[1340,390]];
@@ -25,6 +25,13 @@ const T="const TOWN=[{pts:[[-60,560],[600,520],[1200,580],[1980,520]],w:130},{pt
 for(const seed of[1,2,3,4,5]){const d=map({library:T.replace('seed:5','seed:'+seed),ground:'street(L,TOWN,PLAN);',walls:'streetHouses(L,TOWN,PLAN);'}),l=findLayout(d);ok(`street() lays out town ${seed} without one fault`,!l.length,l)}
 /* ---- doors, stairs, roads, walls, furniture */
 ok('a piece before a door is named',has(map({room:{objects:[door,obj('Load','sack',905,545)]}}),/Load .* in the way of gateDoor/)===true);
+{const row=(...l)=>findLayout(map({room:{objects:l.map(([x,y,rot,swing,more],i)=>obj('door'+i,'swingDoor',x,y,{kind:'door',rot,swing,...more}))}})).filter(s=>/opens to the other side/.test(s)),P=Math.PI;
+ const odd=row([500,500,0,1],[680,500,0,1],[860,500,0,-1]);ok('a door that opens against its row is named, with the cure',odd.length===1&&/door2 \(860, 500\).*"swing":1$/.test(odd[0]),odd);
+ ok('the odd one out is named wherever it stands',/door0/.test(row([500,500,0,-1],[680,500,0,1],[860,500,0,1]).join()));
+ ok('a hinge at the other end is no other side',!row([500,500,0,1],[680,500,P,-1]).length&&row([500,500,0,1],[680,500,P,1]).length===1);
+ ok('and the same in an upright wall',row([500,300,P/2,1],[500,480,P/2,-1]).length===1&&!row([500,300,P/2,1],[500,480,P/2,1]).length);
+ ok('double doors, far doors and other walls may differ',!row([500,500,0,1,{pair:'door1'}],[558,500,P,1,{pair:'door0'}],[900,500,0,-1],[900,740,0,1],[1300,500,0,1]).length)}
+ok('a size a piece cannot take is named',has(map({room:{placements:[{asset:'townFountain',x:900,y:500,options:{r:9000}}]}}),/townFountain cannot take r: 9000, so it is drawn as/)===true);
 ok('a stair at a door is named',has(map({walls:'stairRun(L,860,650,80,5);',room:{objects:[door]}}),/begin right at gateDoor/)===true);
 {const tower="towerWall(L,960,540,330,{doors:[90]});",shelf=(a,r=309)=>obj('Shelf'+Math.round(a*100),'curvedShelf',960+Math.cos(a)*r,540+Math.sin(a)*r,{rot:a>Math.PI/2?a-Math.PI*1.5:a+Math.PI/2,options:{wall:330,l:180}});
  const good=findLayout(map({walls:tower,room:{objects:[shelf(-.8),shelf(0),shelf(3)]}}));ok('bent shelves along a round wall are accepted',!good.length,good);
@@ -37,6 +44,17 @@ ok('a stair at a door is named',has(map({walls:'stairRun(L,860,650,80,5);',room:
  ok('a wall whose stones change sides by a panel is named',has(map({walls:"walls(L,[[[500,521],[852,521]],[[1300,479],[948,479]]],{});",room:{objects:[panel(0)]}}),/Panel shows: the stones of the wall change sides/)===true)}
 ok('a rack at the foot of a stair is named, also when a script paints the stair',has(map({walls:'stairs(L,600,400,64,5);',room:{objects:[obj('Rack','weaponRack',632,470)]}}),/Rack .* blocks the foot of the stairs/)===true);
 ok('a stall that a script paints on a road is named',has(map({ground:"dirtPath(L,[[-50,600],[1970,600]],{w:120});place(L,'marketStall',800,600,{rot:.2});"}),/marketStall .* blocks the dirtPath/)===true);
+{const pair=o=>map({room:{objects:[obj('Bench','privySeat',900,500,o?{options:o}:{}),obj('Basin','washstand',853,528,{rot:-Math.PI/2})]}});
+ ok('a bench for two is measured as a bench for two',has(pair({seats:2}),/Bench .* and Basin .* stand in each other/)===true&&!findLayout(pair()).some(l=>/stand in each other/.test(l)))}
+{const house="greatWalls(L,[[[300,300],[1500,300],[1500,700],[300,700],[300,548]],[[300,452],[300,300]],[[900,300],[900,352]],[[900,448],[900,700]]]);",inner=x=>map({walls:house,room:{objects:[obj('Front','swingDoor',300,500,{kind:'door',rot:Math.PI/2}),obj('Study','swingDoor',900,400,{kind:'door',rot:Math.PI/2}),obj('Case','bookcase',x,420,{rot:Math.PI/2,options:{w:200}}),obj('Rack','bookcase',x,600,{rot:Math.PI/2,options:{w:200}})]}});
+ ok('furniture that parts the doors of a house is named',has(inner(600),/nobody can walk to .*: (Case|Rack) .* fills the way/)===true);
+ const free=map({walls:house,room:{objects:[obj('Front','swingDoor',300,500,{kind:'door',rot:Math.PI/2}),obj('Study','swingDoor',900,400,{kind:'door',rot:Math.PI/2}),obj('Case','bookcase',600,420,{rot:Math.PI/2,options:{w:200}})]}});ok('a shelf one can walk round is not',!findLayout(free).some(s=>/nobody can walk/.test(s)),findLayout(free))}
+{const by=(x,o={})=>map({room:{objects:[obj('Board','longTable',900,500,o),obj('Seat','chair',x,430,{})]}});ok('a chair away from its table is named',has(by(1040),/a chair does not reach Board/)===true);
+ const set=o=>readAdventure(map({room:{objects:[obj('Board',o.asset||'longTable',900,500,{rot:1.2,...o})]}})).logic[0].room.objects;
+ for(const o of[{seats:2},{seats:8},{seats:7},{seats:{n:12,ends:2,asset:'stool'}},{asset:'roundTable',seats:4},{asset:'roundTable',seats:9},{asset:'elvenTable',seats:8},{asset:'teaTable',seats:2}]){const l=set(o),n=o.seats.n||o.seats,m=map({room:{objects:[obj('Board',o.asset||'longTable',900,500,{rot:1.2,...o})]}});ok(`${o.asset||'longTable'} with ${n} seats has them all at its edge`,l.length===n+1&&!findLayout(m).filter(s=>!/alone in the open/.test(s)).length,findLayout(m))}
+ ok('a table grows with its seats',set({seats:8})[0].options.w===240&&set({seats:2})[0].options.w===180&&set({asset:'roundTable',seats:9})[0].options.r>60);
+ for(const[o,re]of[[{asset:'teaTable',seats:8},/takes 2 seats at most/],[{asset:'elvenTable',seats:14},/ends at 300/],[{asset:'sack',seats:2},/belong to a table/],[{seats:0},/whole number/]])assert.throws(()=>set(o),re);ok('seats that cannot be are refused',true)}
+ok('painted snow is named',has(map({room:{placements:[{asset:'snowdrift',x:500,y:500}]}}),/is painted snow/)===true&&has(map({ground:'snowPath(L,[[-50,600],[1970,600]],{w:120});'}),/Use dirtPath/)===true);
 ok('a table stuck in a wall is named',has(map({walls:'walls(L,[[[200,300],[900,300]]]);',room:{objects:[obj('Table','roundTable',500,310)]}}),/Table .* stuck in a wall/)===true);
 ok('two pieces in each other are named',has(map({room:{objects:[obj('One','roundTable',500,500),obj('Two','roundTable',530,520)]}}),/One .* and Two .* stand in each other/)===true);
 ok('a misspelt option is named',has(map({walls:"place(L,'hippedRoof',500,500,{colour:'red'});"}),/no option "colour"/)===true);
@@ -56,6 +74,7 @@ ok('a bench along a path is accepted',!findLayout(map({ground:'dirtPath(L,[[-50,
 ok('a hidden panel beside its gap in the wall is named',has(map({walls:'walls(L,[[[200,300],[452,300]],[[548,300],[900,300]]]);',room:{objects:[{id:'panel',name:'Panel',kind:'secretDoor',x:560,y:300}]}}),/[Pp]anel/)===true);
 ok('a panel in its gap is accepted',!findLayout(map({walls:'walls(L,[[[200,300],[452,300]],[[548,300],[900,300]]]);',room:{objects:[{id:'panel',name:'Panel',kind:'secretDoor',x:500,y:300}]}})).some(s=>/[Pp]anel/.test(s)));
 ok('a chair in the fireplace is named',has(map({room:{assemblies:[{type:'hearth',x:500,y:300,w:150}],objects:[obj('Chair','roundTable',500,350)]}}),/Chair/)===true);
+ok('a desk in a bookcase is named',has(map({room:{objects:[obj('Desk','writingDesk',500,500),{...obj('Case','bookcase',504,500),rot:1.5708}]}}),/stand in each other/)===true);
 ok('a couch on a hung bed is named',has(map({room:{objects:[obj('Canopy','silkCanopy',500,350),obj('Couch','bench',500,350)]}}),/stand in each other/)===true);
 ok('a bench on a hedge is named',has(map({ground:'dirtPath(L,[[-50,600],[1970,600]],{w:120});',room:{objects:[obj('Hedge','hedge',900,700),obj('Bench','bench',900,690)]}}),/stand in each other/)===true);
 /* ---- trees and bushes keep clear */
@@ -115,9 +134,15 @@ ok('one switch for two torches is named',has(map({room:{mechanisms:[{id:'lights'
   const leaves=()=>p.ev('["left","right"].map(id=>ENV.object(id).state().o||0).join()');await p.tapAt(1100,1030);await p.sleep(200);ok('a click on one leaf of a double door opens both',await leaves()==='1,1',await leaves());await p.tapAt(1158,1030);await p.sleep(200);ok('and the other leaf shuts both',await leaves()==='0,0',await leaves());
   await p.ev('resetRoom()');ok('reset lights all',await lit()==='["Lit","Lit"]');
   const sheets=await lookSheets(p,d,out);ok('the rooms come on a sheet',sheets.length===1&&fs.statSync(sheets[0]).size>50000);
+  for(const[what,shape]of[['a corridor one square wide',[[0,500,1920,60]]],['a room of thin strips',Array.from({length:8},(_,i)=>[0,400+i*18,1920,18])]]){await p.ev(`CFG.rooms[0].shape0=CFG.rooms[0].shape;CFG.rooms[0].shape=${JSON.stringify(shape)};0`);
+   ok(what+' is looked at as well',(await lookSheets(p,d,out)).length===1);await p.ev('CFG.rooms[0].shape=CFG.rooms[0].shape0;0')}
+  /* a name made of digits reaches its command as it was written; plain numbers stay numbers */
+  await p.ev("room.commands.probe=(...a)=>{window.probed=JSON.stringify(a)};command('yard>probe:007:7:-2.5:1e3:chair:12345678901234567890')");ok('a DM command keeps names and numbers apart',await p.ev('probed')==='["007",7,-2.5,"1e3","chair","12345678901234567890"]',await p.ev('probed'));
+  ok('dice that cannot be thrown are refused at once',await p.ev(`['1d0','1d99999999999','9999999d6'].every(t=>{try{roll(t);return false}catch(e){return/Bad dice/.test(e.message)}})&&roll('2d6+3').total>4&&roll(0,6).total===0`));
   ok('no errors',!p.errors.length,p.errors)
  }finally{await p.close()}
  ok('nobody has looked yet',mustLook(d)&&checkLooked(d).length===1);put(path.join(d,'looked.json'),{rooms:{yard:{code:'000',saw:'Two rows of houses along a cobbled street, two torches below'}}});ok('a guessed code is refused',/code is not the one/.test(checkLooked(d)[0]));
+ ok('nor does the command take one',writeLooked(d,['yard=000:Two rows of houses','shed=ABC']).length===2&&checkLooked(d).length===1);
  ok('maps of the skill itself are not asked',!mustLook(fileURLToPath(new URL('./fixtures/declared-hall',import.meta.url))));
 }
 /* ---- water moves by itself: painted into the ground, and inside a fountain that stands on it */

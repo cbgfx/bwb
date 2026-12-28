@@ -24,9 +24,9 @@ function inRoom(r,fn){
  }
 }
 const roomState=id=>ALL.rooms[id];               // another room's saved state; call save() after changing it
-const die=n=>{const b=new Uint32Array(1),m=Math.floor(2**32/n)*n;do crypto.getRandomValues(b);while(b[0]>=m);return b[0]%n+1};
+const die=n=>{if(!Number.isInteger(n)||n<1||n>2**32)throw Error('Bad dice: a die needs 1 side or more, not '+n);const b=new Uint32Array(1),m=Math.floor(2**32/n)*n;do crypto.getRandomValues(b);while(b[0]>=m);return b[0]%n+1};
 /* roll('3d8+2') or roll(3,8) -> {dice, mod, total, text} */
-function roll(a,n){let c=a,mod=0;if(typeof a==='string'){const m=a.replace(/\s/g,'').match(/^(\d*)d(\d+)([+-]\d+)?$/i);if(!m)throw Error('Bad dice: '+a);c=+(m[1]||1);n=+m[2];mod=+(m[3]||0)}const d=Array.from({length:c},()=>die(n)),total=d.reduce((x,y)=>x+y,0)+mod;return{dice:d,mod,total,text:`${c}d${n}${mod?(mod>0?'+':'')+mod:''} [${d.join(', ')}] = <b>${total}</b>`}}
+function roll(a,n){let c=a,mod=0;if(typeof a==='string'){const m=a.replace(/\s/g,'').match(/^(\d*)d(\d+)([+-]\d+)?$/i);if(!m)throw Error('Bad dice: '+a);c=+(m[1]||1);n=+m[2];mod=+(m[3]||0)}if(!Number.isInteger(c)||c<0||c>1000)throw Error('Bad dice: 0 to 1000 at once, not '+c);const d=Array.from({length:c},()=>die(n)),total=d.reduce((x,y)=>x+y,0)+mod;return{dice:d,mod,total,text:`${c}d${n}${mod?(mod>0?'+':'')+mod:''} [${d.join(', ')}] = <b>${total}</b>`}}
 /* ease towards a goal, independent of frame rate */
 const approach=(v,goal,speed,dt)=>v+(goal-v)*(1-Math.exp(-dt*speed));
 
@@ -1279,7 +1279,7 @@ BWB_UNDO.handle('fog',{live:d=>Object.hasOwn(ALL.seen,d.room)&&!!ALL.seen[d.room
 BWB_UNDO.handle('spell',SPELL_UNDO);
 BWB_UNDO.handle('map-tools',MAP_TOOLS.undo);
 const CORE={...CORE_SKY,overview(){OV=!(OV&&ovOn());OVUser=OV&&scene.rooms.length===1;OVT=-1;if(OV&&DM&&!DM.closed)dmSelectTab(DM.document,'map');requestFrame()},fog(){const rid=room.id,was=!!ALL.seen[rid],name=room.name||rid;ALL.seen[rid]=!was;BWB_UNDO.push({kind:'fog',id:rid,label:(was?'Conceal ':'Reveal ')+name,data:{room:rid,was}});save()},undo(){BWB_UNDO.undo()},floor:i=>{dmLocRoom=null;goTo(SCENES[i].id)},resetfloor:resetFloor,fit:fitMap,grid:()=>setGrid(!gridOn),hideclue:hideClue,reset:resetRoom,resetall(a){CONFIRM=a===undefined;if(a==='yes')resetAll()},resettrip(a){CONFIRM=a===undefined&&'trip';if(a==='yes'&&TRIP){if(checkpoint())applyTripSave(TRIP.emptySave());else drawDM()}},checkpoint(){chooseCheckpoint()},exportsave(){exportSave(DM&&!DM.closed?DM.document:document)},importsave(a){if(a===undefined)chooseSave(DM&&!DM.closed?DM.document:document);else{const save=importing?.save;importing=null;if(a==='yes'&&save)applySave(save)}},adventures(){HOST?.leave()},room:i=>{const r=CFG.rooms[i];if(r){dmLocRoom=r.id;goTo(r.id,()=>frameRoom(r))}}};
-function command(s){const i=s.indexOf('>'),r=i<0?room:CFG.rooms.find(x=>x.id===s.slice(0,i)),[c,...a]=s.slice(i+1).split(':');inRoom(r,()=>{const f=Object.hasOwn(CORE_SKY,c)?CORE_SKY[c]:r.commands?.[c]||CORE[c];if(!f)throw Error('Unknown DM command: '+c);f(...a.map(v=>v!==''&&!isNaN(v)?+v:v))});drawDM()}
+function command(s){const i=s.indexOf('>'),r=i<0?room:CFG.rooms.find(x=>x.id===s.slice(0,i)),[c,...a]=s.slice(i+1).split(':');inRoom(r,()=>{const f=Object.hasOwn(CORE_SKY,c)?CORE_SKY[c]:r.commands?.[c]||CORE[c];if(!f)throw Error('Unknown DM command: '+c);f(...a.map(v=>/^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(v)?+v:v))});drawDM()}
 const dmRendered=new WeakMap();
 function dmUpdate(node,html){
  if(!node||dmRendered.get(node)===html)return;

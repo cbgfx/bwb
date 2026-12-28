@@ -105,8 +105,7 @@
    "woodenTub",
    "copperTub",
    "bathPool",
-   "bathStool",
-   "bathBoiler"
+   "bathStool"
   ],
   "bathtub": [
    "woodenTub",
@@ -462,12 +461,9 @@
    "iceSheet",
    "iceBlock",
    "icePillar",
-   "icicles",
    "liquidGround"
   ],
   "snow": [
-   "snowPath",
-   "snowdrift",
    "sled",
    "snowshoes",
    "skis",
@@ -475,8 +471,7 @@
   ],
   "frozen": [
    "iceSheet",
-   "icePillar",
-   "icicles"
+   "icePillar"
   ],
   "pond": [
    "iceSheet"
@@ -716,7 +711,7 @@
     "guesthouse",
     "hostel"
    ],
-   "assets": "washstand chamberPot woodenTub copperTub towelRack privySeat armchair ornateRug bed doubleBed bunkBed fourPosterBed wardrobe dresser cabinet sideTable wallMirror roomDivider rug furPelt cushion chair stool chest hearth oilLamp candles window doorLeaf stairs planks tavernCounter barStool roundTable tavernSign noticeBoard uprightBarrel",
+   "assets": "washstand chamberPot woodenTub copperTub towelRack privySeat armchair ornateRug bed doubleBed bunkBed fourPosterBed wardrobe dresser cabinet sideTable wallMirror roomDivider rug furPelt cushion chair stool chest hearth oilLamp candles window doorLeaf stairs planks tavernCounter barStool roundTable tavernSign noticeBoard uprightBarrel narrowBed wallDesk partitions roomDoor",
    "needs": [
     "bed|doubleBed|fourPosterBed|bunkBed|bedroll|royalBed|dwarfBed|orcBed|patchBed|foldingBed|wornBed|strawPallet|silkCanopy",
     "washstand|waterButt|chamberPot"
@@ -727,10 +722,10 @@
     "pantry",
     "cellar"
    ],
-   "assets": "cookingHearth stoneOven cuttingBoard potsPans breadLoaves cheeseWheel meatFishPlatter produceBasket spiceJars longTable sack crate uprightBarrel wovenBasket ceramicJars driedHerbs waterButt woodpile",
+   "assets": "cookingHearth stoneOven cuttingBoard potsPans breadLoaves cheeseWheel meatFishPlatter produceBasket spiceJars longTable sack crate uprightBarrel wovenBasket ceramicJars driedHerbs waterButt woodpile kitchenCounter",
    "needs": [
     "cookingHearth|hearth|stoneOven|campfirePit|grandFireplace|dwarfHearth|kettleHearth|orcFirePit|cookingStones|clayOven|makeshiftStove|bronzeBrazier|drowLamp|cauldronRig",
-    "cuttingBoard|longTable|councilTable|dwarfTable|orcTable|drowTable|smallTable|teaTable|lowTable|bambooTable|wornTable"
+    "cuttingBoard|longTable|councilTable|dwarfTable|orcTable|drowTable|smallTable|teaTable|lowTable|bambooTable|wornTable|kitchenCounter"
    ]
   },
   "prison": {
@@ -752,7 +747,7 @@
     "frost",
     "polar"
    ],
-   "assets": "snowPath iceSheet snowdrift icicles iceBlock icePillar stormPorch stormDoor sled skis snowshoes wayCairn woodpile furPelt hearth tree deadTree rockOutcrop"
+   "assets": "dirtPath iceSheet iceBlock icePillar stormPorch stormDoor sled skis snowshoes wayCairn woodpile furPelt hearth tree deadTree rockOutcrop"
   },
   "elven hall": {
    "also": [
@@ -781,7 +776,7 @@
     "manor",
     "house"
    ],
-   "assets": "washstand chamberPot woodenTub copperTub towelRack privySeat chaiseLongue armchair ornateRug ottoman bed doubleBed fourPosterBed wardrobe dresser cabinet sideTable wallMirror roomDivider rug furPelt cushion tapestry chair writingDesk bookcase chest candles oilLamp hearth window planks elvenBed",
+   "assets": "washstand chamberPot woodenTub copperTub towelRack privySeat chaiseLongue armchair ornateRug ottoman bed doubleBed fourPosterBed wardrobe dresser cabinet sideTable wallMirror roomDivider rug furPelt cushion tapestry chair writingDesk bookcase chest candles oilLamp hearth window planks elvenBed narrowBed wallDesk partitions roomDoor",
    "needs": [
     "bed|doubleBed|fourPosterBed|bunkBed|bedroll|elvenBed|royalBed|dwarfBed|orcBed|patchBed|foldingBed|wornBed|strawPallet|silkCanopy"
    ]
@@ -945,9 +940,11 @@
   },
   "gatehouse": {
    "also": [
-    "gate"
+    "gate",
+    "city wall",
+    "city gate"
    ],
-   "assets": "portcullis castleWall castleTower castlePier windlass drawbridge weaponRack wallTorch standingTorch bench noticeBoard guideRail linkedChain royalBanner sandbagWall uprightBarrel cityGateDoor guardBooth tollTable arrowSlit timberHoarding signalBeacon alarmBell spearRack arrowBarrel bannerPole murderHole",
+   "assets": "portcullis castleWall castleTower castlePier windlass drawbridge weaponRack wallTorch standingTorch bench noticeBoard guideRail linkedChain royalBanner sandbagWall uprightBarrel cityGateDoor guardBooth tollTable arrowSlit timberHoarding signalBeacon alarmBell spearRack arrowBarrel bannerPole murderHole fieldBallista footLocker kitShelf wallBreach",
    "needs": [
     "portcullis|barredGate|drawbridge",
     "windlass|leverArm"
@@ -1043,27 +1040,23 @@
   },
   "camp": {
    "also": [
-    "barracks",
-    "military",
-    "siege"
+    "military"
    ],
-   "assets": "bedroll campfirePit campRack militaryTent sandbagWall spikedBarricade supplyCrate trainingDummy weaponRack armourStand bunkBed mapTable crate sack deckBallista spearRack arrowBarrel bannerPole signalBeacon"
+   "assets": "bedroll campfirePit campRack militaryTent sandbagWall spikedBarricade supplyCrate trainingDummy weaponRack armourStand bunkBed mapTable crate sack deckBallista spearRack arrowBarrel bannerPole signalBeacon fieldTower fieldKitchen fieldCot campaignDesk warTable pavises palisade palisadeGate stakeDitch footLocker"
   },
   "ruins": {
    "also": [
     "ruined",
     "destroyed"
    ],
-   "assets": "brokenMasonry collapsedStonework damagedFloor exposedFoundation splinteredBridge repairedWall brokenFurniture rubble floorCrack cobweb vines mossPatch brokenTomb fallenBeam floorHole burntWall brokenStatue toppledColumn tornBanner"
+   "assets": "brokenMasonry collapsedStonework damagedFloor exposedFoundation splinteredBridge repairedWall brokenFurniture rubble floorCrack cobweb vines mossPatch brokenTomb fallenBeam floorHole burntWall brokenStatue toppledColumn tornBanner wallBreach"
   },
   "bathroom": {
    "also": [
-    "bathhouse",
     "washroom",
-    "privy",
-    "spa"
+    "privy"
    ],
-   "assets": "bathPool woodenTub copperTub bathBoiler bathStool washstand towelRack privySeat garderobe chamberPot roomDivider bench wallMirror plungePool hotStoneBath"
+   "assets": "woodenTub copperTub bathStool washstand towelRack privySeat garderobe chamberPot roomDivider bench wallMirror"
   },
   "lounge": {
    "also": [
@@ -1085,7 +1078,7 @@
    "also": [
     "war room"
    ],
-   "assets": "councilTable trophyHead trophyCase royalPortrait grandFireplace guardPost longClock"
+   "assets": "councilTable trophyHead trophyCase royalPortrait grandFireplace guardPost longClock warTable"
   },
   "garden": {
    "also": [
@@ -1403,6 +1396,37 @@
   "desert tomb": {
    "also": [],
    "assets": "sphinx pharaohSarcophagus jackalStatue sunObelisk hieroglyphWall scarabInlay sandGround flatRoof"
+  },
+  "barracks": {
+   "also": [
+    "garrison",
+    "training yard",
+    "guardroom"
+   ],
+   "assets": "bunkBed footLocker kitShelf weaponRack armourStand spearRack trainingDummy archeryButt sparringRing bench longTable"
+  },
+  "siege": {
+   "also": [
+    "battlefield",
+    "siege camp",
+    "war camp"
+   ],
+   "assets": "catapult trebuchet fieldBallista batteringRam siegeTower pavises palisade palisadeGate stakeDitch wallBreach fieldTower militaryTent warTable campaignDesk fieldKitchen fieldCot sandbagWall spikedBarricade arrowBarrel"
+  },
+  "bastion": {
+   "also": [
+    "stronghold",
+    "compound",
+    "player base"
+   ],
+   "assets": "partitions roomDoor narrowBed wallDesk footLocker chest anvil forge smithWorkbench toolRack pottingBench seedTrays exoticPlant vegPlot bookcase readingTable writingDesk altar prayerBench kitShelf weaponRack spearRack armourStand trophyCase pantryShelf uprightBarrel cookingHearth kitchenCounter woodenTub copperTub privySeat washstand alchemistBench arcaneApparatus sparringRing archeryButt trainingDummy greatTelescope scrollRack orbPedestal warTable"
+  },
+  "bathhouse": {
+   "also": [
+    "spa",
+    "public bath"
+   ],
+   "assets": "bathPool plungePool hotStoneBath woodenTub copperTub bathBoiler bathStool washstand towelRack privySeat garderobe roomDivider bench wallMirror"
   }
  }
 }

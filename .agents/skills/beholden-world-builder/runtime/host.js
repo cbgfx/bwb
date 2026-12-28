@@ -30,8 +30,24 @@ const button=(textContent,onclick,className='bwb-button')=>el('button',{type:'bu
 function notice(text,buttons=[],error=false){const n=$('notice');n.hidden=!text;n.className=error?'error':'';n.replaceChildren(...(text?[el('p',{textContent:text}),...(buttons.length?[el('div',{className:'row'},...buttons)]:[])]:[]))}
 const size=b=>b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toFixed(1)+' MB';
 const LISTED=10;   // the start page shows the ones opened last; an older one stays kept, and comes back when it is opened or another is removed
+async function recentPicture(id){
+ const blob=await fileOf(id);if(!(blob instanceof Blob))return null;
+ const zip=await readZip(blob);
+ if(zip.prefix>2&&zip.prefix<=2*1024*1024){
+  const [a,b]=new Uint8Array(await blob.slice(0,2).arrayBuffer());
+  if(a===255&&b===216)return blob.slice(0,zip.prefix,'image/jpeg');
+ }
+ if(!zip.has('art.json'))return null;
+ const art=await zip.json('art.json');
+ const floor=zip.has('adventure.json')?(await zip.json('adventure.json')).config?.preview:null;
+ const record=art.records?.['map/'+floor]??Object.entries(art.records??{}).find(([name])=>name.startsWith('map/'))?.[1];
+ const hash=record?.a,ext=art.files?.[hash],name=`art/${hash}.${ext}`;
+ return ['png','webp'].includes(ext)&&zip.has(name)&&zip.size(name)<=2*1024*1024?new Blob([await zip.bytes(name)],{type:'image/'+ext}):null;
+}
 async function showList(){
  const kept=await shelf(),all=kept.slice(0,LISTED).sort((a,b)=>(b.kind==='bwa')-(a.kind==='bwa'));   // adventures first, each kind by when it was last opened
+ const mapIds=new Set(kept.filter(entry=>entry.kind!=='bwa').map(entry=>entry.id)),pictures=new Map();
+ const pictureOf=id=>{if(!pictures.has(id))pictures.set(id,recentPicture(id).catch(()=>null));return pictures.get(id)};
  $('recent').hidden=!all.length;
  $('list').replaceChildren(...all.map(entry=>{
   const saved=hasProgress(entry),bwa=entry.kind==='bwa',opened=new Date(entry.openedAt).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
@@ -43,8 +59,17 @@ async function showList(){
    showList();
   },'bwb-button bwb-ghost');
   remove.title='Take it off this list. Saved progress is kept.';
-  return el('li',{className:bwa?'bwa':'bwb'},el('div',{className:'who'},el('b',{textContent:(bwa?'Adventure: ':'')+entry.title}),el('span',{textContent:details})),
-   button(saved?'Resume':'Open',()=>openRecent(entry.id)),...(bwa?[button('Edit',()=>editAdventure(entry.plan),'bwb-button bwb-ghost')]:[]),remove);
+  const thumb=el('div',{className:'recent-preview'},el('span',{className:'recent-kind',textContent:bwa?'Adventure':'Map'}));
+  const map=bwa?entry.plan.places.find(place=>mapIds.has(place.map))?.map:entry.id;
+  if(map)void pictureOf(map).then(blob=>{
+   if(!blob||!thumb.isConnected)return;
+   const src=URL.createObjectURL(blob),img=el('img',{alt:'',decoding:'async'});
+   const release=()=>URL.revokeObjectURL(src);
+   img.onload=release;img.onerror=()=>{release();img.remove()};
+   thumb.prepend(img);img.src=src;
+  });
+  return el('li',{className:bwa?'bwa':'bwb'},thumb,el('div',{className:'who'},el('b',{textContent:entry.title}),el('span',{textContent:details})),
+   el('div',{className:'recent-actions'},button(saved?'Resume':'Open',()=>openRecent(entry.id)),...(bwa?[button('Edit',()=>editAdventure(entry.plan),'bwb-button bwb-ghost')]:[]),remove));
  }));
 }
 /* ---- opening ---- */

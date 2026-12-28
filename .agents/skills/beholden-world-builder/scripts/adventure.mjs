@@ -110,10 +110,27 @@ export function objectStates(recipe){
  const {materials}=canonical(),physical=materials.resolve(recipe);
  return {burns:physical.flammability>=2,states:materials.states(recipe.kind).filter(s=>materials.reachable({...recipe,physical},s)),made:s=>materials.made(recipe.kind,s)};
 }
+/* "seats" on a table: 8, or {"n":8,"asset":"stool","ends":2}. Each sits in a square of its own; a table that can grow becomes long enough,
+   and the seats stand at its edge with their backs to the room. So nobody measures chairs */
+function seated(o,room){
+ if(o.seats===undefined)return[o];
+ const{seats,...table}=o,s=typeof seats==='number'?{n:seats}:seats||{},a=canonical().catalog.get(o.asset),seat=s.asset||'chair',who=`${o.id||o.asset} in room ${room}`,p=a?.parameters||{},k=o.scale||o.options?.scale||1,turn=o.rot||0;
+ if(!a||!/table$/i.test(o.asset))fail(`seats belong to a table: ${who}`);if(!canonical().catalog.get(seat))fail(`${who}: unknown seat ${seat}`);
+ if(![o.x,o.y].every(Number.isFinite))fail(`${who} needs x and y`);if(!Number.isInteger(s.n)||s.n<1||s.n>40)fail(`${who}: seats is a whole number from 1 to 40`);
+ const ends=s.ends??0;if(![0,1,2].includes(ends)||ends>s.n)fail(`${who}: ends is 0, 1 or 2`);
+ const opt={...o.options},out=[],put=(x,y,rot)=>{const c=Math.cos(turn),q=Math.sin(turn),r=Math.atan2(Math.sin(turn+rot),Math.cos(turn+rot)),n=v=>Math.round(v*100)/100;out.push({id:`${o.id}-seat${out.length+1}`,asset:seat,x:n(o.x+x*c-y*q),y:n(o.y+x*q+y*c),...(Math.abs(r)>1e-6?{rot:Math.round(r*1e4)/1e4}:{})})};
+ const limit=(key,v)=>{if(p[key].max&&v>p[key].max)fail(`${who} would have to be ${Math.round(v)} long for ${s.n} seats; ${o.asset} ends at ${p[key].max}. Use two tables`);return v};
+ if(p.r){const r=limit('r',Math.max(opt.r||p.r.default,Math.ceil((s.n*58/(2*Math.PI)-18)/k)));opt.r=r;for(let i=0;i<s.n;i++){const t=i*2*Math.PI/s.n,R=r*k+18;put(Math.sin(t)*R,-Math.cos(t)*R,t)}}
+ else{const key=p.w?'w':p.l?'l':null,side=Math.ceil((s.n-ends)/2),base=a.footprint||a.dimensions,deep=(opt.h||opt.d||p.h?.default||p.d?.default||base[1])*k,need=side*60/k;let long=key?opt[key]||p[key].default:base[0];
+  if(need>long){if(!key)fail(`${who}: ${o.asset} has one size and takes ${2*Math.floor(long*k/60)+ends} seats at most. longTable, dwarfTable, councilTable and banquetTable grow`);long=limit(key,need)}if(key)opt[key]=long;
+  for(const[n,y,rot]of[[side,-deep/2-18,0],[s.n-ends-side,deep/2+18,Math.PI]])for(let i=0;i<n;i++)put((i-(n-1)/2)*Math.max(60,long*k/Math.max(1,n)),y,rot);
+  for(let i=0;i<ends;i++)put((i?1:-1)*(long*k/2+18),0,i?Math.PI/2:-Math.PI/2)}
+ return[{...table,options:opt},...out];
+}
 function declared(r,known,rooms){
  const parts=[],sprites=[],assets=new Set(),{catalog}=canonical(),listed=(key)=>{const v=r[key]??[];if(!Array.isArray(v))fail(`${key} of room ${r.id} must be an array`);return v};
  const point=(o,what)=>{if(!Number.isFinite(o.x)||!Number.isFinite(o.y))fail(`${what} in room ${r.id} needs x and y`)};
- const clone=o=>({...o}),placed=listed('placements').map(clone),stand=listed('objects').map(o=>openingOf(clone(o),r.id)),heats=new Map();
+ const clone=o=>({...o}),placed=listed('placements').map(clone),stand=listed('objects').flatMap(o=>seated(clone(o),r.id)).map(o=>openingOf(o,r.id)),heats=new Map();
  for(const o of stand)if(o.pair!==undefined){const q=stand.find(p=>p.id===o.pair);if(o.kind!=='door'||q===o||q?.kind!=='door'||q.pair!==o.id)fail(`door ${o.id} in room ${r.id}: pair names the other leaf of a double door in the same room, and that leaf names this one`)}
  const lamps=nameLamps(listed('lamps').map(l=>{point(l,'lamp');return{...l}}),[...stand,...placed],catalog,heats);
  const mechanisms=listed('mechanisms').map(m=>({...m,...(m?.type==='lights'&&!m.asset&&Array.isArray(m.lights)?{lights:m.lights.map(clone)}:{})}));

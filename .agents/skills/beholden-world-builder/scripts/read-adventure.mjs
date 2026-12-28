@@ -14,8 +14,8 @@ const i=process.argv.indexOf('--out'),out=i>0?process.argv[i+1]:path.dirname(fil
 if(J.format!=='beholden.adventure'||!A)throw Error('Not a Beholden adventure export');
 const areas={},general=[],norm=s=>s.toUpperCase(),line=/^Area (\d+[A-Za-z]?)\s*-\s*(.+?)(?:\s*\/\s*(.+?))?:\s*([\s\S]*)$/;
 for(const n of[...A.notes].sort((a,b)=>a.sort-b.sort)){
- const paras=n.text.split(/\n+/).map(s=>s.trim()).filter(Boolean);let intro=[],found=false;
- for(const p of paras){const m=p.match(line);if(m){found=true;const id=norm(m[1]);areas[id]={id,title:m[2].trim(),overlay:(m[3]||'').trim(),text:m[4].trim(),group:n.title,encounters:[],treasure:[]}}else if(!found)intro.push(p);else{const last=Object.values(areas).at(-1);last.text+='\n'+p}}
+ const paras=n.text.split(/\n+/).map(s=>s.trim()).filter(Boolean);let intro=[],found=false,at=null;   // at: the area the text now belongs to
+ for(const p of paras){const m=p.match(line);if(m){found=true;const id=norm(m[1]);if(areas[id]){at=areas[id];console.log(`Area ${id} has more than one heading: its texts are joined`);at.text+=`\n${m[2].trim()===at.title?'':m[2].trim()+': '}${m[4].trim()}`;if(!at.overlay)at.overlay=(m[3]||'').trim()}else at=areas[id]={id,title:m[2].trim(),overlay:(m[3]||'').trim(),text:m[4].trim(),group:n.title,encounters:[],treasure:[]}}else if(!found)intro.push(p);else at.text+='\n'+p}
  if(found&&intro.length)general.push({title:n.title,text:intro.join('\n')});else if(!found)general.push({title:n.title,text:n.text.trim()});
 }
 const unmatched=[],groups={};

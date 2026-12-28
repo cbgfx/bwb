@@ -5,7 +5,7 @@
 const tripKey=id=>'bwa:'+id;
 function tripState(plan,saved){
  const s=saved&&typeof saved==='object'?saved:{};
- return{place:plan.places.some(p=>p.id===s.place)?s.place:plan.places[0].id,night:typeof s.night==='boolean'?s.night:plan.start.night,weather:['clear','rain','snow','storm'].includes(s.weather)?s.weather:plan.start.weather,
+ return{place:plan.places.some(p=>p.id===s.place)?s.place:plan.places[0].id,night:typeof s.night==='boolean'?s.night:plan.start.night,weather:planWeather.includes(s.weather)?s.weather:plan.start.weather,
   done:Array.isArray(s.done)?s.done.filter(id=>plan.encounters.some(e=>e.id===id)):[]};
 }
 const savedTrip=plan=>{let s=null;try{s=JSON.parse(localStorage.getItem(tripKey(plan.id)))}catch{}return tripState(plan,s)};

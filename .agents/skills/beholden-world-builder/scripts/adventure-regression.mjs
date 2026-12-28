@@ -30,7 +30,7 @@ const plan={format:'bwa',schema:1,id:'road-trip',title:'Road <Trip>',start:{nigh
 {const again=readPlan(JSON.parse(writePlan(plan)));ok('a .bwa reads back as it was written',JSON.stringify(again)===JSON.stringify(readPlan(plan))&&again.title==='Road <Trip>');
  ok('a .bwa stays small and holds no map',writePlan(plan).length<2500);
  const no=(what,change,re)=>{const p=JSON.parse(JSON.stringify(plan));change(p);let m='';try{readPlan(p)}catch(e){m=e.message}ok('refused: '+what,re.test(m),m)};
- no('another kind of file',p=>{p.format='x'},/not a \.bwa/);no('a newer format',p=>{p.schema=9},/newer/);no('no maps',p=>{p.places=[]},/no maps/);no('a connection to nowhere',p=>{p.links[0].b={place:'zz',exit:'door'}},/leads nowhere/);no('two things with one id',p=>{p.notes[1].id='n1'},/damaged note/);
+ no('another kind of file',p=>{p.format='x'},/not a \.bwa/);no('a newer format',p=>{p.schema=9},/newer/);no('a map without a name',p=>{p.places.push({title:'x'})},/describe properly/);no('names that are not text',p=>{p.places.push({id:7,map:['test-inn']})},/describe properly/);no('a note with a number for a name',p=>{p.notes[0].id=7},/damaged note/);no('no maps',p=>{p.places=[]},/no maps/);no('a connection to nowhere',p=>{p.links[0].b={place:'zz',exit:'door'}},/leads nowhere/);no('two things with one id',p=>{p.notes[1].id='n1'},/damaged note/);
  ok('unknown fields are left out',!('evil' in readPlan({...plan,evil:1})));ok('ids are readable and never taken twice',freshPlanId('Éa & the Sea!')==='ea-the-sea'&&freshPlanId('X',id=>id==='x')==='x-2')}
 if(!hasFirefox()){console.log('NOT RUN: Firefox is missing');process.exit(0)}
 put('road-trip.bwa',writePlan(plan));buildRuntime(at('runtime.html'));
@@ -92,6 +92,7 @@ try{
  fs.writeFileSync(at('save.json'),save);
  const tell=t=>d.ev(`(()=>{try{readSaveFile(${JSON.stringify(t)});return'accepted'}catch(e){return e.message}})()`);
  ok('a save of a single map or another adventure is refused in plain words',/single map/.test(await tell('{"format":"bwb-save","schema":1}'))&&/for "Other"/.test(await tell(JSON.stringify({...JSON.parse(save),adventure:{id:'other',title:'Other'}}))));
+ for(const[what,change]of[['a room that is no room',m=>{m.rooms.bar=[]}],['a log that is no list',m=>{m.log='x'}],['a view that is no place',m=>{m.view={z:'x',cx:1,cy:1}}]]){const s=JSON.parse(save);change(s.maps['b:test-inn:v1']);ok('a save with '+what+' is refused before it replaces anything',/damaged|invalid map coordinates/.test(await tell(JSON.stringify(s))))}
  const bad=JSON.parse(save);bad.maps['b:test-inn:v1'].log=[{room:'bar',at:'1',html:'<img src=x onerror=window.pwned=1>hello'}];
  await d.ev(`applySave(readSaveFile(${JSON.stringify(JSON.stringify(bad))}));0`);
  ok('importing a save brings every map back',await inside("TRIP.place==='b'&&ENV.query({}).some(o=>o.id==='chair-a'&&o.burning)&&ALL.weather==='snow'"));
@@ -128,7 +129,12 @@ try{
  await topClick('button',"Copy the maps' own notes");ok("the maps' own notes can be copied in",await until(`[...document.querySelectorAll('#editor textarea')].some(t=>/^\\*\\*Old note:\\*\\* The pier.s own note\\.\\n\\n- one\\n- two$/.test(t.value))`,'top'),await J(`[...document.querySelectorAll('#editor textarea')].map(t=>t.value)`,'top'));
  await d.top('scrollTo(0,700)');await d.sleep(200);await shot('07-editor-connect','top');
  await topClick('.ed-head button');ok('closing asks about unsaved changes',await J(`/not saved/.test(document.querySelector('#notice').textContent)`,'top'));await topClick('#notice button','Cancel');
+ /* a full browser: the put into its store fails */
+ await d.top('window.realPut=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(){throw new DOMException("full","QuotaExceededError")};0');await topClick('.ed-foot button','Save');
+ ok('a save that failed says so, and nothing else',await until(`/no room to keep/.test(document.querySelector('#notice').textContent)&&/Not saved/.test(document.querySelector('#ed-state').textContent)`,'top'),await J(`[document.querySelector('#notice').textContent,document.querySelector('#ed-state').textContent]`,'top'));
+ await topClick('.ed-head button');ok('and closing still asks about it',await J(`/not saved/.test(document.querySelector('#notice').textContent)`,'top'));await topClick('#notice button','Cancel');
  await topClick('.ed-foot button','Download .bwa');let got=[];for(let i=0;i<60&&!got.length;i++){await d.sleep(100);got=d.downloads().filter(f=>/my-tour\.bwa$/.test(f))}
+ ok('the file can be downloaded even then',got.length===1);await d.top('IDBObjectStore.prototype.put=window.realPut;0');
  const mine=got.length?readPlan(JSON.parse(fs.readFileSync(got[0],'utf8'))):null;
  ok('the .bwa file holds what was made',mine?.title==='My Tour'&&mine.places.map(p=>p.map).join()==='test-pier,test-inn'&&mine.links[0].a.exit==='boat'&&Math.abs(mine.links[0].b.x-480)<8&&mine.encounters[0].name==='Rat King'&&Math.abs(mine.encounters[0].x-960)<8&&mine.notes.length===1,mine);
  await topClick('.ed-foot button','Save and play');ok('Save and play opens it',await inside("TRIP.plan.id==='my-tour'&&CFG.id==='test-pier'"));

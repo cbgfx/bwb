@@ -43,6 +43,11 @@ export async function readSource(file,zip=null){
 export const hasSource=async file=>(await zipOf(file)).has(SOURCE);
 /* releases are read-only files, which Windows does not delete */
 const remove=dir=>{for(const e of fs.readdirSync(dir,{recursive:true,withFileTypes:true}))if(e.isFile())fs.chmodSync(path.join(e.parentPath,e.name),0o666);fs.rmSync(dir,{recursive:true,force:true,maxRetries:8,retryDelay:150})};
+/* takes away exactly the files that are safe in the package, each compared once more; anything else keeps its folder */
+function removeOnly(dir,files,id){
+ for(const[n,b]of files){const p=path.join(dir,n);if(fs.existsSync(p)&&fs.readFileSync(p).equals(b)){fs.chmodSync(p,0o666);fs.rmSync(p,{maxRetries:8,retryDelay:150})}}
+ if(sourceFiles(dir,id).size)return false;remove(dir);return true;
+}
 const folderOf=file=>path.join(path.dirname(path.resolve(file)),path.basename(file,'.bwb'));
 export async function openMap(file){
  file=path.resolve(file);if(!fs.existsSync(file))stop('There is no '+file);const dir=folderOf(file);if(fs.existsSync(dir))stop(`${dir} exists: the map is open already. Go on there, or close it`);
@@ -53,31 +58,33 @@ export async function openMap(file){
 }
 const buildOf=async file=>(await (await zipOf(file)).json('bwb.json')).adventure.build;
 export async function closeMap(dir,{unfinished=false}={}){
- dir=path.resolve(dir);if(!fs.existsSync(dir)||!fs.statSync(dir).isDirectory())stop('There is no folder '+dir);const id=idOf(dir),built=path.join(dir,id+'.bwb'),out=path.join(path.dirname(dir),id+'.bwb');
+ dir=path.resolve(dir);if(!fs.existsSync(dir)||!fs.statSync(dir).isDirectory())stop('There is no folder '+dir);const id=idOf(dir),built=path.join(dir,id+'.bwb'),o=path.join(dir,OPENED),from=fs.existsSync(o)?json(o):null,out=path.join(path.dirname(dir),from?.file||id+'.bwb');   // back into the file it came from, whatever that is called
  if(!fs.existsSync(built))stop(`${id}.bwb is not in the folder yet: run build.mjs`);
  if(!unfinished){const f=path.join(dir,FINISHED),done=fs.existsSync(f)?json(f):null;
   if(!done)stop('The map has not passed its test yet: run test.mjs until it says ALL PASS');if(done.source!==sourceDigest(dir))stop('Something changed since the last test: run build.mjs and test.mjs again');if(done.build!==await buildOf(built))stop(`${id}.bwb is not the map that was tested: run build.mjs and test.mjs again`)}
- const o=path.join(dir,OPENED),from=fs.existsSync(o)?json(o):null;
- if(fs.existsSync(out)&&(from?.file!==id+'.bwb'||from.sha!==sha(fs.readFileSync(out))))stop(from?.file===id+'.bwb'?`${out} was changed by somebody else since this folder was opened. Put it aside first, and say so to the user`:`${out} is another map with the same id. Change the id, or put that file aside first`);
- // the folder goes only when every file has been read back from the new package and is the same
- const files=sourceFiles(dir,id),tmp=out+'.new';
+ if(fs.existsSync(out)&&from?.sha!==sha(fs.readFileSync(out)))stop(from?`${out} was changed by somebody else since this folder was opened. Put it aside first, and say so to the user`:`${out} is another map with the same id. Change the id, or put that file aside first`);
+ // the folder goes only when every file has been read back from the new package and is the same, and nobody has touched one meanwhile
+ const files=sourceFiles(dir,id),tmp=out+'.new',moved=()=>{const now=sourceFiles(dir,id);return[...new Set([...files.keys(),...now.keys()])].filter(n=>!files.get(n)?.equals(now.get(n)??Buffer.from('\0gone')))};
  try{
   fs.writeFileSync(tmp,await withSource(built,files));const back=await readSource(tmp);if(back.size!==files.size)stop('The package does not hold every file; nothing was changed');for(const[n,b]of files)if(!back.get(n)?.equals(b))stop(n+' did not come back the same; nothing was changed');
-  if(await buildOf(tmp)!==await buildOf(built))stop('The package is not the map in the folder; nothing was changed');writeSafely(out,fs.readFileSync(tmp));
+  if(await buildOf(tmp)!==await buildOf(built))stop('The package is not the map in the folder; nothing was changed');
+  const busy=moved();if(busy.length)stop(`Somebody is still working in the folder (${busy.join(', ')}); nothing was changed`);writeSafely(out,fs.readFileSync(tmp));
  }finally{fs.rmSync(tmp,{force:true})}
- remove(dir);return{out,files:files.size,bytes:fs.statSync(out).size};
+ fs.writeFileSync(o,JSON.stringify({file:path.basename(out),sha:sha(fs.readFileSync(out))})+'\n');   // should the folder stay, it can be closed again
+ const late=moved();if(late.length||!removeOnly(dir,files,id))stop(`${out} is written, but the folder stays: something in it changed while it was being closed${late.length?' ('+late.join(', ')+')':''}. Test and close again`);
+ return{out,files:files.size,bytes:fs.statSync(out).size};
 }
 const run=(script,dir)=>spawnSync(process.execPath,[path.join(HERE,script),dir],{stdio:'inherit'}).status===0;
 export async function testMap(file){
  const dir=folderOf(file);if(fs.existsSync(dir)){console.log(`${path.basename(dir)} is open: its folder is tested`);return run('test.mjs',dir)}
- await openMap(file);try{return run('test.mjs',dir)}finally{remove(dir)}
+ await openMap(file);process.env.BWB_CLOSED=file;try{return run('test.mjs',dir)}finally{remove(dir)}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const[what,...rest]=process.argv.slice(2),names=rest.filter(a=>!a.startsWith('--')),at=names[0],size=n=>(n/1048576).toFixed(1)+' MB';
  try{
   if(!at||!['open','close','test','update','list'].includes(what)){console.log('node map.mjs open|test|update|list <map.bwb>     node map.mjs close <folder> [--unfinished]');process.exit(2)}
   if(what==='open'){const r=await openMap(at);console.log(`${r.files} files in ${r.dir}\nWork there: build.mjs, test.mjs, then map.mjs close. Until then ${path.basename(at)} stays as it was`)}
-  if(what==='close'){const r=await closeMap(at,{unfinished:rest.includes('--unfinished')});console.log(`${r.out}\n${size(r.bytes)}, with the ${r.files} files it was made from. The folder is gone`)}
+  if(what==='close'){const r=await closeMap(at,{unfinished:rest.includes('--unfinished')});console.log(`${r.out}\n${size(r.bytes)}, with the ${r.files} files it was made from. The folder is gone.\nTell the user in five short lines or less: the file, what they must know to run it, what is unfinished. No list of rooms or furniture`)}
   if(what==='test')process.exit(await testMap(at)?0:1);
   if(what==='update'){const{dir}=await openMap(at);if(!run('build.mjs',dir)||!run('test.mjs',dir)){console.log(`\nNot closed: put it right in ${dir}, then map.mjs close`);process.exit(1)}const r=await closeMap(dir);console.log(`${r.out} is up to date, ${size(r.bytes)}`)}
   if(what==='list'){const f=await readSource(at);if(!f)stop('It holds only the playable map');if(names[1]){if(!f.has(names[1]))stop('It has no '+names[1]);process.stdout.write(f.get(names[1]))}else for(const[n,b]of f)console.log(String(b.length).padStart(8)+'  '+n)}

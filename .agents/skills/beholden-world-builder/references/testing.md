@@ -60,7 +60,7 @@ d.check('only the intended solution works',wins===1,wins);
 10. Rendering at rest after solving, opening or draining anything that stays lit: `d.check('solved: decorative rate only',(await d.idle()).still)`.
 11. Screenshots of the start, mid-action, failure, a clue, solved, and the DM window. Let animations peak or settle before each.
 
-The test browser is headless at 1920 x 1080. It cannot confirm two physical monitors, pop-up blocking or real fullscreen; say so when delivering.
+The test browser is headless at 1920 x 1080. It cannot confirm two physical monitors, pop-up blocking or real fullscreen. The user knows; do not repeat it.
 
 ## Trusting a result
 - Run a map's test with nothing heavy beside it. The check that a settled scene does not shade again measures one second, and pictures still loading fall into it. Run it again alone before looking for a fault; if it still fails, it is real.

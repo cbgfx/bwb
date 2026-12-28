@@ -724,8 +724,8 @@ const ENV=(()=>{
    };
   });
   S.commands={
-   env(action,id){apply({action,ids:[id],source:'DM'})},
-   envAuth(action,id){apply({action,ids:[id],source:'DM',force:true,authorize:[id]})},
+   env(action,id){apply({action,ids:[String(id)],source:'DM'})},
+   envAuth(action,id){id=String(id);apply({action,ids:[id],source:'DM',force:true,authorize:[id]})},
    envUndo(){BWB_UNDO.undo()},
    envEnd(tx){revert(+tx,S)},
    envRestoreAll(){apply({action:'restore',ids:objects.map(ob=>ob.id),source:'DM'})}

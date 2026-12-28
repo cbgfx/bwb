@@ -183,6 +183,14 @@
    "pack-brushes",
    "scenic-brushes",
    "magic"
+  ],
+  "siege": [
+   "pack-brushes",
+   "scenic-brushes"
+  ],
+  "homestead": [
+   "pack-brushes",
+   "scenic-brushes"
   ]
  },
  "assets": [
@@ -11029,28 +11037,30 @@
    "parameters": {
     "w": {
      "default": 180,
-     "values": [
-      180,
-      148
-     ],
-     "kind": "enum"
+     "kind": "bounded",
+     "min": 100,
+     "max": 600,
+     "integer": false,
+     "samples": [],
+     "description": "length"
     },
     "h": {
      "default": 60,
-     "values": [
-      60,
-      74
-     ],
-     "kind": "enum"
+     "kind": "bounded",
+     "min": 50,
+     "max": 90,
+     "integer": false,
+     "samples": [],
+     "description": "depth"
     },
     "n": {
      "default": 5,
-     "values": [
-      5,
-      0,
-      7
-     ],
-     "kind": "enum"
+     "kind": "bounded",
+     "min": 0,
+     "max": 24,
+     "integer": true,
+     "samples": [],
+     "description": "cups and plates on it"
     },
     "color": {
      "default": "TONE.wood",
@@ -11089,7 +11099,7 @@
     "separateShadow": null
    },
    "estimatedBytes": 345600,
-   "placement": "See the canonical painting and library API.",
+   "placement": "A hall, an inn or a kitchen. In room.json give it \"seats\":8 and it grows to fit them, with a chair at every place. Blocks movement.",
    "scale": {
     "unitsPerSquare": 60,
     "feetPerSquare": 5
@@ -11180,21 +11190,21 @@
    "parameters": {
     "r": {
      "default": 52,
-     "values": [
-      52,
-      42,
-      60
-     ],
-     "kind": "enum"
+     "kind": "bounded",
+     "min": 34,
+     "max": 110,
+     "integer": false,
+     "samples": [],
+     "description": "radius"
     },
     "n": {
      "default": 4,
-     "values": [
-      4,
-      0,
-      6
-     ],
-     "kind": "enum"
+     "kind": "bounded",
+     "min": 0,
+     "max": 16,
+     "integer": true,
+     "samples": [],
+     "description": "cups and plates on it"
     },
     "color": {
      "default": "TONE.wood",
@@ -11221,7 +11231,7 @@
     "separateShadow": null
    },
    "estimatedBytes": 346112,
-   "placement": "See the canonical painting and library API.",
+   "placement": "Inns and homes. In room.json give it \"seats\":4 and it grows to fit them, with a chair at every place. Blocks movement.",
    "scale": {
     "unitsPerSquare": 60,
     "feetPerSquare": 5
@@ -19669,7 +19679,7 @@
    "dependencies": [
     "scenic-brushes"
    ],
-   "placement": "In the corner or against the wall of a bath room or laundry, the wall at the top of the artwork. The stoke hole is at the bottom. One and a half squares. Blocks its squares.",
+   "placement": "The furnace room of a public bathhouse, the wall at the top of the artwork, the stoke hole at the bottom. Never in the bathroom of a house. One and a half squares. Blocks its squares.",
    "scale": {
     "unitsPerSquare": 60,
     "feetPerSquare": 5
@@ -22671,70 +22681,6 @@
    },
    "staticComponents": [
     "snowdrift"
-   ]
-  },
-  {
-   "id": "icicles",
-   "name": "Icicles",
-   "category": "Snow and ice",
-   "description": "A row of icicles of all lengths hanging from a snowy edge.",
-   "module": "arctic",
-   "generator": "PROPS.icicles",
-   "type": "prop",
-   "parameters": {
-    "l": {
-     "default": 120,
-     "kind": "bounded",
-     "min": 40,
-     "max": 360,
-     "integer": false,
-     "samples": [],
-     "description": "length of the row"
-    },
-    "drop": {
-     "default": 26,
-     "kind": "bounded",
-     "min": 12,
-     "max": 60,
-     "integer": false,
-     "samples": [],
-     "description": "the longest icicle"
-    }
-   },
-   "dimensions": [
-    150,
-    96
-   ],
-   "footprint": [
-    120,
-    26
-   ],
-   "variants": {
-    "count": 4,
-    "options": [
-     {},
-     {
-      "drop": 44
-     }
-    ]
-   },
-   "components": [],
-   "material": {
-    "colour": true,
-    "relief": true,
-    "separateShadow": true
-   },
-   "estimatedBytes": 518400,
-   "dependencies": [
-    "scenic-brushes"
-   ],
-   "placement": "The edge (top of the artwork) on an eave, a ledge or a cave wall; the points hang outward. Overhead: blocks nothing.",
-   "scale": {
-    "unitsPerSquare": 60,
-    "feetPerSquare": 5
-   },
-   "staticComponents": [
-    "icicles"
    ]
   },
   {
@@ -45011,6 +44957,1417 @@
    "parameterReference": "../references/engine-api.md#library",
    "previewScale": "The gallery frames a representative sample; authoring geometry follows the documented painter signature.",
    "words": "round wall curved tower"
+  },
+  {
+   "id": "catapult",
+   "name": "Catapult",
+   "category": "War and sieges",
+   "description": "A mangonel on four wheels: a skein of twisted rope, a long arm with a bowl, a padded beam that stops it.",
+   "words": "mangonel onager siege engine artillery",
+   "module": "siege",
+   "generator": "PROPS.catapult",
+   "type": "prop",
+   "parameters": {
+    "state": {
+     "default": "loaded",
+     "values": [
+      "loaded",
+      "loosed",
+      "wrecked"
+     ],
+     "description": "the arm",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    288,
+    192
+   ],
+   "footprint": [
+    232,
+    136
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {},
+     {
+      "state": "loosed"
+     },
+     {
+      "state": "wrecked"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 1990656,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "On a wall, a hill or in a siege camp; it throws to the right. 4 by 2.5 squares. Blocks movement; the frame gives half cover.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "catapult"
+   ]
+  },
+  {
+   "id": "trebuchet",
+   "name": "Trebuchet",
+   "category": "War and sieges",
+   "description": "A tall engine: a long arm on an axle between two braced frames, a box of stones at one end, a sling at the other.",
+   "words": "siege engine artillery sling counterweight",
+   "module": "siege",
+   "generator": "PROPS.trebuchet",
+   "type": "prop",
+   "parameters": {
+    "state": {
+     "default": "cocked",
+     "values": [
+      "cocked",
+      "loosed"
+     ],
+     "description": "the arm",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    480,
+    232
+   ],
+   "footprint": [
+    424,
+    176
+   ],
+   "variants": {
+    "count": 1,
+    "options": [
+     {},
+     {
+      "state": "loosed"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 4008960,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "Out of bowshot of a wall; it throws to the right. 7 by 3 squares. Blocks movement at the frame.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "trebuchet"
+   ]
+  },
+  {
+   "id": "fieldBallista",
+   "name": "Field ballista",
+   "category": "War and sieges",
+   "description": "A great crossbow on a two-wheeled carriage with a trail to swing it by.",
+   "words": "bolt thrower siege engine artillery crossbow scorpion",
+   "module": "siege",
+   "generator": "PROPS.fieldBallista",
+   "type": "prop",
+   "parameters": {
+    "state": {
+     "default": "loaded",
+     "values": [
+      "loaded",
+      "loosed"
+     ],
+     "description": "the string",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    242,
+    192
+   ],
+   "footprint": [
+    186,
+    136
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {},
+     {
+      "state": "loosed"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 1672704,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "On a wall-walk 2 squares wide, in a gate or beside a road; it shoots to the right. 3 by 2.5 squares. Blocks movement.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "fieldBallista"
+   ]
+  },
+  {
+   "id": "batteringRam",
+   "name": "Battering ram",
+   "category": "War and sieges",
+   "description": "A tree trunk with an iron head, hung on chains from a wheeled frame, open or under a roof of hides.",
+   "words": "siege engine gate breaker",
+   "module": "siege",
+   "generator": "PROPS.batteringRam",
+   "type": "prop",
+   "parameters": {
+    "roof": {
+     "default": true,
+     "values": [
+      true,
+      false
+     ],
+     "description": "hides over it",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    386,
+    208
+   ],
+   "footprint": [
+    330,
+    152
+   ],
+   "variants": {
+    "count": 1,
+    "options": [
+     {},
+     {
+      "roof": false
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 2890368,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "Before a gate; the head is to the right. 5 by 2 squares, blocks movement. Those under the roof have three-quarters cover from above.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "batteringRam"
+   ]
+  },
+  {
+   "id": "siegeTower",
+   "name": "Siege tower",
+   "category": "War and sieges",
+   "description": "A wheeled tower as high as a wall, faced with raw hides, its fighting deck on top and a bridge to drop on the battlements.",
+   "words": "belfry assault wall bridge",
+   "module": "siege",
+   "generator": "PROPS.siegeTower",
+   "type": "prop",
+   "parameters": {
+    "bridge": {
+     "default": "down",
+     "values": [
+      "down",
+      "up"
+     ],
+     "description": "the bridge",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    440,
+    300
+   ],
+   "footprint": [
+    372,
+    232
+   ],
+   "variants": {
+    "count": 1,
+    "options": [
+     {},
+     {
+      "bridge": "up"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 4752000,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "Beside a wall, the bridge (right) towards it. 4 by 4 squares, 6 with the bridge down. Blocks movement and sight; its deck is some 40 feet up.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "siegeTower"
+   ]
+  },
+  {
+   "id": "pavises",
+   "name": "Shield wall",
+   "category": "War and sieges",
+   "description": "Tall painted shields set side by side in the ground and propped from behind.",
+   "words": "pavise mantlet shields cover archers",
+   "module": "siege",
+   "generator": "PROPS.pavises",
+   "type": "prop",
+   "parameters": {
+    "w": {
+     "default": 210,
+     "kind": "bounded",
+     "min": 70,
+     "max": 420,
+     "integer": false,
+     "samples": [],
+     "description": "length"
+    },
+    "color": {
+     "default": "crimson",
+     "values": [
+      "crimson",
+      "blue",
+      "green",
+      "gold"
+     ],
+     "description": "colours",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    266,
+    108
+   ],
+   "footprint": [
+    210,
+    52
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {},
+     {
+      "color": "blue"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 1034208,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "A line for archers to shoot from. The shields face up (the enemy); stand below them. Half cover; blocks movement.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "pavises"
+   ]
+  },
+  {
+   "id": "fieldTower",
+   "name": "Field watchtower",
+   "category": "War and sieges",
+   "description": "A lookout of rough timber on four splayed legs, a railed platform and a ladder.",
+   "words": "lookout guard post platform camp",
+   "module": "siege",
+   "generator": "PROPS.fieldTower",
+   "type": "prop",
+   "parameters": {
+    "roof": {
+     "default": false,
+     "values": [
+      false,
+      true
+     ],
+     "description": "a hide roof",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    270,
+    270
+   ],
+   "footprint": [
+    214,
+    214
+   ],
+   "variants": {
+    "count": 1,
+    "options": [
+     {},
+     {
+      "roof": true
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 2624400,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "A camp, a border or a hill. 3.5 squares; the platform is 20 feet up and overhead, the legs block. The ladder is at the bottom.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "fieldTower"
+   ]
+  },
+  {
+   "id": "stakeDitch",
+   "name": "Ditch with stakes",
+   "category": "War and sieges",
+   "description": "A dug ditch with its earth thrown up on the near side and rows of sharpened stakes leaning out.",
+   "words": "moat trench spikes defences",
+   "module": "siege",
+   "generator": "PROPS.stakeDitch",
+   "type": "prop",
+   "parameters": {
+    "w": {
+     "default": 300,
+     "kind": "bounded",
+     "min": 120,
+     "max": 600,
+     "integer": false,
+     "samples": [],
+     "description": "length"
+    }
+   },
+   "dimensions": [
+    356,
+    186
+   ],
+   "footprint": [
+    300,
+    130
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {}
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 2383776,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "Before a palisade or a wall; the enemy comes from the top. Pieces join end to end. Difficult ground; the ditch is 5 feet deep.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "stakeDitch"
+   ]
+  },
+  {
+   "id": "wallBreach",
+   "name": "Breach in a wall",
+   "category": "War and sieges",
+   "description": "A gap knocked through a castle or city wall: a slope of fallen blocks and dust that can be climbed.",
+   "words": "rubble ruined collapsed hole gap",
+   "module": "siege",
+   "generator": "PROPS.wallBreach",
+   "type": "prop",
+   "parameters": {
+    "w": {
+     "default": 240,
+     "kind": "bounded",
+     "min": 150,
+     "max": 360,
+     "integer": false,
+     "samples": [],
+     "description": "width of the gap"
+    }
+   },
+   "dimensions": [
+    296,
+    336
+   ],
+   "footprint": [
+    240,
+    280
+   ],
+   "variants": {
+    "count": 1,
+    "options": [
+     {}
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 3580416,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "Over a gap in castleWall, the wall running left to right; the longer slope lies at the top, outside. Difficult ground.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "wallBreach"
+   ]
+  },
+  {
+   "id": "campaignDesk",
+   "name": "Campaign desk",
+   "category": "War and sieges",
+   "description": "A folding desk on crossed legs with orders, a map case, seal and ink, and a camp stool.",
+   "words": "commander officer camp table orders",
+   "module": "siege",
+   "generator": "PROPS.campaignDesk",
+   "type": "prop",
+   "parameters": {},
+   "dimensions": [
+    202,
+    152
+   ],
+   "footprint": [
+    146,
+    96
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {}
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 1105344,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "A commander's tent; it faces the bottom, where the stool stands. 2.5 by 1.5 squares. Blocks movement.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "campaignDesk"
+   ]
+  },
+  {
+   "id": "warTable",
+   "name": "War table",
+   "category": "War and sieges",
+   "description": "A broad table under a map of the land, with castles, blocks of troops in two colours and pointers.",
+   "words": "map strategy general battle plan miniatures",
+   "module": "siege",
+   "generator": "PROPS.warTable",
+   "type": "prop",
+   "parameters": {
+    "w": {
+     "default": 232,
+     "kind": "bounded",
+     "min": 170,
+     "max": 340,
+     "integer": false,
+     "samples": [],
+     "description": "length"
+    }
+   },
+   "dimensions": [
+    288,
+    202
+   ],
+   "footprint": [
+    232,
+    146
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {}
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 2094336,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "The middle of a war room or a commander's tent. 4 by 2.5 squares; stand all round it. Blocks movement.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "warTable"
+   ]
+  },
+  {
+   "id": "fieldKitchen",
+   "name": "Field kitchen",
+   "category": "War and sieges",
+   "description": "A trench of coals under an iron rail with three kettles, a chopping board on trestles and sacks beside it.",
+   "words": "camp cook cauldron mess soup",
+   "module": "siege",
+   "generator": "PROPS.fieldKitchen",
+   "type": "prop",
+   "parameters": {
+    "lit": {
+     "default": true,
+     "values": [
+      true,
+      false
+     ],
+     "description": "fire",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    292,
+    178
+   ],
+   "footprint": [
+    236,
+    122
+   ],
+   "variants": {
+    "count": 1,
+    "options": [
+     {},
+     {
+      "lit": false
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 1871136,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "A camp, downwind of the tents; the cook stands at the bottom. 4 by 2 squares. Its fire is a fixture.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "fieldKitchen"
+   ]
+  },
+  {
+   "id": "fieldCot",
+   "name": "Field hospital cot",
+   "category": "War and sieges",
+   "description": "Canvas on two poles and crossed legs, a pillow and a blanket, a crate with a basin, cloths and a bottle beside it.",
+   "words": "infirmary bed stretcher wounded healer",
+   "module": "siege",
+   "generator": "PROPS.fieldCot",
+   "type": "prop",
+   "parameters": {
+    "used": {
+     "default": false,
+     "values": [
+      false,
+      true
+     ],
+     "description": "slept and bled in",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    140,
+    188
+   ],
+   "footprint": [
+    84,
+    132
+   ],
+   "variants": {
+    "count": 3,
+    "options": [
+     {},
+     {
+      "used": true
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 947520,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "Rows of them in a hospital tent, the head at the top, 2 squares apart. 1.5 by 2 squares. Blocks movement.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "fieldCot"
+   ]
+  },
+  {
+   "id": "footLocker",
+   "name": "Foot locker",
+   "category": "War and sieges",
+   "description": "A soldier's low chest with rope handles, shut or open on folded clothes and a few keepsakes.",
+   "words": "trunk soldier barracks chest",
+   "module": "siege",
+   "generator": "PROPS.footLocker",
+   "type": "prop",
+   "parameters": {
+    "open": {
+     "default": false,
+     "values": [
+      false,
+      true
+     ],
+     "description": "the lid",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    118,
+    98
+   ],
+   "footprint": [
+    62,
+    42
+   ],
+   "variants": {
+    "count": 3,
+    "options": [
+     {},
+     {
+      "open": true
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 416304,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "At the foot of a bunk; it opens towards the bottom. 1 by .6 squares. Blocks movement.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "footLocker"
+   ]
+  },
+  {
+   "id": "kitShelf",
+   "name": "Kit shelf",
+   "category": "War and sieges",
+   "description": "Shelves of a soldier's issue: folded blankets, helmets, boots, belts and mess tins.",
+   "words": "barracks uniform equipment quartermaster",
+   "module": "siege",
+   "generator": "PROPS.kitShelf",
+   "type": "prop",
+   "parameters": {
+    "w": {
+     "default": 176,
+     "kind": "bounded",
+     "min": 90,
+     "max": 360,
+     "integer": false,
+     "samples": [],
+     "description": "length"
+    }
+   },
+   "dimensions": [
+    232,
+    100
+   ],
+   "footprint": [
+    176,
+    44
+   ],
+   "variants": {
+    "count": 3,
+    "options": [
+     {}
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 835200,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "Against a barracks wall (top). 3 by .7 squares; w makes it longer. Blocks movement.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "kitShelf"
+   ]
+  },
+  {
+   "id": "archeryButt",
+   "name": "Archery butt",
+   "category": "War and sieges",
+   "description": "A round target of coiled straw on an easel with its rings painted on, arrows standing in it.",
+   "words": "target range bow practice",
+   "module": "siege",
+   "generator": "PROPS.archeryButt",
+   "type": "prop",
+   "parameters": {
+    "arrows": {
+     "default": 5,
+     "kind": "bounded",
+     "min": 0,
+     "max": 9,
+     "integer": true,
+     "samples": [],
+     "description": "arrows in it"
+    }
+   },
+   "dimensions": [
+    148,
+    138
+   ],
+   "footprint": [
+    92,
+    82
+   ],
+   "variants": {
+    "count": 3,
+    "options": [
+     {},
+     {
+      "arrows": 0
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 735264,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "The end of a range, before hay bales; it faces the bottom. 1.5 squares. Blocks movement.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "archeryButt"
+   ]
+  },
+  {
+   "id": "sparringRing",
+   "name": "Sparring ring",
+   "category": "War and sieges",
+   "description": "Raked sand inside a low rail of posts and rope, with a gap to step in and wooden swords left on it.",
+   "words": "training yard duel arena practice",
+   "module": "siege",
+   "generator": "PROPS.sparringRing",
+   "type": "prop",
+   "parameters": {
+    "r": {
+     "default": 150,
+     "kind": "bounded",
+     "min": 100,
+     "max": 240,
+     "integer": false,
+     "samples": [],
+     "description": "radius"
+    }
+   },
+   "dimensions": [
+    356,
+    356
+   ],
+   "footprint": [
+    300,
+    300
+   ],
+   "variants": {
+    "count": 1,
+    "options": [
+     {}
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 4562496,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "The yard of a barracks or a castle. 5 by 5 squares; the inside is open ground, the gap at the bottom.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "sparringRing"
+   ]
+  },
+  {
+   "id": "palisade",
+   "name": "Palisade",
+   "category": "War and sieges",
+   "description": "A wall of sharpened logs with rails and struts behind it, all runs of a floor in one call.",
+   "module": "siege",
+   "generator": "palisade",
+   "type": "legacy-painter",
+   "parameters": {
+    "tone": {
+     "default": "new",
+     "values": [
+      "new",
+      "burnt"
+     ],
+     "description": "the logs",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    190,
+    126
+   ],
+   "variants": {
+    "count": 1,
+    "options": [
+     {},
+     {
+      "tone": "burnt"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": null
+   },
+   "estimatedBytes": 861840,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "palisade(L,[[[x,y],...],...],{tone,occlude}): points down the middle of the logs, 22 thick; the rails stand on the right of the way you walk along a run, so go round a camp clockwise. Leave a gap of 120 for palisadeGate. It stops sight.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "palisade"
+   ],
+   "parameterReference": "../references/engine-api.md#library",
+   "previewScale": "The gallery frames a representative sample; authoring geometry follows the documented painter signature.",
+   "words": "stockade log wall fort camp"
+  },
+  {
+   "id": "palisadeGate",
+   "name": "Palisade gate",
+   "category": "Doors and entrances",
+   "description": "Two leaves of sharpened logs between tree-trunk posts, for the gate of a camp or a village.",
+   "module": "siege",
+   "generator": "palisadeGate",
+   "type": "assembly",
+   "parameters": {
+    "variant": {
+     "default": "new timber",
+     "values": [
+      "new timber",
+      "burnt timber"
+     ],
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    176,
+    72
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {
+      "variant": "new timber"
+     },
+     {
+      "variant": "burnt timber"
+     }
+    ]
+   },
+   "components": [
+    {
+     "id": "jamb",
+     "generator": "palisadeGate.jamb",
+     "dimensions": [
+      176,
+      72
+     ],
+     "motion": "static",
+     "offset": [
+      0,
+      0
+     ],
+     "pivot": [
+      0,
+      0
+     ],
+     "estimatedBytes": 382976
+    },
+    {
+     "id": "leaf",
+     "generator": "palisadeGate.leaf",
+     "dimensions": [
+      80,
+      50
+     ],
+     "motion": "rotate",
+     "offset": [
+      0,
+      0
+     ],
+     "pivot": [
+      -30,
+      0
+     ],
+     "estimatedBytes": 114816
+    }
+   ],
+   "placement": "East-west when closed, in a gap of 120 in a palisade. Pair two kind:\"door\" leaves at x-30 (rot 0, swing -1) and x+30 (rot PI, swing 1).",
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": false
+   },
+   "estimatedBytes": 497792,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "jamb"
+   ],
+   "words": "stockade fort camp entrance"
+  },
+  {
+   "id": "narrowBed",
+   "name": "Narrow bed",
+   "category": "Homes and small rooms",
+   "description": "A plain bed for one, with a pillow and a turned-down blanket.",
+   "words": "single bed cot small bedroom servant guest",
+   "module": "homestead",
+   "generator": "PROPS.narrowBed",
+   "type": "prop",
+   "parameters": {
+    "color": {
+     "default": "green",
+     "values": [
+      "green",
+      "red",
+      "blue",
+      "grey"
+     ],
+     "description": "the blanket",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    112,
+    156
+   ],
+   "footprint": [
+    56,
+    100
+   ],
+   "variants": {
+    "count": 3,
+    "options": [
+     {},
+     {
+      "color": "red"
+     },
+     {
+      "color": "blue"
+     },
+     {
+      "color": "grey"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 628992,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "The head (top) to a wall. 1 by 1.7 squares: across a small room 2 squares wide it just fits. Blocks movement.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "narrowBed"
+   ]
+  },
+  {
+   "id": "wallDesk",
+   "name": "Wall desk",
+   "category": "Homes and small rooms",
+   "description": "A small desk for one with papers, a book, an inkwell and a candle stub, a round stool pushed under it.",
+   "words": "writing desk small table bedroom study",
+   "module": "homestead",
+   "generator": "PROPS.wallDesk",
+   "type": "prop",
+   "parameters": {
+    "stool": {
+     "default": true,
+     "values": [
+      true,
+      false
+     ],
+     "description": "a stool under it",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    142,
+    102
+   ],
+   "footprint": [
+    86,
+    46
+   ],
+   "variants": {
+    "count": 3,
+    "options": [
+     {},
+     {
+      "stool": false
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 521424,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "Its back (top) to a wall. 1.5 by .8 squares, .6 deep without the stool. Blocks movement.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "wallDesk"
+   ]
+  },
+  {
+   "id": "kitchenCounter",
+   "name": "Kitchen worktop",
+   "category": "Homes and small rooms",
+   "description": "A long worktop of planks and tiles: dough, a joint of meat, cheese, greens, a pot and knives.",
+   "words": "worktop kitchen counter preparation table cook food",
+   "module": "homestead",
+   "generator": "PROPS.kitchenCounter",
+   "type": "prop",
+   "parameters": {
+    "w": {
+     "default": 292,
+     "kind": "bounded",
+     "min": 180,
+     "max": 420,
+     "integer": false,
+     "samples": [],
+     "description": "length"
+    }
+   },
+   "dimensions": [
+    348,
+    112
+   ],
+   "footprint": [
+    292,
+    56
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {}
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 1403136,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "Its back (top) to a wall or free with the cook at the bottom. 5 squares long; w makes it 3 to 7. Blocks movement; half cover.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "kitchenCounter"
+   ]
+  },
+  {
+   "id": "partitions",
+   "name": "Thin inner walls",
+   "category": "Homes and small rooms",
+   "description": "Slim timber walls between small rooms, all runs of a floor in one call.",
+   "module": "homestead",
+   "generator": "partitions",
+   "type": "legacy-painter",
+   "parameters": {},
+   "dimensions": [
+    190,
+    126
+   ],
+   "variants": {
+    "count": 1,
+    "options": [
+     {}
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": null
+   },
+   "estimatedBytes": 861840,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "partitions(L,[[[x,y],...],...],{tone,occlude}): points down the middle, 16 thick, right angles, on the grid lines. One straight run for each wall keeps them easy to move. Leave a gap of 96 for roomDoor. Outer walls stay thick (wallPath, greatWalls). It stops sight.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "partitions"
+   ],
+   "parameterReference": "../references/engine-api.md#library",
+   "previewScale": "The gallery frames a representative sample; authoring geometry follows the documented painter signature.",
+   "words": "thin inner wall interior partition room divider timber small rooms"
+  },
+  {
+   "id": "roomDoor",
+   "name": "Room door",
+   "category": "Homes and small rooms",
+   "description": "A plain board door in a slim frame, for walls between rooms.",
+   "module": "homestead",
+   "generator": "roomDoor",
+   "type": "assembly",
+   "parameters": {
+    "variant": {
+     "default": "oak",
+     "values": [
+      "oak",
+      "dark oak"
+     ],
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    116,
+    48
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {
+      "variant": "oak"
+     },
+     {
+      "variant": "dark oak"
+     }
+    ]
+   },
+   "components": [
+    {
+     "id": "jamb",
+     "generator": "roomDoor.jamb",
+     "dimensions": [
+      116,
+      48
+     ],
+     "motion": "static",
+     "offset": [
+      0,
+      0
+     ],
+     "pivot": [
+      0,
+      0
+     ],
+     "estimatedBytes": 382976
+    },
+    {
+     "id": "leaf",
+     "generator": "roomDoor.leaf",
+     "dimensions": [
+      76,
+      36
+     ],
+     "motion": "rotate",
+     "offset": [
+      0,
+      0
+     ],
+     "pivot": [
+      -30,
+      0
+     ],
+     "estimatedBytes": 114816
+    }
+   ],
+   "placement": "East-west when closed, in a gap of 96 in partitions(). Hinge 30 units left of centre. A door object needs kind \"door\" and asset \"roomDoor\"; paint its jamb at the same point.",
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": false
+   },
+   "estimatedBytes": 497792,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "jamb"
+   ],
+   "words": "inner door interior bedroom slim"
   }
  ]
 }

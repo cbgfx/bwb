@@ -35,10 +35,10 @@ function judge(r){
  const[x,y]=r.pts[r.pts.length-1];
  if(isRight(r)){S.solved=true;S.flood=0;firing=false;anim.flash=.8;burst(x,y,'#bff4ff',70);shake();say('The well drinks the moonlight. The waters fall away.');later(900,()=>ripple(960,540,'#bff4ff',{speed:260,life:2,width:7}));save();return}
  S.tries++;anim.flash=.5;shake();burst(x,y,'#6fdcff',70,{speed:260});
- if(r.end.kind==='source'){dmLog(`<b>Backflash at the lantern.</b> Whoever pulled the lever: ${roll('2d8').text} Radiant`);say('The light returns, furious, to its maker.')}
+ if(r.end.kind==='source'){dmLog(`<b>Backflash at the lantern.</b> Whoever pulled the lever: 2d8 Radiant`);say('The light returns, furious, to its maker.')}
  else{
   S.flood=Math.min(3,S.flood+1);anim.eye=r.end.kind==='eye'?r.end.i:-1;anim.eyeHeat=1;for(let i=0;i<3;i++)later(i*220,()=>ripple(x,y,'#6fdcff',{speed:210,life:1.4,width:6}));
-  const c=roll('3d8');dmLog(`<b>Surge ${S.tries}:</b> the water is now ${DEPTH[S.flood]}. Each creature in the hall: DC 14 Constitution save, ${c.text} Cold, or ${Math.floor(c.total/2)} on a success`);
+  dmLog(`<b>Surge ${S.tries}:</b> the water is now ${DEPTH[S.flood]}. Each creature in the hall: DC 14 Constitution save, 3d8 Cold, or half on a success`);
   say(r.end.kind==='lens'?'The lens clouds over. This light is untaught.':'Stone eyes drink the light. The water rises.');
  }
  later(1100,()=>{firing=false;anim.shot=null;save()});save();

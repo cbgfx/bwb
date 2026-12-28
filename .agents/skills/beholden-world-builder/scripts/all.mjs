@@ -46,7 +46,7 @@ const LOOK=/^(engine\/(paint|art|reuse|light|tiles|scene-art|modular-art)|librar
 const suite=(name,s,covers,lane)=>run(name,[path.join(D,name+'.mjs')],{s,covers,lane:lane||name});
 suite('check-materials',1,/materials|manifest|library\/assets/);
 suite('tower-regression',14,/tower|check-layout|library\/|scripts\/(adventure|build)/);
-suite('map-regression',12,/scripts\/(map|pack|test|build)\.mjs|runtime\/package/);
+suite('map-regression',12,/scripts\/(map|pack|test|build|read-adventure)\.mjs|runtime\/package/);
 suite('layout-regression',20,/check-layout|site\.mjs|look\.mjs|engine\/(paint|reuse|modular-art)|library\/|scripts\/(adventure|build)/);
 suite('identity-regression',10,/identity|search\.json|manifest|scripts\/(adventure|find-asset)|declared-hall/);
 suite('regression',9,LOOK,'shadow-temple');   // compiles examples/shadow-temple/v1.1, as reuse-regression and its own example test do
@@ -62,7 +62,7 @@ suite('stamp-regression',30,/engine\/(reuse|tiles|resources)|artwork-codec|incre
 suite('spell-regression',28,/engine\/(spells|env)|spells\.json|spell-layer/);
 suite('environment-regression',45,/engine\/(sky|light|core|dm)|fixtures\/environment/);
 suite('mechanism-regression',43,/engine\/(mechanisms|core)|library\/(mechanisms|liquids|atmospheres)|mechanism-works/);
-suite('rte-regression',50,/^runtime\/|scripts\/(runtime|pack|browser)|engine\/(shell|session)/);
+suite('rte-regression',50,/^runtime\/|scripts\/(runtime|pack|picture|browser)|engine\/(shell|session)/);
 suite('adventure-regression',62,/^runtime\/|engine\/(trip|session|core|dm)|scripts\/(runtime|adventure)\.mjs/);
 suite('session-regression',42,/engine\/(session|core|map-notes|dm)|^runtime\//);
 suite('interaction-regression',30,/engine\/(core|map-notes|dm|tiles)|scripts\/(firefox|native)|fixtures\/interaction/);
@@ -86,18 +86,21 @@ if(maps){const{readSource}=await import('./map.mjs'),play=path.join(MAPS,'advent
   open=fs.existsSync(MAPS)?fs.readdirSync(MAPS).filter(n=>fs.existsSync(path.join(MAPS,n,'adventure.json'))):[],list=[...new Set([...open,...closed])].sort(),missing=maps===true?[]:maps.filter(n=>!list.includes(n));
  if(missing.length)throw Error('No such map: '+missing.join(', '));
  for(const n of maps===true?list:maps)run('map-'+n,open.includes(n)?[path.join(D,'test.mjs'),path.join(MAPS,n)]:[path.join(D,'map.mjs'),'test',path.join(MAPS,n+'.bwb')],{s:120,timeout:900000})}
-const only=option('--only'),changed=option('--changed');
+let bare=[];const only=option('--only'),changed=option('--changed');
 if(only||changed){
  let files=changed&&changed!==true?changed:[];
  if(changed===true){const git=(...a)=>spawnSync('git',['-C',SKILL,...a],{encoding:'utf8'}).stdout.split('\n').filter(Boolean);files=[...git('diff','--name-only','--relative','HEAD'),...git('ls-files','--others','--exclude-standard')];console.log('Changed: '+(files.join(', ')||'nothing'))}
  const all=lanes.flatMap(l=>l.jobs.map(j=>j.name)),missing=(only&&only!==true?only:[]).filter(n=>!all.includes(n));if(missing.length)throw Error('No suite called '+missing.join(', ')+'. There are: '+all.join(', '));
  // a suite's own file, or one it covers. The drivers and the runner itself are used by all, so any change there is checked by three that use every part
  const wanted=j=>only&&only!==true?only.includes(j.name):!j.covers||files.some(f=>j.covers.test(f)||f==='scripts/'+j.name+'.mjs'||/scripts\/(browser|firefox|test|all|test-artifacts)\.mjs/.test(f)&&['fixture-mechanism-works','session-regression','interaction-regression'].includes(j.name));
+ // code that no suite says it covers is named, and is no success
+ if(changed)bare=files.filter(f=>/^(engine|library|runtime|scripts)\/.*\.(m?js|json|html|css)$/.test(f)&&!/^library\/(gallery\.html|review\/)/.test(f)&&!lanes.some(l=>l.jobs.some(j=>j.covers&&(j.covers.test(f)||f==='scripts/'+j.name+'.mjs')))&&!/scripts\/(browser|firefox|test|all|test-artifacts)\.mjs/.test(f));
  lanes=lanes.map(l=>({...l,jobs:l.jobs.filter(wanted)})).filter(l=>l.jobs.length);
  console.log('Suites: '+(lanes.flatMap(l=>l.jobs.map(j=>j.name)).join(', ')||'none'));
 }
 const seconds=l=>l.jobs.reduce((n,j)=>n+j.s,0);lanes.sort((a,b)=>seconds(b)-seconds(a));
 await Promise.all(Array.from({length:JOBS},async()=>{for(let l;l=lanes.shift();)for(const job of l.jobs)await execute(job)}));
 for(const job of again)await execute(job,true);
-console.log((bad?bad+' SUITE(S) DID NOT PASS':only||changed?'EVERY CHOSEN SUITE PASSED':'EVERY SUITE PASSED')+'  '+Math.round((Date.now()-t00)/1000)+' s');
-process.exit(bad?1:0);
+if(bare.length)console.log('NOT COVERED  no suite says it checks '+bare.join(', ')+'. Run all of them, or add the file to the suite that does');
+console.log((bad?bad+' SUITE(S) DID NOT PASS':bare.length?'CHOSEN SUITES PASSED, BUT NOT EVERY CHANGE WAS CHECKED':only||changed?'EVERY CHOSEN SUITE PASSED':'EVERY SUITE PASSED')+'  '+Math.round((Date.now()-t00)/1000)+' s');
+process.exit(bad||bare.length?1:0);

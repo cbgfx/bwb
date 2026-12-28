@@ -66,13 +66,6 @@ registerScenicProp('snowdrift',{cat:'arctic',name:'Snowdrift',desc:'Snow blown u
   const p=smooth([[-l/2,-2],[0,-3],[l/2,-2],...row(1).reverse()]);Inked.snowMass(L,[p],{d:4.5,ink:1.1,line:'#3c5480',soft:5,top:186});
   clipTo(L,p,()=>{const q=smooth([[-l/2,-9],[l/2,-9],...row(.56).reverse()]);fill(L,q,'#a3b5d3',mat(204,50));L.a.save();L.a.translate(-1.5,-3.4);L.a.fillStyle='#d9e2ef';L.a.fill(q);L.a.restore();for(let i=0;i<l/34;i++){const u=rr(-.62,.62),x=u*l/2,y=d*f(u)*rr(.68,.88),e=rr(12,30),g=new Path2D();g.moveTo(x-e/2,y);g.quadraticCurveTo(x,y+rr(1,3),x+e/2,y-1);ink(L,g,1.2,'#7f9ac670')}})}});
 
-registerScenicProp('icicles',{cat:'arctic',name:'Icicles',desc:'A row of icicles of all lengths hanging from a snowy edge.',
- params:{l:{def:120,min:40,max:360,desc:'length of the row'},drop:{def:26,min:12,max:60,desc:'the longest icicle'}},n:4,box:o=>[(o.l||120)+30,(o.drop||26)*2+44],mirror:true,shade:[3,7],foot:[120,26],
- place:'The edge (top of the artwork) on an eave, a ledge or a cave wall; the points hang outward. Overhead: blocks nothing.',
- make:(L,o)=>{const l=o.l||120,m=o.drop||26,a=[];for(let x=-l/2+6;x<l/2-6;){const w=rr(8,13),k=.35+.65*Math.abs(Math.sin(x*.05+1.3))*rr(.6,1);a.push([x+w/2,w*(.6+.4*k),m*k]);x+=w*rr(.8,1.1)}a.sort((p,q)=>p[2]-q[2]);
-  for(const[x,w,h]of a){const p=new Path2D();p.moveTo(x-w/2,0);p.quadraticCurveTo(x-w*.3,h*.55,x,h);p.quadraticCurveTo(x+w*.3,h*.55,x+w/2,0);p.closePath();dropShadowLight(L,p);ink(L,p,2,'#2c5578',mat(150));fill(L,p,'#bfe0ee',mat(196,230));const g=new Path2D();g.moveTo(x+w*.02,0);g.quadraticCurveTo(x+w*.1,h*.5,x,h);g.quadraticCurveTo(x+w*.3,h*.55,x+w/2,0);g.closePath();fill(L,g,'#82b4ce');ink(L,line([x-w*.2,2],[x-w*.08,h*.6]),1.2,'#ffffff')}
-  const q=[];for(let i=0;i<=10;i++)q.push([-l/2+i*l/10,rr(2.5,6)]);Inked.snow(L,smooth([[-l/2-3,-6],[0,-7],[l/2+3,-6],...q.reverse()]),{d:1.8,ink:1.5,drop:0,top:220})}});
-
 registerScenicProp('iceBlock',{cat:'arctic',name:'Block of ice',desc:'Clear ice sawn into blocks, with straight saw marks, trapped bubbles and a dusting of snow.',
  params:{size:{def:48,min:30,max:90,desc:'length of a block'},n:{def:1,values:[1,2,3],desc:'how many: one, two side by side, or a stack of three'}},n:3,box:o=>[(o.size||48)*2.6,(o.size||48)*2.2],shade:[5,9],foot:[48,34],
  place:'By a frozen pond, in an ice cellar, a kitchen or a fish shop. Blocks movement; under one square each.',

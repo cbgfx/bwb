@@ -41,7 +41,7 @@ function cleanState(raw){
 }
 /* a save belongs to one adventure and one stateVersion. Returns the save, or throws the reason in plain words */
 function readSaveFile(text){
- if(TRIP)return TRIP.readSave(text);   // inside a .bwa adventure a save holds all its maps
+ if(TRIP){const s=TRIP.readSave(text);for(const m of Object.values(s.maps))cleanState(m);return s}   // inside a .bwa adventure a save holds all its maps: each must be one its map would accept, before anything is replaced
  let s;try{s=JSON.parse(text)}catch{throw Error('This is not a BWB save file.')}
  const me=adventureIdentity();
  if(!plainObject(s)||s.format!=='bwb-save'||!plainObject(s.adventure))throw Error('This is not a BWB save file.');

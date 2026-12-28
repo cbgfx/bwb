@@ -45,7 +45,7 @@ export function captureBuild(dir,adventure=readAdventure(dir)){
  const code=adventure?null:rd(src),opt=f=>fs.existsSync(path.join(dir,f))?rd(path.join(dir,f)):'';
  const assets={},files={},ad=path.join(dir,'assets');
  if(fs.existsSync(ad)){
-  for(const f of fs.readdirSync(ad)){const e=path.extname(f).toLowerCase();if(MIME[e]){const name=path.basename(f,path.extname(f)),bytes=fs.readFileSync(path.join(ad,f));files[name]={file:f,bytes};assets[name]=`data:${MIME[e]};base64,`+bytes.toString('base64')}}
+  for(const f of fs.readdirSync(ad)){const e=path.extname(f).toLowerCase();if(MIME[e]){const name=path.basename(f,path.extname(f)),bytes=fs.readFileSync(path.join(ad,f));if(files[name])throw Error(`assets/ holds ${files[name].file} and ${f}: a map calls both "${name}". Rename one`);files[name]={file:f,bytes};assets[name]=`data:${MIME[e]};base64,`+bytes.toString('base64')}}
   if(Object.keys(assets).length&&!fs.existsSync(path.join(ad,'CREDITS.md')))console.warn('WARNING: assets/ has no CREDITS.md. Record the source and licence of each image.')}
  const framework=captureFramework(),artwork=opt('artwork.json'),library=opt('library.js'),data=readData(dir);
  const requested=[...new Set([...(artwork?JSON.parse(artwork.replace(/^\uFEFF/,'')):[]),...(adventure?.assets||[])])];

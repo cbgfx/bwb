@@ -63,6 +63,8 @@ streetBridges=(L,roads,o)=>{for(const s of bridgeSites(roads,o))__note(L,'bridge
 {const body=(L,runs,v0,v1,closed)=>{for(const r of runs){const p=closed?[...r,r[0]]:r;for(let i=1;i<p.length;i++)__note(L,'body','wall',{a:p[i-1],b:p[i],v0,v1})}};
  for(const[f,list,v0,v1]of[[walls,1,0,42],[wallPath,0,0,42],[cottageWalls,0,0,48]]){const g=(L,r,o={})=>{body(L,list?r:[r],v0,o.thick||v1,o.closed);return f(L,r,o)};if(f===walls)walls=g;else if(f===wallPath)wallPath=g;else cottageWalls=g}
  if(typeof folkWalls==='function'){const fw=folkWalls;folkWalls=(L,runs,o={})=>{body(L,runs,-21,21);return fw(L,runs,o)}}
+ if(typeof partitions==='function'){const qw=partitions;partitions=(L,runs,o={})=>{body(L,runs,-8,8);return qw(L,runs,o)}}
+ if(typeof palisade==='function'){const pw=palisade;palisade=(L,runs,o={})=>{body(L,runs,-11,11);return pw(L,runs,o)}}
  if(typeof towerWall==='function'){const rw=towerWall;towerWall=(L,cx,cy,r,o={})=>{const D=Math.PI/180,h=Math.asin(48/(r+21))/D,c=(o.doors||[]).map(d=>((d%360)+360)%360).sort((a,b)=>a-b),A=o.arcs||(c.length?c.map((a,i)=>[a+h,(c[i+1]??c[0]+360)-h]):[[0,360]]);
   body(L,A.map(([a,b])=>{const n=Math.max(2,Math.ceil((b-a)/6));return Array.from({length:n+1},(_,i)=>{const t=(a+(b-a)*i/n)*D;return[cx+Math.cos(t)*(r+21),cy+Math.sin(t)*(r+21)]})}),-21,21);return rw(L,cx,cy,r,o)}}
  const tw=timberWalls;timberWalls=(L,runs,o={})=>{body(L,runs,-21,21);body(L,o.outer||[],-21,30);return tw(L,runs,o)}}
@@ -90,7 +92,9 @@ export function readSite(dir){
   notes=JSON.parse(vm.runInContext('JSON.stringify(__notes)',scope));
   return{id:f.id,name:meta.name||f.id,level:meta.level??0,below:meta.below,open:meta.sky!==false&&meta.sky!==undefined,indoors:meta.sky?.indoors||[],w,h,notes};
  });
- return{floors,rooms:adventure.logic.map(r=>r.room),links:adventure.logic.flatMap(r=>Object.values(r.links)),problems};
+ /* how much larger a piece is drawn with these options than without: a bench for two, a pew for four */
+ const grow=(id,o)=>{scope.__ask={id,o};try{return JSON.parse(vm.runInContext('(()=>{const b=REUSE.kinds[__ask.id]?.box;if(typeof b!=="function")return"[0,0]";const p=__ask.o,d=__ask.o.__plain||{},q=v=>b(v).slice(-2),A=q({...d,...p}),B=q(d);return JSON.stringify([A[0]-B[0],A[1]-B[1]])})()',scope)).map(v=>Number.isFinite(v)?v:0)}catch{return[0,0]}};
+ return{grow,floors,rooms:adventure.logic.map(r=>r.room),links:adventure.logic.flatMap(r=>Object.values(r.links)),problems};
 }
 /* the engine files a painter can need: light, sight and sky for constants, and the library */
 const artLike=(s,all)=>{const i=all.indexOf(s);return i>3&&!/^\s*const CANONICAL_SPELLS/.test(s)&&!/function (?:loadRoom|drawSpells|drawDM|sceneLevel|mapNotes|tripTools|exportSave|tileLevel|releaseDecodedImage|hasPreparedArtwork)\b/.test(s)&&!/TRIP_TOOLS\s*=/.test(s)};
