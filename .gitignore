@@ -24,6 +24,5 @@ __pycache__/
 # Local modular artwork cache
 .bwb-cache/
 
-# Built runtime page (scripts/runtime.mjs) and packages
-/dist/
+# Built runtime packages
 *.bwb
