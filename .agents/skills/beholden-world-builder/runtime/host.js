@@ -47,7 +47,7 @@ const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(t
 const button=(textContent,onclick,className='bwb-button')=>el('button',{type:'button',textContent,onclick,className});
 function notice(text,buttons=[],error=false){const n=$('notice');n.hidden=!text;n.className=error?'error':'';n.replaceChildren(...(text?[el('p',{textContent:text}),...(buttons.length?[el('div',{className:'row'},...buttons)]:[])]:[]))}
 const size=b=>b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toFixed(1)+' MB';
-const LISTED=10;   // the start page shows the ones opened last; an older one stays kept, and comes back when it is opened or another is removed
+const LISTED=10;   // the start page shows this many adventures and this many maps, the ones opened last; an older one stays kept, and comes back when it is opened or another is removed
 async function recentPicture(id){
  const blob=await fileOf(id);if(!(blob instanceof Blob))return null;
  const zip=await readZip(blob);
@@ -63,19 +63,29 @@ async function recentPicture(id){
  return ['png','webp'].includes(ext)&&zip.has(name)&&zip.size(name)<=2*1024*1024?new Blob([await zip.bytes(name)],{type:'image/'+ext}):null;
 }
 const TRASH_ICON='<svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 512 512" width="16" height="16" aria-hidden="true"><path d="M199 103v50h-78v30h270v-30h-78v-50zm18 18h78v32h-78zm-79 80 30.1 286h175.8L374 201zm62.34 13.38.64 8.98 16 224 .64 8.98-17.96 1.28-.64-8.98-16-224-.64-8.98zm111.32 0 17.96 1.28-.64 8.98-16 224-.64 8.98-17.96-1.28.64-8.98 16-224zM247 215h18v242h-18z"/></svg>';
+const unfolded=new Set();   // the adventures whose maps are shown
+/* Adventures on the left, maps on the right. A map that an adventure uses is not listed again: it lies in that adventure's card */
 async function showList(){
- const kept=await shelf(),all=kept.slice(0,LISTED).sort((a,b)=>(b.kind==='bwa')-(a.kind==='bwa'));   // adventures first, each kind by when it was last opened
- const mapIds=new Set(kept.filter(entry=>entry.kind!=='bwa').map(entry=>entry.id)),pictures=new Map();
+ const kept=await shelf(),trips=kept.filter(entry=>entry.kind==='bwa'),maps=new Map(kept.filter(entry=>entry.kind!=='bwa').map(entry=>[entry.id,entry])),pictures=new Map();
+ const held=new Set(trips.flatMap(entry=>entry.plan.places.map(p=>p.map))),alone=[...maps.values()].filter(entry=>!held.has(entry.id));
  const pictureOf=id=>{if(!pictures.has(id))pictures.set(id,recentPicture(id).catch(()=>null));return pictures.get(id)};
- $('recent').hidden=!all.length;
- $('list').replaceChildren(...all.map(entry=>{
+ const updateButton=entry=>Object.assign(button('Update',()=>chooseUpdate(entry),'bwb-button bwb-ghost'),{title:'Choose the newer .bwb file. Saved progress is kept.'});
+ /* the maps of an adventure, folded away: each can still be opened on its own or updated */
+ const mapsOf=entry=>{
+  const ids=[...new Set(entry.plan.places.map(p=>p.map))],lost=ids.filter(id=>!maps.has(id)).length;
+  const box=el('details',{className:'recent-maps',open:unfolded.has(entry.id),ontoggle:()=>unfolded[box.open?'add':'delete'](entry.id)},
+   el('summary',{textContent:`${ids.length} ${ids.length>1?'maps':'map'}${lost?` · ${lost} missing`:''}`}),
+   ...ids.map(id=>{const map=maps.get(id);return el('div',{className:'recent-map'},el('span',{textContent:map?.title??entry.plan.places.find(p=>p.map===id).title}),
+    ...(map?[Object.assign(button('Open alone',()=>openRecent(id),'bwb-button bwb-ghost'),{title:'Without the adventure, with progress of its own.'}),...(map.linked?[]:[updateButton(map)])]:[el('em',{textContent:id+'.bwb is missing'})]))}));
+  return box};
+ const card=entry=>{
   const saved=hasProgress(entry),bwa=entry.kind==='bwa',opened=new Date(entry.openedAt).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
   const route=bwa?entry.plan.places.map(p=>p.title).join(' → '):'';
   const copy=bwa||!entry.addedAt?'':entry.linked?' · follows its file':' · copy added '+new Date(entry.addedAt).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
-  const details=`${saved?'Progress saved':'Not started'} · last opened ${opened}${copy}${bwa?'':' · '+size(entry.bytes)}`;
+  /* the card stays one row high: the short line is always there, the whole story is its tooltip */
+  const short=`${saved?'Saved':'Not started'} · ${opened}`;
+  const details=`${route?route+'\n':''}${saved?'Progress saved':'Not started'} · last opened ${opened}${copy}${bwa?'':' · '+size(entry.bytes)}`;
   const remove=el('button',{type:'button',className:'bwb-button bwb-ghost recent-remove',ariaLabel:`Remove ${entry.title}`,title:'Remove from list. Saved progress is kept.',onclick:async()=>{
-   const users=bwa?[]:kept.filter(e=>e.kind==='bwa'&&e.plan.places.some(p=>p.map===entry.id));
-   if(users.length){beginOpen();scrollTo(0,0);if(!await confirmOpen(`${users.map(u=>`"${u.title}"`).join(' and ')} ${users.length>1?'use':'uses'} this map and cannot be played without it. Remove it anyway?`))return}
    await stored('readwrite',(entries,files)=>{entries.delete(entry.id);files.delete(entry.id);files.delete('pictures:'+entry.id);files.delete('link:'+entry.id)});
    showList();
   }});
@@ -83,7 +93,7 @@ async function showList(){
   const openEntry=()=>openRecent(entry.id);
   const openLink=event=>{event.preventDefault();openEntry()};
   const thumb=el('a',{href:'#',className:'recent-preview',ariaLabel:`Open ${entry.title}`,onclick:openLink},el('span',{className:'recent-kind',textContent:bwa?'Adventure':'Map'}));
-  const map=bwa?entry.plan.places.find(place=>mapIds.has(place.map))?.map:entry.id;
+  const map=bwa?entry.plan.places.find(place=>maps.has(place.map))?.map:entry.id;
   if(map)void pictureOf(map).then(blob=>{
    if(!blob||!thumb.isConnected)return;
    const src=URL.createObjectURL(blob),img=el('img',{alt:'',decoding:'async'});
@@ -92,9 +102,11 @@ async function showList(){
    thumb.prepend(img);img.src=src;
   });
   return el('li',{className:bwa?'bwa':'bwb'},thumb,el('div',{className:'who'},
-   el('b',{},el('a',{href:'#',className:'recent-title',onclick:openLink,textContent:(bwa?'Adventure: ':'')+entry.title})),...(route?[el('span',{className:'recent-route',textContent:route,title:route})]:[]),el('span',{textContent:details})),
-   el('div',{className:'recent-actions'},button(saved?'Resume':'Open',openEntry),...(bwa?[button('Edit',()=>editAdventure(entry.plan),'bwb-button bwb-ghost')]:entry.linked?[]:[Object.assign(button('Update',()=>chooseUpdate(entry),'bwb-button bwb-ghost'),{title:'Choose the newer .bwb file. Saved progress is kept.'})]),remove));
- }));
+   el('b',{},el('a',{href:'#',className:'recent-title',onclick:openLink,textContent:entry.title})),el('span',{textContent:short,title:details})),
+   el('div',{className:'recent-actions'},button(saved?'Resume':'Open',openEntry),...(bwa?[button('Edit',()=>editAdventure(entry.plan),'bwb-button bwb-ghost')]:entry.linked?[]:[updateButton(entry)]),remove),...(bwa?[mapsOf(entry)]:[]));
+ };
+ $('recent').hidden=!kept.length;
+ $('list').replaceChildren(...[['Recent adventures',trips],['Recent maps',alone]].filter(([,list])=>list.length).map(([title,list])=>el('section',{},el('h2',{textContent:title}),el('ul',{},...list.slice(0,LISTED).map(card)))));
 }
 /* ---- opening ---- */
 async function openRecent(id){

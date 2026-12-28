@@ -61,6 +61,24 @@ function sightFrame(){
   for(const[x,y]of[[p,q],[q,p]])if(x&&y&&revealed(y)&&!revealed(x)){ALL.seen[x.id]=true;changed=true}}
  if(changed)save();
 }
+/* ---- roofs ---------------------------------------------------------------------
+   floor.roofs = [{id, rooms:[...], x, y, w, h}]: a building nobody has entered shows its roof, not a black hole among the
+   houses. effect: {name, ...} plays a shader effect in the shape of the roof (prism). The first of its rooms to be revealed takes the roof off; its other rooms are then dark like any unseen room. */
+const roofsOn=()=>(scene?.cfg.roofs||[]).filter(f=>!f.rooms.some(id=>ALL.seen?.[id]));
+const underRoof=r=>!!scene?.cfg.roofs?.length&&roofsOn().some(f=>f.rooms.includes(r.id));   // its lamps do not shine through the tiles
+const roofRect=f=>[f.x-f.w/2,f.y-f.h/2,f.w,f.h];
+/* painted at half the usual detail: a roof is large, plain and many stand in a town. notches: bites out of the eaves over the doors */
+function roofSprite(d){
+ const k=.5,L=layer((d.w+80)*k,(d.h+80)*k);both(L,c=>{c.translate((d.w+80)*k/2,(d.h+80)*k/2);c.scale(k,k)});
+ place(L,d.asset,0,0,{...d.options,unique:true});
+ if(d.notches.length)both(L,c=>{c.globalCompositeOperation='destination-out';c.fillStyle='#000';for(const n of d.notches)c.fillRect(...n);c.globalCompositeOperation='source-over'});
+ for(const[x,y,w,h]of d.notches)clipTo(L,box(-d.w/2-8,-d.h/2-8,d.w+16,d.h+16),()=>ink(L,box(x,y,w,h),3.2));
+ return L;
+}
+function drawRoofs(){
+ for(const f of roofsOn()){const reach=Math.hypot(f.w,f.h)/2+60;if(f.x+reach<VIEWR[0]||f.x-reach>VIEWR[2]||f.y+reach<VIEWR[1]||f.y-reach>VIEWR[3])continue;
+  const host=scene.rooms.find(r=>r.id===f.rooms[0]);inRoom(host,()=>{const s=IMG['roof:'+f.id];if(s)draw(s,f.x-f.w/2-40,f.y-f.h/2-40,f.w+80,f.h+80,{sky:1});if(s&&f.effect)effect(f.effect.name,f.x-f.w/2-40,f.y-f.h/2-40,f.w+80,f.h+80,{mask:s,...f.effect})})}
+}
 /* ---- fog ----------------------------------------------------------------------- */
 const revealed=r=>!!ALL.seen?.[r.id];
 /* Rooms behind a panel nobody has opened. The wall before them keeps its whole thickness, and the light beyond the walls ends at the
@@ -74,7 +92,7 @@ function secretRooms(){
  return{rooms:out,before,reach:Math.min(reach,42)+23,key:out.size?[...out,'<',...before].map(r=>r.id||r).join():''};
 }
 function fogMask(){
- const seen=scene.rooms.filter(revealed),secret=secretRooms(),key=seen.map(r=>r.id).join()+'|'+secret.key;if(key===SIGHT.fogKey&&SIGHT.mask)return;
+ const seen=scene.rooms.filter(revealed),secret=secretRooms(),roofs=roofsOn(),key=seen.map(r=>r.id).join()+'|'+secret.key+'|'+roofs.map(f=>f.id).join();if(key===SIGHT.fogKey&&SIGHT.mask)return;
  const shown=SIGHT.fogKey&&SIGHT.fogSeen,plain=!secret.rooms.size;SIGHT.fogKey=key;SIGHT.secret=secret.rooms;
  SIGHT.fogVersion++;
  // half resolution; on a large floor no more than 2048 pixels across, since the edges are feathered anyway
@@ -83,12 +101,13 @@ function fogMask(){
  const made=!SIGHT.mask,c=SIGHT.mask||(SIGHT.mask=Object.assign(document.createElement('canvas'),{width:mw,height:mh})),x=c.getContext('2d',{willReadFrequently:true});
  const soft=secret.rooms.size?4:14,pad=secret.rooms.size?secret.reach:26;
  // rooms that have only been added change the mask round themselves; anything else paints it anew
- const fresh=made||!plain||!shown||[...shown].some(r=>!seen.includes(r))?null:seen.filter(r=>!shown.has(r)).flatMap(shapeOf);SIGHT.fogSeen=plain?new Set(seen):null;
+ const lifted=SIGHT.roofCount!==roofs.length;SIGHT.roofCount=roofs.length;
+ const fresh=made||lifted||!plain||!shown||[...shown].some(r=>!seen.includes(r))?null:seen.filter(r=>!shown.has(r)).flatMap(shapeOf);SIGHT.fogSeen=plain?new Set(seen):null;
  const reach=pad+soft*3+2,part=fresh?.length?pixelBox(fresh.map(([a,b,w,h])=>[a,b,a+w,b+h]),k,reach,mw,mh):[0,0,mw,mh],[px,py]=part,pw=part[2]-px,ph=part[3]-py,m=Math.ceil(soft*3*k)+1;
  x.save();x.setTransform(1,0,0,1,0,0);x.beginPath();x.rect(px,py,pw,ph);x.clip();x.clearRect(px,py,pw,ph);
  // all rooms are laid down first and softened once: a blur for every rectangle held up a town for most of a second
  const flat=Object.assign(document.createElement('canvas'),{width:pw+2*m,height:ph+2*m}),f=flat.getContext('2d',{willReadFrequently:true});f.setTransform(k,0,0,k,m-px,m-py);f.fillStyle='#fff';
- const rects=seen.flatMap(shapeOf),bounds=[FW,FH,0,0];
+ const rects=[...seen.flatMap(shapeOf),...roofs.map(roofRect)],covered=new Set(roofs.flatMap(f=>f.rooms)),bounds=[FW,FH,0,0];
  for(const[a,b,w,h]of rects){
   f.fillRect(a-pad,b-pad,w+2*pad,h+2*pad);
   // Include the feathered fringe in the material pass's conservative bounds.
@@ -99,7 +118,7 @@ function fogMask(){
  // Keep the soft fringe in unassigned space, but never expose a concealed room's artwork.
  x.filter=`blur(${soft*k}px)`;x.drawImage(flat,px-m,py-m);flat.width=0;x.setTransform(k,0,0,k,0,0);x.fillStyle='#fff';
  x.filter='none';x.globalCompositeOperation='destination-out';
- for(const r of scene.rooms)if(!revealed(r))for(const rect of shapeOf(r))x.fillRect(...rect);
+ for(const r of scene.rooms)if(!revealed(r)&&!covered.has(r.id))for(const rect of shapeOf(r))x.fillRect(...rect);
  if(secret.rooms.size){
   // the room before the panel gets its whole wall back; from any other side the hidden room stays as dark as before
   x.globalCompositeOperation='source-over';x.filter=`blur(${3*k}px)`;for(const r of secret.before)for(const[a,b,w,h]of shapeOf(r))x.fillRect(a-pad,b-pad,w+2*pad,h+2*pad);

@@ -1,6 +1,14 @@
 # Visual quality checklist
 
-Open each screenshot beside `images/shadow-temple.png`. Answer honestly, and fix every "no" you can before delivering.
+Open `01-start.png` (full-map overview) and every `look-*.png` sheet beside `images/shadow-temple.png` (and any user reference image). Answer honestly, and fix every "no" you can before running `look.mjs --seen`.
+
+**Stop & fix before `--seen`**
+- [ ] Full-map overview (`01-start.png`) checked: terrain and forest fill to the edges with no large dead snow or grass voids.
+- [ ] Reference fidelity: if a reference image was supplied, aspect ratio, terrain massing, density, and subject match it (no unasked-for camps or clutter).
+- [ ] Placement hygiene: no non-vegetation prop sits inside a tree canopy, and no wall torch flame or brazier overlaps furniture or cloth.
+- [ ] Outdoor concealment: no hard black rectangular fog box sits in the middle of an open outdoor map (use a terrain-matched illusion sprite + DM toggle instead).
+- [ ] Exterior roofs & progression: closed enterable buildings have floor `roofs`, and hidden interiors or the far side of a closed gate stay concealed until entered.
+- [ ] Starting-weather readability: roads, paths, and cliffs stay clearly legible under the map's starting weather (e.g. warm `TONE.earth` on Snow floors, height-lifted cliff rock).
 
 **At a glance**
 - [ ] The focal point is obvious within a second.

@@ -147,6 +147,10 @@ export function findLayout(dir){
    const ways=[];for(const d of leaves){const a=roomAt(on(d,-1)),b=roomAt(on(d,1)),A=porch(a)?a?98:99:count.get(a),B=porch(b)?b?98:99:count.get(b);if(a!==b&&A!==B)ways.push({d,out:Math.sign(d.swing)===(B>A?1:-1)})}
    const outward=ways.filter(w=>w.out),inward=ways.filter(w=>!w.out),odd=inward.length>outward.length?outward:inward,most=odd===inward?'out of':'into';
    for(const{d}of odd)out.push(`${F}${d.name} (${R(d.x)}, ${R(d.y)}) opens ${most==='into'?'out of':'into'} its room, and most doors here open ${most} theirs. All doors open the same way: give it "swing":${-Math.sign(d.swing)}`)}
+  // a torch hangs on masonry: in a doorway it floats in the air
+  for(const o of[...rooms.flatMap(r=>(r.objects||[]).filter(o=>o.asset==='wallTorch')),...f.notes.filter(n=>n.kind==='prop'&&n.name==='wallTorch')]){
+   const d=doors.find(d=>{const u=o.x-d.x,v=o.y-d.y,c=Math.cos(d.rot),s=Math.sin(d.rot);return Math.abs(Math.sin((o.rot||0)-d.rot))<.5&&Math.abs(u*c+v*s)<d.len/2+6&&Math.abs(v*c-u*s)<54});
+   if(d)out.push(`${F}Wall torch (${R(o.x)}, ${R(o.y)}) hangs in the doorway of ${d.name}. Move it along the wall`)}
   for(const d of doors){const zone=turned(d.x,d.y,52,154,d.rot);
    // the stones of a wall lie one way: small ones to its line, big ones away from it. The panel has to lie as its wall does on both sides
    if(d.secret&&d.stone){const c=Math.cos(d.rot),n=Math.sin(d.rot),own=p=>{const x=p[0]-d.x,y=p[1]-d.y;return[x*c+y*n,y*c-x*n]},through=laidWalls.map(w=>[own(w.a),own(w.b)]).filter(([p,q])=>Math.abs(p[0]-q[0])<30&&Math.min(p[1],q[1])<-60&&Math.max(p[1],q[1])>60).map(([p])=>p[0]),   // a wall that crosses this one hides what changes beyond it

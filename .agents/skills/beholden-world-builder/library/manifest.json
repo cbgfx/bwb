@@ -1506,7 +1506,7 @@
      "default": 220,
      "kind": "bounded",
      "min": 120,
-     "max": 560,
+     "max": 1800,
      "integer": false,
      "samples": [
       160,
@@ -1518,7 +1518,7 @@
      "default": 150,
      "kind": "bounded",
      "min": 90,
-     "max": 400,
+     "max": 1200,
      "integer": false,
      "samples": [
       120,
@@ -23359,6 +23359,59 @@
    ]
   },
   {
+   "id": "iceFloe",
+   "name": "Ice floe",
+   "category": "Snow and ice",
+   "description": "A broken plate of sea ice, thick and blue at the edge and white on top, with cracks and a few splinters beside it.",
+   "module": "arctic",
+   "generator": "PROPS.iceFloe",
+   "type": "prop",
+   "parameters": {
+    "r": {
+     "default": 90,
+     "kind": "bounded",
+     "min": 30,
+     "max": 260,
+     "integer": false,
+     "samples": [],
+     "description": "radius"
+    }
+   },
+   "dimensions": [
+    243,
+    243
+   ],
+   "footprint": [
+    180,
+    160
+   ],
+   "variants": {
+    "count": 5,
+    "options": [
+     {}
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 1889568,
+   "dependencies": [
+    "scenic-brushes"
+   ],
+   "placement": "On cold water, the large ones apart and small ones between them. A Medium creature can stand on one of 60 or more; the DM says when it tips.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "iceFloe"
+   ],
+   "words": "iceberg pack ice drift sea floe frozen"
+  },
+  {
    "id": "cityGateDoor",
    "name": "Fortified city gate",
    "category": "Doors and entrances",
@@ -26757,6 +26810,61 @@
    },
    "staticComponents": [
     "drowLamp"
+   ]
+  },
+  {
+   "id": "drowWindow",
+   "name": "Narrow drow window",
+   "category": "Drow halls",
+   "description": "A slit in a drow wall: violet glass behind a silver web, between two blades of black stone.",
+   "words": "slit arrow loop underdark glass",
+   "module": "drow",
+   "generator": "PROPS.drowWindow",
+   "type": "prop",
+   "parameters": {
+    "w": {
+     "default": 60,
+     "kind": "bounded",
+     "min": 44,
+     "max": 110,
+     "integer": false,
+     "samples": [],
+     "description": "length"
+    }
+   },
+   "dimensions": [
+    116,
+    98
+   ],
+   "footprint": [
+    60,
+    42
+   ],
+   "variants": {
+    "count": 1,
+    "options": [
+     {}
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 409248,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "On the middle line of folkWalls in the drow style; it runs along x. Declare the same line in sky.windows, or give it a lamp of its own underground. 1 square long; blocks movement.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "drowWindow"
    ]
   },
   {
@@ -35828,6 +35936,114 @@
    ]
   },
   {
+   "id": "shingleGround",
+   "name": "Shingle",
+   "category": "Coast and ships",
+   "description": "A beach of rounded grey and brown stones. It repeats and is stored once.",
+   "words": "pebbles beach stones gravel ground floor coast",
+   "module": "shoreline",
+   "generator": "shingleGround",
+   "type": "legacy-painter",
+   "parameters": {},
+   "dimensions": [
+    190,
+    126
+   ],
+   "variants": {
+    "count": 1,
+    "options": [
+     {}
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": null
+   },
+   "estimatedBytes": 861840,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "shingleGround(L,shape,{x,y,w,h,k,wet}): shape is a path (give x,y,w,h) or a closed list of points; k: brightness; wet: 0 to 1 for the strip by the water. Before water and props.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "shingleGround"
+   ],
+   "parameterReference": "../references/engine-api.md#library",
+   "previewScale": "The gallery frames a representative sample; authoring geometry follows the documented painter signature."
+  },
+  {
+   "id": "seaCave",
+   "name": "Sea cave",
+   "category": "Coast and ships",
+   "description": "A cave mouth in the foot of a cliff: a jagged lip of wet rock over the dark, weed and mussels below the tide mark.",
+   "words": "grotto cliff smuggler entrance coast mouth",
+   "module": "shoreline",
+   "generator": "PROPS.seaCave",
+   "type": "prop",
+   "parameters": {
+    "w": {
+     "default": 300,
+     "kind": "bounded",
+     "min": 200,
+     "max": 520,
+     "integer": false,
+     "samples": [],
+     "description": "width"
+    },
+    "tide": {
+     "default": "in",
+     "values": [
+      "in",
+      "out"
+     ],
+     "description": "the tide: in, with water in the mouth, or out",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    356,
+    284
+   ],
+   "footprint": [
+    300,
+    228
+   ],
+   "variants": {
+    "count": 2,
+    "options": [
+     {},
+     {
+      "tide": "out"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 7279488,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "Its back (top) in a cliff or boulders, its mouth (bottom) on the water or a beach. tide out: a floor of shingle one can walk in on. 5 by 4 squares; the rock on both sides blocks, the mouth does not.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "seaCave"
+   ]
+  },
+  {
    "id": "wreckRibs",
    "name": "Wreck",
    "category": "Coast and ships",
@@ -36796,7 +37012,7 @@
     "scenic-brushes",
     "magic"
    ],
-   "placement": "cliffLine(L,[[x,y],...],{h,tone}): high ground on the left hand as you walk the points; h how much of the face shows; tone grey, sand or basalt.",
+   "placement": "cliffLine(L,[[x,y],...],{h,tone,columns}): high ground on the left hand as you walk the points; h how much of the face shows; tone grey, sand or basalt; columns:true for tall rock pillars that fall to the sea or into a gorge. cliffRamp(L,x,y,{w,l}) in the same pack is a stone road down it.",
    "scale": {
     "unitsPerSquare": 60,
     "feetPerSquare": 5
@@ -40546,6 +40762,148 @@
    ]
   },
   {
+   "id": "roofHole",
+   "name": "Hole in a roof",
+   "category": "Towns and trades",
+   "description": "A roof broken in: snapped rafters across the dark, slates or straw hanging at the edge and slid down the slope.",
+   "words": "broken ruined collapsed rafters breach burglar",
+   "module": "townsfolk",
+   "generator": "PROPS.roofHole",
+   "type": "prop",
+   "parameters": {
+    "r": {
+     "default": 66,
+     "kind": "bounded",
+     "min": 40,
+     "max": 110,
+     "integer": false,
+     "samples": [],
+     "description": "half its width"
+    },
+    "tone": {
+     "default": "slate",
+     "values": [
+      "slate",
+      "terracotta",
+      "sage",
+      "plum",
+      "thatch"
+     ],
+     "description": "as the roof it is in",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    212,
+    222
+   ],
+   "footprint": [
+    132,
+    112
+   ],
+   "variants": {
+    "count": 3,
+    "options": [
+     {},
+     {
+      "tone": "terracotta"
+     },
+     {
+      "tone": "thatch"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 5082912,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "Over a hippedRoof or thatchRoof of the same tone, clear of the ridge; the eaves at the bottom. No light falls through by itself: add a lamp under it, or open the roof. 2 to 3 squares.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "roofHole"
+   ]
+  },
+  {
+   "id": "houseFront",
+   "name": "House front",
+   "category": "Towns and trades",
+   "description": "What stands before a front door, seen from above: a doorstep, shutters and window boxes, in a poor, a common and a wealthy make.",
+   "words": "porch doorstep facade entrance shutters door step",
+   "module": "townsfolk",
+   "generator": "PROPS.houseFront",
+   "type": "prop",
+   "parameters": {
+    "quality": {
+     "default": "common",
+     "values": [
+      "common",
+      "poor",
+      "wealthy"
+     ],
+     "description": "make",
+     "kind": "enum"
+    },
+    "w": {
+     "default": 170,
+     "kind": "bounded",
+     "min": 140,
+     "max": 240,
+     "integer": false,
+     "samples": [],
+     "description": "width"
+    }
+   },
+   "dimensions": [
+    210,
+    150
+   ],
+   "footprint": [
+    170,
+    44
+   ],
+   "variants": {
+    "count": 3,
+    "options": [
+     {},
+     {
+      "quality": "poor"
+     },
+     {
+      "quality": "wealthy"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 3402000,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "The wall line at y 0 on the front edge of a hippedRoof or thatchRoof, or of a wall; the street at the bottom. Place it before the roof, so that the eave covers its back. streetHouses does this with fronts. 2.5 squares wide, under 1 deep; the porch pillars block.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "houseFront"
+   ]
+  },
+  {
    "id": "chimneyPots",
    "name": "Chimney pots",
    "category": "Towns and trades",
@@ -42560,6 +42918,150 @@
    },
    "staticComponents": [
     "tallyWall"
+   ]
+  },
+  {
+   "id": "ruinedHouse",
+   "name": "Ruined house",
+   "category": "Poor, broken and looted",
+   "description": "A house wrecked by war, seen from above: broken walls round a floor of rubble and fallen beams, with part of its roof left, none after a fire, or a hole torn in it.",
+   "words": "collapsed roof bombed war burnt destroyed building house ruin",
+   "module": "hardship",
+   "generator": "PROPS.ruinedHouse",
+   "type": "prop",
+   "parameters": {
+    "w": {
+     "default": 400,
+     "kind": "bounded",
+     "min": 200,
+     "max": 520,
+     "integer": false,
+     "samples": [],
+     "description": "width"
+    },
+    "h": {
+     "default": 280,
+     "kind": "bounded",
+     "min": 160,
+     "max": 360,
+     "integer": false,
+     "samples": [],
+     "description": "depth"
+    },
+    "state": {
+     "default": "collapsed",
+     "values": [
+      "collapsed",
+      "burnt",
+      "holed"
+     ],
+     "description": "what is left",
+     "kind": "enum"
+    },
+    "tone": {
+     "default": "slate",
+     "values": [
+      "slate",
+      "terracotta",
+      "sage"
+     ],
+     "description": "the tiles that are left",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    456,
+    336
+   ],
+   "footprint": [
+    400,
+    280
+   ],
+   "variants": {
+    "count": 3,
+    "options": [
+     {},
+     {
+      "state": "burnt"
+     },
+     {
+      "state": "holed",
+      "tone": "terracotta"
+     }
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 4902912,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "Along the streets of a town that has seen fighting, among hippedRoofs. streetHouses places them with ruins. 7 by 5 squares; the walls block, the rubble is hard going.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "ruinedHouse"
+   ]
+  },
+  {
+   "id": "gallows",
+   "name": "Gallows",
+   "category": "Poor, broken and looted",
+   "description": "A large stage of rough planks with steps up to it, a beam on heavy posts along its back and an empty rope over each trapdoor.",
+   "words": "hanging execution scaffold noose rope justice stage",
+   "module": "hardship",
+   "generator": "PROPS.gallows",
+   "type": "prop",
+   "parameters": {
+    "ropes": {
+     "default": 3,
+     "kind": "bounded",
+     "min": 1,
+     "max": 4,
+     "integer": false,
+     "samples": [],
+     "description": "ropes"
+    }
+   },
+   "dimensions": [
+    476,
+    356
+   ],
+   "footprint": [
+    420,
+    300
+   ],
+   "variants": {
+    "count": 1,
+    "options": [
+     {}
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 5422592,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes"
+   ],
+   "placement": "In a square where a crowd can stand, the steps and the crowd at the bottom. 7 by 5 squares, 5 ft high. No one hangs there: that is the DM's to say.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "gallows"
    ]
   },
   {
@@ -45202,6 +45704,72 @@
    "parameterReference": "../references/engine-api.md#library",
    "previewScale": "The gallery frames a representative sample; authoring geometry follows the documented painter signature.",
    "words": "round wall curved tower"
+  },
+  {
+   "id": "prismaticTower",
+   "name": "Prismatic tower",
+   "category": "Wizard towers",
+   "description": "A tall wizard's tower of a very old people, seen from above: a round wall with battlements and buttresses, eight pointed turrets on bridges, and three stepped tiers up to a slender spire, all cut from violet crystal that breaks the light into colours, with bands of old gold.",
+   "words": "wizard tower prismatic spire crystal purple ancient arcane turret",
+   "module": "wizardry",
+   "generator": "PROPS.prismaticTower",
+   "type": "prop",
+   "parameters": {
+    "r": {
+     "default": 420,
+     "kind": "bounded",
+     "min": 150,
+     "max": 620,
+     "integer": false,
+     "samples": [],
+     "description": "radius"
+    },
+    "color": {
+     "default": "violet",
+     "values": [
+      "violet",
+      "azure",
+      "emerald",
+      "ember"
+     ],
+     "description": "the light",
+     "kind": "enum"
+    }
+   },
+   "dimensions": [
+    966,
+    966
+   ],
+   "footprint": [
+    840,
+    840
+   ],
+   "variants": {
+    "count": 1,
+    "options": [
+     {}
+    ]
+   },
+   "components": [],
+   "material": {
+    "colour": true,
+    "relief": true,
+    "separateShadow": true
+   },
+   "estimatedBytes": 29860992,
+   "dependencies": [
+    "pack-brushes",
+    "scenic-brushes",
+    "magic"
+   ],
+   "placement": "As the roof of a round building, or a landmark nobody enters. Seen from above it hides what stands under it. Give it a violet lamp, and as a roof the effect prism, so that its colours wander.",
+   "scale": {
+    "unitsPerSquare": 60,
+    "feetPerSquare": 5
+   },
+   "staticComponents": [
+    "prismaticTower"
+   ]
   },
   {
    "id": "catapult",

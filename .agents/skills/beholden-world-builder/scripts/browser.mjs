@@ -36,7 +36,7 @@ const RESTED=max=>`new Promise(done=>{const t0=Date.now(),own=window.__ownNow??=
  const over=v=>{const gone=window.__clock=before+(own()-from)*2;performance.now=()=>own()+gone;done(v)};
  (function look(){let now='';
   try{const e=SCENE_ART.entries.get(scene.id),q=TILES.on?tileLevel():0,tiled=!TILES.on||!TILES.paint&&(!q||tilesIn(q,VIEWR,0).every(([x,y])=>TILES.map.has(tileKey(TILES.sc.id,q,x,y))));
-   if(ready&&!timers.size&&tiled&&(!e||[...e.lazy.values()].every(r=>r.s||r.dead))&&!scene.rooms.some(r=>r.animating&&inRoom(r,()=>r.animating())))
+   if(ready&&!(typeof goReading==='number'&&goReading)&&!timers.size&&tiled&&(!e||[...e.lazy.values()].every(r=>r.s||r.dead))&&!scene.rooms.some(r=>r.animating&&inRoom(r,()=>r.animating())))
     now=JSON.stringify([scene.id,room.id,ALL.rooms,scene.rooms.map(r=>inRoom(r,()=>plain(anim)))]);
   }catch{}
   same=now&&now===was?same+1:0;was=now;

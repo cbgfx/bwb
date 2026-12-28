@@ -298,6 +298,18 @@ export function readAdventure(dir) {
   under.set(id,own.parts);return own.parts;
  };
  for(const id of floors.keys())lower(id);
+ // roofs over buildings nobody has entered: one picture each, open above the doors in the outer walls
+ for(const f of floors.values())for(const u of index(f.roofs??[],'roof').values()){
+  const a=canonical().catalog.get(u.asset??='hippedRoof');if(!a)fail('roof '+u.id+' names an unknown asset '+u.asset);assets.add(u.asset);
+  if(![u.x,u.y,u.w,u.h].every(Number.isFinite))fail('roof '+u.id+' needs x, y (its middle), w and h');
+  if(!Array.isArray(u.rooms)||!u.rooms.length||u.rooms.some(id=>rooms.get(id)?.floor!==f.id))fail('roof '+u.id+' needs the rooms under it, all on floor '+f.id);
+  if(u.rooms.some(id=>rooms.get(id).revealed))fail('roof '+u.id+' lies over a room that is revealed from the start');
+  const doors=[...rooms.values()].filter(r=>r.floor===f.id).flatMap(r=>(r.objects||[]).filter(o=>o.kind==='door'&&Number.isFinite(o.x))),notches=[];
+  for(const o of doors){const dx=o.x-u.x,dy=o.y-u.y,ex=u.w/2-Math.abs(dx),ey=u.h/2-Math.abs(dy);if(ex<-40||ey<-40||Math.min(ex,ey)>64)continue;
+   const upright=ex<ey,d=upright?dx:dy,edge=(upright?u.w:u.h)/2+40,from=d<0?-edge:d-26,deep=d<0?d+26+edge:edge-d+26;   // from the eaves to the inner face of the wall
+   notches.push(upright?[from,dy-56,deep,112]:[dx-56,from,112,deep])}
+  work.get(f.id).sprites.push({room:u.rooms[0],id:'roof:'+u.id,lazy:false,code:'return roofSprite(data);',data:{asset:u.asset,w:u.w,h:u.h,options:{...(a.parameters?.w?{w:u.w}:{}),...(a.parameters?.h?{h:u.h}:{}),...u.options},notches:u.open===false?[]:notches}});
+ }
  // liquids in the ground move: the first room of the floor holds the mask of each (liquidSheet in library/liquids.js)
  const {presets,assets:wet}=JSON.parse(skill('library/liquids.json')),shared=fs.existsSync(path.join(dir,'library.js'))?read(path.join(dir,'library.js')):'';
  for(const f of work.values()){
@@ -308,6 +320,12 @@ export function readAdventure(dir) {
   if(!found.size)continue;
   floors.get(f.id).liquids=[...found].sort().map(preset=>({preset,room}));
   for(const preset of [...found].sort())f.sprites.push({room,id:'liquid:'+preset,lazy:false,code:'return liquidSheet(data);',data:{preset}});
+ }
+ // an exit may sit on a door or object of its floor, or on a patch of ground, instead of showing a pin
+ for(const x of cfg.exits??[])if(x.on!==undefined){
+  if(x.scripted)fail('exit '+x.id+': "on" and "scripted" exclude each other');const [w,h]=floors.get(x.floor).size;
+  if(Array.isArray(x.on)){if(!boundsOK(x.on)||x.on[0]<0||x.on[1]<0||x.on[0]+x.on[2]>w||x.on[1]+x.on[3]>h)fail('exit '+x.id+': "on" needs [x,y,w,h] inside its floor')}
+  else if(![...rooms.values()].some(r=>r.floor===x.floor&&(r.objects||[]).some(o=>o.id===x.on)))fail('exit '+x.id+': "on" names no object of floor '+x.floor+': '+x.on);
  }
  // every mechanism and scene state of the adventure, checked with the engine's rules: names, stops, references, cycles
  const scripted=[...rooms.keys()].some(id=>fs.existsSync(path.join(at('rooms',id),'logic.js')));

@@ -2,7 +2,19 @@
 
 Version numbers were corrected on 2026-12-14: pages built earlier say 1.0.0 (meaning 0.1.0) or 1.1.0 (meaning 0.1.1). Frozen releases keep their original text.
 
-## 0.8.1 (in progress) · bastions
+## 0.8.2 (in progress)
+
+- **The start page keeps adventures and maps apart:** adventures on the left in violet, maps on the right. The maps of an adventure lie folded in its card and no longer fill the list.
+- **A way out can be a door:** `"on"` ties an exit to a door, an object or a patch of ground, and the icon goes from the players' map.
+- **House fronts** in three kinds, poor, common and wealthy (`houseFront`, or `fronts` for a street), **a hole in a roof**, **a narrow drow window**, **a sea cave** and **a shingle beach**.
+- **Ship fittings suit the Astral Sea** as well as the coast.
+- **Cities:** a building nobody has entered stands under its roof, which lifts when a door is opened (`roofs`). Streets can stay free of snow, lose houses to war and stand closer together (`trodden`, `ruins`, `plots`).
+- **New artwork:** ruined houses, a gallows, ice floes and a prismatic wizard's tower. **New effects:** crystal that breaks the light (`prism`) and a rolling ring of darkness (`darkSwirl`).
+- **Two heights on one floor:** cliffs of tall rock pillars (`cliffLine` with `columns`) and a stone road that runs down them (`cliffRamp`).
+- **Two maps built at the same time** no longer trip over each other's pictures.
+- **The stairs to a large floor no longer stop the picture:** the next floor is made ready piece by piece while the old one stays on the screen, .3 seconds became .1.
+
+## 0.8.1 (2026-12-28) · bastions
 
 - **Every bastion room of the book, ready made:** 35 facilities in 59 rooms, each at the sizes the book gives it (`library/bastion-rooms.json`). `bastion.mjs add` puts one into a map with its furniture, lamps and door, turned or enlarged as needed; `bastion.mjs show` makes a map of them all.
 - **The layout check measures pieces whose size is a word,** such as a large cage, and seats at desks as well as at tables.

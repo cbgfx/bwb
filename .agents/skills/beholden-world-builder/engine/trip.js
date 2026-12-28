@@ -11,7 +11,7 @@ const TRIP_TOOLS=(()=>{
  /* an end of a connection as a point of this map: a marked spot, or one of the map's own exits. null: that exit is gone */
  const spot=e=>{if(!e.exit)return SCENES.some(s=>s.id===e.floor)?e:null;const x=(CFG.exits||[]).find(x=>x.id===e.exit);return x?{...x,floor:x.floor,exit:e.exit,scripted:!!x.scripted}:null};
  /* the ways out of this map. A connection that works both ways gives one at each end */
- const ways=()=>!TRIP?[]:TRIP.plan.links.flatMap(l=>[[l.a,l.b],...(l.both?[[l.b,l.a]]:[])].filter(([from])=>from.place===TRIP.place).flatMap(([from,to])=>{const s=spot(from);return s?[{id:l.id,x:s.x,y:s.y,floor:s.floor,exit:s.exit,scripted:s.scripted,label:l.label,to}]:[]}));
+ const ways=()=>!TRIP?[]:TRIP.plan.links.flatMap(l=>[[l.a,l.b],...(l.both?[[l.b,l.a]]:[])].filter(([from])=>from.place===TRIP.place).flatMap(([from,to])=>{const s=spot(from);return s?[{id:l.id,x:s.x,y:s.y,floor:s.floor,exit:s.exit,on:s.on,scripted:s.scripted,label:l.label,to}]:[]}));
  const shown=()=>ways().filter(w=>w.floor===scene.id);
  const roomOf=(sc,x,y)=>sc.rooms.find(r=>inRects(shapeOf(r),x,y))||null;
  const encounters=()=>TRIP?TRIP.plan.encounters.filter(e=>e.place===TRIP.place):[];
@@ -33,8 +33,21 @@ const TRIP_TOOLS=(()=>{
   const s=spot(TRIP.arrive),sc=s&&SCENES.find(c=>c.id===s.floor);TRIP.arrive=null;if(!sc)return;
   const r=roomOf(sc,s.x,s.y)||sc.rooms[0];ALL.room=r.id;ALL.seen[r.id]=true;ALL.view=arrivalView(sc,s);
  }
- /* the pins a click on the map can take, above everything else */
- const hits=()=>shown().filter(w=>!w.scripted).map(w=>({id:'way:'+w.id,x:w.x,y:w.y,r:R+6,room:roomOf(scene,w.x,w.y)||scene.rooms[0],click(){go(w.to)}})).filter(hitVisible);
+ /* An exit "on" something of the map has no pin on the players' map: a click on that door, object or patch of ground [x,y,w,h] leads away.
+    A door swings open first. A twin leaf belongs to it, and a door that burned down still leads where it led. */
+ function onHit(w){
+  const id='way:'+w.id;
+  if(Array.isArray(w.on)){const[x,y,a,b]=w.on;return{id,x:x+a/2,y:y+b/2,w:a,h:b,room:roomOf(scene,x+a/2,y+b/2)||scene.rooms[0],cursor:'pointer',click(){go(w.to)}}}
+  const ob=ENV.object(w.on);if(!ob)return null;
+  const leaves=[ob,ob.pair&&ENV.object(ob.pair)].filter(Boolean),door=ob.kind==='door',points=door?leaves.flatMap(l=>l.line):[[ob.x-ob.radius,ob.y-ob.radius],[ob.x+ob.radius,ob.y+ob.radius]];
+  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  return{id,x:(x0+x1)/2,y:(y0+y1)/2,w:Math.max(64,x1-x0),h:Math.max(64,y1-y0),door,room:scene.rooms.find(r=>r.id===ob.host)||scene.rooms[0],cursor:'pointer',click(){
+   const shut=door?leaves.filter(l=>l.state().s!=='wrecked'&&!l.state().o):[];if(!shut.length)return go(w.to);
+   for(const l of shut)l.state().o=1;save();later(450,()=>go(w.to));
+  }};
+ }
+ /* the ways a click on the map can take, above everything else */
+ const hits=()=>shown().filter(w=>!w.scripted).map(w=>w.on?onHit(w):{id:'way:'+w.id,x:w.x,y:w.y,r:R+6,room:roomOf(scene,w.x,w.y)||scene.rooms[0],click(){go(w.to)}}).filter(h=>h&&hitVisible(h));
  /* a pin is a square wide on the map, and on the DM's small map never smaller than the eye and the pointer need. k: window pixels per unit */
  const grown=k=>Math.max(1,11/(R*k));
  function medal(c,x,y,colour,glyph,s=1){
@@ -51,13 +64,13 @@ const TRIP_TOOLS=(()=>{
  function draw(c,dm,k){
   if(!TRIP)return;const s=dm?grown(k):1;
   for(const w of shown()){
-   if(!dm&&(w.scripted||!visibleAt(w.x,w.y)))continue;
+   if(!dm&&(w.scripted||w.on||!visibleAt(w.x,w.y)))continue;
    medal(c,w.x,w.y,'#ffcf70',archway,s);label(c,dm?'To '+place(w.to.place).title:w.label,w.x,w.y,k,s);
   }
   if(dm)for(const e of encounters())if(e.floor===scene.id){c.save();if(done(e))c.globalAlpha=.45;medal(c,e.x,e.y,e.id===focused?'#ffffff':'#f28b82',swords,s);label(c,e.name,e.x,e.y,k,s);c.restore()}
  }
  const near=(d,p,x,y)=>Math.hypot(p.x-x,p.y-y)<=(d===document?1:grown(d.getElementById('ovc').clientWidth/overviewView()[2]))*(R+6);
- const at=(d,x,y)=>!TRIP?null:d!==document&&encounters().filter(e=>e.floor===scene.id).reverse().find(e=>near(d,e,x,y))||shown().reverse().find(w=>near(d,w,x,y))||null;
+ const at=(d,x,y)=>!TRIP?null:d!==document&&encounters().filter(e=>e.floor===scene.id).reverse().find(e=>near(d,e,x,y))||shown().reverse().find(w=>!(w.on&&d===document)&&near(d,w,x,y))||null;
  /* the right-click menu of a pin; a plain click on the DM's own map opens the same one, so nobody travels by a slip */
  function menu(d,p,cx,cy){
   if(p.to)dmOpenContextMenu(d,'To '+place(p.to.place).title,'',{kind:'way'},[{label:'Travel to '+place(p.to.place).title,run:()=>go(p.to)}],cx,cy);

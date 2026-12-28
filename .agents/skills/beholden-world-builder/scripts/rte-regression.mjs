@@ -90,7 +90,7 @@ try{
   ok('importing the save brings the charred chair and the cold hearth back',await until(`ready&&ALL.rooms.hall.env.o['chair-3'].s==='charred'&&ALL.rooms.hall.hearthOn===false`));
 
  /* switching */
- await leave();ok('leaving returns to the start page, with the adventure listed as in progress',/The Declared Hall[\s\S]*Progress saved[\s\S]*Resume/.test(await d.top('document.body.innerText')));
+ await leave();ok('leaving returns to the start page, with the adventure listed as in progress',/The Declared Hall[\s\S]*Saved ·[\s\S]*Resume/.test(await d.top('document.body.innerText')));
  await d.shot('03-start');
  await open('lever.bwb');await d.tap('lever');ok('a scripted adventure runs in the same runtime',await until('S.pulls===1'));
  ok('an asset with spaces and BOM-prefixed JSON survive the build and open',await d.ev(`!!ART['floor plan']&&DATA.notes.text==='Plan'`));
@@ -128,7 +128,7 @@ try{
  await leave();
  const shown=e=>d.top(`(()=>{const li=[...document.querySelectorAll('#list li')].find(l=>l.innerText.includes('Lever Room'));return ${e}})()`),recompile=async(title,version,to='lever.bwb')=>{const src=path.join(sources.lever,'dungeon.js'),was=fs.readFileSync(src,'utf8');fs.writeFileSync(src,was.replace("title:'Lever Room'",`title:'${title}'`+(version?`,stateVersion:${version}`:'')));await bake(sources.lever,at(to),opts);fs.writeFileSync(src,was)};
  const listed=()=>until(`!BWB_RTE.playing&&[...document.querySelectorAll('#list li')].some(l=>l.innerText.includes('Lever Room'))`,true),press=async words=>{const at=await d.top(`(()=>{const b=[...document.querySelectorAll('#home button')].find(b=>b.getClientRects().length&&(b.closest('li')?.innerText.includes('Lever Room')||b.closest('#notice'))&&b.textContent===${JSON.stringify(words)});b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})()`);await d.tapScreen(...at)};
- await listed();ok('a map opened without its place offers Update, and says when its copy was added',await shown(`[...li.querySelectorAll('button')].some(b=>b.textContent==='Update')&&/copy added/.test(li.innerText)`));
+ await listed();ok('a map opened without its place offers Update, and says when its copy was added',await shown(`[...li.querySelectorAll('button')].some(b=>b.textContent==='Update')&&/copy added/.test(li.querySelector(".who span").title)`));
  await d.shot('05-update');
  await recompile('Lever Room Two');
  const give=name=>d.top(`(()=>{const t=new DataTransfer();t.items.add(new File([Uint8Array.from(atob(${JSON.stringify(bytes(name).toString('base64'))}),c=>c.charCodeAt(0))],${JSON.stringify(name)}));const i=document.querySelector('#update-file');i.files=t.files;i.dispatchEvent(new Event('change'))})()`);
@@ -144,7 +144,7 @@ try{
  const born=await d.ev('performance.timeOrigin');await d.ev(`(()=>{const x=gl.getExtension('WEBGL_lose_context');x.loseContext();setTimeout(()=>x.restoreContext(),300)})()`);
  let back=false;for(let i=0;i<100&&!back;i++){await d.sleep(100);back=await d.ev(`ready&&!gl.isContextLost()&&performance.timeOrigin!==${born}&&CFG.title+S.pulls==='Lever Room Two1'`).catch(()=>false)}ok('after the graphics driver restarts the map comes back as it was',back);
  await leave();await recompile('Lever Room Three');await d.drop(at('lever.bwb'));await until(`/same identity/.test(document.querySelector('#notice').textContent)`,true);await press('Continue');await until('ready');await leave();await listed();
- ok('a dropped map is followed, and needs no Update',await shown(`![...li.querySelectorAll('button')].some(b=>b.textContent==='Update')&&/follows its file/.test(li.innerText)`),await shown('li.innerText'));
+ ok('a dropped map is followed, and needs no Update',await shown(`![...li.querySelectorAll('button')].some(b=>b.textContent==='Update')&&/follows its file/.test(li.querySelector(".who span").title)`),await shown('li.innerText'));
  await recompile('Lever Room Four');await press('Resume');await until('ready');ok('Resume takes the newer file by itself, with the progress',await d.ev('CFG.title+S.pulls')==='Lever Room Four1',await d.ev('CFG.title+S.pulls'));
  await d.reload();ok('a refresh opens the map again, whether or not the browser still reaches the file',await d.ev('CFG.title+S.pulls')==='Lever Room Four1');
  await leave();await listed();

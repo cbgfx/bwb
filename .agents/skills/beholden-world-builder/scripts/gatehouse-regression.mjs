@@ -15,7 +15,7 @@ const d=await launchFirefox(buildRuntime(path.join(evidence,'runtime.html')).out
 const dm=s=>d.clickOn(s,'dm');
 const check=async(label,expr)=>{
  for(let i=0;i<50;i++){if(await d.ev(expr).catch(()=>false)){console.log('PASS',label);return} await d.sleep(80)}
- throw Error(label+' '+JSON.stringify({errors:d.errors,floor:await d.ev('scene.id')}));
+ throw Error(label+' '+JSON.stringify({errors:d.errors,floor:await d.ev('scene.id'),seen:await d.ev('JSON.stringify(ALL.seen)'),roofs:await d.ev("typeof roofsOn==='function'?JSON.stringify([scene.cfg.roofs?.length,roofsOn().length,Object.keys(IMG).filter(k=>/roof/.test(k))]):''")}));
 };
 const pos=async(x,y,dm=false)=>d.ev(dm?
  `(()=>{const b=DM.document.getElementById('ovc').getBoundingClientRect();return [b.left+${x}/FW*b.width,b.top+${y}/FH*b.height]})()`:
@@ -29,9 +29,12 @@ async function menu(label){
 }
 try{
  await d.shot(path.join(evidence,'01-approach.png'));
+ await check('a house nobody has entered stands under its roof',"roofsOn().map(f=>f.id).join()==='house'&&inRoom(scene.rooms.find(r=>r.id==='guard'),()=>!!IMG['roof:house'])");
+ await check('its lamps do not shine through',"scene.rooms.filter(underRoof).map(r=>r.id).join()==='guard,gate,store'");
  assert.ok(await d.openDM());
- await click(450,717);
+ await click(459,745);
  await check('canonical entrance leaf opens',"ENV.object('entrance').state().o===1");
+ await check('the roof lifts when a door is opened',"roofsOn().length===0&&!scene.rooms.some(underRoof)");
  await d.ev("ENV.object('entrance').state().o=0;ALL.seen.guard=false;save();requestFrame();0");await d.sleep(900);
  await click(459,745);
  await check('a door listed in an unseen room opens from the side the players have seen',"ENV.object('entrance').state().o===1&&ALL.seen.guard");
@@ -43,7 +46,7 @@ try{
  await click(374,340);
  await check('extinguishing settles the visuals',"!ALL.rooms.guard.guardHearthOn&&ANIMS.guard.guardHearthFire<.16");
  await d.shot(path.join(evidence,'02b-extinguished.png'));
- await d.dmMap();await right(960,440);await menu('Discover');
+ await d.ev('ALL.seen.gate=true;save();requestFrame();0');await d.dmMap();await right(960,440);await menu('Discover');
  await check('DM discovery enables the concealed entrance while room stays fogged',"ENV.object('store-panel').state().disc&&!ALL.seen.store");
  await click(950,440);
  await check('opening the discovered panel reveals the storeroom',"ENV.object('store-panel').state().o&&ALL.seen.store");

@@ -41,10 +41,14 @@ const TOWN={seed:3,keep:[[1200,760,400,300]],grass:LAWN,water:RIVER};      // ke
 ```
 - Make the streets bend; the houses follow. `hippedRoof` must be in `artwork.json`. Another `seed` gives another town; `houses:'left'` or `'none'` leaves a side open; `surface:'none'` is the edge of a square. Houses are 6 to 8 squares long: fewer, never smaller. Roofs run off the edge of the map, so the town goes on.
 - `bridge:'stone'` or `'wood'`. A ford only when the user asks.
+- `fronts:'poor'`, `'common'` or `'wealthy'`, for the town or on one street, shows doorstep and windows under the eaves; `houseFront` must be in `artwork.json`.
 - Ground from the bottom: trodden earth (`caveGround`), turf in uneven patches where nobody walks (`meadow`), lanes. Pave only where someone would have paid for it: before the inn, round the well, with a ragged edge.
 - One open square with a well, fountain or statue a little off the middle. Stalls along the road at odd angles, wares painted before `marketStall` so the awning hangs over them. Keep a square free before a notice board and every counter.
 - Roads stay clear from end to end. Bushes keep to corners, trees to the turf with open ground under the whole crown (a tree with `r` 70 is 2.3 squares wide), flowers to edges. A seat stands at a wall, path, table, fire or tree.
 - Roads that meet are laid in one call: `street()` or `dirtRoads(L,[...])`, never one `dirtPath` over another. A path that stops in the open needs `fade`.
+- **A city under snow or an army:** `trodden:true` keeps the streets free of lying snow, or they vanish under it; `ruins:.4` loses that share of the houses to war (`ruinedHouse` in `artwork.json`), also on one street; `plots:[[330,240],...]` gives narrower houses, never under 330 x 240. Fill it with side lanes, not with scattered crates: every block between two streets needs a lane of its own. Put the buildings players enter in different quarters, each under one roof (`roofs`, in Floors of `engine-api.md`).
+- **Two heights on one floor** (a town over its harbour, an inn on a hill): `cliffLine` with `columns:true` along the edge of the high ground, `h` 200 to 250 for a real drop, 60 for a quay; a gap in the line where the way goes down and `cliffRamp` in it, at least 100 longer than `h`. Nothing stands within `h` of the edge on the low side. Streets stop at the head of the ramp and begin again at its foot. Paint cliff and ramp in `before`, ahead of walls and houses; water goes in `ground`.
+- Bare rock in snow: after `boulders`, lift its height, or it turns white like the ground: `L.m` with `globalCompositeOperation='lighter'` and `fillStyle='rgb(42,0,0)'`.
 - A paved square: `square:[[x,y],...]` in the options of `street()`; the streets run into it.
 - Harbours: `astralVessel` is 100 x 25 ft at scale 1; size piers to it. A pier is a road.
 
@@ -72,6 +76,7 @@ const TOWN={seed:3,keep:[[1200,760,400,300]],grass:LAWN,water:RIVER};      // ke
 - Each part is its own map with an exit to the next, joined in a `.bwa`.
 - **A city gate:** outside at the top, city at the bottom, one road straight through. `castleWall` 150 wide on both sides, so its walk takes people and a `fieldBallista`; the gatehouse in `greatWalls`, 14 x 7 squares: a passage with walls 180 apart in the middle, guardroom and customs room beside it. `cityGateDoor` in a gap of 120 at the outer end, the portcullis 100 units behind it. Upstairs one winch room with the windlass over the portcullis, `murderHole`s over the passage, `arrowSlit`s outwards and a door to the walk at each end.
 - Up to the wall: `stairRun` in stone along its inner face, turned a quarter, a slab as landing at its top. The walk is a room of its own on the upper floor, `"below":"ground"`.
+- **A whole castle is two maps** joined by a `.bwa`: gatehouse with its ward, and the keep with cellar and upper floor (`prototypes/castle-gatehouse.bwb`, `castle-keep.bwb`). The keep's front closes the ward; the way in is an exit.
 - **A siege:** engines throw to the right in the artwork, so turn them by `Math.PI/2` to face down. The end of a lowered `siegeTower` bridge touches the outer edge of the wall. `wallBreach` lies in a gap of `castleWall`, a little narrower than the heap. Scorch marks are `spellScar`.
 
 ## Bastions

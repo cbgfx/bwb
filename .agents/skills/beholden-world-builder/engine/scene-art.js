@@ -164,6 +164,21 @@ function cancelScenePreparation(){
  const task=SCENE_ART.pending;SCENE_ART.pending=null;
  if(task?.steps){task.steps.return();freeSceneEntry(task.entry)}
 }
+/* The floor somebody is on the way to: between two pictures as many pieces as fit in 12 ms, so that the floor they leave stays alive until the new one is whole.
+   loadRoom then takes it as it is. False when they changed their mind: the rest is finished in the background */
+async function buildSceneInSteps(sc,cached,wanted){
+ cancelScenePreparation();
+ const entry=makeSceneEntry(sc),task=SCENE_ART.pending={sc,entry,steps:buildSceneArtwork(sc,entry,cached),foreground:true};
+ for(;;){
+  // finish(): what was sent is in place before the next piece. Else it all piles up at the graphics card, and the first picture waits for it
+  try{for(const t=performance.now();performance.now()-t<12;gl.finish())if(task.steps.next().done)return true}catch(e){if(SCENE_ART.pending===task)cancelScenePreparation();throw e}
+  await nextPicture();
+  if(SCENE_ART.pending!==task)return false;
+  if(!wanted()){task.foreground=false;wakeScenePreparation();return false}
+ }
+}
+/* after the next picture; a window that is covered draws none, and must not wait for it */
+const nextPicture=()=>document.hidden?Promise.resolve():new Promise(done=>{const late=setTimeout(done,60);requestAnimationFrame(()=>{clearTimeout(late);setTimeout(done,0)})});
 function takeSceneArtwork(sc,cached){
  let entry=SCENE_ART.entries.get(sc.id);
  const task=SCENE_ART.pending;
@@ -218,7 +233,7 @@ function wakeScenePreparation(){
    });
    return;
   }
-  if(!task.steps)return;
+  if(!task.steps||task.foreground)return;
   if(dragging||panning||TILES.paint?.visible||performance.now()-SCENE_ART.inputAt<150||
      navigator.scheduling?.isInputPending?.()||
      scene.rooms.some(r=>r.animating&&inRoom(r,()=>r.animating()))){

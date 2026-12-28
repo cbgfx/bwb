@@ -5781,6 +5781,53 @@
         0.1,
         "straps"
       ]
-    ]
+    ],
+    "drowWindow": [
+      [
+        "stone",
+        0.6,
+        "blades"
+      ],
+      [
+        "glass",
+        0.4,
+        "panes"
+      ]
+    ],
+    "seaCave": "stone",
+    "shingleGround": "stone",
+    "houseFront": [
+      [
+        "wood",
+        0.5,
+        "shutters and door"
+      ],
+      [
+        "stone",
+        0.5,
+        "step"
+      ]
+    ],
+    "roofHole": "wood",
+    "ruinedHouse": [
+      [
+        "stone",
+        0.6,
+        "walls and rubble"
+      ],
+      [
+        "wood",
+        0.25,
+        "floor and beams"
+      ],
+      [
+        "ceramic",
+        0.15,
+        "tiles"
+      ]
+    ],
+    "gallows": "wood",
+    "iceFloe": "ice",
+    "prismaticTower": "arcaneCrystal"
   }
 }

@@ -99,14 +99,26 @@ function skyMask(){
   y.restore()}
  y.restore();
  // soften: the blur reaches 26 units beyond what was painted, and reads as far again
- const reach=Math.ceil(26*k),grow=(b,g)=>[Math.max(0,b[0]-g),Math.max(0,b[1]-g),Math.min(mw,b[2]+g),Math.min(mh,b[3]+g)],o=grow(part,reach),s=grow(o,reach),w=o[2]-o[0],h=o[3]-o[1];
- x.save();x.setTransform(1,0,0,1,0,0);x.beginPath();x.rect(o[0],o[1],w,h);x.clip();x.clearRect(o[0],o[1],w,h);x.filter=`blur(${8*k}px)`;x.drawImage(t,s[0],s[1],s[2]-s[0],s[3]-s[1],s[0],s[1],s[2]-s[0],s[3]-s[1]);x.restore();
- const allocate=!SKY.tex;
- if(allocate){SKY.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,SKY.tex);for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
+ const reach=Math.ceil(26*k),grow=(b,g)=>[Math.max(0,b[0]-g),Math.max(0,b[1]-g),Math.min(mw,b[2]+g),Math.min(mh,b[3]+g)];
+ // a whole mask is open sky but for the roofs: a large town is cleared at once on the graphics card, and only its houses are blurred and sent
+ const pieces=(old?[part]:apartBoxes(ins.map(([a,b,w,h])=>pixelBox([[a,b,a+w,b+h]],k,2,mw,mh)),reach*2)).map(b=>grow(b,reach)).filter(o=>o[2]>o[0]&&o[3]>o[1]);
+ if(!SKY.tex){SKY.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,SKY.tex);for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,mw,mh,0,gl.RGBA,gl.UNSIGNED_BYTE,null)}
+ if(!old)whiteTexture(SKY.tex);
  gl.bindTexture(gl.TEXTURE_2D,SKY.tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
- if(allocate)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
- else if(w===mw&&h===mh)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,c);
- else gl.texSubImage2D(gl.TEXTURE_2D,0,o[0],o[1],gl.RGBA,gl.UNSIGNED_BYTE,x.getImageData(o[0],o[1],w,h));
+ for(const o of pieces){const s=grow(o,reach),w=o[2]-o[0],h=o[3]-o[1];
+  x.save();x.setTransform(1,0,0,1,0,0);x.beginPath();x.rect(o[0],o[1],w,h);x.clip();x.clearRect(o[0],o[1],w,h);x.filter=`blur(${8*k}px)`;x.drawImage(t,s[0],s[1],s[2]-s[0],s[3]-s[1],s[0],s[1],s[2]-s[0],s[3]-s[1]);x.restore();
+  gl.texSubImage2D(gl.TEXTURE_2D,0,o[0],o[1],gl.RGBA,gl.UNSIGNED_BYTE,x.getImageData(o[0],o[1],w,h))}
+}
+/* boxes nearer to each other than gap become one */
+function apartBoxes(list,gap){
+ const out=[];for(let b of list){for(let i=0;i<out.length;){const o=out[i];if(o[0]-gap<b[2]&&o[2]+gap>b[0]&&o[1]-gap<b[3]&&o[3]+gap>b[1]){b=[Math.min(o[0],b[0]),Math.min(o[1],b[1]),Math.max(o[2],b[2]),Math.max(o[3],b[3])];out.splice(i,1);i=0}else i++}out.push(b)}
+ return out;
+}
+function whiteTexture(t){
+ const was=gl.getParameter(gl.FRAMEBUFFER_BINDING),colour=gl.getParameter(gl.COLOR_CLEAR_VALUE),cut=gl.isEnabled(gl.SCISSOR_TEST),f=gl.createFramebuffer();
+ gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);if(cut)gl.disable(gl.SCISSOR_TEST);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT);
+ if(cut)gl.enable(gl.SCISSOR_TEST);gl.clearColor(...colour);gl.bindFramebuffer(gl.FRAMEBUFFER,was);gl.deleteFramebuffer(f);
 }
 const weatherMoving=()=>(ALL.weather==='rain'||ALL.weather==='storm')&&skyExposed();
 const skyTransitioning=()=>skyOn()&&(Math.abs(SKY.d-(ALL.night?0:1))>.001||ALL.weather==='storm'&&SKY.flashT<.7);

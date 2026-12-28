@@ -28,4 +28,51 @@ D('fadedRug','Faded rug','A carpet worn to its threads, a corner turned up.','Po
 D('spilledDrawer','Spilled drawer','A drawer upside down in a mess of letters, cloth, buttons and a broken comb.','By a dresser or a desk. 1.5 squares; does not block.',[86,74],{n:4,shade:[1,3]},L=>{for(let i=0;i<7;i++)at(L,rr(-32,32),rr(-24,28),()=>{b(L,0,0,17,12,C.paper,136+i,{r:0,drop:2,ink:1.1});for(const y of[-3,0,3])I(L,[[-6,y],[5,y]],.8,'#5a4a4090')},R()*TAU);SM(L,[[-34,2],[-14,-6],[-8,12],[-20,22],[-32,16]],rag[3],146,{drop:3,shine:8});at(L,10,-9,()=>{b(L,0,0,48,30,W,164,{r:1,drop:6,ink:2});ink(L,box(-19,-10,38,20,1),1.3,'#2a161090');O(L,0,18,3,C.brass,170,{drop:1,ink:1})},.34);for(let i=0;i<9;i++)O(L,rr(-34,36),rr(10,32),2.3,pick([C.brass,C.white,C.crimson]),142,{drop:1,ink:.9});Lx(L,[[18,26],[32,22]],3,C.bone,146);for(let i=0;i<5;i++)I(L,[[19+i*2.7,26-i*.8],[20.6+i*2.7,31-i*.8]],1.2,rgb(C.bone,.9))});
 D('lootPile','Pile of loot','Candlesticks, a painting, silver, a rolled carpet and a clock in a heap.','Where occupiers or thieves pile what they took. 2.5 squares; blocks movement.',[150,116],{n:3},L=>{Pk.fur(L,0,8,70,42,[130,92,68],140);at(L,-24,-18,()=>{b(L,0,0,92,17,C.crimson,172,{r:8,drop:8,shine:8});for(let x=-36;x<40;x+=16)I(L,[[x,-8],[x+5,8]],2.4,rgb(C.gold2));O(L,46,0,8,C.cream,176,{drop:0,ink:1.2});ink(L,circle(46,0,4),1.1,'#6a4a30')},-.14);at(L,34,2,()=>{b(L,0,0,48,40,C.gold,176,{r:1,drop:7,shine:170});b(L,0,0,35,27,[86,112,96],180,{r:0,drop:0,ink:1.2});fill(L,poly([[-17,13],[-4,-3],[6,5],[17,-1],[17,13]]),'#4a5a44');fill(L,circle(9,-7,3.4),'#f0dca0')},.3);for(let i=0;i<4;i++)at(L,-44+i*17,20+rr(-5,5),()=>{Lx(L,[[0,-14],[0,9]],3.4,i%2?C.steel:C.gold,196,{shine:200});O(L,0,11,6,i%2?C.steel:C.gold,190,{drop:4,shine:200});O(L,0,-15,3.4,i%2?C.steel:C.gold,200,{drop:0,ink:1,shine:200})},rr(-1.2,1.2));at(L,12,30,()=>{b(L,0,0,24,28,C.walnut,184,{r:3,drop:6});O(L,0,-3,8,C.white,190,{drop:0,ink:1.3});I(L,[[0,-8],[0,-3],[3,-1]],1.2)},-.4);for(let i=0;i<16;i++)O(L,rr(-54,60),rr(26,44),2.7,pick([C.gold,C.steel]),160+i,{drop:1,ink:.9,shine:200});O(L,-10,4,10,C.steel,186,{shine:220});O(L,-10,4,7,Pk.t(C.steel,.8),184,{drop:0,ink:1,shine:200})});
 D('tallyWall','Tally wall','A panel of plaster scored with days, a crude face and two names.','Laid along a cell or a barrack wall (top). Flat on the wall. 2 squares wide.',o=>[o.w||120,24],{n:5,shade:[0,1],params:{w:Pk.num(120,70,260,'length')}},(L,o)=>{const w=o.w||120;const q=[];for(let i=0;i<=12;i++)q.push([-w/2+i*w/12,-9+rr(-2,2)]);for(let i=12;i>=0;i--)q.push([-w/2+i*w/12,9+rr(-2,2)]);const p=poly(q);fill(L,p,'#cfc2ac',mat(210,10));ink(L,p,1.6,'#4a3a34c0');for(let x=-w/2+7;x<w/2-22;x+=17){for(let i=0;i<4;i++)I(L,[[x+i*2.9,-5+rr(-1,1)],[x+i*2.9+rr(-.6,.6),5]],1.3,'#4a322ae0');if(R()<.8)I(L,[[x-2,4],[x+11,-4]],1.3,'#4a322ae0')}I(L,circle(w/2-11,0,5.4),1.3,'#4a322ae0');for(const e of[-2,2])fill(L,circle(w/2-11+e,-1,.9),'#4a322a');I(L,[[w/2-13.5,2.6],[w/2-8.5,2.6]],1.1,'#4a322ae0')});
+/* A whole house lost to war, from above: what stands of its walls, the floor under the rubble, and as much of the roof as is left */
+D('ruinedHouse','Ruined house','A house wrecked by war, seen from above: broken walls round a floor of rubble and fallen beams, with part of its roof left, none after a fire, or a hole torn in it.','Along the streets of a town that has seen fighting, among hippedRoofs. streetHouses places them with ruins. 7 by 5 squares; the walls block, the rubble is hard going.',o=>[o.w||400,o.h||280],{n:3,shade:[8,14],params:{w:Pk.num(400,200,520,'width'),h:Pk.num(280,160,360,'depth'),state:Pk.one(['collapsed','burnt','holed'],'what is left'),tone:Pk.one(['slate','terracotta','sage'],'the tiles that are left')},gallery:[{state:'burnt'},{state:'holed',tone:'terracotta'}]},(L,o)=>{
+ const w=(o.w||400)/2,h=(o.h||280)/2,st=o.state||'collapsed',burnt=st==='burnt',tile={slate:[96,104,128],terracotta:[148,84,66],sage:[86,118,104]}[o.tone||'slate'],wall=burnt?[92,82,80]:[158,148,138],plank=burnt?[72,60,56]:[126,96,70],wide=w>=h;
+ // the hipped roof of the street: four slopes with their courses
+ const roof=()=>{const X=w+8,Y=h+8,k=Math.min(X,Y),a=wide?[-X+k,0]:[0,-Y+k],z=wide?[X-k,0]:[0,Y-k],c=[[-X,-Y],[X,-Y],[X,Y],[-X,Y]],F=wide?[[[c[0],c[1],z,a],1.14,236,0],[[c[3],c[2],z,a],.68,198,0],[[c[0],a,c[3]],1,222,1],[[c[1],z,c[2]],.8,206,1]]:[[[c[0],c[3],z,a],1.08,232,1],[[c[1],c[2],z,a],.7,198,1],[[c[0],a,c[1]],1.16,238,0],[[c[3],z,c[2]],.66,196,0]];
+  for(const[q,m,t,v]of F){const p=poly(q);fill(L,p,rgb(tile,m),mat(t,40));clipTo(L,p,()=>{for(let u=-Math.max(X,Y);u<Math.max(X,Y);u+=11)I(L,v?[[u,-Y],[u,Y]]:[[-X,u],[X,u]],1.3,rgb(tile,m*.58));for(let i=0;i<X*Y/130;i++){const x=rr(-X,X),y=rr(-Y,Y);I(L,v?[[x,y],[x+9,y]]:[[x,y],[x,y+9]],1,rgb(tile,m*.62));if(i%4===0)fill(L,box(rr(-X,X),rr(-Y,Y),rr(6,11),rr(4,6),1),rgb(tile,m*rr(.78,1.2)),mat(t))}})}
+  for(const q of[[c[0],a],[c[3],wide?a:z],[c[1],wide?z:a],[c[2],z],[a,z]]){I(L,q,5,INK);ink(L,line(...q),2.4,rgb(tile,1.45),mat(250,60))}ink(L,box(-X,-Y,2*X,2*Y,2),3)};
+ fill(L,ScenicBrush.blobPath(0,0,w+30,30,.05,h+30),burnt?'#241c1e78':'#8a7e7058',mat(108));
+ if(st!=='holed')dropShadow(L,box(-w,-h,2*w,2*h,4),12);
+ // the floor, split by what is left of an inner wall
+ Pk.boards(L,0,0,2*w-14,2*h-14,Math.round(h/8),plank,118,{drop:0});const cut=w*rr(-.3,.3);
+ for(let i=0;i<5;i++)fill(L,ScenicBrush.blobPath(rr(-w*.8,w*.8),rr(-h*.8,h*.8),rr(24,52),14,.2,rr(18,40)),burnt?'#120d10a0':'#cabba460',mat(116));
+ if(st!=='holed'){
+  const block=(x,y,a,l,t=26,top=0)=>at(L,x,y,()=>{const q=[-l/2+.8,-t/2,l-1.6,t];stone(L,slab(...q,1.3,4),...q,Pk.t(wall,rr(.84,1.12)),{top:186+top,ink:2,hatch:2})},a+rr(-.04,.04));
+  for(const y of[-h*.7,h*.1])if(R()<.8)for(let v=y;v<y+h*.5;v+=30)block(cut,v,TAU/4,28,18,-8);
+  // rubble and what the walls threw out
+  const heap=(x,y,n,r)=>{for(let i=0;i<n;i++)at(L,x+rr(-r,r),y+rr(-r,r)*.8,()=>Inked.body(L,Inked.lump(rr(4,13),7,.14),R()<.3?Pk.t(tile,burnt?.5:.9):Pk.t(wall,rr(.7,1.1)),134+rr(0,22),{drop:4,ink:1.5}),R()*TAU)};
+  for(let i=0;i<4;i++)heap(rr(-w*.7,w*.7),rr(-h*.65,h*.65),9,34);
+  // each side is a run of blocks with a breach; the front has the doorway
+  const S=[[-w,-h,1,0,2*w],[w,-h,0,1,2*h],[w,h,-1,0,2*w],[-w,h,0,-1,2*h]];
+  S.forEach(([x,y,dx,dy,l],s)=>{const g=rr(.15,.7)*l,gl=rr(.12,.24)*l,door=s===2?l*.5:-99;for(let u=0;u<l-4;){const k=Math.min(rr(24,40),l-u),m=u+k/2;if(!(m>g&&m<g+gl)&&Math.abs(m-door)>28)block(x+dx*m,y+dy*m,Math.atan2(dy,dx),k,26,rr(-14,16));u+=k}heap(x+dx*(g+gl/2)-dy*-8,y+dy*(g+gl/2)-dx*-8,12,gl*.42)});
+  // beams come down
+  for(let i=0;i<(burnt?6:5);i++)at(L,rr(-w*.5,w*.6),rr(-h*.4,h*.4),()=>Pk.boards(L,0,0,rr(.7,1.25)*h,rr(9,14),1,burnt?[56,46,46]:[140,104,72],200+i*3,{drop:9}),(wide?TAU/4:0)+rr(-.5,.5));
+  if(burnt)for(let i=0;i<26;i++)fill(L,circle(rr(-w,w)*.8,rr(-h,h)*.8,rr(1,2.2)),pick(['#ff8a30','#e0542a']),mat(170,10,190));
+  else{ // the roof still holds over one end
+   const s=R()<.5?-1:1,e=[];for(let i=0;i<=14;i++){const u=-1+i/7;e.push(wide?[s*(w*.18+rr(0,w*.24)*(i%2?1:.35)),u*(h+12)]:[u*(w+12),s*(h*.18+rr(0,h*.24)*(i%2?1:.35))])}
+   const far=wide?[[s*(w+14),h+14],[s*(w+14),-h-14]]:[[w+14,s*(h+14)],[-w-14,s*(h+14)]],p=poly([...e,...far]);dropShadow(L,p,16);clipTo(L,p,roof);ink(L,line(...e),3.4);
+   for(const[x,y]of e)if(R()<.7)at(L,x,y,()=>Pk.boards(L,-s*12,0,wide?34:10,wide?10:34,1,[150,112,78],214,{drop:5}),rr(-.1,.1))}
+ }else{
+  dropShadow(L,box(-w-8,-h-8,2*w+16,2*h+16,4),14);const x=rr(-w*.3,w*.3),y=h*rr(.1,.3),q=[];for(let i=0;i<20;i++){const a=i/20*TAU,k=i%2?rr(.6,.8):rr(.92,1.1);q.push([x+Math.cos(a)*w*.44*k,y+Math.sin(a)*h*.5*k])}const hole=poly(q),out=new Path2D();out.rect(-w-60,-h-60,2*w+120,2*h+120);out.addPath(hole);
+  // the hole is dark, rafters run across it
+  clipTo(L,hole,()=>{fill(L,box(-w,-h,2*w,2*h),'#0d0a0eb8',mat(60));for(let u=-w;u<w;u+=34)Lx(L,[[u,-h],[u+rr(-4,4),h]],7,[132,96,66],180)});
+  both(L,c=>{c.save();c.clip(out,'evenodd')});roof();both(L,c=>c.restore());ink(L,hole,3.4);for(const[u,v]of q)at(L,u,v,()=>b(L,0,0,13,10,Pk.t(tile,rr(.8,1.2)),230,{r:1,drop:3,ink:1.4}),rr(-.5,.5));
+ }});
+D('gallows','Gallows','A large stage of rough planks with steps up to it, a beam on heavy posts along its back and an empty rope over each trapdoor.','In a square where a crowd can stand, the steps and the crowd at the bottom. 7 by 5 squares, 5 ft high. No one hangs there: that is the DM\'s to say.',o=>[420,300],{n:1,shade:[10,16],params:{ropes:Pk.num(3,1,4,'ropes')}},(L,o)=>{const n=Math.round(o.ropes||3),wood=[132,100,72];
+ for(let i=0;i<4;i++)Pk.boards(L,-118,128-i*13,96,15,1,Pk.t(wood,.8+i*.08),150+i*12,{drop:7});
+ dropShadow(L,box(-205,-125,410,206,2),22);for(const x of[-190,-64,64,190])b(L,x,82,20,18,Pk.t(wood,.7),170,{r:1,drop:8,ink:2.2});
+ Pk.boards(L,0,-22,410,206,17,wood,196,{dir:'v',drop:0,ink:2.8});b(L,0,79,414,11,Pk.t(wood,.82),206,{r:1,drop:3,ink:2.2});b(L,0,-124,414,11,Pk.t(wood,.82),206,{r:1,drop:3,ink:2.2});
+ const at0=i=>n===1?0:-130+260*i/(n-1);
+ for(let i=0;i<n;i++){const x=at0(i);b(L,x,-14,62,62,[70,52,42],188,{r:1,drop:0,ink:2.4});Pk.boards(L,x,-14,54,54,3,Pk.t(wood,.74),190,{drop:0,ink:1.6});for(const s of[-18,18])b(L,x+s,-41,8,12,C.iron,204,{r:1,drop:2,shine:120,ink:1.2});b(L,x,17,16,6,C.iron,204,{r:1,drop:2,shine:120,ink:1.2})}
+ for(const s of[-1,1])for(const y of[-64,-96])Lx(L,[[s*188,y+14],[s*150,-80]],9,Pk.t(wood,.9),222);
+ b(L,0,-80,400,20,[116,82,58],246,{r:1,drop:20,ink:2.8});for(let i=0;i<9;i++)I(L,[[-190+i*42,-84+rr(-3,3)],[-160+i*42,-82+rr(-3,3)]],1.1);
+ for(const x of[-188,188])b(L,x,-80,30,30,[104,74,54],250,{r:2,drop:12,ink:2.6});
+ for(let i=0;i<n;i++){const x=at0(i);for(const e of[-4,0,4])Lx(L,[[x+e,-91],[x+e,-69]],3.4,C.rope,252);Lx(L,[[x,-69],[x+2,-44]],4,C.rope,240);const q=new Path2D();q.ellipse(x+2,-28,11,16,0,0,TAU);Inked.rod(L,q,4,C.rope,236);for(let k=0;k<3;k++)b(L,x+2,-46+k*3.4,10,3.6,C.rope,244,{r:1,drop:0,ink:1})}
+ // a lever for the traps, at the end of the stage
+ b(L,184,20,20,26,C.dark,200,{r:1,drop:5});Lx(L,[[184,22],[172,-8]],6,C.iron,230,{shine:150});O(L,172,-8,5,C.crimson,238,{drop:4});
+ });
 }

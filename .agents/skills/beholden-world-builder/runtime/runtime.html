@@ -25,7 +25,8 @@ body.playing #notice{position:fixed;z-index:3;top:16px;left:50%;transform:transl
 #home .bwb-brand-tile{width:32px;height:32px}
 #home .bwb-header .bwb-title{font-size:var(--bwb-title)}
 #home main{flex:1;width:100%;max-width:1060px;margin:0 auto;padding:clamp(22px,5vw,64px) clamp(14px,4vw,36px)}
-.library h2,#recent h2{margin:0 0 14px;font-size:clamp(22px,3vw,30px);letter-spacing:-.025em;line-height:1.15}
+#recent h2{margin:0 0 8px;font-size:var(--bwb-title);line-height:1.2}
+.library h2{margin:0 0 14px;font-size:clamp(22px,3vw,30px);letter-spacing:-.025em;line-height:1.15}
 .library-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .library-card{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(17px,3vw,26px);border:1px solid var(--bwb-border);border-radius:var(--bwb-panel-radius);background:var(--bwb-panel)}
 .library-card h3{margin:0;font-size:var(--bwb-title)}
@@ -40,20 +41,29 @@ body.over #drop{border-color:var(--bwb-primary);background:var(--bwb-primary-was
 #home button.main{border:1px solid transparent}
 #home button:focus-visible{outline:2px solid var(--bwb-focus);outline-offset:2px}
 #open,#create,#show-guide,#home dialog button{min-height:38px}
-#list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-#list li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:12px;min-width:0;padding:8px 10px;border:1px solid var(--bwb-border);border-radius:var(--bwb-panel-radius);background:var(--bwb-panel)}
+/* adventures left, maps right; a list alone takes the whole width */
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));align-items:start;gap:clamp(24px,4vw,36px) 14px}
+#list ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+#list li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:4px 10px;min-width:0;padding:6px 8px;border:1px solid var(--bwb-border);border-radius:var(--bwb-panel-radius);background:var(--bwb-panel)}
+#list li.bwa{border-color:rgba(167,139,250,.42);background:linear-gradient(rgba(139,92,246,.13),rgba(139,92,246,.13)),var(--bwb-panel)}
+#list li.bwa:hover{border-color:rgba(167,139,250,.7)}
+.recent-maps{grid-column:1/-1;border-top:1px solid rgba(167,139,250,.28);padding-top:4px;font-size:var(--bwb-small)}
+.recent-maps summary{color:#c4b5fd;font-weight:700;cursor:pointer}
+.recent-map{display:flex;align-items:center;gap:6px;padding-top:4px}
+.recent-map span{flex:1;min-width:0;overflow-wrap:anywhere}
+.recent-map em{color:var(--bwb-muted)}
 .recent-preview{position:relative;display:grid;place-items:center;width:100%;padding:0;border:0;cursor:pointer;aspect-ratio:16/10;overflow:hidden;border-radius:var(--bwb-radius);background:var(--bwb-bg)}
 .recent-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .recent-kind{color:var(--bwb-muted);font-size:var(--bwb-small)}
 .recent-preview img + .recent-kind{visibility:hidden}
-#list .who{display:grid;gap:3px;min-width:0}
+#list .who{display:grid;gap:1px;min-width:0}
 .recent-title{justify-self:start;padding:0;border:0;background:none;color:var(--bwb-text);font:inherit;font-weight:800;text-align:left;cursor:pointer;overflow-wrap:anywhere}
 .recent-title,.recent-preview{text-decoration:none}
 .recent-title:hover{text-decoration:underline}
-#list .who span{color:var(--bwb-muted);font-size:var(--bwb-subtitle);overflow-wrap:anywhere}
-#list .who .recent-route{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.recent-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
-.recent-remove{padding:8px 10px;color:var(--bwb-muted)}
+#list .who span{color:var(--bwb-muted);font-size:var(--bwb-small);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-actions{display:flex;align-items:center;gap:5px}
+#list .bwb-button{min-height:0;padding:5px 9px;font-size:var(--bwb-small)}
+.recent-remove{color:var(--bwb-muted)}
 .recent-remove:hover:not(:disabled){color:var(--bwb-danger);border-color:rgba(255,93,93,.45);background:rgba(255,93,93,.10);filter:none}
 body.editing .library,body.editing #recent{display:none}
 body:not(.editing) #editor{display:none}
@@ -116,7 +126,8 @@ body:not(.editing) #editor{display:none}
  #home footer div{grid-column:1/-1}
  #show-about{justify-self:start;padding-left:0}
  .library-actions{grid-template-columns:1fr}
- #list li{grid-template-columns:72px minmax(0,1fr);gap:8px 10px}
+ #list li{grid-template-columns:56px minmax(0,1fr)}
+ #list .recent-preview{grid-row:span 2;align-self:start}
  .recent-actions{grid-column:2}
 }
 </style>
@@ -146,7 +157,7 @@ body:not(.editing) #editor{display:none}
     </section>
    </div>
   </section>
-  <section id="recent" hidden><h2>Recent files</h2><ul id="list"></ul><input type="file" id="update-file" accept=".bwb" hidden></section>
+  <section id="recent" hidden><div id="list"></div><input type="file" id="update-file" accept=".bwb" hidden></section>
   <section id="editor"></section>
  </main>
  <footer>
@@ -157,7 +168,7 @@ body:not(.editing) #editor{display:none}
  <dialog id="guide" aria-labelledby="guide-title">
   <h2 id="guide-title">How to use the runtime</h2>
   <ol>
-   <li><strong>Open a map or an adventure.</strong> A <code>.bwb</code> file is one map; a <code>.bwa</code> file is an adventure that names maps in order. Drop them together the first time, from a source you trust. This browser keeps them in the list. <strong>When a file has changed,</strong> Chrome and Edge pick up the new version by themselves the next time you open it; where a map has an <strong>Update</strong> button, use that to choose the new file.</li>
+   <li><strong>Open a map or an adventure.</strong> A <code>.bwb</code> file is one map; a <code>.bwa</code> file is an adventure that names maps in order. Drop them together the first time, from a source you trust. This browser keeps them: adventures on the left with their maps inside, other maps on the right. <strong>When a file has changed,</strong> Chrome and Edge pick up the new version by themselves the next time you open it; where a map has an <strong>Update</strong> button, use that to choose the new file.</li>
    <li><strong>Create an adventure.</strong> Choose <strong>Create Adventure</strong>, add maps in order, join them with pins, add your notes and encounters, then save. <strong>Download .bwa</strong> gives you the file for another computer, which also needs the maps.</li>
    <li><strong>Set up the table.</strong> Put the map on the players’ display and use the map’s fullscreen button. Scroll to zoom, drag to pan, and press <kbd>0</kbd> to fit the map.</li>
    <li><strong>Open the DM window.</strong> Click <strong>DM</strong> or press <kbd>Shift</kbd> + <kbd>D</kbd>, then move the window to your display. Reveal rooms, control the environment, place spells, and right-click objects on either the overview or the main map.</li>

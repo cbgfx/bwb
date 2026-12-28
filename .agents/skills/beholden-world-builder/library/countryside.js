@@ -177,13 +177,14 @@ function houseSites(roads,o={}){
   const at=[0];p.slice(1).forEach((b,i)=>at.push(at[i]+Math.hypot(b[0]-p[i][0],b[1]-p[i][1])));const len=at[at.length-1];
   const spot=d=>{d=Math.max(0,Math.min(len,d));let i=1;while(i<p.length-1&&at[i]<d)i++;const u=(d-at[i-1])/(at[i]-at[i-1]||1);return[p[i-1][0]+(p[i][0]-p[i-1][0])*u,p[i-1][1]+(p[i][1]-p[i-1][1])*u]};
   for(const side of sides)for(let d=rnd()*30,last=-1;d<len;){
-   const first=rnd()*HOUSE_PLOTS.length|0,back=20+rnd()*16,turn=(rnd()-.5)*.09,gap=18+rnd()*46,pickTone=rnd()*HOUSE_TONES.length|0,tone=HOUSE_TONES[HOUSE_TONES[pickTone]===HOUSE_TONES[last]?(pickTone+1)%HOUSE_TONES.length:pickTone],chimney=rnd()<.75,door=(rnd()-.5)*.5;let done=0;
-   for(let t=0;t<HOUSE_PLOTS.length&&!done;t++){
-    const[hw,hh]=HOUSE_PLOTS[(first+t)%HOUSE_PLOTS.length];if(d+hw>len+hw*.4)continue;
+   const plots=o.plots||HOUSE_PLOTS,first=rnd()*plots.length|0,back=20+rnd()*16,turn=(rnd()-.5)*.09,gap=18+rnd()*46,pickTone=rnd()*HOUSE_TONES.length|0,tone=HOUSE_TONES[HOUSE_TONES[pickTone]===HOUSE_TONES[last]?(pickTone+1)%HOUSE_TONES.length:pickTone],chimney=rnd()<.75,door=(rnd()-.5)*.5;let done=0;
+   for(let t=0;t<plots.length&&!done;t++){
+    const[hw,hh]=plots[(first+t)%plots.length];if(d+hw>len+hw*.4)continue;
     const a=spot(d),b=spot(d+hw),m=spot(d+hw/2),ang=Math.atan2(b[1]-a[1],b[0]-a[0]),nx=-Math.sin(ang)*side,ny=Math.cos(ang)*side,off=w/2+back+hh/2;
-    const s={x:Math.round(m[0]+nx*off),y:Math.round(m[1]+ny*off),w:hw,h:hh,rot:+(ang+turn).toFixed(3),tone:r.tone||tone,chimney},c=corners({...s,w:hw+16,h:hh+16});
+    const s={x:Math.round(m[0]+nx*off),y:Math.round(m[1]+ny*off),w:hw,h:hh,rot:+(ang+turn).toFixed(3),tone:r.tone||tone,chimney,ruins:r.ruins??o.ruins},c=corners({...s,w:hw+16,h:hh+16});
     if(strips.some(v=>!apart(c,v,6))||keep.some(v=>!apart(c,v,8))||taken.some(v=>!apart(c,v,8))||wet(corners({...s,w:hw+50,h:hh+50})))continue;
-    const e=Math.cos(ang)*door*hw,f=Math.sin(ang)*door*hw;s.door=[s.x+e-nx*hh*.46,s.y+f-ny*hh*.46];s.step=[m[0]+e+nx*(w/2-8),m[1]+f+ny*(w/2-8)];
+    const e=Math.cos(ang)*door*hw,f=Math.sin(ang)*door*hw;s.door=[s.x+e-nx*hh*.46,s.y+f-ny*hh*.46];const fronts=r.fronts??o.fronts;if(fronts){const q=s.rot+(side>0?Math.PI:0);s.fronts=fronts;s.front=[Math.round(s.x+e-nx*(hh/2+10)),Math.round(s.y+f-ny*(hh/2+10)),+q.toFixed(3)]}
+    s.step=[m[0]+e+nx*(w/2-8),m[1]+f+ny*(w/2-8)];
     taken.push(c);out.push(s);done=hw;last=HOUSE_TONES.indexOf(tone)}
    d+=done?done+gap:24;
   }
@@ -195,19 +196,34 @@ function street(L,roads,o={}){
  if(o.water)both(L,c=>{c.save();const dry=new Path2D();dry.rect(-1e4,-1e4,4e4,4e4);dry.addPath(smooth(o.water));c.clip(dry,'evenodd')});
  for(const r of roads)if(!['earth','none'].includes(r.surface||'earth'))throw Error("street: surface is 'earth' or 'none', not "+r.surface);
  const earth=roads.filter(r=>r.surface!=='none'),open=(me,[x,y])=>x>20&&y>20&&x<FW-20&&y<FH-20&&!earth.some(r=>r!==me&&r.pts.some((b,i)=>i&&segGap(r.pts[i-1],b,x,y)<(r.w||120)))&&!(o.square&&inWater(waterEdge(o.square),x,y));
+ const tracks=earth.flatMap(r=>{const w=r.w||120,a=open(r,r.pts[0]),b=open(r,r.pts[r.pts.length-1]),t=pts=>({pts,w,grass:o.grass,tone:o.tone,...(a||b?{fade:w*1.3}:{})});
+  // open at both ends: two halves, each running out at its own end
+  if(a&&b){const p=along(chaikin(r.pts,4),20).map(([x,y])=>[x,y]),m=p.length>>1;if(m>2)return[t(p.slice(0,m+1).reverse()),t(p.slice(m))]}
+  return[t(a&&!b?r.pts.slice().reverse():r.pts)]});
  dirtRoads(L,[...houseSites(roads,o).map(s=>({pts:[s.step,[(s.step[0]+s.door[0])/2,(s.step[1]+s.door[1])/2],s.door],w:30,pebbles:0,grass:o.grass,tone:o.tone})),
   // a street that stops in the open runs out into the ground
-  ...earth.map(r=>{const w=r.w||120,a=open(r,r.pts[0]),b=open(r,r.pts[r.pts.length-1]);return{pts:a&&!b?r.pts.slice().reverse():r.pts,w,grass:o.grass,tone:o.tone,...(a||b?{fade:w*1.3}:{})}})],{square:o.square});
+  ...tracks],{square:o.square});
  if(o.square)squarePaving(L,o.square,o.paving);
+ // where a street runs out into the ground the feet stop as well, and the snow closes over it
+ if(o.trodden)troddenSnow(L,tracks.map(({pts,w,fade})=>{let p=chaikin(pts,4);if(fade){const e=p[p.length-1],q=along(p,6);p=q.slice(0,q.findLastIndex(([x,y])=>Math.hypot(x-e[0],y-e[1])>=fade)+1)}return[line(...p.map(([x,y])=>[x,y])),w*.86]}),o.square);
  if(o.water)both(L,c=>c.restore());
 }
+/* trodden:true in the options of street(): so many feet that the Snow weather lies beside the way, not on it. It lies on low ground (snowOn in engine/light.js), so the way is lifted */
+function troddenSnow(L,ways,square){const m=L.m;m.save();m.filter=`blur(${7*Q}px)`;m.globalCompositeOperation='lighten';m.strokeStyle='rgb(154,0,0)';m.lineJoin='round';for(const[p,w]of ways){m.lineWidth=w;m.stroke(p)}
+ if(square){m.globalCompositeOperation='lighter';m.fillStyle='rgb(48,0,0)';m.fill(smooth(square))}m.restore()}
 /* cobbles laid by hand: whole stones at the edge, and loose ones trodden out into the earth */
 function squarePaving(L,pts,o={}){const q=waterEdge(pts),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),x=Math.min(...xs)-6,y=Math.min(...ys)-6,w=Math.max(...xs)+6-x,h=Math.max(...ys)+6-y,tone=o.tone||TONE.floor,s=o.size||30;
  cobbles(L,smooth(pts),{...o,x,y,w,h});const ring=[...q,q[0]];
  for(const[e,far,gap]of[[-3,5,s*.8],[s*.75,9,s*1.5],[s*1.5,14,s*4]])for(const[X,Y,d]of along(ring,gap)){const u=e+rr(-far,far)*.6,k=inWater(q,X+Math.sin(d)*6,Y-Math.cos(d)*6)?-1:1,cx=X+Math.sin(d)*u*k,cy=Y-Math.cos(d)*u*k;region(L,cx-s/2,cy-s/2,s,s,()=>stamp(L,'cobble',cx,cy,{s,tone,scale:rr(.72,1)}),10)}}
+/* plots:[[w,h],...] in the options: other sizes of house, for the narrow streets of a city */
+/* ruins:.4 in the options, or on one street: that share of its houses is lost to war (ruinedHouse), always the same ones for the same town */
 function streetHouses(L,roads,o={}){
  if(!PROPS.hippedRoof)throw Error('streetHouses needs hippedRoof in artwork.json');
- for(const s of houseSites(roads,o))place(L,'hippedRoof',s.x,s.y,{w:s.w,h:s.h,tone:s.tone,chimney:s.chimney,rot:s.rot});
+ const sites=houseSites(roads,o),lost=s=>{const u=Math.abs(Math.sin(s.x*12.9898+s.y*78.233)*43758.5453)%1;return u<(s.ruins||0)?['collapsed','burnt','holed','collapsed'][Math.floor(u/s.ruins*4)]:null};
+ for(const s of sites)if(s.ruin=lost(s)){if(!PROPS.ruinedHouse)throw Error('ruins need ruinedHouse in artwork.json');s.fronts=null;place(L,'ruinedHouse',s.x,s.y,{w:s.w,h:s.h,state:s.ruin,tone:s.tone,rot:s.rot})}
+ // fronts: 'poor', 'common' or 'wealthy' for all, or on one street: doorstep and windows under the eave, before every roof is laid
+ for(const s of sites)if(s.fronts){if(!PROPS.houseFront)throw Error('fronts need houseFront in artwork.json');place(L,'houseFront',s.front[0],s.front[1],{quality:s.fronts,rot:s.front[2]})}
+ for(const s of sites)if(!s.ruin)place(L,'hippedRoof',s.x,s.y,{w:s.w,h:s.h,tone:s.tone,chimney:s.chimney,rot:s.rot});
 }
 
 /* ---- plants ---------------------------------------------------------------- */

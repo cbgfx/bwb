@@ -14,7 +14,9 @@ export async function addPicture(file){
  if(!jpeg){
   jpeg=await take(file,m.adventure.id,floor);
   fs.mkdirSync(path.dirname(kept),{recursive:true});writeSafely(kept,jpeg);
-  for(const f of fs.readdirSync(path.dirname(kept)).map(n=>path.join(path.dirname(kept),n)).sort((a,b)=>fs.statSync(b).mtimeMs-fs.statSync(a).mtimeMs).slice(200))fs.rmSync(f,{force:true});
+  // a build running beside this one may take a picture away between the listing and the question for its age
+  const age=f=>fs.statSync(f,{throwIfNoEntry:false})?.mtimeMs||0;
+  for(const[f]of fs.readdirSync(path.dirname(kept)).map(n=>path.join(path.dirname(kept),n)).map(f=>[f,age(f)]).sort((a,b)=>b[1]-a[1]).slice(200))fs.rmSync(f,{force:true});
  }
  writeSafely(file,await writeZip(files,jpeg));
  console.log(`Picture for file managers: ${(jpeg.length/1024).toFixed(0)} KB${again?', as before':''} ${Date.now()-t} ms`);

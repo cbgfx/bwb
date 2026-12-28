@@ -164,19 +164,20 @@ function loadRoom(id,cached){
 /* the room the DM window and the tests treat as current */
 function focusRoom(r){setRoom(r);ALL.room=r.id;drawDM();save()}
 /* goTo(room or floor id): another floor (or a separate room) appears at once, whole; on the same floor only the current room changes */
-let goSeq=0;
+let goSeq=0,goReading=0;   // the last floor asked for, and the one whose stored artwork is still being read
 function goTo(id,onReady){
  const sc=sceneOf(id),r=CFG.rooms.find(x=>x.id===id);if(!sc)return;
+ goReading=0;
  if(sc===scene){goSeq++;if(r)focusRoom(r);onReady?.();return}   // the last request wins: a floor still loading no longer appears
  MAP_TOOLS.cancel();
  const seq=++goSeq,diagStart=DIAG?performance.now():0,diagFrom=scene?.id||null;
  const readyEntry=SCENE_ART.entries.has(sc.id)||(SCENE_ART.pending?.sc===sc&&SCENE_ART.pending.steps);
  const finishDiag=()=>{if(DIAG)requestAnimationFrame(()=>{DIAG.transitions.push({from:diagFrom,to:sc.id,prepared:!!readyEntry,ms:Math.round((performance.now()-diagStart)*10)/10});if(DIAG.transitions.length>64)DIAG.transitions.shift()})};
  if(!readyEntry&&sc.cfg.cacheArtwork!==false&&hasPreparedArtwork(sceneMapKey(sc))){
-  cancelScenePreparation();
-  warmArtworkRead(sc).then(cached=>{
-   if(seq!==goSeq)return;
-   loadRoom(id,cached);Object.assign(view,{z:1,cx:FW/2,cy:FH/2});viewChanged();onReady?.();finishDiag();
+  cancelScenePreparation();goReading=seq;
+  warmArtworkRead(sc).then(async cached=>{
+   if(seq!==goSeq||!await buildSceneInSteps(sc,cached,()=>seq===goSeq))return;
+   goReading=0;loadRoom(id);Object.assign(view,{z:1,cx:FW/2,cy:FH/2});viewChanged();onReady?.();finishDiag();
   });
   return;
  }
@@ -270,13 +271,13 @@ function frame(ms,clipToPlayer=false){
  camera();TILES.frame++;const camKey=closeUp()?CAM.join():'';
  // a baked floor's lights() and a changing assembly follow a moving mechanism live, then join the bake, unpulsed, once it settles
  const cue=sampledFloor&&clipToPlayer&&(spellAnimating()||rs.some(r=>r.lights&&inRoom(r,()=>r.animating())||r.assemblies?.some(a=>inRoom(r,()=>a.animating()))));
- each(r=>{if(!r.animating||r.animating())r.update?.(t,dt);if(!sampledFloor||!clipToPlayer){r.environmentLights?.(t);r.lights?.(t)}});
+ each(r=>{if(!r.animating||r.animating())r.update?.(t,dt);if((!sampledFloor||!clipToPlayer)&&!underRoof(r)){r.environmentLights?.(t);r.lights?.(t)}});
  if(!sampledFloor||!clipToPlayer)spellLights();
  sightFrame();skyFrame(dt);
  let lit=environmentalSample;
  if(sampledFloor&&clipToPlayer){
   if(cue||!lit||lit.geometry!==SIGHT.ver||lit.torch!==torch||lit.view!==camKey){
-   each(r=>r.environmentLights?.(t));steadyLights=true;try{each(r=>r.lights?.(t))}finally{steadyLights=false}
+   each(r=>{if(!underRoof(r))r.environmentLights?.(t)});steadyLights=true;try{each(r=>{if(!underRoof(r))r.lights?.(t)})}finally{steadyLights=false}
    spellLights();
    lit={geometry:SIGHT.ver,torch,view:camKey,positions:LPa.slice(),colours:LCa.slice(),radii:LRa.slice(),steady:steadySlots.slice()};
    environmentalSample=cue?null:lit;
@@ -312,7 +313,7 @@ function frame(ms,clipToPlayer=false){
  drawSceneLayer(!picture&&fogOn()&&SIGHT.secret?.size?rs.filter(r=>!SIGHT.secret.has(r)):rs,'furniture');   // nothing of a secret room reaches over its wall
  each(r=>r.draw?.(t,dt));
  drawSceneLayer(rs,'overhead');
- each(r=>r.drawOverhead?.(t,dt));
+ each(r=>r.drawOverhead?.(t,dt));if(!picture)drawRoofs();
  drawSpells();
  drawWeather(t);
  if(clipped)gl.disable(gl.SCISSOR_TEST);

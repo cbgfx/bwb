@@ -45,10 +45,10 @@ try{
  // every picture drawn while the map is played is timed: a door that opens must not hold up the table
  // The engine prepares its effects in the first quiet seconds after a map opens. A test does not wait for that, so they are prepared here first.
  // A test may load the page again: the worst time so far is kept, and the new page is timed as well
- let slowest=0;
+ let slowest=0,slowAt='';
  const time=()=>d.ev(`(()=>{for(const k in EFFECTS)if(k!=='liquid'&&!PX[k]&&!PRE[k])PRE[k]=progStart(fxShader(EFFECTS[k]));for(const k in PRE)if(PRE[k])gl.getProgramParameter(PRE[k].p,gl.LINK_STATUS);
-  const draw=frame;window.__slowest=0;frame=function(...a){const t=performance.now(),r=draw.apply(this,a);__slowest=Math.max(__slowest,performance.now()-t);return r}})()`);
- const readTime=async()=>{const ms=await d.ev('window.__slowest??-1');if(ms>=0)slowest=Math.max(slowest,Math.round(ms));return ms>=0};
+  const draw=frame;window.__slowest=0;window.__slowAt='';window.__drawn={};frame=function(...a){const t=performance.now(),r=draw.apply(this,a);const ms=performance.now()-t;if(ms>__slowest){__slowest=ms;__slowAt='in '+ALL.room+', weather '+ALL.weather+', floor pictures drawn before it: '+(__drawn[scene.id]||0)}__drawn[scene.id]=(__drawn[scene.id]||0)+1;return r}})()`);
+ const readTime=async()=>{const ms=await d.ev('window.__slowest??-1');if(ms>slowest){slowest=Math.round(ms);slowAt=await d.ev('window.__slowAt')}return ms>=0};
  const again={reload:d.reload,open:d.open,restartBrowser:d.restartBrowser};
  for(const k in again)if(again[k])d[k]=async(...a)=>{await readTime();const r=await again[k].apply(d,a);await time();return r};
  await time();
@@ -100,7 +100,7 @@ try{
  }
  const fps=await d.ev(`new Promise(r=>{let n=0,t=performance.now();(function f(){n++;performance.now()-t>2000?r(Math.round(n/2)):requestAnimationFrame(f)})()})`),gpu=await d.ev(`(()=>{const e=gl.getExtension('WEBGL_debug_renderer_info');return e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):'?'})()`);
  console.log(`INFO  ${fps} fps on ${gpu}`);if(!/swiftshader|llvmpipe|basic render/i.test(gpu)){d.timed('at least 40 fps',fps>=40,fps+' fps');d.timed('nothing holds the picture up while the map is played',timed&&slowest<=250,timed?'one picture took '+slowest+' ms':'the page loaded again and was not timed: use d.reload()')}
- console.log(`INFO  slowest picture ${slowest} ms`);
+ console.log(`INFO  slowest picture ${slowest} ms ${slowAt}`);
 }catch(e){crash=e;console.log('CRASH '+(e.stack||e))}
 // what the user opens is the .bwb in the folder; the package just tested says whether it is the same map
 const stale=(()=>{if(!rte||!mustLook(dir))return'';const f=path.join(dir,b.manifest.adventure.id+'.bwb'),sum=file=>readZip(new Blob([fs.readFileSync(file)])).then(z=>z.json('bwb.json')).then(m=>m.adventure.build);return fs.existsSync(f)?sum(f).then(v=>v===b.manifest.adventure.build?'':path.basename(f)+' is an older build than the map just tested'):path.basename(f)+' does not exist yet'})();

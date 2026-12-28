@@ -1149,7 +1149,7 @@
     "duneGrass",
     "palmTree"
    ],
-   "ground": "sandGround and shingle",
+   "ground": "sandGround and shingleGround",
    "add": [
     "fishingNet",
     "hempCoil",
@@ -1329,6 +1329,9 @@
     },
     "writingDesk": {
      "quality": "poor"
+    },
+    "houseFront": {
+     "quality": "poor"
     }
    },
    "plan": {
@@ -1387,6 +1390,9 @@
      "quality": "wealthy"
     },
     "writingDesk": {
+     "quality": "wealthy"
+    },
+    "houseFront": {
      "quality": "wealthy"
     }
    },
@@ -1448,6 +1454,9 @@
     },
     "writingDesk": {
      "quality": "royal"
+    },
+    "houseFront": {
+     "quality": "wealthy"
     }
    },
    "plan": {
@@ -3544,7 +3553,8 @@
   "hammock": {
    "geographies": [
     "tropical",
-    "coastal"
+    "coastal",
+    "astral"
    ]
   },
   "bambooTable": {
@@ -3618,27 +3628,32 @@
   },
   "shipMast": {
    "geographies": [
-    "coastal"
+    "coastal",
+    "astral"
    ]
   },
   "shipHatch": {
    "geographies": [
-    "coastal"
+    "coastal",
+    "astral"
    ]
   },
   "shipRail": {
    "geographies": [
-    "coastal"
+    "coastal",
+    "astral"
    ]
   },
   "shipCabin": {
    "geographies": [
-    "coastal"
+    "coastal",
+    "astral"
    ]
   },
   "shipCannon": {
    "geographies": [
-    "coastal"
+    "coastal",
+    "astral"
    ]
   },
   "rowingBoat": {
@@ -3664,7 +3679,8 @@
   },
   "cratesInNet": {
    "geographies": [
-    "coastal"
+    "coastal",
+    "astral"
    ]
   },
   "bollard": {
@@ -3704,7 +3720,8 @@
   },
   "wreckRibs": {
    "geographies": [
-    "coastal"
+    "coastal",
+    "astral"
    ]
   },
   "dryDockProps": {
@@ -3823,7 +3840,8 @@
   },
   "capstan": {
    "geographies": [
-    "coastal"
+    "coastal",
+    "astral"
    ]
   },
   "royalBed": {
@@ -4104,6 +4122,32 @@
   "dustSheet": {
    "contexts": [
     "abandoned"
+   ]
+  },
+  "drowWindow": {
+   "cultures": [
+    "drow"
+   ]
+  },
+  "seaCave": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "shingleGround": {
+   "geographies": [
+    "coastal"
+   ]
+  },
+  "roofHole": {
+   "contexts": [
+    "ruined",
+    "abandoned"
+   ]
+  },
+  "ruinedHouse": {
+   "contexts": [
+    "ruined"
    ]
   }
  }

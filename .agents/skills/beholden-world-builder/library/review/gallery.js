@@ -54,6 +54,7 @@ function legacyPaint(L,id,w,h,o){
  case 'partitions':partitions(L,[[[-80,-34],[80,-34]],[[0,-34],[0,40]]],{...o,occlude:false});break;
  case 'palisade':palisade(L,[[[-80,40],[-66,-34],[66,-34],[80,40]]],{...o,occlude:false});break;
  case 'sandGround':sandGround(L,floor,bounds);break;
+ case 'shingleGround':shingleGround(L,floor,bounds);break;
  case 'mudGround':mudGround(L,floor,bounds);break;
  case 'jungleFloor':jungleFloor(L,floor,bounds);break;
  case 'shipHull':at(L,0,0,()=>shipHull(L,0,0,{l:700,w:260,aft:150,fore:110,masts:[0]}),0,.24);break;

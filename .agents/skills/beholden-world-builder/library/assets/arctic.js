@@ -129,3 +129,14 @@ registerAssembly('doors','stormDoor','Storm door','A low, thick door of doubled 
     Inked.rod(L,line([20,-4],[20,4]),2.8,[150,156,172],242,{shine:200});Inked.body(L,circle(-30,0,5.8),[128,132,146],246,{d:.8,ink:1.4,drop:0,shine:190})},[0,0],[-30,0]]],
  'In the 96-unit gap of a stormPorch or of any wall 42 thick; hinge 30 units left of centre. A door object needs kind "door" and asset "stormDoor".');
 ASSET_OCCLUDERS.set('stormDoor.jamb',[-1,1].flatMap(s=>[[30*s,-9,30*s,9],[30*s,-9,49*s,-9],[30*s,9,49*s,9]]));
+registerScenicProp('iceFloe',{cat:'arctic',name:'Ice floe',desc:'A broken plate of sea ice, thick and blue at the edge and white on top, with cracks and a few splinters beside it.',
+ params:{r:{def:90,min:30,max:260,desc:'radius'}},n:5,box:o=>(o.r||90)*2.7,turn:TAU,shade:[3,5],foot:[180,160],
+ place:'On cold water, the large ones apart and small ones between them. A Medium creature can stand on one of 60 or more; the DM says when it tips.',
+ make:(L,o)=>{const r=o.r||90,n=Math.max(7,Math.min(13,Math.round(r/11))),e=ngon(n,r,R()*TAU,r*.84).map(([x,y])=>[x*rr(.78,1.08),y*rr(.78,1.08)]),p=poly(e),k=Math.min(9,r*.09);
+  // what lies under the water shows through
+  const under=poly(e.map(([x,y])=>[x*1.07,y*1.07+k]));fill(L,under,'#5fa9c480',mat(96,180));dropShadow(L,p,6);
+  L.a.save();L.a.translate(0,k);fill(L,p,'#6fa9c4',mat(118,190));ink(L,p,2.2,'#1d3c54');L.a.restore();
+  fill(L,p,'#d3e6ef',mat(150,120));clipTo(L,p,()=>{for(let i=0;i<5;i++){const a=R()*TAU,d=rr(.2,.7)*r;fill(L,poly(ngon(6,rr(.2,.46)*r,R()*TAU).map(v=>[v[0]*rr(.7,1.2)+Math.cos(a)*d,v[1]*rr(.5,1)+Math.sin(a)*d])),pick(['#ecf5fa','#bcd9e6c0','#f4fafd']),mat(156,70))}
+   for(let i=0;i<3;i++){let x=rr(-.9,.9)*r,y=-r;const q=[[x,y]];while(y<r){x+=rr(-.24,.24)*r;y+=rr(.14,.3)*r;q.push([x,y])}ink(L,line(...q),rr(1.2,2.4),'#5d93b0b0',mat(130))}
+   L.a.save();L.a.translate(2,2.4);ink(L,p,3,'#ffffffc0');L.a.restore()});ink(L,p,2.4,'#24465e');
+  for(let i=0;i<5;i++){const a=R()*TAU,d=r*rr(1.1,1.24);at(L,Math.cos(a)*d,Math.sin(a)*d*.9,()=>{const q=poly(ngon(5,r*rr(.05,.11),R()*TAU));fill(L,q,'#c6dfea',mat(120,160));ink(L,q,1.4,'#24465e')})}}});

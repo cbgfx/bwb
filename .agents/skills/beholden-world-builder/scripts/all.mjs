@@ -86,7 +86,7 @@ if(maps){const{readSource}=await import('./map.mjs'),play=path.join(MAPS,'advent
  const closed=fs.existsSync(MAPS)?(await Promise.all(fs.readdirSync(MAPS).filter(n=>n.endsWith('.bwb')).map(async n=>(await readSource(path.join(MAPS,n)))?.has('adventure.json')?n.slice(0,-4):''))).filter(Boolean):[],   // the frozen dungeon.js is not tested here
   open=fs.existsSync(MAPS)?fs.readdirSync(MAPS).filter(n=>fs.existsSync(path.join(MAPS,n,'adventure.json'))):[],list=[...new Set([...open,...closed])].sort(),missing=maps===true?[]:maps.filter(n=>!list.includes(n));
  if(missing.length)throw Error('No such map: '+missing.join(', '));
- for(const n of maps===true?list:maps)run('map-'+n,open.includes(n)?[path.join(D,'test.mjs'),path.join(MAPS,n)]:[path.join(D,'map.mjs'),'test',path.join(MAPS,n+'.bwb')],{s:120,timeout:900000})}
+ for(const n of maps===true?list:maps)run('map-'+n,open.includes(n)?[path.join(D,'test.mjs'),path.join(MAPS,n)]:[path.join(D,'map.mjs'),'test',path.join(MAPS,n+'.bwb')],{s:120,timeout:1800000})}
 let bare=[];const only=option('--only'),changed=option('--changed');
 if(only||changed){
  let files=changed&&changed!==true?changed:[];

@@ -20,8 +20,8 @@ D('loosescree','Scree','A fan of loose broken rock.','Under cliffs and on slopes
 function basaltGround(L,shape,o={}){const p=Array.isArray(shape)?smooth(shape):shape,q=Array.isArray(shape)?ptsBox(shape,10):null,x=o.x??q[0],y=o.y??q[1],w=o.w??q[2],h=o.h??q[3],s=o.size||30,c=[88,82,90],ash=o.ash??.35;fill(L,p,'#1c181d',mat(96));clipTo(L,p,()=>{const dx=s*Math.sqrt(3),jit=(a,e)=>{const v=Math.sin(a*12.9898+e*78.233)*43758.5453;return(v-Math.floor(v)-.5)*s*.34};for(let j=0,v=y-s;v<y+h+s;v+=s*1.5,j++)for(let u=x-dx+(j%2?dx/2:0);u<x+w+dx;u+=dx){const pt=ngon(6,s,Math.PI/6).map(([a,e])=>{const X=u+a,Y=v+e,kx=Math.round(X),ky=Math.round(Y);return[X+jit(kx,ky),Y+jit(ky,kx+7)]}),m=pt.reduce((a,e)=>[a[0]+e[0]/6,a[1]+e[1]/6],[0,0]),g=poly(pt.map(([a,e])=>[m[0]+(a-m[0])*.93,m[1]+(e-m[1])*.93])),k=rr(.78,1.16);fill(L,g,rgb(c,k),mat(126+k*10,40));L.a.save();L.a.clip(g);L.a.translate(1.6,1.8);ink(L,g,2,'#ffffff30');L.a.restore();ink(L,g,1.5,'#120e14e0');if(R()<.16)crack(L,m[0]-6,m[1],rr(8,s*.8),R()*TAU,1)}for(let i=0;i<w*h/9000*ash*2;i++){const k=rr(12,40);fill(L,ScenicBrush.blobPath(x+R()*w,y+R()*h,k,10,.2,k*.6),'#a8a0a030')}});if(o.ink!==0&&Array.isArray(shape))ink(L,p,1.8)}
 /* PAINTERS */
 /* A cliff along any line of points, in one piece: high ground on the left hand as you walk the points, the broken face falling to the right.
-   o: {h: how much of the face shows (90), tone:'grey'|'sand'|'basalt'}. Leave a gap for cutSteps by giving two lines. */
-function cliffLine(L,pts,o={}){const h=o.h||90,c={grey:[136,128,132],sand:[196,158,112],basalt:[84,78,86]}[o.tone||'grey'];if(!c)throw Error('cliffLine: no tone '+o.tone);
+   o: {h: how much of the face shows (90), tone:'grey'|'sand'|'basalt', columns:true for tall pillars over the sea or a gorge (h 190)}. Leave a gap for cutSteps by giving two lines. */
+function cliffLine(L,pts,o={}){const h=o.h||90,c={grey:[136,128,132],sand:[196,158,112],basalt:[84,78,86]}[o.tone||'grey'];if(!c)throw Error('cliffLine: no tone '+o.tone);if(o.columns)return cliffColumns(L,pts,{h:o.h||190,c});
  const q=along(chaikin(pts,3),17),nrm=i=>{let x=0,y=0;for(let k=-3;k<=3;k++){const d=q[Math.max(0,Math.min(q.length-1,i+k))][2];x-=Math.sin(d);y+=Math.cos(d)}const l=Math.hypot(x,y)||1;return[x/l,y/l]},N=q.map((_,i)=>nrm(i)),row=(f,j)=>q.map(([x,y],i)=>{const e=h*f+rr(-j,j);return[x+N[i][0]*e,y+N[i][1]*e]});
  const top=row(0,6),R1=[top,row(.27,12),row(.6,15),row(1,13)],bot=R1[3],face=poly([...top,...bot.slice().reverse()]);
  L.a.save();L.a.shadowColor='#000d';L.a.shadowBlur=30*Q;const s=N[N.length>>1];L.a.shadowOffsetX=s[0]*12*Q;L.a.shadowOffsetY=s[1]*12*Q;fill(L,face,rgb(c,.4),mat(116));L.a.restore();
@@ -30,6 +30,34 @@ function cliffLine(L,pts,o={}){const h=o.h||90,c={grey:[136,128,132],sand:[196,1
  ink(L,line(...bot),2.2);ink(L,line(...top),3.4);L.a.save();L.a.translate(-N[0][0]*3,-N[0][1]*3);ink(L,line(...top),2.2,'#fff0dc4a');L.a.restore();
  // fallen rock at the foot
  q.forEach((_,i)=>{for(let k=0;k<2;k++)if(R()<.5){const e=h+rr(-2,26),x=q[i][0]+N[i][0]*e+rr(-9,9),y=q[i][1]+N[i][1]*e+rr(-9,9),r=rr(3,11);region(L,x-r,y-r,r*2,r*2,()=>at(L,x,y,()=>Inked.body(L,Inked.lump(r,8,.15),Pk.t(c,rr(.7,.98)),146,{drop:5,ink:1.6,d:2})),14)}});}
+/* The high kind of cliff (cliffLine with columns:true): tall pillars of rock packed side by side, falling away from the edge to water or a gorge.
+   Four rows from the foot up, each nearer, lighter and higher than the one below; the flat heads are low enough for the Snow weather to lie on them, the faces are not */
+function cliffColumns(L,pts,{h,c}){
+ const q=along(chaikin(pts,3),13),nrm=i=>{let x=0,y=0;for(let k=-7;k<=7;k++){const d=q[Math.max(0,Math.min(q.length-1,i+k))][2];x-=Math.sin(d);y+=Math.cos(d)}const l=Math.hypot(x,y)||1;return[x/l,y/l]},N=q.map((_,i)=>nrm(i)),P=(i,u,e)=>{const[x,y]=q[i],[a,b]=N[i];return[x+a*e+b*u,y+b*e-a*u]};
+ // the dark the pillars stand in
+ const foot=poly([...q.map((_,i)=>P(i,0,-6)),...q.map((_,i)=>P(i,0,h*rr(.8,.98))).reverse()]);L.a.save();L.a.filter=`blur(${26*Q}px)`;L.a.lineWidth=110;L.a.lineJoin='round';L.a.strokeStyle='rgba(6,5,14,.5)';L.a.stroke(line(...q.map((_,i)=>P(i,0,h+8))));L.a.restore();   // the low ground lies in its shade
+ fill(L,foot,rgb(c,.2),mat(158));
+ for(const[from,to,k,top]of[[.5,1,.42,160],[.3,.8,.6,172],[.12,.56,.8,186],[-.08,.34,1,200]])for(let i=2+(R()*3|0);i<q.length-2;i+=2+(R()*2.4|0)){
+  const w=rr(19,33),a=h*(from+rr(-.05,.05)),e=h*(to+rr(-.13,.04)),v=k*rr(.86,1.12),m=a+(e-a)*rr(.3,.42),H=[P(i,-w*.9,a+rr(0,5)),P(i,-w*.2,a-rr(3,9)),P(i,w*.75,a+rr(-3,4)),P(i,w,m-rr(4,9)),P(i,w*.15,m+rr(2,8)),P(i,-w,m)],F=[H[5],H[4],H[3],P(i,w*.86,e*.93),P(i,w*rr(.1,.4),e),P(i,-w*rr(.2,.5),e*.97),P(i,-w*.88,e*.88)],x=q[i][0]+N[i][0]*(a+e)/2,y=q[i][1]+N[i][1]*(a+e)/2,r=(e-a)/2+w+16;
+  region(L,x-r,y-r,r*2,r*2,()=>{const p=poly(F),A=P(i,0,m),B=P(i,0,e),G=L.a.createLinearGradient(...A,...B);G.addColorStop(0,rgb(c,v));G.addColorStop(1,rgb(c,v*.42));dropShadow(L,p,9);fill(L,p,G,mat(top,14));
+   // the side turned from the light, and the long cracks down the face
+   const lit=N[i][1]*.6-N[i][0]*.8>0?-1:1;fill(L,poly([P(i,lit*w*.3,m+4),P(i,lit*w,m-2),P(i,lit*w*.86,e*.92),P(i,lit*w*.25,e*.98)]),'#0a070c55',null);
+   for(let z=0;z<3;z++){const u=rr(-.7,.7)*w,s=rr(.05,.3),g=rr(.5,.95);ink(L,line(P(i,u,m+(e-m)*s),P(i,u+rr(-4,4),m+(e-m)*g)),rr(1.1,1.9),'#120c10b0')}
+   ink(L,line(P(i,-lit*w*.72,m+5),P(i,-lit*w*.66,m+(e-m)*.6)),2,rgb(c,v*1.35)+'');ink(L,p,2.5);
+   // its flat broken head
+   const s=poly(H);fill(L,s,rgb(c,v*1.18),mat(k>.5?118:150,10));ink(L,s,2.2)},24)}
+}
+/* A road down a cliff: a ramp of dressed stone from the edge to the low ground, laid over the pillars of cliffLine. x,y = the middle of its upper end;
+   it runs down the map for l, w wide between its kerbs; turn it with at(). The surface darkens as it sinks, and its shadow is widest where it stands highest */
+function cliffRamp(L,x,y,o={}){
+ const w=o.w||150,l=o.l||460,T=24,h=w/2+T,c=[[150,142,136],[138,130,126],[160,152,146]];
+ for(const s of[-1,1]){L.a.save();L.a.filter=`blur(${9*Q}px)`;L.a.fillStyle='rgba(6,5,12,.62)';L.a.fill(poly([[x+s*(h-4),y],[x+s*(h+(s>0?92:58)),y+26],[x+s*(h+4),y+l]]));L.a.restore()}
+ fill(L,box(x-h,y,h*2,l),'#2c2628',mat(158));
+ const n=Math.round(l/26),rh=l/n;for(let r=0;r<n;r++){const u=r/n,k=1.1-u*.42,top=206-u*42;let v=-w/2+(r%2?-24:0);while(v<w/2-1){const e=rr(40,64),a=Math.max(v,-w/2),b=Math.min(v+e,w/2);v+=e;if(b-a<7)continue;const q=[x+a+.8,y+r*rh+.8,b-a-1.6,rh-1.6];stone(L,slab(...q,1,4),...q,pick(c).map(z=>z*k),{top,ink:1.6,hatch:1.2,shine:12})}
+  // a raised rib across the way every fourth course, for hooves and wheels
+  if(r%4===3){const q=[x-w/2,y+(r+1)*rh-6,w,7];fill(L,box(...q),rgb(c[2],k*1.12),mat(top+14));ink(L,line([q[0],q[1]+7],[q[0]+w,q[1]+7]),2.6,'#0f0a0ecc')}}
+ for(const s of[-1,1])for(let v=0;v<l-2;){const e=Math.min(rr(34,50),l-v),u=v/l,q=[x+(s<0?-h:w/2)+.8,y+v+.8,T-1.6,e-1.6];stone(L,slab(...q,1,4),...q,pick(c).map(z=>z*(1.18-u*.4)),{top:236-u*40,ink:2.3,hatch:1.6});v+=e}
+}
 /* A shore of cooled crust round a pool or river of lava: broken plates over the glow. pts: the same outline as in liquidGround(L,smooth(pts),...) */
 function lavaShore(L,pts,o={}){const e=waterEdge(pts),q=along([...e,e[0]],o.step||24),c=[70,62,68];L.a.save();L.a.filter=`blur(${16*Q}px)`;ink({a:L.a,m:{stroke(){}}},smooth(pts),46,'#ff6a2060');L.a.restore();
  for(const[off,j,s,k,t]of[[13,6,19,1.12,142],[1,7,17,.86,134],[-11,8,11,.66,126]])for(const[x,y,d]of q){if(off<0&&R()<.42)continue;const n=inWater(e,x-Math.sin(d)*4,y+Math.cos(d)*4)?-1:1,u=off+rr(-j,j),X=x-Math.sin(d)*u*n,Y=y+Math.cos(d)*u*n,r=s*rr(.74,1.2);region(L,X-r,Y-r,r*2,r*2,()=>at(L,X,Y,()=>{const p=poly(ngon(7,r,R()*3,r*rr(.6,.8)).map(([a,b])=>[a*rr(.86,1.14),b*rr(.86,1.14)]));fill(L,p,'#ff7a28',mat(100,30,200));Inked.body(L,poly(ngon(7,r*.93,R()*.2,r*.66)),Pk.t(c,k*rr(.84,1.14)),t,{drop:0,ink:1.6,d:2.4})},d+rr(-.4,.4)),12)}}

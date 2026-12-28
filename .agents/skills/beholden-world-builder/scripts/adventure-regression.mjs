@@ -16,12 +16,16 @@ for(const f of['dock','cellar'])put(`pier/floors/${f}/g.js`,ground);
 put('pier/rooms/quay/room.json',{name:'Quay',area:[0,0,1200,1080],revealed:true,objects:[{id:'stool',asset:'chair',x:600,y:800}]});put('pier/rooms/shed/room.json',{name:'Shed',area:[1200,0,720,1080]});put('pier/rooms/vault/room.json',{name:'Vault',area:[0,0,1200,720],revealed:true});
 put('pier/rooms/quay/logic.js',"return{state:()=>({pulls:0}),animating:()=>false,hits:()=>[{id:'lever',x:900,y:300,r:50,click(){S.pulls++;save()}},...(exitOpen('boat')?[{id:'boat',x:300,y:300,r:60,click(){takeExit('boat')}}]:[])]};");
 put('pier/rooms/quay/notes.html','<p><strong>Old note:</strong> The pier&rsquo;s own note.</p><ul><li>one</li><li>two</li></ul>');
-put('inn/adventure.json',{id:'test-inn',title:'Test Inn',floors:[floor('tap','Taproom',1920,1080,{sky:{indoors:[[0,0,1920,1080]]}})],rooms:[{id:'bar',floor:'tap'}],exits:[{id:'door',name:'Front door',floor:'tap',x:960,y:1000}]});
-put('inn/floors/tap/g.js',ground);put('inn/rooms/bar/room.json',{name:'Bar',area:[0,0,1920,1080],revealed:true,objects:[{id:'chair-a',asset:'chair',x:600,y:500}]});
+put('inn/adventure.json',{id:'test-inn',title:'Test Inn',floors:[floor('tap','Taproom',1920,1080,{sky:{indoors:[[0,0,1920,1080]]}})],rooms:[{id:'bar',floor:'tap'}],exits:[{id:'door',name:'Front door',floor:'tap',x:960,y:1000},{id:'back',name:'Back door',floor:'tap',x:300,y:300,on:'back-door'},{id:'path',name:'Garden path',floor:'tap',x:1600,y:900,on:[1500,840,180,120]}]});
+put('inn/floors/tap/g.js',ground);put('inn/rooms/bar/room.json',{name:'Bar',area:[0,0,1920,1080],revealed:true,objects:[{id:'chair-a',asset:'chair',x:600,y:500},{id:'back-door',name:'Back door',kind:'door',asset:'swingDoor',x:300,y:240}]});
 await Promise.all([bake(at('pier'),at('test-pier.bwb'),{quiet:true}),bake(at('inn'),at('test-inn.bwb'),{quiet:true})]);
-for(const[what,change,re]of[['on no floor',{floor:'attic'},/names no floor/],['outside its floor',{x:5000},/needs x and y/],['without a name',{name:''},/needs a name/]]){
+for(const[what,change,re]of[['on no floor',{floor:'attic'},/names no floor/],['outside its floor',{x:5000},/needs x and y/],['without a name',{name:''},/needs a name/],['on a thing that is not there',{scripted:undefined,on:'nothing'},/names no object/],['on ground outside its floor',{scripted:undefined,on:[1900,0,200,100]},/inside its floor/]]){
  const cfg=JSON.parse(fs.readFileSync(at('pier/adventure.json'),'utf8'));fs.cpSync(at('pier'),at('bad'),{recursive:true});Object.assign(cfg.exits[0],change);put('bad/adventure.json',cfg);
  let m='';try{readAdventure(at('bad'))}catch(e){m=e.message}ok('the build refuses a way out '+what,re.test(m),m)}
+/* ---- a door and a patch of ground as ways out ---- */
+const byDoor={format:'bwa',schema:1,id:'by-door',title:'By the door',start:{night:false,weather:'clear'},places:[{id:'b',map:'test-inn',title:'The Inn'},{id:'a',map:'test-pier',title:'The Pier'}],
+ links:[{id:'d1',a:{place:'b',exit:'back'},b:{place:'a',exit:'boat'},both:true,label:''},{id:'d2',a:{place:'b',exit:'path'},b:{place:'a',floor:'dock',x:900,y:700},both:true,label:'Path'}],notes:[],encounters:[]};
+put('by-door.bwa',writePlan(byDoor));
 /* ---- the file ---- */
 const plan={format:'bwa',schema:1,id:'road-trip',title:'Road <Trip>',start:{night:true,weather:'rain'},places:[{id:'a',map:'test-pier',title:'The Pier'},{id:'b',map:'test-inn',title:'The Inn'},{id:'c',map:'test-inn',title:'The Second Inn'}],
  links:[{id:'l1',a:{place:'a',exit:'boat'},b:{place:'b',exit:'door'},both:true,label:'Down to the pier'},{id:'l2',a:{place:'a',floor:'dock',x:900,y:700},b:{place:'c',floor:'tap',x:300,y:300},both:false,label:''},{id:'l3',a:{place:'a',floor:'dock',x:1500,y:700},b:{place:'c',floor:'tap',x:900,y:300},both:true,label:''}],
@@ -40,6 +44,7 @@ const files=(...f)=>d.setFile("#file",f.map(x=>at(x)),"top"),inside=async e=>{fo
 const pos=(x,y)=>J(`(()=>{if(TILES.on)return[innerWidth/2+(${x}-view.cx)*scale,innerHeight/2+(${y}-view.cy)*scale];const b=$('hit').getBoundingClientRect();return[b.left+${x}*b.width/FW,b.top+${y}*b.height/FH]})()`),tap=async(x,y)=>{await d.click(...await pos(x,y));await d.sleep(150)};
 const topClick=async(sel,text)=>{const p=await J(`(()=>{const e=[...document.querySelectorAll(${JSON.stringify(sel)})].find(e=>!${JSON.stringify(text||'')}||e.textContent.trim()===${JSON.stringify(text||'')});if(!e)return null;e.scrollIntoView({block:'center'});const b=e.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]})()`,'top');if(!p)throw Error('No '+sel+' '+(text||''));await d.click(...p,'top');await d.sleep(150)};
 const list=()=>J(`[...document.querySelectorAll('#list li')].map(l=>[l.className,l.querySelector('b').textContent,l.querySelector('button').textContent])`,'top');
+const openAlone=async()=>{await topClick('#list summary');await until(`!!document.querySelector('.recent-map button')`,'top');await topClick('.recent-map button','Open alone');await inside("!TRIP&&CFG.id==='test-inn'")};
 const leave=async()=>{await d.top('BWB_RTE.leave()');await d.inside();return until('!BWB_RTE.playing','top')};
 const shot=(name,w)=>d.shot(at(name+'.png'),w);
 try{
@@ -103,12 +108,14 @@ try{
  await d.top(`BWB_RTE.open(new File([Uint8Array.from(atob(${JSON.stringify(fs.readFileSync(at('test-pier.bwb')).toString('base64'))}),c=>c.charCodeAt(0))],'test-pier.bwb'));0`);
  ok('a newer copy of the open map takes its place, progress kept',await inside("CFG.rooms[0].name==='New Quay'&&ALL.rooms.quay.pulls===1&&TRIP.place==='a'"));
  await leave();
- {const l=await list();ok('the list shows adventures first, named and coloured apart from maps',l.length===3&&l[0].join('|')==='bwa|Adventure: Road <Trip>|Resume'&&l.slice(1).every(x=>x[0]==='bwb'),l)}
+ {const l=await list();ok('the maps of an adventure are not listed beside it',l.length===1&&l[0].join('|')==='bwa|Road <Trip>|Resume',l);
+  ok('they lie folded in its card, once each, and can be opened alone or updated',await J(`(()=>{const b=document.querySelector('#list li.bwa details');return !b.open&&b.querySelector('summary').textContent==='2 maps'&&b.querySelectorAll('.recent-map').length===2&&['Open alone','Update'].every(t=>[...b.querySelectorAll('button')].some(x=>x.textContent===t))})()`,'top'))}
  {const y=await J('(()=>{scrollTo(0,1e6);const y=scrollY,f=document.querySelector("footer").getBoundingClientRect(),l=document.querySelector("#list").getBoundingClientRect();scrollTo(0,0);return[y,f.top-l.bottom,getComputedStyle(document.body).overflowY]})()','top');ok('a long list scrolls, and the footer stays below it',y[1]>=0&&y[2]==='visible',y)}
  /* twelve more maps: ten are listed, the rest wait on the shelf */
  const fill=(n,del)=>d.top(`new Promise((done,no)=>{const q=indexedDB.open('bwb-runtime');q.onerror=no;q.onsuccess=()=>{const t=q.result.transaction(['adventures'],'readwrite'),s=t.objectStore('adventures');for(let i=0;i<${n};i++)${del?"s.delete('extra-'+i)":"s.put({id:'extra-'+i,kind:'bwb',title:'Extra '+i,stateVersion:1,openedAt:Date.now()+1000+i,bytes:9})"};t.oncomplete=()=>{q.result.close();done(1)}}})`);
- await fill(12);await d.top('location.reload();0');ok('the start page lists the ten opened last, never more',await until(`document.querySelectorAll('#list li').length===10&&/Extra 11/.test(document.querySelector('#list').textContent)&&!/Extra 1<|Road/.test(document.querySelector('#list').textContent)`,'top'),await list());
- await fill(12,true);await d.top('location.reload();0');ok('the older ones come back when there is room',await until(`document.querySelectorAll('#list li').length===3`,'top'),await list());
+ await fill(12);await d.top('location.reload();0');ok('the start page lists the ten maps opened last, never more, and the adventure apart on the left',await until(`document.querySelectorAll('#list li.bwb').length===10&&document.querySelectorAll('#list li.bwa').length===1&&/Extra 11/.test(document.querySelector('#list').textContent)&&![...document.querySelectorAll('#list b')].some(b=>b.textContent==='Extra 1')&&document.querySelector('li.bwa').getBoundingClientRect().right<=document.querySelector('li.bwb').getBoundingClientRect().left`,'top'),await list());
+ await d.top(`document.querySelector('#list details').open=true;0`);await d.sleep(300);await shot('04b-start-both','top');
+ await fill(12,true);await d.top('location.reload();0');ok('the older ones come back when there is room',await until(`document.querySelectorAll('#list li').length===1`,'top'),await list());
  await shot('05-start','top');
  /* ---- Create Adventure ---- */
  await topClick('#create');ok('Create Adventure opens an empty page',await until(`document.body.classList.contains('editing')&&!!document.querySelector('#ed-title')`,'top'));
@@ -143,7 +150,19 @@ try{
  await d.top(`(()=>{const t=document.querySelector('#ed-title');t.value='My Tour';t.dispatchEvent(new Event('input'))})()`);
  await topClick('.ed-foot button','Save and play');ok('Save and play opens it',await inside("TRIP.plan.id==='my-tour'&&CFG.id==='test-pier'"));
  await tap(300,300);ok('and the new connection works',await inside("CFG.id==='test-inn'&&view.cx<760"));
- await leave();await topClick('#list li.bwb .recent-remove');ok('removing a map an adventure uses asks first',await J(`/cannot be played without it/.test(document.querySelector('#notice').textContent)`,'top')&&(await list()).length===4);
+ await leave();ok('two adventures share the left side',(await list()).map(x=>x[0]).join()==='bwa,bwa',await list());
+ await topClick('#list summary');await topClick('.recent-map button','Open alone');ok('a map from the card opens without the adventure',await inside("!TRIP&&/^test-/.test(CFG.id)"));await leave();
+ for(let n=1;n>=0;n--){await topClick('#list li.bwa .recent-remove');await until(`document.querySelectorAll('#list li.bwa').length===${n}`,'top')}
+ ok('without the adventures their maps are listed on their own again',(await list()).map(x=>x[0]).join()==='bwb,bwb',await list());
+ /* ---- a door or a patch of ground as the way out ---- */
+ await files('by-door.bwa');ok('the adventure with a door opens',await inside("CFG.id==='test-inn'&&TRIP.plan.id==='by-door'"));
+ const wayAt=async id=>J(`(()=>{const h=allHits().find(h=>h.id==='way:${id}');return h?[h.x,h.y]:null})()`);
+ ok('the way out is the door itself, and the path itself',JSON.stringify([await wayAt('d1'),await wayAt('d2')])==='[[300,240],[1590,900]]',[await wayAt('d1'),await wayAt('d2')]);
+ await shot('08-door');await tap(300,240);ok('a click swings the door open first',await J("ENV.object('back-door').state().o===1&&CFG.id==='test-inn'"));
+ ok('then leads away',await inside("CFG.id==='test-pier'"));await tap(300,300);ok('and one arrives before the open door',await inside("CFG.id==='test-inn'&&ENV.object('back-door').state().o===1&&view.cx<760"));
+ await d.ev("ENV.object('back-door').state().s='wrecked';save();0");await tap(300,240);ok('a door that burned down still leads there',await inside("CFG.id==='test-pier'"));
+ await tap(300,300);await inside("CFG.id==='test-inn'");await d.ev('Object.assign(view,{z:1,cx:960,cy:540});viewChanged();0');await d.sleep(200);await tap(...await wayAt('d2'));ok('the path leads to its own place',await inside("CFG.id==='test-pier'&&view.cx>600"));
+ await leave();await openAlone();ok('played alone, the door is only a door',await J("allHits().some(h=>h.id==='back-door')&&!allHits().some(h=>/^way:/.test(h.id))"));await leave();
  ok('no errors in any window',!d.errors.length,d.errors.join('\n'));
 }catch(e){await shot('failed','top').catch(()=>{});console.log('Firefox said: '+d.errors.join('\n'));throw e}finally{await d.close()}
 console.log(`\nALL PASS (${n}), pictures in ${shots}`);
