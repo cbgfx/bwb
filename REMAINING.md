@@ -7,10 +7,10 @@ Tick a box when it is finished. What you do not comment on is approved; it can a
 
 | | Part | State |
 |---|---|---|
-| 1 | Try it at the table | Next: copy to the table PC |
+| 1 | Your maps | More Astral Sea places for Zandria, when needed |
 | 2 | Bastions | First bastion stands, in two versions. Next: adding a room safely |
 | 3 | City gates and military art | Done |
-| 4 | 0.8.0 Environments | The rules and the art are done. Furniture wear, layout rules and the mixed town are open |
+| 4 | 0.8.0 Environments | The rules and the art are done. Furniture quality, layout rules and the mixed town are open |
 | 5 | Castle | The sample rooms passed. Built for real when the campaign needs one |
 | 6 | Small art | Four pieces |
 
@@ -18,10 +18,8 @@ Tick a box when it is finished. What you do not comment on is approved; it can a
 
 ---
 
-## 1. Try it at the table
+## 1. Your maps
 - [x] Codex audited the code on 2026-12-27; all twelve findings are repaired, each reproduced bug with a test.
-- [ ] Copy the new `dist/bwb-runtime.html` and the three maps to the table PC, and play a little of each.
-- [ ] Speed there: water, lava and cauldrons now move on every map. Only tried on this computer (61 frames per second).
 - [ ] Zandria: more Astral Sea places, when the campaign needs them.
 
 ---
@@ -37,8 +35,8 @@ A home base the characters own, which gains rooms as they level (2024 *Dungeon M
 
 ### Steps
 - [x] A finished map opens for a change and closes into one file again, and only when it is tested (`map.mjs`).
-- [ ] **Adding a room:** proof that all other rooms, notes and saves stay as they were.
-- [ ] A short guide for agents: how to add a room to an existing map.
+- [x] **Adding a room:** proof that all other rooms, notes and saves stay as they were.
+- [x] A short guide for agents: how to add a room to an existing map.
 - [x] The Compound of Interest as our own map, after your picture: `prototypes/compound-of-interest.bwb`. The other version is Neon's.
 - [x] **Test for Neon:** the same bastion from the campaign file alone, `dungeons/compound-of-interest.bwb`. All rooms are there and every check passes.
 - [ ] Every special room in the three sizes.
@@ -74,7 +72,7 @@ A home base the characters own, which gains rooms as they level (2024 *Dungeon M
 ## 4. 0.8.0 Environments
 - [x] The rules: a map, building or room says who built it, where and in what circumstances
 - [x] The art for peoples and lands: 21 packs, 801 pieces in the library
-- [ ] Furniture makes and wear: poor, common, wealthy, royal; mended, broken, looted
+- [ ] Furniture quality: poor, common, wealthy, royal
 - [ ] Layout rules: wealth, ruin and occupation change the plan, not just the props
 - [ ] One mixed town: several peoples, one land, buildings that differ for a reason
 - [ ] Version set to 0.8.0, when you say so

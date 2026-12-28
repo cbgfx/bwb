@@ -4,7 +4,15 @@ Version numbers were corrected on 2026-12-14: pages built earlier say 1.0.0 (mea
 
 ## 0.8.0 (in progress) · environments
 
-- **Doors side by side open the same way:** the layout check names the door that swings against its neighbours in the same wall.
+- **Icons in the DM window** for casting a spell, the weather, the resets, Fit map and the grid. Pointing at one shows its name.
+- **The light slider sets flames only.** Fires, lamps and glows follow it; daylight, night, water and the light of a room no longer do. It carries a flame.
+- **Doors work under a spell.** A spell that blocks sight, such as Doomtide, also swallowed the clicks on everything beneath it.
+- **Gust of Wind clears clouds by itself:** fog, gas and Doomtide that it touches are gone, and one undo brings them back. It was an entry in its right-click menu.
+- **Leomund's Tiny Hut is a hut,** thatched in the chosen colour. **Grease** is a golden pool with an oily sheen, and no longer keeps the table machine drawing.
+- **Spells always snap to the grid.** The checkbox for it is gone.
+- **A change asks for a look only where something changed.** The test compares every room with the picture of it that was last looked at, and shows only the rooms, and the parts of large rooms, that differ.
+- **A new wall leaves the other walls alone.** Every stone of `greatWalls` and every plank of `partitions` takes its look from its own place. Before, one more wall reshuffled the stones of the whole house.
+- **All doors open the same way:** out of their rooms or into them. The layout check names the odd one.
 - **Tables bring their chairs:** `"seats":8` on a table sets eight chairs at its edge and makes the table long enough. Chairs placed by hand out of reach of their table fail the layout check. `longTable` and `roundTable` take any size.
 - **Everybody can walk everywhere:** the layout check finds furniture that cuts a door off from the rest of the house, and names the piece. It measures benches, pews and sofas at the length they are drawn. Painted snow is refused; the Snow weather makes it.
 - **Fewer words:** agents report a finished map in five lines or less and note what they saw with one short command (`look.mjs --seen`) instead of writing `looked.json` anew after every change.

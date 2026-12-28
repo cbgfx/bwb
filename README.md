@@ -94,7 +94,7 @@ BWB's original software and artwork are licensed under the [PolyForm Noncommerci
 ## Third-party material
 
 - BWB uses Node.js built-ins and an installed Chrome, Edge or Chromium for development and compilation, with Firefox supported for verification. Standalone pages use browser APIs and system fonts. This repository bundles zero Node packages or browser binaries.
-- The runtime page uses a treasure map icon (`runtime/treasure-map.svg`) from [Game-icons.net](https://game-icons.net/) under CC BY 3.0, credited in its About box. Credit the author of any icon added later. [Game Icons license](https://github.com/game-icons/icons/blob/master/license.txt)
+- The runtime page uses a treasure map icon (`runtime/treasure-map.svg`) from [Game-icons.net](https://game-icons.net/) under CC BY 3.0, credited in its About box. The DM window's casting hand and reset arrow are by Delapouite, its weather icons by Lorc, from the same site and under the same licence. Credit the author of any icon added later. [Game Icons license](https://github.com/game-icons/icons/blob/master/license.txt)
 - Keep externally sourced adventure exports and maps in private storage. Verify the applicable distribution terms before including any such material in a shared fixture or release. [Wizards Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy)
 - The spell catalog (`library/spells.json`) uses System Reference Document material under CC BY 4.0 where applicable, as the About box states.
 - `engine/dm-mark.png` is the Beholden mark.

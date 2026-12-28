@@ -14,9 +14,8 @@ const SPELL_GRID=60;  // 5 ft = 60 world units
 const SPELL_LIGHT_COLORS={
  warm:[1.0,.92,.76],daylight:[1.0,.98,.92],silver:[.82,.90,1.0],amber:[1.0,.76,.38],violet:[.82,.64,1.0]
 };
-const SPELL_HUT_COLORS={
- indigo:'rgba(34,30,68,0.86)',slate:'rgba(52,60,74,0.86)',forest:'rgba(30,56,42,0.86)',sand:'rgba(96,82,60,0.86)'
-};
+// the thatch of Leomund's Tiny Hut
+const SPELL_HUT_COLORS={indigo:[84,74,150],slate:[98,110,130],forest:[70,118,80],sand:[186,152,96]};
 const orderedSpells=()=>[...SPELL_EFFECTS.values()].sort((a,b)=>a.order-b.order);
 const spellPoint=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite);
 const spellCross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
@@ -246,7 +245,6 @@ function spellSightBlocked(a,b){
  return activeSpells.some(e=>e.record.blocks.sight&&!e.record.covered&&
   (spellContains(e,...a)||spellContains(e,...b)||e.segments.some(s=>spellSegmentIntersects(a,b,s))));
 }
-const spellObscuresPoint=(x,y)=>activeSpells.some(e=>e.record.blocks.sight&&!e.record.covered&&spellContains(e,x,y));
 
 /* ---- Rules-defined Geometry & D&D 2024 Grid Coverage ---- */
 function spellEffectiveRadiusFt(def,opts={}){
@@ -267,15 +265,13 @@ function spellRectPoly(cx,cy,len,wid,angle){
  const pt=(u,v)=>[cx+u*c-v*s,cy+u*s+v*c];
  return {kind:'polygon',points:[pt(-hl,-hw),pt(hl,-hw),pt(hl,hw),pt(-hl,hw)]};
 }
-function spellSnapPoint(x,y,def,snap=true){
- if(!snap)return [x,y];
+function spellSnapPoint(x,y,def){
  if(def?.snapMode==='center'){
   return [Math.floor(x/SPELL_GRID)*SPELL_GRID+SPELL_GRID/2,Math.floor(y/SPELL_GRID)*SPELL_GRID+SPELL_GRID/2];
  }
  return [Math.round(x/SPELL_GRID)*SPELL_GRID,Math.round(y/SPELL_GRID)*SPELL_GRID];
 }
-function spellSnapAngle(angle,snap=true){
- if(!snap)return angle;
+function spellSnapAngle(angle){
  const step=Math.PI/4;
  return Math.round(angle/step)*step;
 }
@@ -390,7 +386,7 @@ function spellAnimating(){
  }
  return spellBursts.some(b=>b.floor===scene?.id);
 }
-const ANIMATED_VISUALS=new Set(['wallOfForce','forcecage','darkness','hungerOfHadar','fogCloud','stinkingCloud','cloudkill','sleetStorm','incendiaryCloud','doomtide','wallOfFire','flamingSphere','gustOfWind','windWall','spiritGuardians','blackTentacles','dancingLights','continualFlame','moonbeam','grease','entangle']);
+const ANIMATED_VISUALS=new Set(['wallOfForce','forcecage','darkness','hungerOfHadar','fogCloud','stinkingCloud','cloudkill','sleetStorm','incendiaryCloud','doomtide','wallOfFire','flamingSphere','gustOfWind','windWall','spiritGuardians','blackTentacles','dancingLights','continualFlame','moonbeam','entangle']);
 function spellAmbient(){
  return activeSpells.some(e=>!e.record.covered&&ANIMATED_VISUALS.has(e.record.visual));
 }
@@ -461,7 +457,8 @@ function spellInspectData(sp){
  };
 }
 
-/* Apply verified Light / Darkness / Daylight dispel rules when placing a spell (inside unified BWB_UNDO.group). */
+/* Strong wind disperses the fog and gas it touches, whichever of the two came first.
+   Apply verified Light / Darkness / Daylight dispel rules when placing a spell (inside unified BWB_UNDO.group). */
 function resolveLightDarknessInteractions(def,entry,{existing=false}={}){
  const record=entry.record,removed=[];
  for(const other of orderedSpells()){
@@ -476,6 +473,7 @@ function resolveLightDarknessInteractions(def,entry,{existing=false}={}){
   const priorDef=spellDef(prev.spellId);
   const dispels=(source,target)=>{
    if(!source)return false;
+   if(source.dispersesWind&&target.dispersedByWind)return true;
    const level=target.castLevel??spellDef(target.spellId)?.level;
    if(level==null)return false;
    return source.dispelsLightUpTo!=null&&target.light&&level<=source.dispelsLightUpTo||
@@ -648,15 +646,14 @@ function spellTargetIsDirectional(def,cfg){
 function spellUpdateTargetPreview(x,y){
  if(!spellTarget||!scene)return;
  const def=spellDef(spellTarget.spellId);if(!def)return;
- const snap=spellTarget.cfg.snap!==false;
- const [px,py]=spellSnapPoint(x,y,def,snap);
+ const [px,py]=spellSnapPoint(x,y,def);
  spellTarget.point=[px,py];
  const dir=spellTargetIsDirectional(def,spellTarget.cfg);
  let origin=[px,py],angle=spellTarget.angle;
  if(dir&&spellTarget.anchor){
   origin=spellTarget.anchor;
   const dx=px-origin[0],dy=py-origin[1];
-  if(Math.hypot(dx,dy)>4)angle=spellSnapAngle(Math.atan2(dy,dx),snap);
+  if(Math.hypot(dx,dy)>4)angle=spellSnapAngle(Math.atan2(dy,dx));
   spellTarget.angle=angle;
  }
  const centered=!!spellTarget.moveId&&!dir;
@@ -679,8 +676,7 @@ function spellUpdateTargetPreview(x,y){
 function spellCommitTargetClick(x,y){
  if(!spellTarget||!scene)return false;
  const def=spellDef(spellTarget.spellId);if(!def)return false;
- const snap=spellTarget.cfg.snap!==false;
- const [px,py]=spellSnapPoint(x,y,def,snap);
+ const [px,py]=spellSnapPoint(x,y,def);
  const dir=spellTargetIsDirectional(def,spellTarget.cfg);
  if(dir&&!spellTarget.anchor){
   spellTarget.anchor=[px,py];
@@ -692,7 +688,7 @@ function spellCommitTargetClick(x,y){
  let angle=spellTarget.angle;
  if(dir&&spellTarget.anchor){
   const dx=px-origin[0],dy=py-origin[1];
-  if(Math.hypot(dx,dy)>4)angle=spellSnapAngle(Math.atan2(dy,dx),snap);
+  if(Math.hypot(dx,dy)>4)angle=spellSnapAngle(Math.atan2(dy,dx));
  }
  const {spellId,moveId,cfg}=spellTarget;
  spellCancelTargeting();
@@ -710,7 +706,7 @@ function spellStartTargeting(cfg){
  const def=spellDef(cfg?.spellId);if(!def)return false;
  spellTarget={
   spellId:def.id,floor:scene.id,moveId:cfg.moveId||null,
-  cfg:{snap:true,...cfg},anchor:null,point:null,
+  cfg:{...cfg},anchor:null,point:null,
   angle:Number.isFinite(cfg.angle)?cfg.angle:0,shape:null,cells:[]
  };
  spellTargetFloor=scene.id;
@@ -907,40 +903,49 @@ function ensureSpellArt(kind){
 }
 function paintSpellArt(kind){
  let sp=null;
- if(kind==='grease'){
-  // Hand-painted glossy dark-amber tar/oil puddle with mirror-wet specular material (mat 146, 248)
+ if(kind.startsWith('hut:'))sp=paintTinyHut(SPELL_HUT_COLORS[kind.slice(4)]);
+ else if(kind==='grease'){
+  // A pool of golden grease that fills its 10-ft square: thick at the rim, an oily rainbow film on top, hard wet highlights
   const L=layer(240,240);reseed(9101);
   at(L,120,120,()=>{
-   const pts=[];
-   for(let i=0;i<22;i++){
-    const a=i/22*TAU,rad=84+Math.sin(a*3+.7)*14+Math.cos(a*5-1.2)*10+rr(-5,5);
-    pts.push([Math.cos(a)*rad,Math.sin(a)*rad]);
-   }
-   const p=smooth(pts);
-   dropShadow(L,p,8);
-   const g=L.a.createRadialGradient(-18,-18,8,0,0,104);
-   g.addColorStop(0,'#241a0ee0');g.addColorStop(.52,'#342412d8');g.addColorStop(.86,'#1e150cc2');g.addColorStop(1,'#140e0880');
-   fill(L,p,g,mat(146,248));
+   // a square with soft corners and a wandering edge; k shrinks it towards the middle, turn shifts the waves
+   const pool=(k,turn=0,wave=1)=>smooth(Array.from({length:30},(_,i)=>{
+    const a=i/30*TAU,sq=1/Math.pow(Math.abs(Math.cos(a))**4+Math.abs(Math.sin(a))**4,.25);
+    const d=(92*Math.min(sq,1.17)+(Math.sin(a*5+.6+turn)*6+Math.sin(a*8-1.1+turn*2)*4)*wave)*k;
+    return[Math.cos(a)*d,Math.sin(a)*d];
+   }));
+   const p=pool(1);
+   dropShadow(L,p,7);
+   const g=L.a.createRadialGradient(-22,-26,10,0,0,122);
+   g.addColorStop(0,'#c98f2e');g.addColorStop(.45,'#a26a1e');g.addColorStop(.8,'#74440f');g.addColorStop(1,'#4d2a0a');
+   fill(L,p,g,mat(146,252));
    clipTo(L,p,()=>{
-    for(const [col,ox,oy,rx,ry,rot] of [
-     ['rgba(58,136,134,0.28)',-26,-18,38,16,.38],
-     ['rgba(116,66,148,0.24)',24,-10,34,14,-.44],
-     ['rgba(176,136,58,0.28)',-8,28,42,16,.2],
-     ['rgba(68,142,92,0.22)',26,22,28,12,-.3]
-    ]){
-     L.a.save();L.a.translate(ox,oy);L.a.rotate(rot);L.a.fillStyle=col;
-     L.a.beginPath();L.a.ellipse(0,0,rx,ry,0,0,TAU);L.a.fill();L.a.restore();
-    }
-    for(const [ox,oy,rx,ry,rot] of [[-32,-30,22,7,.5],[24,-34,16,6,-.3],[-22,34,24,7,.22],[34,14,15,5,-.65]]){
-     L.a.save();L.a.translate(ox,oy);L.a.rotate(rot);L.a.strokeStyle='rgba(255,244,212,0.44)';L.a.lineWidth=2.6;L.a.lineCap='round';
-     L.a.beginPath();L.a.ellipse(0,0,rx,ry,0,.1,Math.PI*.9);L.a.stroke();L.a.restore();
+    // slow swells in the grease: soft light and dark folds
+    const fold=(pts,w,c)=>{const q=new Path2D();q.moveTo(...pts[0]);q.bezierCurveTo(...pts[1],...pts[2],...pts[3]);for(const k of[1,.66,.34])ink(L,q,w*k,c)};
+    fold([[-100,-8],[-52,-58],[2,38],[96,-26]],34,'rgba(255,214,122,.1)');fold([[-92,40],[-38,-6],[16,84],[100,24]],26,'rgba(52,22,4,.12)');fold([[-60,-98],[-22,-44],[40,-62],[98,-74]],22,'rgba(52,22,4,.1)');fold([[-70,92],[-20,48],[34,104],[92,72]],24,'rgba(255,214,122,.1)');
+    // the oily film: bands of colour that run into each other along two of the swells
+    const film=['255,120,92','226,86,170','124,100,226','62,168,214','96,208,150'];
+    film.forEach((c,i)=>{const o=i*7;
+     fold([[-84,-18+o],[-44,-60+o],[0,22+o],[52,-14+o]],13,'rgba('+c+',.13)');
+     fold([[-6,74-o],[26,34-o],[56,72-o],[92,34-o]],12,'rgba('+c+',.12)');
+    });
+    // the rim stands up: dark under the far edge, lit along the near one
+    L.a.save();L.a.translate(-3,-4);ink(L,p,13,'rgba(48,20,4,.42)');L.a.restore();
+    L.a.save();L.a.translate(4,5);ink(L,p,4,'rgba(255,222,140,.5)');L.a.restore();
+    // wet highlights, tapering at both ends
+    const shine=(x,y,l,w,rot)=>at(L,x,y,()=>{const q=new Path2D();q.moveTo(-l,0);q.quadraticCurveTo(0,-w*2.4,l,0);q.quadraticCurveTo(0,-w*.5,-l,0);fill(L,q,'rgba(255,250,226,.85)',mat(168,255))},rot);
+    shine(-46,-68,36,8,-.2);shine(-82,-30,22,6,-1.2);shine(36,-74,20,5,.12);shine(22,-8,24,5,-.42);shine(64,60,20,5,-.72);shine(-44,56,22,5,.3);
+    for(const[x,y,r]of[[-14,-70,3],[-86,-6,2.4],[32,16,2.6],[80,42,2.2],[-24,66,2.4]])fill(L,circle(x,y,r),'rgba(255,250,226,.85)',mat(168,255));
+    // bubbles
+    for(const[x,y,r]of[[14,-24,7],[27,-16,4.5],[-60,20,6],[-50,30,3.6],[56,8,5],[-4,72,5.5],[72,-34,4]]){
+     fill(L,circle(x,y,r),'rgba(255,206,110,.3)',mat(160,252));ink(L,circle(x,y,r),1.5,'rgba(62,30,6,.7)');
+     fill(L,circle(x-r*.32,y-r*.36,r*.3),'#fffbe6');
     }
    });
-   ink(L,p,2.2,'#0c0804b0',mat(150,235));
-   for(let i=0;i<7;i++){
-    const a=i/7*TAU+.4,d=96+rr(4,14),dr=rr(4,9);
-    fill(L,circle(Math.cos(a)*d,Math.sin(a)*d,dr),'#24190dd4',mat(144,245));
-    ink(L,circle(Math.cos(a)*d,Math.sin(a)*d,dr),1.4,'#0e0a0590');
+   ink(L,p,2.8,'#241206',mat(150,235));
+   // drops thrown clear of the pool, in the corners of the square
+   for(const[x,y,r]of[[-104,-102,7],[-111,-88,3.4],[105,-103,5.5],[107,103,7.5],[93,111,3.6],[-105,105,5.5],[-112,92,2.8]]){
+    const q=circle(x,y,r);dropShadow(L,q,3);fill(L,q,'#94601c',mat(146,250));ink(L,q,2,'#241206');fill(L,circle(x-r*.3,y-r*.35,r*.28),'#fff6d8');
    }
   });
   sp=sprite(L);
@@ -1001,6 +1006,60 @@ function paintSpellArt(kind){
  if(sp)SPELL_ART_CACHE.set(kind,sp);
  return sp;
 }
+/* Leomund's Tiny Hut from above: a round roof of dyed thatch in four layers, its ridge poles, a crown and the lintel of its door.
+   The eaves lie on the edge of the spell, 120 units from the middle; the layer leaves room around them for the shadow. */
+const HUT_PAD=20;
+function paintTinyHut(c){
+ const R0=120,L=layer((R0+HUT_PAD)*2,(R0+HUT_PAD)*2);reseed(9404);
+ at(L,R0+HUT_PAD,R0+HUT_PAD,()=>{
+  const ragged=(r,n,j)=>poly(Array.from({length:n},(_,i)=>{const a=i/n*TAU,d=r-(i%2?j:0)-rr(0,j*.6);return[Math.cos(a)*d,Math.sin(a)*d]}));
+  const tiers=[[120,82],[94,56],[67,30],[41,8]];
+  tiers.forEach(([ro,ri],t)=>{
+   const p=ragged(ro,Math.round(ro*1.1),4.5),h=132+t*22,k=.74+t*.1;
+   dropShadow(L,p,t?9:14);
+   const g=L.a.createRadialGradient(0,0,ri*.6,0,0,ro);g.addColorStop(0,rgb(c,k*.62));g.addColorStop(.55,rgb(c,k));g.addColorStop(1,rgb(c,k*1.16));
+   fill(L,p,g,mat(h,14));
+   clipTo(L,p,()=>{
+    // straw, from the ridge out to the eaves
+    for(let i=0,n=ro*4;i<n;i++){
+     const a=i/n*TAU+rr(-.02,.02),b=a+rr(-.045,.045),r0=lerp(ri,ro,rr(0,.6)),r1=Math.min(ro+2,r0+rr(12,30)),u=R();
+     ink(L,line([Math.cos(a)*r0,Math.sin(a)*r0],[Math.cos(b)*r1,Math.sin(b)*r1]),rr(.8,2),
+      u<.42?rgb(c,k*.5):u<.8?rgb(c,k*1.38):'rgba(255,236,196,.3)',u<.42?mat(h-14,8):mat(h+10,20));
+    }
+   });
+   ink(L,p,2.4,INK);
+  });
+  // the sun side is lighter and the far side darker, so the roof stands up as a dome
+  const whole=circle(0,0,117),sh=L.a.createLinearGradient(-84,-84,84,84);
+  sh.addColorStop(0,'rgba(255,240,206,.2)');sh.addColorStop(.45,'rgba(255,240,206,0)');sh.addColorStop(1,'rgba(12,6,24,.44)');fill(L,whole,sh);
+  // ridge poles lashed over the thatch
+  for(let i=0;i<8;i++){
+   const a=(i+.5)/8*TAU,q=line([Math.cos(a)*18,Math.sin(a)*18],[Math.cos(a)*113,Math.sin(a)*113]);
+   L.a.save();L.a.translate(2,3);ink(L,q,6.5,'rgba(8,4,12,.45)');L.a.restore();
+   ink(L,q,6.4,INK,mat(196));ink(L,q,3.6,'#7d5730',mat(216,20));L.a.save();L.a.translate(-.7,-.8);ink(L,q,1,'#c99a60');L.a.restore();
+   for(const r of[42,68,95])at(L,Math.cos(a)*r,Math.sin(a)*r,()=>{const w=box(-2.6,-4.6,5.2,9.2,1.6);fill(L,w,'#d8c08c',mat(224,10));ink(L,w,1.3)},a);
+  }
+  // the door: a small porch of the same thatch that looks out to the south
+  at(L,0,96,()=>{
+   const porch=smooth([[-24,-26],[0,-33],[24,-26],[27,2],[25,22],[0,25],[-25,22],[-27,2]]);
+   dropShadow(L,porch,9);fill(L,porch,rgb(c,1),mat(214,14));
+   clipTo(L,porch,()=>{for(let i=0;i<120;i++){const y=rr(-34,26),d=i%2?1:-1,x=rr(0,16);ink(L,line([d*x,y],[d*(x+rr(8,15)),y+rr(-2,2)]),rr(.8,1.8),i%3?rgb(c,1.36):rgb(c,.5),mat(i%3?222:202,16))}
+    fill(L,box(0,-36,30,64),'rgba(12,6,24,.26)')});
+   ink(L,porch,2.4);
+   const ridge=line([0,-31],[0,24]);ink(L,ridge,7,INK,mat(228));ink(L,ridge,4,'#8a6238',mat(240,20));ink(L,line([-.9,-29],[-.9,22]),1,'#d6a76a');
+  });
+  // the crown, with the one light of the spell in it
+  const ring=circle(0,0,17);dropShadow(L,ring,8);fill(L,ring,'#6d4a28',mat(236,20));ink(L,ring,2.4);ink(L,circle(0,0,12.5),1.6,'#c99a60');
+  const eye=L.a.createRadialGradient(-2,-2,1,0,0,9);eye.addColorStop(0,'#fff6dc');eye.addColorStop(.5,'#ffd27a');eye.addColorStop(1,'#d07a26');
+  fill(L,circle(0,0,8.5),eye,mat(240,60,210));ink(L,circle(0,0,8.5),1.8);
+ });
+ return sprite(L);
+}
+function drawTinyHut(e){
+ const sh=e.record.shape;if(sh.kind!=='circle')return;
+ const k=sh.radius/120,[cx,cy]=sh.center,r=sh.radius+HUT_PAD*k;
+ draw(ensureSpellArt('hut:'+(SPELL_HUT_COLORS[e.record.colorName]?e.record.colorName:'indigo')),cx-r,cy-r,r*2,r*2,{glow:1});
+}
 function drawSpellLitSprite(e,kind){
  const sp=ensureSpellArt(kind);if(!sp)return;
  const [x0,y0,x1,y1]=e.bounds;
@@ -1042,6 +1101,7 @@ function drawSpells(entireMap=false){
   if(v==='wallOfStone')drawWallOfStone(e);
   else if(v==='grease')drawSpellLitSprite(e,'grease');
   else if(v==='entangle')drawSpellLitSprite(e,'entangle');
+  else if(v==='tinyHut')drawTinyHut(e);
   else if(v==='blackTentacles')drawSpellLitSprite(e,'tentaclesBase');
  }
  // Second pass: localized GPU effect shaders (Wall of Force, Clouds, Sleet Storm, Void Storms, Spirit Aura, Moonbeam, Wall of Fire)
@@ -1306,11 +1366,6 @@ function drawSpellFx(t,dt){
    const [cx,cy]=e.record.shape.center,rad=e.record.shape.radius;
    fx.save();fx.strokeStyle='rgba(148,197,255,0.42)';fx.lineWidth=2.2;fx.setLineDash([10,6]);
    fx.beginPath();fx.arc(cx,cy,rad,0,TAU);fx.stroke();fx.restore();
-  }else if(v==='tinyHut'&&e.record.shape.kind==='circle'){
-   const [cx,cy]=e.record.shape.center,rad=e.record.shape.radius;
-   fx.save();fx.fillStyle=SPELL_HUT_COLORS[e.record.colorName]||SPELL_HUT_COLORS.indigo;
-   fx.beginPath();fx.arc(cx,cy,rad,0,TAU);fx.fill();
-   fx.strokeStyle='rgba(196,181,253,0.58)';fx.lineWidth=2.6;fx.stroke();fx.restore();
   }else if(v==='forcecage'&&e.record.variant==='cage'){
    fx.save();spellPath(fx,e.points);fx.strokeStyle='rgba(196,181,253,0.78)';fx.lineWidth=2.6;fx.stroke();
    const [x0,y0,x1,y1]=e.bounds;fx.strokeStyle='rgba(167,139,250,0.45)';fx.lineWidth=1.4;
@@ -1379,7 +1434,8 @@ function drawSpellFx(t,dt){
 }
 function drawDarknessObscure(t){
  // Obscure FX-canvas flames/particles inside magical darkness (Darkness & Hunger of Hadar)
- const darks=activeSpells.filter(e=>e.record.suppressLights&&!e.record.covered&&e.record.visual!=='doomtide');
+ // and those under the roof of a Tiny Hut
+ const darks=activeSpells.filter(e=>(e.record.suppressLights&&e.record.visual!=='doomtide'||e.record.visual==='tinyHut')&&!e.record.covered);
  if(!darks.length)return;
  fx.save();fx.globalCompositeOperation='source-over';fx.globalAlpha=1;
  for(const e of darks){
@@ -1388,7 +1444,9 @@ function drawDarknessObscure(t){
   const sh=e.record.shape,isHadar=e.record.visual==='hungerOfHadar';
   if(sh.kind==='circle'){
    const [cx,cy]=sh.center,rad=sh.radius;
-   if(isHadar){
+   if(e.record.visual==='tinyHut'){
+    fx.save();fx.globalCompositeOperation='destination-out';fx.beginPath();fx.arc(cx,cy,rad*.97,0,TAU);fx.fill();fx.restore();
+   }else if(isHadar){
     // Erase only FX-canvas flames inside Hunger of Hadar so the GPU voidStorm shader shows cleanly underneath
     fx.save();fx.globalCompositeOperation='destination-out';
     const eg=fx.createRadialGradient(cx,cy,rad*.55,cx,cy,rad*.96);
@@ -1424,7 +1482,7 @@ function registerSpellDmActions(){
       spellId:def.id,moveId:sp.id,
       segments:sp.segments??def.segments,variant:sp.variant??def.defaultVariant,
       colorName:sp.colorName??def.defaultColor,castLevel:sp.castLevel??def.level,
-      angle:sp.angle??0,covered:!!sp.covered,camouflaged:!!sp.camouflaged,snap:true
+      angle:sp.angle??0,covered:!!sp.covered,camouflaged:!!sp.camouflaged
      });
     }
    });
@@ -1460,19 +1518,6 @@ function registerSpellDmActions(){
      label:sp.camouflaged?'Reveal spikes':'Camouflage spikes',
      run:()=>{const next=structuredClone(sp);next.camouflaged=!sp.camouflaged;BWB_SPELLS.place(next)}
     });
-   }
-   if(def.dispersesWind){
-    const e=SPELL_EFFECTS.get(sp.id);
-    const clouds=e?orderedSpells().filter(c=>c.record.floor===sp.floor&&c.record.dispersedByWind&&spellShapesOverlap(e,c)):[];
-    if(clouds.length){
-     out.push({
-      label:`Disperse ${clouds.length} cloud${clouds.length>1?'s':''}`,
-      run:()=>{
-       const runDisp=()=>{for(const c of clouds)spellCommit(c.record.id,null,'remove')};
-       if(typeof BWB_UNDO==='object'&&BWB_UNDO.group)BWB_UNDO.group('Disperse clouds',runDisp);else runDisp();
-      }
-     });
-    }
    }
   }
   if(sp.flammable){

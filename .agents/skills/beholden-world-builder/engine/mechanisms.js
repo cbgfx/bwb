@@ -266,8 +266,8 @@ function joinHooks(list){
 const MECH_LIQUIDS=typeof CANONICAL_LIQUIDS==='object'?CANONICAL_LIQUIDS.presets:{};
 /* the moving surface of a liquid preset, for a room that shapes it with a mask of its own: liquidSurface('astral',0,0,FW,FH,{mask:'voidMask'}) in draw() */
 function liquidSurface(preset,x,y,w,h,{mask,look,amt=1,flow,source,front=0,depth=1}={}){
- const P=typeof preset==='string'?{...MECH_LIQUIDS[preset],...look}:preset,lit=P.emission>=.99?1:.55+.45*torch,col=c=>c.map(v=>v*lit);
- effect(P.surface||'liquid',x,y,w,h,{mask,amt,k:P.opacity??.75,c1:col(P.deep),c2:col(P.shallow),c3:P.highlight.map(v=>v*(.6+.4*lit)),
+ const P=typeof preset==='string'?{...MECH_LIQUIDS[preset],...look}:preset;
+ effect(P.surface||'liquid',x,y,w,h,{mask,amt,k:P.opacity??.75,c1:P.deep,c2:P.shallow,c3:P.highlight,
   p1:[...(flow||P.flow||[0,0]),P.distortion??.5,P.ripples??0],p2:[P.reflection??0,P.emission??0,P.scale??1,P.crust??0],p3:[...(source||[0,0]),front,depth]});
 }
 /* The liquids painted into a floor move by themselves. The build found where each one shows (liquidSheet in library/liquids.js) and
@@ -280,7 +280,7 @@ function drawFloorLiquids(){
   if(P.surface||P.emission>=.99)liquidSurface(preset,0,0,FW,FH,{mask});else rippleOver(preset,mask,0,0,FW,FH,day??=waterLight());
  }
 }
-const waterLight=()=>{const c=scene.cfg;return skyOn()?skyLit():(typeof c.ambient==='function'?inRoom(room,()=>c.ambient(now)):c.ambient||[.43,.4,.52]).map(v=>v*(.6+.6*torch))};
+const waterLight=()=>{const c=scene.cfg;return skyOn()?skyLit():(typeof c.ambient==='function'?inRoom(room,()=>c.ambient(now)):c.ambient||[.43,.4,.52]).map(v=>v*1.2)};
 function rippleOver(preset,mask,x,y,w,h,day,flow,rot=0,scale){
  const P=MECH_LIQUIDS[preset];effect('ripple',x,y,w,h,{mask,rot,k:1,c3:P.highlight.map((v,i)=>v*(day[i]+P.emission)),p1:[...(flow||P.flow),P.distortion,P.ripples],p2:[P.reflection,P.emission,scale||P.scale,P.crust]});
 }
@@ -847,7 +847,7 @@ const SCENE_STATES=window.SCENE_STATES=(()=>{
  function dmHtml(){
   const list=scenes();if(list.length<2)return'';
   const cur=active();
-  return '<div class="bwb-group"><div class="bwb-env-row"><span class="bwb-env-label">Scene</span>'+list.map(s=>btn('scenestate:'+s.id,dmEscape(s.name||s.id),cur===s.id,cur===s.id?'bwb-env-on':'')).join('')+'</div></div>';
+  return '<div class="bwb-group"><div class="bwb-env-row"><span class="bwb-env-label">Scene</span>'+list.map(s=>btn('scenestate:'+s.id,dmEscape(s.name||s.id),cur===s.id)).join('')+'</div></div>';
  }
  return Object.freeze({list:()=>scenes().map(s=>({id:s.id,name:s.name||s.id})),active,preview:id=>{const p=preview(id);return p&&{id:p.id,name:p.name,changes:p.changes.map(({key,from,to})=>({key,from,to})),kept:p.kept}},apply,command,dmHtml,owned:()=>owned().map(({key,host})=>({key,host}))});
 })();

@@ -42,14 +42,19 @@ body.over #drop{border-color:var(--bwb-primary);background:var(--bwb-primary-was
 #open,#create,#show-guide,#home dialog button{min-height:38px}
 #list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 #list li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:12px;min-width:0;padding:8px 10px;border:1px solid var(--bwb-border);border-radius:var(--bwb-panel-radius);background:var(--bwb-panel)}
-.recent-preview{position:relative;display:grid;place-items:center;aspect-ratio:16/10;overflow:hidden;border-radius:var(--bwb-radius);background:var(--bwb-bg)}
+.recent-preview{position:relative;display:grid;place-items:center;width:100%;padding:0;border:0;cursor:pointer;aspect-ratio:16/10;overflow:hidden;border-radius:var(--bwb-radius);background:var(--bwb-bg)}
 .recent-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .recent-kind{color:var(--bwb-muted);font-size:var(--bwb-small)}
 .recent-preview img + .recent-kind{visibility:hidden}
 #list .who{display:grid;gap:3px;min-width:0}
-#list b{overflow-wrap:anywhere}
+.recent-title{justify-self:start;padding:0;border:0;background:none;color:var(--bwb-text);font:inherit;font-weight:800;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.recent-title,.recent-preview{text-decoration:none}
+.recent-title:hover{text-decoration:underline}
 #list .who span{color:var(--bwb-muted);font-size:var(--bwb-subtitle);overflow-wrap:anywhere}
-.recent-actions{display:flex;flex-wrap:wrap;gap:7px}
+#list .who .recent-route{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.recent-remove{padding:8px 10px;color:var(--bwb-muted)}
+.recent-remove:hover:not(:disabled){color:var(--bwb-danger);border-color:rgba(255,93,93,.45);background:rgba(255,93,93,.10);filter:none}
 body.editing .library,body.editing #recent{display:none}
 body:not(.editing) #editor{display:none}
 #editor{display:grid;gap:18px}
@@ -185,7 +190,7 @@ body:not(.editing) #editor{display:none}
     <h3 class="about-kicker">License and Attribution</h3>
     <p>Copyright (c) 2026 <a href="https://github.com/cbgfx" target="_blank" rel="noopener noreferrer">cbgfx</a>. Beholden.</p>
     <p><a href="https://polyformproject.org/licenses/noncommercial/1.0.0/" target="_blank" rel="noopener noreferrer">PolyForm Noncommercial License 1.0.0</a>. Preserve the original author attribution when sharing copies or modified versions. Uses outside the license’s permitted purposes require separate permission.</p>
-    <p><strong>Third-party licenses and SRD attribution:</strong> Icons by <a href="https://game-icons.net/" target="_blank" rel="noopener noreferrer">Game-icons.net</a> (CC BY 3.0). System Reference Document (SRD) material is used under CC BY 4.0 where applicable.</p>
+    <p><strong>Third-party licenses and SRD attribution:</strong> Icons by Lorc, Delapouite and others from <a href="https://game-icons.net/" target="_blank" rel="noopener noreferrer">Game-icons.net</a> (CC BY 3.0). System Reference Document (SRD) material is used under CC BY 4.0 where applicable.</p>
    </section>
   </div>
   <form method="dialog"><button class="bwb-button">Close</button></form>

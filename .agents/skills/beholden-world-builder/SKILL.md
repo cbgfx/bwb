@@ -28,7 +28,7 @@ This page is all you need to begin. Read a reference only when its row fits the 
 - **No player-safe or DM map mode.** The DM always works directly on the main map. Never add a switch for it.
 - **Few words.** Output costs the user money. No reports between steps, no plan or file repeated in the chat; change a file in place instead of writing it anew.
 - **No rules tracking:** no combat, initiative, spell slots, rounds or tokens. No sound, servers or accounts.
-- **The engine owns** the DM window, zoom, pan, grid, Light Level, Day / Night, the four weathers, spells, undo and saves. Never rebuild, hide or repeat them. Lying snow is the Snow weather, never paint.
+- **The engine owns** the DM window, zoom, pan, grid, flame intensity, Day / Night, the four weathers, spells, undo and saves. Never rebuild, hide or repeat them. Lying snow is the Snow weather, never paint.
 - **One place, one `.bwb`,** which names no other place. A `.bwa` joins maps and holds the story. Give every map `exits` where people come and go. Standalone HTML only when the user asks.
 - **No flavour text** for doors, hearths and the like: the DM narrates. No ruined or broken buildings unless asked for.
 - **The table machine is weak:** Firefox on Linux, i7-6700T, Intel HD 530. Never call it verified unless the test ran on it.
@@ -63,7 +63,7 @@ A finished map is only `dungeons/<slug>.bwb`. It holds what the table plays and 
 
 **7. Build and test.** `node <this skill>/scripts/build.mjs dungeons/<slug>` writes the `.bwb`. Write `dungeons/<slug>/test.mjs` (the solution, each wrong answer, shortcuts, reset in the middle, overrides, refresh), then `node <this skill>/scripts/test.mjs dungeons/<slug>`. Build again after every change, or the test says the file is outdated.
 
-**8. Look.** When all checks pass, the test still says `NOT FINISHED` and lists `SHEET` pictures. Open each one, repair what is wrong, and then give the code from each picture with a few words on what is there: `node <this skill>/scripts/look.mjs dungeons/<slug> --seen shop=HVH:"counter by the wall, door clear"`. After a later change the codes alone are enough. Judge beauty with `references/visual-quality.md`.
+**8. Look.** When all checks pass, the test still says `NOT FINISHED` and lists `SHEET` pictures. Open each one, repair what is wrong, and then give the code from each picture with a few words on what is there: `node <this skill>/scripts/look.mjs dungeons/<slug> --seen shop=HVH:"counter by the wall, door clear"`. After a later change only rooms that look different come back, and the codes alone are enough. Judge beauty with `references/visual-quality.md`.
 
 **Never tell the user a map is done while the test says `FAILED` or `NOT FINISHED`.**
 
@@ -77,7 +77,7 @@ A finished map is only `dungeons/<slug>.bwb`. It holds what the table plays and 
 - **Never at rest.** A room with `update`, `lights`, `draw`, `fx` or `doors` declares `animating()`, true only while a value still moves. Steady lights go in `environmentLights()`, without a time term; puzzle lights in `lights()`; flames, motes and glows in `atmosphere()`; `fx()` only while a mechanism moves.
 - **Dead hearths.** `place(L,'hearth')` is masonry. A hearth that works is an `assembly`.
 - **Too many variants.** Every set of options makes its own pictures. Vary `scale` and `rot`, not colours.
-- **Too dark.** At 100 % Light Level every room and every night yard is readable. The DM can always dim it.
+- **Too dark.** Every room and every night yard is readable, even with the flames turned down.
 - **Secrets that show.** An unfound secret looks exactly like its wall, with no hit, no cursor and no marker, until the DM reveals it (`kind:'secretDoor'`).
 - **Old pages as examples.** Never learn from `releases/` or `scripts/fixtures/golden/`: they use retired techniques. Learn from `engine/`, `library/`, `examples/` and the fixtures.
 

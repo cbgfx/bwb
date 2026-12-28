@@ -133,13 +133,14 @@ export function findLayout(dir){
   // furniture
   things.forEach((a,i)=>things.slice(i+1).forEach(b=>{const green=t=>t.plant&&t.id!=='hedge';if(a.hollow||b.hollow||green(a)||green(b)||a.plant&&b.plant)return;if(clash(a,b))out.push(`${F}${a.label} and ${b.label} stand in each other`)}));
   const solid=things.filter(t=>!t.hollow);
-  // doors side by side in one wall open to the same side. Two leaves of one doorway (less than 96 apart) are no neighbours, nor are doors more than four squares apart
-  {const left=doors.filter(d=>d.leaf&&Number.isFinite(d.x)&&Number.isFinite(d.y)),to=d=>[-Math.sin(d.rot)*Math.sign(d.swing),Math.cos(d.rot)*Math.sign(d.swing)],same=(a,b)=>to(a)[0]*to(b)[0]+to(a)[1]*to(b)[1]>0;
-   const beside=(a,b)=>{const x=b.x-a.x,y=b.y-a.y,l=Math.hypot(x,y);return Math.abs(Math.sin(a.rot-b.rot))<.02&&Math.abs(y*Math.cos(a.rot)-x*Math.sin(a.rot))<6&&l>=96&&l<=240};
-   const single=left.filter(a=>!left.some(b=>b!==a&&Math.hypot(a.x-b.x,a.y-b.y)<96)),seen=new Set();
-   for(const d of single)if(!seen.has(d)){const row=[d];seen.add(d);for(const a of row)for(const b of single)if(!seen.has(b)&&beside(a,b)){seen.add(b);row.push(b)}
-    const one=row.filter(q=>same(q,d)),two=row.filter(q=>!same(q,d)),odd=two.length>one.length?one:two;
-    for(const q of odd)out.push(`${F}${q.name} (${R(q.x)}, ${R(q.y)}) opens to the other side than the doors next to it in the same wall. Give it "swing":${-Math.sign(q.swing)}`)}}
+  /* every door of a floor opens out of its room, or every door opens into it. Out is outdoors (a porch counts as outdoors), else the side with more doors: a corridor or hall.
+     A door between two rooms with equally many doors has no out; double doors and secret doors are not judged */
+  {const leaves=doors.filter(d=>d.leaf&&Number.isFinite(d.x)&&Number.isFinite(d.y)),on=(d,s)=>[d.x-Math.sin(d.rot)*45*s,d.y+Math.cos(d.rot)*45*s],within=(q,[x,y,w,h])=>q[0]>=x&&q[0]<=x+w&&q[1]>=y&&q[1]<=y+h;
+   const roomAt=q=>f.open&&f.indoors.length&&!f.indoors.some(z=>within(q,z))?null:rooms.find(r=>(r.shape||(r.area?[r.area]:[])).some(z=>within(q,z)))||null,porch=r=>!r||/porch|vestibule/i.test(r.id+' '+(r.name||''));
+   const count=new Map();for(const d of doors)for(const s of[-1,1]){const r=roomAt(on(d,s));if(r)count.set(r,(count.get(r)||0)+1)}
+   const ways=[];for(const d of leaves){const a=roomAt(on(d,-1)),b=roomAt(on(d,1)),A=porch(a)?a?98:99:count.get(a),B=porch(b)?b?98:99:count.get(b);if(a!==b&&A!==B)ways.push({d,out:Math.sign(d.swing)===(B>A?1:-1)})}
+   const outward=ways.filter(w=>w.out),inward=ways.filter(w=>!w.out),odd=inward.length>outward.length?outward:inward,most=odd===inward?'out of':'into';
+   for(const{d}of odd)out.push(`${F}${d.name} (${R(d.x)}, ${R(d.y)}) opens ${most==='into'?'out of':'into'} its room, and most doors here open ${most} theirs. All doors open the same way: give it "swing":${-Math.sign(d.swing)}`)}
   for(const d of doors){const zone=turned(d.x,d.y,52,154,d.rot);
    // the stones of a wall lie one way: small ones to its line, big ones away from it. The panel has to lie as its wall does on both sides
    if(d.secret&&d.stone){const c=Math.cos(d.rot),n=Math.sin(d.rot),own=p=>{const x=p[0]-d.x,y=p[1]-d.y;return[x*c+y*n,y*c-x*n]},through=laidWalls.map(w=>[own(w.a),own(w.b)]).filter(([p,q])=>Math.abs(p[0]-q[0])<30&&Math.min(p[1],q[1])<-60&&Math.max(p[1],q[1])>60).map(([p])=>p[0]),   // a wall that crosses this one hides what changes beyond it

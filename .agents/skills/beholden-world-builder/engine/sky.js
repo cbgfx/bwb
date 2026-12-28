@@ -6,7 +6,7 @@
    underground. Every other floor is enclosed: it keeps its own lighting and does no sky work.
      sky:{indoors:[[x,y,w,h],...], windows:[[[ax,ay],[bx,by]],...], start:'day'|'night'}
      Outdoors gets skylight and direct sun (or moon) through the material shader.
-     Indoors keeps the floor's own ambient (its lamps and fittings, set by the DM's light level)
+     Indoors keeps the floor's own ambient (its lamps and fittings)
      at any hour; daylight or moonlight falls in only through windows and open doors, clipped by
      walls: a patch of sun or moon where it shines straight in, a soft pool at every opening.
      indoors is where the roof is, physically. Lifting a roof to show a room changes nothing here.
@@ -102,11 +102,11 @@ function skyFrame(dt){if(!skyOn())return;
  // lightning: a bright double flash every few seconds in a storm
  SKY.flashT+=dt;if(w==='storm'&&reach&&(SKY.next-=dt)<=0){SKY.flashT=0;SKY.next=3+Math.random()*7}if(w!=='storm')SKY.next=1.2;
  const f=SKY.flashT;SKY.flash=w==='storm'&&f<.7?Math.exp(-f*10)+(f>.17?.75*Math.exp(-(f-.17)*13):0):0}
-/* sun, moon and sky light after clouds, lightning and the DM's Light Level control */
+/* sun, moon and sky light after clouds and lightning */
 function skyLight(){
- const d=SKY.d,k=d*d*(3-2*d),c=SKY.cloud,fl=SKY.flash*SKY.storm,grey=[.3,.32,.36],lv=clamp(typeof torch==='number'?torch:1,0,1.3);
- const kc=SKY.DAY.sky.map((v,i)=>lerp(SKY.NIGHT.sky[i],v,k)).map((v,i)=>(lerp(v,(v+grey[i]*k*.9)/2,c)*(1-.35*c)+[.75,.8,1][i]*fl*1.5)*lv);
- return[SKY.DAY.col.map(v=>(v*k*(1-.85*c)+.7*fl)*lv),SKY.NIGHT.col.map((v,i)=>(v*(1-k)*(1-.8*c)+[.6,.65,.8][i]*fl)*lv),kc]}
+ const d=SKY.d,k=d*d*(3-2*d),c=SKY.cloud,fl=SKY.flash*SKY.storm,grey=[.3,.32,.36];
+ const kc=SKY.DAY.sky.map((v,i)=>lerp(SKY.NIGHT.sky[i],v,k)).map((v,i)=>(lerp(v,(v+grey[i]*k*.9)/2,c)*(1-.35*c)+[.75,.8,1][i]*fl*1.5));
+ return[SKY.DAY.col.map(v=>v*k*(1-.85*c)+.7*fl),SKY.NIGHT.col.map((v,i)=>v*(1-k)*(1-.8*c)+[.6,.65,.8][i]*fl),kc]}
 /* how bright the open air makes a thing that lies flat and takes no other light: rain, ripples */
 function skyLit(){const[sc,mc,kc]=skyLight();return kc.map((v,i)=>Math.min(1.6,v*1.4+sc[i]*.75+mc[i]*.9+.04))}
 /* called by beginLit with the lit program in use */

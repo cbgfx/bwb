@@ -287,8 +287,9 @@ function frame(ms,clipToPlayer=false){
  }
  if(fogOn())fogMask();
  gl.viewport(0,0,gl.canvas.width,gl.canvas.height);if(closeUp())gl.clear(gl.COLOR_BUFFER_BIT);
+ // the DM's Flames slider (torch) sets fires and lamps; the light of the place itself never follows it
  const flash=Math.max(...rs.map(r=>ANIMS[r.id]?.flash||0));
- const ambient=.78+.22*torch+flash*1.2,colour=typeof c.ambient==='function'?inRoom(room,()=>c.ambient(t)):c.ambient||[.43,.4,.52];
+ const ambient=1+flash*1.2,colour=typeof c.ambient==='function'?inRoom(room,()=>c.ambient(t)):c.ambient||[.43,.4,.52];
  const glow=FRAMEGLOW=(c.mapGlow??1.1)*Math.max(.25,torch);
  let sample=sampledFloor&&clipToPlayer&&lit.colours.length?lit:null;
  // Pulse and occlusion use the same selected light slots when spells add emitters on a crowded floor.
@@ -389,14 +390,15 @@ const pt=e=>{if(TILES.on)return[view.cx+(e.clientX-innerWidth/2)/scale,view.cy+(
 /* every room of the floor, later rooms on top. Each object remembers its room, and its code runs as that room. */
 // a door works from whichever side the players have seen, whatever room it is listed in
 const hitSide=o=>!fogOn()||revealed(o.room)?o.room:o.door&&scene.rooms.find(r=>revealed(r)&&inRects(shapeOf(r),o.x,o.y,26));
-const hitVisible=o=>{const side=hitSide(o);return!!side&&visibleAt(o.x,o.y,side)&&!spellObscuresPoint(o.x,o.y)};
+// a spell never stands in the way, however dark: only the DM clicks, and knows what is under it
+const hitVisible=o=>{const side=hitSide(o);return!!side&&visibleAt(o.x,o.y,side)};
 const allHits=()=>scene.rooms.flatMap(r=>inRoom(r,()=>(r.hits?.()||[]).filter(Boolean).map(o=>(o.room=r,o)).filter(hitVisible))).concat(TRIP?TRIP_TOOLS.hits():[]);
 function find(x,y){
  const hits=allHits();
  for(let i=hits.length-1;i>=0;i--){
   const o=hits[i];
   const inside=o.r?Math.hypot(x-o.x,y-o.y)<=o.r:Math.abs(x-o.x)<=o.w/2&&Math.abs(y-o.y)<=o.h/2;
-  if(inside&&visibleAt(x,y,hitSide(o))&&!spellObscuresPoint(x,y))return o;
+  if(inside&&visibleAt(x,y,hitSide(o)))return o;
  }
  return null;
 }
@@ -513,11 +515,24 @@ const DM_ACTIONS={
 };
 if(typeof registerSpellDmActions==='function')registerSpellDmActions();
 MAP_TOOLS.register();
-const btn=(c,t,on=false,k='')=>'<button type="button" data-c="'+(DMROOM?DMROOM+'>':'')+c+'" class="bwb-button bwb-ghost '+(on?'on ':'')+k+'">'+t+'</button>';
+/* label: what an icon button says when pointed at, and to a screen reader */
+const btn=(c,t,on=false,k='',label='')=>'<button type="button" data-c="'+(DMROOM?DMROOM+'>':'')+c+'" class="bwb-button bwb-ghost '+(on?'on ':'')+k+'"'+(label?' title="'+dmEscape(label)+'" aria-label="'+dmEscape(label)+'"':'')+'>'+t+'</button>';
 const dmEscape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dmPrefsKey=()=>'bwb-dm:ui:'+(TRIP?'bwa:'+TRIP.plan.id:CFG.id);
 const dmWhere=f=>(f.name||CFG.title)+(f.where===undefined?(f.level<0?' (underground)':''):(f.where?' ('+f.where+')':''));
 const dmIcon=(d,s=14)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+/* the picture on one of the table screen's own buttons, so both windows show the same icon */
+const toolIcon=id=>dmIcon($(id).querySelector('svg').innerHTML,18);
+/* filled icons from game-icons.net, CC BY 3.0: cast and reset by Delapouite, the weather by Lorc */
+const dmGlyph=(d,s=18)=>'<svg class="bwb-glyph" width="'+s+'" height="'+s+'" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true">'+d+'</svg>';
+const dmGlyphs={
+ cast:dmGlyph('<path d="m485.846 30-172.967 74.424 64.283 20.32-129.627 65.186 83.637 19.414-96.996 62.219 219.133-69.7-95.29-28.326L471.192 112.8l-72.115-15.024L485.846 30zm-280.46 45.766c-28.066-.117-49.926 56.532-57.726 90.607-11.26 49.19-14.529 83.515-.828 133.059l-17.348 4.798c-15.463-55.917-8.245-94.75 2.301-142.341 10.547-47.592 14.52-70.403-4.459-74.182C85.244 79.328 82.04 178.17 79.57 222.604c-1.396 25.808.71 57.017 6.54 77.552l-16.901 6.196c-14.43-53.35-6.657-97.957-1.693-150.77 2.493-15.582-1.787-25.677-19.102-25.166-15.833.467-27.015 143.362-13.275 179.041 8.713 53.061 31.247 130.572 10.955 152.766L18 494h205.973l19.986-28.592c23.08-5.008 28.42-19.86 37.023-33.787 25.291-40.946 82.384-83.166 129.114-99.226 21.142-7.51-21.912-48.546-53.836-32.782-55.005 27.162-81.646 56.298-117.772 38.295-55.855-27.834-47.245-100.648-35.861-162.83 6.141-33.544 40.41-89.602 7.156-98.824a21.158 21.158 0 0 0-4.396-.488z"/>',22),
+ reset:dmGlyph('<path d="M263.09 50a205.803 205.803 0 0 0-35.857 3.13C142.026 68.156 75.156 135.026 60.13 220.233 45.108 305.44 85.075 391.15 160.005 434.41c32.782 18.927 69.254 27.996 105.463 27.553 46.555-.57 92.675-16.865 129.957-48.15l-30.855-36.768a157.846 157.846 0 0 1-180.566 15.797 157.846 157.846 0 0 1-76.603-164.274A157.848 157.848 0 0 1 235.571 100.4a157.84 157.84 0 0 1 139.17 43.862L327 192h128V64l-46.34 46.342C370.242 71.962 317.83 50.03 263.09 50z"/>',14),
+ clear:dmGlyph('<path d="M320.063 19.72c-72.258 14.575-19.248 71.693-74.344 108.81 4.846-.49 9.746-.702 14.655-.624 16.288.26 32.785 3.72 48.594 10.72a126.431 126.431 0 0 1 14.25 7.405c12.107-47.476-37.103-96.38-3.158-126.31zM136.75 44.47c-40.76 61.357 36.984 64.33 24.406 129.405 17.407-21.255 41.17-35.9 67.156-42.313-25.006-42.138-94.4-41.924-91.562-87.093zm297.313 75.405c-32.547.872-45.475 46.314-96.594 36.22 21.35 17.42 36.034 41.25 42.467 67.31 42.306-24.92 42.053-94.466 87.282-91.624-13.43-8.92-24.06-12.15-33.158-11.905zm-177.97 26.656c-23.656.46-46.53 8.82-64.906 23.626l18.657 36.156L170 193.156a107.628 107.628 0 0 0-9.406 16.938c-8.726 19.708-11.002 40.59-7.78 60.344l44.78 2.125-34 30.312c10.798 20.622 28.414 37.852 51.406 48.03a107.842 107.842 0 0 0 9.313 3.626l24.53-38.25 9.095 43.814c27.3.075 53.737-10.387 73.593-29.188l-19.186-37.125 38.406 12.658a108.49 108.49 0 0 0 5.03-9.938c9.746-22.01 11.457-45.498 6.44-67.22l-37.626-1.75 27.687-24.718c-10.83-20.194-28.236-37.07-50.874-47.093a107.405 107.405 0 0 0-4.125-1.72l-25.874 40.313-9.906-47.75c-.5-.016-1-.023-1.5-.032-1.3-.02-2.61-.024-3.906 0zM133.407 186.5c-41.652.725-82.483 34.847-108.72 5.094 14.573 72.234 71.664 19.3 108.783 74.312-2.154-20.972.934-42.758 10.06-63.375a126.36 126.36 0 0 1 7.345-14.093c-5.822-1.47-11.642-2.038-17.47-1.937zm249.5 53.97a124.649 124.649 0 0 1-10.03 63.624l-.188.375a126.38 126.38 0 0 1-7.22 13.78c47.524 12.244 96.507-37.137 126.47-3.156-14.603-72.388-71.92-19.04-109.032-74.625zM136.53 283.405c-42.123 25.014-41.928 94.37-87.093 91.53 61.422 40.803 64.322-37.123 129.594-24.342-21.344-17.385-36.03-41.167-42.5-67.188zm219.064 48.906c-17.406 21.46-41.236 36.24-67.344 42.72 24.944 42.263 94.497 42.004 91.656 87.218 40.867-61.52-37.402-64.358-24.312-129.938zM193.406 360.72c-12.047 47.456 37.087 96.33 3.156 126.25 72.305-14.587 19.195-71.79 74.47-108.908-21.04 2.204-42.898-.9-63.594-10.062a126.43 126.43 0 0 1-14.032-7.28z"/>'),
+ rain:dmGlyph('<path d="M305 19.438c-46.49 0-85.118 32.184-95.844 75.374l-4.656 18.75-11.813-15.28C179.864 81.69 160.21 70.75 137.844 70.75c-38.486 0-69.97 31.515-69.97 70.063 0 6.083 1.424 12.16 3.314 18.812l2.937 10.406-10.688 1.44c-24.95 3.297-44.374 24.6-44.374 50.56 0 28.264 22.848 51.126 51.062 51.126 18.228 0 34.287-9.818 43.313-24.28l6.968-11.157 8.22 10.218c15.42 19.07 38.945 31.343 65.343 31.343 30.613 0 56.55-16.175 71.31-40.686l7.94-13.188 8.03 13.156c8.978 14.675 24.76 24.22 43.28 24.22 14.95 0 28.317-6.327 37.626-16.5l6.47-7.063 6.905 6.624c12.575 12.055 29.132 19.375 47.845 19.375 38.486 0 69.938-31.485 69.938-70.033 0-38.547-31.365-69.468-69.938-69.468-2.974 0-5.754.17-8.625.53l-10.375 1.313-.125-10.47c-.61-54.307-44.804-97.656-99.25-97.656zm42.47 258.125a69.546 69.546 0 0 1-18.345 3.75l7.594 26.625 17.874-5.375-7.125-25zm-213.158 1.125 10.063 35.25 17.875-5.344-4.97-17.438c-8.218-3.173-15.918-7.404-22.968-12.47zm263 1.25 14.125 49.5 17.875-5.344-11.5-40.375c-7.104-.45-13.97-1.733-20.5-3.783zm-309.125 9.468a68.062 68.062 0 0 1-18.062 2.438c-.22 0-.436-.03-.656-.03l11.81 41.467 17.876-5.374-10.97-38.5zm131.97 5.125a100.72 100.72 0 0 1-18.532 3.126l8.97 31.438 17.874-5.375-8.314-29.19zm70.624 7.064-17.905 5.375 16.313 57.217 17.906-5.375-16.313-57.218zM366.72 345l-17.908 5.375 10.063 35.313 17.906-5.375L366.72 345zm-192.345 6.03-17.906 5.376 9 31.53 17.874-5.373-8.97-31.532zm66.22 15.126-17.907 5.375 16.937 59.44 17.906-5.376-16.936-59.438zm200.843.375-17.907 5.376 12.19 42.656 17.874-5.375-12.156-42.656zm-330.157 3.814-17.905 5.375 14.47 50.75 17.905-5.376-14.47-50.75zm207.907 30.937-17.875 5.345 15.875 55.688 17.875-5.375-15.875-55.657zm69.688 21.47-17.906 5.375 8.592 30.188 17.938-5.375-8.625-30.188zM195.47 425l-17.907 5.375 9.03 31.688 17.907-5.375L195.47 425zm270.25 26.625L447.81 457l10.5 36.844h19.438l-12.03-42.22zM137.843 463.53l-17.875 5.376 7.093 24.938H146.5l-8.656-30.313zm131.78 4.5-17.874 5.376 5.813 20.438H277l-7.375-25.813z"/>'),
+ snow:dmGlyph('<path d="M208.406 21.47c-54.52 0-98.764 43.37-99.375 97.75l-.124 10.5-10.375-1.314c-2.84-.36-5.616-.53-8.624-.53-38.627 0-70.062 30.928-70.062 69.53 0 38.602 31.522 70.156 70.062 70.156 18.738 0 35.314-7.333 47.906-19.406l6.907-6.625 6.468 7.064c9.322 10.188 22.718 16.53 37.687 16.53 18.546 0 34.354-9.584 43.344-24.28l8.03-13.125 7.938 13.186c14.78 24.543 40.75 40.72 71.406 40.72 26.433 0 49.963-12.282 65.406-31.376l8.25-10.22 6.938 11.157c9.035 14.48 25.154 24.313 43.406 24.313 28.253 0 51.125-22.884 51.125-51.188 0-26-19.45-47.35-44.44-50.656l-10.686-1.406 2.937-10.406c1.892-6.66 3.314-12.756 3.314-18.844 0-38.602-31.523-70.156-70.063-70.156-22.396 0-42.064 10.95-54.905 27.562l-11.813 15.25-4.656-18.72c-10.74-43.247-49.448-75.467-96-75.467zM381.28 297.343l-18.03 4.844 7.03 26.218-26.217-7.03-4.844 18.062 26.217 7.03-19.187 19.188 13.188 13.188 19.187-19.188 7.03 26.22 18.064-4.845-7.033-26.217 26.22 7.03 4.843-18.03-26.22-7.032 19.19-19.186-13.22-13.22-19.188 19.188-7.03-26.218zm-272.06 17.062-7.032 26.22L83 321.437l-13.22 13.218 19.19 19.188-26.22 7 4.844 18.062 26.22-7.03-7.033 26.218 18.064 4.844 7.03-26.22 19.19 19.188 13.217-13.22-19.186-19.186 26.187-7.03-4.81-18.033-26.22 7 7.03-26.187-18.06-4.844zm135.936 47.625-3.844 35.69-28.968-21.158-11.03 15.094 28.967 21.156-32.81 14.532 7.56 17.062 32.845-14.53-3.844 35.718 18.564 2 3.844-35.688 29 21.156 11-15.093-29-21.158 32.843-14.53-7.56-17.094-32.814 14.53 3.844-35.687-18.594-2zm202.063 48.314-8.19 21.125-14.186-17.626-14.563 11.72 14.22 17.623-22.375 3.5 2.875 18.47 22.375-3.5-8.156 21.124 17.405 6.72 8.156-21.094L459 486.03l14.563-11.717-14.22-17.625 22.376-3.5-2.876-18.47-22.375 3.5 8.186-21.124-17.437-6.75z"/>'),
+ storm:dmGlyph('<path d="M386.97 17.688c-.678 24.347-8.144 49.282-22.19 71.843-37.465 60.192-112.748 86.84-181.874 69.907 5.208-2.31 10.233-4.83 15.03-7.593 39.057-22.5 57.284-55.454 54.314-91.688-7.388 21.814-24.62 41.314-50.22 56.063-48.047 27.68-118.01 31.687-187.468 16.936v37.375c41.04 8.176 82.086 9.6 118.563 3.47.365.25.726.503 1.094.75l.093-.03 3.28 2.124c32.687 21.385 79.955 25.336 123.75 16.28 43.797-9.054 83.514-31.274 101.126-57.343l4-5.905 6.75 2.28c39.1 13.354 75.938 17.096 119.06 14.94.718-.056 1.442-.098 2.158-.157v-39.125c-36.865 3.595-75.212.762-111.407-9.032 9.5-26.66 10.5-54.67 3.94-81.093zM323.75 191.28c-17.796 9.052-37.843 15.86-58.625 20.157-31.336 6.48-64.594 7.087-94.688-.53L251.28 305l-93.06 20.375L457.874 495.97 348.53 319.936l58.064-14.968-82.844-113.69z"/>')
+};
 const dmIcons={
  map:dmIcon('<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/>'),
  environment:dmIcon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>'),
@@ -530,6 +545,7 @@ const dmIcons={
  loc:dmIcon('<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',13),
  night:dmIcon('<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>',13),
  light:dmIcon('<circle cx="12" cy="12" r="4"/><path d="M12 3v2m0 14v2M5.6 5.6l1.4 1.4m10 10 1.4 1.4M3 12h2m14 0h2M5.6 18.4l1.4-1.4m10-10 1.4-1.4"/>',13),
+ flame:dmIcon('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',14),
  plus:dmIcon('<path d="M12 5v14M5 12h14"/>',13)
 };
 const dmTabs=[
@@ -576,6 +592,7 @@ function dmShowPanels(d){
  d.getElementById('dm-main').hidden=dmActiveTab==='map'&&!dmWide;
 }
 function dmLayout(d){
+ dmMapSplit(d,dmPrefs.mapSplit??29);
  const wide=DM.innerWidth>=DM_WIDE;
  if(wide!==dmWide||d.body.classList.contains('bwb-wide')!==wide){
   dmWide=wide;d.body.classList.toggle('bwb-wide',wide);d.getElementById('tab-map').hidden=wide;
@@ -583,6 +600,16 @@ function dmLayout(d){
   if(wide&&dmActiveTab==='map')dmSelectTab(d,'map');else dmShowPanels(d);
  }
  OVT=-1;
+}
+function dmMapSplit(d,percent,save=false){
+ const width=d.getElementById('dm-work').clientWidth||DM.innerWidth;
+ const min=Math.ceil(235/width*100),max=Math.max(min,Math.min(48,Math.floor((width-580)/width*100)));
+ const at=clamp(Number.isFinite(percent)?percent:29,min,max);
+ const split=d.getElementById('dm-map-split');
+ split.setAttribute('aria-valuemin',min);split.setAttribute('aria-valuemax',max);split.setAttribute('aria-valuenow',at);
+ d.body.style.setProperty('--bwb-map-width',at+'%');
+ if(save){dmPrefs.mapSplit=at;dmSavePrefs()}
+ OVT=-1;requestFrame();
 }
 /* The DM window opens just large enough for every section (measured over whole adventures: most are under 320 px tall, and wider than
    about 400 px gains them nothing), then wherever and however large the DM last left it. */
@@ -1024,16 +1051,16 @@ function openDM(given=null){
   '<header class="bwb-header">'+
    '<div class="bwb-brand"><div class="bwb-brand-tile"><img src="'+mark+'" alt="" width="17" height="17"></div><h1 class="bwb-title">'+dmEscape(TRIP?TRIP.plan.title:CFG.title)+'</h1><span class="bwb-badge">DM</span></div>'+
    '<div class="bwb-header-controls">'+
-    '<label class="bwb-light-ctl" for="torch" title="Light level"><span class="bwb-ctl-icon">'+dmIcons.light+'</span><input id="torch" type="range" min="0" max="1.3" step=".05" aria-label="Light level"><span id="tl-val">100%</span></label>'+
+    '<label class="bwb-light-ctl" for="torch" title="Flame intensity"><span class="bwb-ctl-icon">'+dmIcons.flame+'</span><input id="torch" type="range" min="0" max="1.3" step=".05" aria-label="Flame intensity"><span id="tl-val">100%</span></label>'+
     '<span id="time-ctl" title="Time of day, for the whole dungeon"></span>'+
     '<button type="button" class="bwb-button bwb-ghost" id="dm-full" title="Full screen" aria-label="Full screen">'+dmIcons.full+'</button>'+
    '</div>'+
    (locHtml?'<div class="bwb-header-loc">'+locHtml+'</div>':'')+
   '</header>'+
-  '<div class="bwb-work"><nav class="bwb-tabs" role="tablist" aria-label="DM sections">'+
+  '<div class="bwb-work" id="dm-work"><nav class="bwb-tabs" role="tablist" aria-label="DM sections">'+
    dmTabs.map(([id,title])=>'<button type="button" class="bwb-tab" role="tab" id="tab-'+id+'" data-tab="'+id+'" aria-controls="panel-'+id+'" aria-selected="'+(id===dmActiveTab?'true':'false')+'">'+dmIcons[id]+'<span>'+title+'</span></button>').join('')+
   '</nav>'+
-  panel('map')+'<main class="bwb-scroll" id="dm-main"><div class="bwb-col-pair bwb-scroll">'+dmColumns.slice(0,2).map(ids=>'<div class="bwb-col bwb-scroll">'+ids.map(panel).join('')+'</div>').join('')+'</div><div class="bwb-col bwb-scroll">'+dmColumns[2].map(panel).join('')+'</div></main></div>'+
+  panel('map')+'<div id="dm-map-split" role="separator" tabindex="0" aria-label="Map overview width" aria-orientation="vertical" aria-controls="panel-map"></div><main class="bwb-scroll" id="dm-main"><div class="bwb-col-pair bwb-scroll">'+dmColumns.slice(0,2).map(ids=>'<div class="bwb-col bwb-scroll">'+ids.map(panel).join('')+'</div>').join('')+'</div><div class="bwb-col bwb-scroll">'+dmColumns[2].map(panel).join('')+'</div></main></div>'+
   '<div id="dm-inspect-card" class="bwb-inspect-card" hidden></div>'+
   '<div id="dm-ctx-menu" class="bwb-ctx-menu" role="menu" hidden></div>'+
   '<img class="bwb-watermark" src="'+mark+'" alt="" width="44" height="44">';
@@ -1042,6 +1069,19 @@ function openDM(given=null){
   el.addEventListener('toggle',()=>{dmPrefs[id]=el.open;dmSavePrefs()});
  }
  dmLayout(d);
+ const split=d.getElementById('dm-map-split'),work=d.getElementById('dm-work');
+ const currentSplit=()=>Number(split.getAttribute('aria-valuenow'));
+ split.onpointerdown=e=>{if(e.button===0)split.setPointerCapture(e.pointerId)};
+ split.onpointermove=e=>{
+  if(!split.hasPointerCapture(e.pointerId))return;
+  const box=work.getBoundingClientRect();dmMapSplit(d,Math.round((e.clientX-box.left)/box.width*100));
+ };
+ split.onlostpointercapture=()=>dmMapSplit(d,currentSplit(),true);
+ split.onkeydown=e=>{
+  const change={ArrowLeft:currentSplit()-2,ArrowRight:currentSplit()+2,Home:0,End:100};
+  if(!Object.hasOwn(change,e.key))return;
+  e.preventDefault();dmMapSplit(d,change[e.key],true);
+ };
  d.getElementById('dm-full').onclick=()=>{const p=d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen?.();p?.catch?.(()=>{})};
  const oc=d.getElementById('ovc');
  const hoverOverview=id=>{if(OVH!==id){OVH=id;paintOverview()}};
@@ -1340,8 +1380,7 @@ function dmSpellDefaults(def){
   variant:def.defaultVariant||null,
   colorName:def.defaultColor||null,
   castLevel:def.level??0,
-  angleDeg:0,
-  snap:true
+  angleDeg:0
  };
 }
 function dmSpellOptsFor(def){
@@ -1380,7 +1419,7 @@ function dmSpellStartTarget(){
  BWB_SPELLS.startTargeting({
   spellId:def.id,
   segments:o.segments,variant:o.variant,colorName:o.colorName,
-  castLevel:o.castLevel,angle:(o.angleDeg||0)*Math.PI/180,snap:o.snap
+  castLevel:o.castLevel,angle:(o.angleDeg||0)*Math.PI/180
  });
 }
 function dmApplySpellFilter(d){
@@ -1449,7 +1488,6 @@ function dmRenderSpellsTab(d,extraHtml){
   fields.push('<div class="bwb-sp-field"><span>Orientation</span><div class="bwb-sp-angle"><span class="bwb-meta">'+Math.round(o.angleDeg||0)+'\u00b0</span><button type="button" class="bwb-button bwb-ghost" id="dm-spell-rot-l" title="Rotate -45\u00b0">\u21ba 45\u00b0</button><button type="button" class="bwb-button bwb-ghost" id="dm-spell-rot-r" title="Rotate +45\u00b0">\u21bb 45\u00b0</button></div></div>');
  }
 
- const toggles=['<label class="bwb-check bwb-sp-chk"><input type="checkbox" data-spell-opt="snap"'+(o.snap?' checked':'')+'><span>Snap to 5-ft grid</span></label>'];
  const hintText=isTarget
   ?(targeting.anchored?'Move cursor to orient, click to confirm (Esc cancels)':(isDir?'On the player screen: click the origin, then click to orient (Esc cancels)':'Click the player screen to cast (Esc cancels)'))
   :dmSpellFootprintLabel(def,o);
@@ -1467,9 +1505,8 @@ function dmRenderSpellsTab(d,extraHtml){
    '</div>'+
    (def.notes?'<p class="bwb-sp-notes">'+dmEscape(def.notes)+'</p>':'')+
    (fields.length?'<div class="bwb-sp-grid">'+fields.join('')+'</div>':'')+
-   '<div class="bwb-sp-toggles">'+toggles.join('')+'</div>'+
    '<div class="bwb-sp-actions">'+
-    '<button type="button" id="dm-spell-target" class="bwb-button '+(isTarget?'bwb-bloody':'')+'">'+(isTarget?'Cancel targeting (Esc)':'Target on map')+'</button>'+
+    '<button type="button" id="dm-spell-target" class="bwb-button '+(isTarget?'bwb-bloody">Cancel targeting (Esc)':'" title="Target on map" aria-label="Target on map">'+dmGlyphs.cast)+'</button>'+
     '<span class="bwb-sp-hint">'+dmEscape(hintText)+'</span>'+
    '</div>'+
   '</div>';
@@ -1489,11 +1526,11 @@ function dmRenderSpellsTab(d,extraHtml){
     '<button type="button" class="bwb-kebab" data-spell-kebab="'+dmEscape(sp.id)+'" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for '+dmEscape(sp.label)+'" title="More actions">\u22ef</button>'+
    '</div></div>';
  }).join('');
- const activeHtml=
+ const activeHtml=(activeRows||otherCount?
   '<div class="bwb-group"><div class="bwb-group-title">Active spell effects'+(floorSpells.length?' ('+floorSpells.length+')':'')+'</div>'+
-   (activeRows?'<div class="bwb-obj-list">'+activeRows+'</div>':'<p class="bwb-int-empty">No persistent spells active on this floor.</p>')+
+   (activeRows?'<div class="bwb-obj-list">'+activeRows+'</div>':'')+
    (otherCount>0?'<p class="bwb-env-note">'+otherCount+' active spell'+(otherCount>1?'s':'')+' on other floors.</p>':'')+
-  '</div>'+(extraHtml||'');
+  '</div>':'')+(extraHtml||'');
  dmUpdate(d.getElementById('spells-active'),activeHtml);
 }
 function drawDM(){
@@ -1535,7 +1572,7 @@ function drawDM(){
  dmUpdate(g('time-ctl'),btn('daynight:'+(ALL.night?'day':'night'),(ALL.night?dmIcons.night:dmIcons.light)+(ALL.night?'Night':'Day'),ALL.night));
 
  // Map Tab: toolbar + Entire Map + compact Room Visibility rows
- dmUpdate(g('display-actions'),btn('fit','Fit map')+btn('grid',gridOn?'Hide grid':'Show grid',gridOn)+(selectedRoom&&many?'<button type="button" class="bwb-button bwb-ghost" data-loc="floor:'+SCENES.indexOf(scene)+'">Entire floor</button>':''));
+ dmUpdate(g('display-actions'),btn('fit',toolIcon('bFit'),false,'','Fit map')+btn('grid',toolIcon('bGrid'),gridOn,'',gridOn?'Hide grid':'Show grid')+(selectedRoom&&many?'<button type="button" class="bwb-button bwb-ghost" data-loc="floor:'+SCENES.indexOf(scene)+'">Entire floor</button>':''));
  dmUpdate(g('ovb'),dmWide?'':btn('overview',OV&&ovOn()?'Hide overview':'Show overview',OV&&ovOn()));
  hide(g('ov'),!(OV&&ovOn()));
  MAP_TOOLS.panel(d,selectedRoom||(scene.rooms.length===1?scene.rooms[0]:null));
@@ -1607,7 +1644,7 @@ function drawDM(){
  const advSel=selectedRoom?selectedRoom.id:(advRooms.some(x=>x.r.id===room.id)?room.id:(advRooms[0]?.r.id??room.id));
 
  // Environment Tab: weather for the whole dungeon, then room/floor overhead controls. Never hidden
- const skyHtml='<div class="bwb-group"><div class="bwb-env-row"><span class="bwb-env-label">Weather</span>'+Object.entries(SKY.WEATHERS).map(([k,n])=>btn('weather:'+k,n,ALL.weather===k,ALL.weather===k?'bwb-env-on':'')).join('')+'</div>'+
+ const skyHtml='<div class="bwb-group"><div class="bwb-env-row"><span class="bwb-env-label">Weather</span>'+Object.entries(SKY.WEATHERS).map(([k,n])=>btn('weather:'+k,dmGlyphs[k]||n,ALL.weather===k,'',n)).join('')+'</div>'+
   (skyOn()?'':'<div class="bwb-env-note">'+(anySky()?'This floor has no open sky. Weather and time of day show on the floors that do.':'No floor here has open sky, so weather and time of day change nothing on the map.')+'</div>')+'</div>';
  const envRooms=[...dmRows.byRoom.values()].filter(x=>x.env);
  const envItems=envRooms.map(x=>{
@@ -1680,10 +1717,11 @@ function drawDM(){
   (importing?.save?'<div class="bwb-confirm-box"><p class="confirm">Replace the current progress with the '+(importing.checkpoint?'checkpoint':'save')+' from '+dmEscape(new Date(importing.save.savedAt).toLocaleString())+'?</p><div class="bwb-btn-row">'+btn('importsave:yes','Yes, use this save',false,'bwb-danger')+btn('importsave:no','Cancel')+'</div></div>':'');
  const lastUndo=BWB_UNDO.peek();
  const undoRow=lastUndo?'<div class="bwb-btn-row">'+btn('undo','Undo: '+dmEscape(lastUndo.label))+'</div>':'';
+ const again=(c,what)=>btn(c,dmGlyphs.reset+'<span>'+dmEscape(what[0].toUpperCase()+what.slice(1))+'</span>',false,'danger','Reset '+what);
  const resetBar='<div class="bwb-btn-row">'+
-  (many&&selectedRoom?btn(selectedRoom.id+'>reset','Reset '+dmEscape(selectedRoom.name||selectedRoom.id),false,'danger'):'')+
-  (many?btn('resetfloor','Reset floor',false,'danger'):btn('reset','Reset room',false,'danger'))+
-  (CONFIRM?'':btn('resetall',TRIP?'Reset map':'Reset dungeon',false,'danger')+(TRIP?btn('resettrip','Reset adventure',false,'danger'):''))+
+  (many&&selectedRoom?again(selectedRoom.id+'>reset',selectedRoom.name||selectedRoom.id):'')+
+  (many?again('resetfloor','floor'):again('reset','room'))+
+  (CONFIRM?'':again('resetall',TRIP?'map':'dungeon')+(TRIP?again('resettrip','adventure'):''))+
   '</div>';
  const confirmHtml=CONFIRM==='trip'?'<div class="bwb-confirm-box"><p class="confirm">Start the whole adventure again? This resets every map in it, the time and weather, and the encounters.</p><div class="bwb-btn-row">'+btn('resettrip:yes','Yes, reset the adventure',false,'bwb-danger')+btn('resettrip:no','Cancel')+'</div></div>':CONFIRM?'<div class="bwb-confirm-box"><p class="confirm">Reset '+(TRIP?'this map? This resets all its rooms, visibility and player display settings. The other maps of the adventure stay as they are.':'the whole dungeon? This resets all rooms, visibility, environment and player display settings.')+'</p><div class="bwb-btn-row">'+btn('resetall:yes',TRIP?'Yes, reset map':'Yes, reset dungeon',false,'bwb-danger')+btn('resetall:no','Cancel')+'</div></div>':'';
  dmUpdate(g('session'),'<div class="bwb-group">'+saveRow+undoRow+resetBar+confirmHtml+'</div>');

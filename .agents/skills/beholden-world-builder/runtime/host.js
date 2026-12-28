@@ -44,6 +44,7 @@ async function recentPicture(id){
  const hash=record?.a,ext=art.files?.[hash],name=`art/${hash}.${ext}`;
  return ['png','webp'].includes(ext)&&zip.has(name)&&zip.size(name)<=2*1024*1024?new Blob([await zip.bytes(name)],{type:'image/'+ext}):null;
 }
+const TRASH_ICON='<svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 512 512" width="16" height="16" aria-hidden="true"><path d="M199 103v50h-78v30h270v-30h-78v-50zm18 18h78v32h-78zm-79 80 30.1 286h175.8L374 201zm62.34 13.38.64 8.98 16 224 .64 8.98-17.96 1.28-.64-8.98-16-224-.64-8.98zm111.32 0 17.96 1.28-.64 8.98-16 224-.64 8.98-17.96-1.28.64-8.98 16-224zM247 215h18v242h-18z"/></svg>';
 async function showList(){
  const kept=await shelf(),all=kept.slice(0,LISTED).sort((a,b)=>(b.kind==='bwa')-(a.kind==='bwa'));   // adventures first, each kind by when it was last opened
  const mapIds=new Set(kept.filter(entry=>entry.kind!=='bwa').map(entry=>entry.id)),pictures=new Map();
@@ -51,15 +52,18 @@ async function showList(){
  $('recent').hidden=!all.length;
  $('list').replaceChildren(...all.map(entry=>{
   const saved=hasProgress(entry),bwa=entry.kind==='bwa',opened=new Date(entry.openedAt).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
-  const details=`${bwa?entry.plan.places.map(p=>p.title).join(' → '):'Map'} · ${saved?'Progress saved':'Not started'} · last opened ${opened}${bwa?'':' · '+size(entry.bytes)}`;
-  const remove=button('Remove',async()=>{
+  const route=bwa?entry.plan.places.map(p=>p.title).join(' → '):'';
+  const details=`${saved?'Progress saved':'Not started'} · last opened ${opened}${bwa?'':' · '+size(entry.bytes)}`;
+  const remove=el('button',{type:'button',className:'bwb-button bwb-ghost recent-remove',ariaLabel:`Remove ${entry.title}`,title:'Remove from list. Saved progress is kept.',onclick:async()=>{
    const users=bwa?[]:kept.filter(e=>e.kind==='bwa'&&e.plan.places.some(p=>p.map===entry.id));
    if(users.length){beginOpen();scrollTo(0,0);if(!await confirmOpen(`${users.map(u=>`"${u.title}"`).join(' and ')} ${users.length>1?'use':'uses'} this map and cannot be played without it. Remove it anyway?`))return}
    await stored('readwrite',(entries,files)=>{entries.delete(entry.id);files.delete(entry.id);files.delete('pictures:'+entry.id)});
    showList();
-  },'bwb-button bwb-ghost');
-  remove.title='Take it off this list. Saved progress is kept.';
-  const thumb=el('div',{className:'recent-preview'},el('span',{className:'recent-kind',textContent:bwa?'Adventure':'Map'}));
+  }});
+  remove.innerHTML=TRASH_ICON;
+  const openEntry=()=>openRecent(entry.id);
+  const openLink=event=>{event.preventDefault();openEntry()};
+  const thumb=el('a',{href:'#',className:'recent-preview',ariaLabel:`Open ${entry.title}`,onclick:openLink},el('span',{className:'recent-kind',textContent:bwa?'Adventure':'Map'}));
   const map=bwa?entry.plan.places.find(place=>mapIds.has(place.map))?.map:entry.id;
   if(map)void pictureOf(map).then(blob=>{
    if(!blob||!thumb.isConnected)return;
@@ -68,8 +72,9 @@ async function showList(){
    img.onload=release;img.onerror=()=>{release();img.remove()};
    thumb.prepend(img);img.src=src;
   });
-  return el('li',{className:bwa?'bwa':'bwb'},thumb,el('div',{className:'who'},el('b',{textContent:entry.title}),el('span',{textContent:details})),
-   el('div',{className:'recent-actions'},button(saved?'Resume':'Open',()=>openRecent(entry.id)),...(bwa?[button('Edit',()=>editAdventure(entry.plan),'bwb-button bwb-ghost')]:[]),remove));
+  return el('li',{className:bwa?'bwa':'bwb'},thumb,el('div',{className:'who'},
+   el('b',{},el('a',{href:'#',className:'recent-title',onclick:openLink,textContent:(bwa?'Adventure: ':'')+entry.title})),...(route?[el('span',{className:'recent-route',textContent:route,title:route})]:[]),el('span',{textContent:details})),
+   el('div',{className:'recent-actions'},button(saved?'Resume':'Open',openEntry),...(bwa?[button('Edit',()=>editAdventure(entry.plan),'bwb-button bwb-ghost')]:[]),remove));
  }));
 }
 /* ---- opening ---- */

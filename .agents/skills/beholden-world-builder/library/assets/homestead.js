@@ -3,7 +3,7 @@
    ========================================================================== */
 /* Thin timber walls between rooms, all of one floor in a single call. runs: lists of points down the MIDDLE, right angles only, 16 thick.
    A gap of 96 for a roomDoor. A post stands at every end and corner. They stop sight; o.occlude:false for a low one */
-function partitions(L,runs,o={}){const H=8,W=o.tone||[104,76,56],segs=[],posts=new Map(),wood=(p,x,y,w,h,k,top)=>{Inked.body(L,p,Pk.t(W,k),top,{d:2,ink:2,drop:0,shine:12});clipTo(L,p,()=>{const flat=w>h;for(let i=0;i<Math.max(w,h)/26;i++){const u=R(),v=rr(.2,.8),l=rr(14,40);ink(L,flat?line([x+w*u,y+h*v],[x+w*u+l,y+h*v]):line([x+w*v,y+h*u],[x+w*v,y+h*u+l]),.9,'#1c0e0a70')}})};
+function partitions(L,runs,o={}){const H=8,W=o.tone||[104,76,56],segs=[],posts=new Map(),wood=(p,x,y,w,h,k,top)=>rooted(x,y,()=>{Inked.body(L,p,Pk.t(W,k),top,{d:2,ink:2,drop:0,shine:12});clipTo(L,p,()=>{const flat=w>h;for(let i=0;i<Math.max(w,h)/26;i++){const u=R(),v=rr(.2,.8),l=rr(14,40);ink(L,flat?line([x+w*u,y+h*v],[x+w*u+l,y+h*v]):line([x+w*v,y+h*u],[x+w*v,y+h*u+l]),.9,'#1c0e0a70')}})});
  for(const r of runs)for(let i=0;i<r.length-1;i++){const[a,b]=[r[i],r[i+1]];if(a[0]!==b[0]&&a[1]!==b[1])throw Error('partitions: right angles only, not '+a+' to '+b);segs.push([a,b]);for(const p of[a,b])posts.set(p.join(),p);if(o.occlude!==false&&SIGHT.rec)SIGHT.walls.push([...a,...b])}
  const box4=([a,b])=>[Math.min(a[0],b[0])-(a[0]===b[0]?H:0),Math.min(a[1],b[1])-(a[1]===b[1]?H:0),Math.abs(a[0]-b[0])||H*2,Math.abs(a[1]-b[1])||H*2];
  for(const s of segs)dropShadow(L,box(...box4(s)),13);

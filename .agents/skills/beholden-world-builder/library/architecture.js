@@ -392,9 +392,9 @@ function greatWalls(L,runs,o={}){
  const on=(p,[a,b])=>p[0]>=a[0]&&p[0]<=b[0]&&p[1]>=a[1]&&p[1]<=b[1],nodes=[...ends.keys()].map(k=>k.split(',').map(Number)).filter(p=>ends.get(key(p))>1||segs.some(s=>on(p,s)&&key(s[0])!==key(p)&&key(s[1])!==key(p)));
  const node=new Set(nodes.map(key)),sh=new Path2D(),rects=segs.map(([a,b])=>{const h=a[1]===b[1],e=p=>node.has(key(p))?H:0;return h?[a[0]-e(a),a[1]-H,b[0]-a[0]+e(a)+e(b),T]:[a[0]-H,a[1]-e(a),T,b[1]-a[1]+e(a)+e(b)]});
  for(const q of rects)sh.rect(...q);const all=rects.flatMap(([x,y,w,h])=>[[x,y],[x+w,y+h]]);wallShade(L,sh,ptsBox(all,T+8),rects);
- const block=(x,y,w,h,k=1,top=226)=>{const c=pick(tone).map(v=>v*k),p=slab(x,y,w,h,.6,5);stone(L,p,x,y,w,h,c.map(v=>v*.74),{top:top-20,ink:2.4,hatch:0,shine:40});
-  const q=[x+5,y+5,w-10,h-10];Inked.body(L,slab(...q,.5,3),c,top,{d:1.8,ink:1.1,drop:0,shine:58,light:.26,shade:.26});for(let i=0;i<3;i++){const X=x+rr(9,Math.max(10,w-16)),Y=y+rr(9,Math.max(10,h-12));ink(L,line([X,Y],[X+rr(3,8),Y+rr(-1.5,1.5)]),.8,'#0d0a1450')}};
- const clamp=(x,y,rot)=>at(L,x,y,()=>{const p=poly([[-8,-4.4],[-3,-1.7],[3,-1.7],[8,-4.4],[8,4.4],[3,1.7],[-3,1.7],[-8,4.4]]);Inked.body(L,p,iron,240,{d:.8,ink:1.4,drop:0,shine:170})},rot);
+ const block=(x,y,w,h,k=1,top=226)=>rooted(x,y,()=>{const c=pick(tone).map(v=>v*k),p=slab(x,y,w,h,.6,5);stone(L,p,x,y,w,h,c.map(v=>v*.74),{top:top-20,ink:2.4,hatch:0,shine:40});
+  const q=[x+5,y+5,w-10,h-10];Inked.body(L,slab(...q,.5,3),c,top,{d:1.8,ink:1.1,drop:0,shine:58,light:.26,shade:.26});for(let i=0;i<3;i++){const X=x+rr(9,Math.max(10,w-16)),Y=y+rr(9,Math.max(10,h-12));ink(L,line([X,Y],[X+rr(3,8),Y+rr(-1.5,1.5)]),.8,'#0d0a1450')}});
+ const clamp=(x,y,rot)=>rooted(x,y,()=>at(L,x,y,()=>{const p=poly([[-8,-4.4],[-3,-1.7],[3,-1.7],[8,-4.4],[8,4.4],[3,1.7],[-3,1.7],[-8,4.4]]);Inked.body(L,p,iron,240,{d:.8,ink:1.4,drop:0,shine:170})},rot));
  for(const[a,b]of segs){
   // blocks between the piers and the cuts other walls make
   const h=a[1]===b[1],i=h?0:1,cuts=[a,...nodes.filter(p=>on(p,[a,b])&&key(p)!==key(a)&&key(p)!==key(b)),b].sort((p,q)=>p[i]-q[i]);
@@ -402,6 +402,6 @@ function greatWalls(L,runs,o={}){
    const n=Math.max(1,Math.round(len/74)),w=len/n;for(let k=0;k<n;k++)h?block(s+k*w+.6,a[1]-H+1,w-1.2,T-2):block(a[0]-H+1,s+k*w+.6,T-2,w-1.2);
    for(let k=1;k<n;k++)h?clamp(s+k*w,a[1],0):clamp(a[0],s+k*w,TAU/4)}
  }
- for(const[x,y]of nodes){const p=slab(x-25,y-25,50,50,.6,7);dropShadow(L,p,10);block(x-25,y-25,50,50,1.1,240);const r=poly([[x,y-9],[x+9,y],[x,y+9],[x-9,y]]);Inked.body(L,r,iron,246,{d:1,ink:1.4,drop:0,shine:160})}
+ for(const[x,y]of nodes)rooted(x,y,()=>{const p=slab(x-25,y-25,50,50,.6,7);dropShadow(L,p,10);block(x-25,y-25,50,50,1.1,240);const r=poly([[x,y-9],[x+9,y],[x,y+9],[x-9,y]]);Inked.body(L,r,iron,246,{d:1,ink:1.4,drop:0,shine:160})})
 }
 const GREAT_STONE=[[118,120,130],[106,108,120],[130,130,138],[98,102,114]];

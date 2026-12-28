@@ -52,7 +52,7 @@ try{
  assert.notDeepEqual(combined,bare,'spell overlay composites above the overhead sprite');
  assert.ok((await rgb(502,166))[0]>(await rgb(502,166))[2],'the field renders west of the detail tile boundary');
  assert.notDeepEqual(await rgb(560,173),await rgb(720,173));
- assert.ok(await d.ev("!clearLine(495,168,720,168)&&!spellObscuresPoint(495,168)&&spellObscuresPoint(560,168)"));
+ assert.ok(await d.ev("!clearLine(495,168,720,168)"));
  assert.deepEqual(await d.ev("BWB_SPELLS.at('hall',535,170).map(r=>r.id)"),['field','obscurer']);
  assert.equal(await d.ev('spellEvents[0].after.interaction'),'fixture-area');
  await d.ev('BWB_SPELLS.remove("field");BWB_SPELLS.undo()');
@@ -119,7 +119,7 @@ try{
  // the DM's own path: pick in the Spells tab, Target on map, then aim and click on the main map
  const castBefore=await d.ev('BWB_SPELLS.list(scene.id).length');
  await d.dmEv(`document.getElementById('tab-spells').click()`);
- const press=name=>d.dmEv(`(()=>{const b=[...document.querySelectorAll('#panel-spells button')].find(b=>b.textContent.trim().startsWith(${JSON.stringify(name)}));if(b)b.click();return!!b})()`);
+ const press=name=>d.dmEv(`(()=>{const b=[...document.querySelectorAll('#panel-spells button')].find(b=>(b.getAttribute('aria-label')||b.textContent.trim()).startsWith(${JSON.stringify(name)}));if(b)b.click();return!!b})()`);
  assert.ok(await press('Fog Cloud')&&await press('Target on map'),'the Spells tab offers Fog Cloud and Target on map');
  assert.ok(await d.ev('!!spellTarget'),'aiming starts immediately on the main map');
  assert.equal(await d.ev('dmActiveTab'),'spells','the DM window stays on the Spells tab');
@@ -135,7 +135,7 @@ try{
 
  const indoorBefore=await rgb(300,185),outsideBefore=await rgb(600,185);
  const sleet=await d.ev(`(()=>{
-  BWB_SPELLS.cast('s_sleet_storm',{origin:[300,185]},{snap:false});
+  BWB_SPELLS.cast('s_sleet_storm',{origin:[300,185]},{});
   const spell=BWB_SPELLS.list('cellar').find(effect=>effect.spellId==='s_sleet_storm');
   return {id:spell?.id,shape:spell?.shape,inside:BWB_SPELLS.at('cellar',539,185).some(effect=>effect.id===spell?.id),
    outside:BWB_SPELLS.at('cellar',541,185).some(effect=>effect.id===spell?.id)};
@@ -147,6 +147,16 @@ try{
  await d.ev(`BWB_SPELLS.remove(${JSON.stringify(sleet.id)})`);
 
  await place({id:'cellar-light',floor:'cellar',shape:circle(300,185,85),persistent:true,fill:[.3,.2,1,.3]});
+ // Strong wind clears the clouds it touches, in either order and in one undo step; other clouds and Wind Wall stay out of it
+ const clouds=()=>d.ev("BWB_SPELLS.list('cellar').map(e=>e.spellId).filter(Boolean).sort().join()");
+ await d.ev("BWB_SPELLS.cast('s_stinking_cloud',{origin:[300,180]},{});BWB_SPELLS.cast('s_gust_of_wind',{origin:[60,180],angle:0},{})");
+ assert.equal(await clouds(),'s_gust_of_wind','Gust of Wind disperses Stinking Cloud');
+ await d.ev('BWB_UNDO.undo()');assert.equal(await clouds(),'s_stinking_cloud','undoing the wind brings the cloud back');
+ await d.ev("BWB_SPELLS.cast('s_wind_wall',{origin:[60,180],angle:0},{})");assert.equal(await clouds(),'s_stinking_cloud,s_wind_wall','Wind Wall leaves a cloud alone');
+ await d.ev("BWB_SPELLS.list('cellar').filter(e=>e.spellId).forEach(e=>BWB_SPELLS.remove(e.id));BWB_SPELLS.cast('s_gust_of_wind',{origin:[60,180],angle:0},{});BWB_SPELLS.cast('s_fog_cloud',{origin:[300,180]},{})");
+ assert.equal(await clouds(),'s_gust_of_wind','fog cast into the wind does not last');
+ await d.ev("BWB_SPELLS.list('cellar').filter(e=>e.spellId).forEach(e=>BWB_SPELLS.remove(e.id))");
+
  // Simulate a timed persistent effect that elapsed while the browser was closed.
  await d.ev(`ALL.spells.push(
   {id:'offline-expired',floor:'cellar',shape:{kind:'circle',center:[300,185],radius:20},persistent:true,expiresAt:Date.now()-1}

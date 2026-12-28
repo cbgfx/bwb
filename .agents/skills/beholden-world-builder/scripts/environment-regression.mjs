@@ -14,7 +14,7 @@ const time=async t=>{if(await d.ev('ALL.night')!==(t==='night'))await tap('dayni
 const go=async id=>{await d.ev(`goTo('${id}')`);await d.ev(`new Promise(r=>{(function f(){room.id==='${id}'?r():setTimeout(f,25)})()})`);await d.sleep(400)};
 const set=async(k,v)=>{await d.ev(`(roomState('house').${k}=${v},save())`);await d.sleep(350)};
 const near=(a,b,k=.03)=>Math.abs(a.l-b.l)<=Math.max(1.5,b.l*k);
-const controls=()=>d.dmEv(`(()=>{const see=e=>!!e&&!e.closest('[hidden]')&&e.getClientRects().length>0,h=document.querySelector('header');return{light:see(h.querySelector('#torch')),time:see(h.querySelector('[data-c^="daynight:"]')),once:document.querySelectorAll('[data-c^="daynight:"]').length===1,tab:see(document.querySelector('#tab-environment')),weather:[...document.querySelectorAll('#panel-environment [data-c^="weather:"]')].map(b=>b.textContent+(b.classList.contains('on')?'*':'')).join()}})()`);
+const controls=()=>d.dmEv(`(()=>{const see=e=>!!e&&!e.closest('[hidden]')&&e.getClientRects().length>0,h=document.querySelector('header');return{light:see(h.querySelector('#torch')),time:see(h.querySelector('[data-c^="daynight:"]')),once:document.querySelectorAll('[data-c^="daynight:"]').length===1,tab:see(document.querySelector('#tab-environment')),weather:[...document.querySelectorAll('#panel-environment [data-c^="weather:"]')].map(b=>b.ariaLabel+(b.classList.contains('on')?'*':'')).join()}})()`);
 // paints in one second with nothing happening
 const paints=()=>d.ev(`new Promise(r=>{let n=0;const o=frame;frame=(...a)=>{n++;return o(...a)};setTimeout(()=>{frame=o;r(n)},1000)})`);
 try{
@@ -22,7 +22,7 @@ try{
  // ---- always there ----
  for(const id of['house','attic','vault','cellar']){
   await go(id);
-  for(const t of['map','session']){await tab(t);const c=await controls();d.check(`${id}, ${t} tab: Light Level, Day / Night and the Environment tab are in view`,c.light&&c.time&&c.once&&c.tab,JSON.stringify(c))}
+  for(const t of['map','session']){await tab(t);const c=await controls();d.check(`${id}, ${t} tab: flame slider, Day / Night and the Environment tab are in view`,c.light&&c.time&&c.once&&c.tab,JSON.stringify(c))}
   await tab('environment');const c=await controls();d.check(`${id}: the Environment tab offers all four weathers`,c.weather==='Clear*,Rain,Snow,Thunderstorm',c.weather);
  }
  await go('house');await d.dmShot('dm-environment');
@@ -53,6 +53,9 @@ try{
  await set('front',true);const open=await mask(650,640);d.check('opened, it lets the day in',open[1]>shut[1]+60,JSON.stringify([shut,open]));await set('front',false);
  const beyond=await mask(1000,530);await set('inner',true);const through=await mask(1000,530);
  d.check('a door between two indoor rooms is not a window on the sky',Math.abs(through[1]-beyond[1])<6&&through[1]<12,JSON.stringify([beyond,through]));await set('inner',false);
+ const flames=v=>d.ev(`LIGHT[scene.id]=torch=${v};save()`);
+ await flames(.1);const low={out:await px(...OUT),in:await px(...IN)};await flames(1);
+ d.check('turning the flames down leaves daylight and the light of a room alone',near(low.out,clear.out)&&near(low.in,clear.in),JSON.stringify([clear.out.l,low.out.l,clear.in.l,low.in.l]));
  await time('night');
  const night={out:await px(...OUT),in:await px(...IN),east:await px(...EAST)};await d.shot('04-night');
  d.check('night darkens the yard, while lamplight holds indoors',night.out.l<clear.out.l*.65&&night.out.l>28&&near(night.in,clear.in)&&night.east.l>night.out.l,JSON.stringify([clear.out.l,night.out.l,clear.in.l,night.in.l]));

@@ -99,7 +99,8 @@ try{
  await dm('#tab-session');
  await dm('[data-c="exportsave"]');
  let exported;
- for(let i=0;i<40&&!exported;i++){exported=d.downloads().find(f=>f.endsWith('.bwb-save.json'));if(!exported)await d.sleep(100)}
+ for(let i=0;i<40&&!exported;i++){exported=d.downloads().find(f=>{if(!f.endsWith('.bwb-save.json'))return false;try{return!!JSON.parse(fs.readFileSync(f))}catch{return false}});if(!exported)   // listed before it is written to the end
+  await d.sleep(100)}
  assert.ok(exported,'export downloaded');
  assert.equal(JSON.parse(fs.readFileSync(exported)).state.mapNotes.length,5);
  await d.dmMap(); await menuAt(1470,330,'Remove marker');

@@ -139,7 +139,7 @@ try{
  ok('the .bwa file holds what was made',mine?.title==='My Tour'&&mine.places.map(p=>p.map).join()==='test-pier,test-inn'&&mine.links[0].a.exit==='boat'&&Math.abs(mine.links[0].b.x-480)<8&&mine.encounters[0].name==='Rat King'&&Math.abs(mine.encounters[0].x-960)<8&&mine.notes.length===1,mine);
  await topClick('.ed-foot button','Save and play');ok('Save and play opens it',await inside("TRIP.plan.id==='my-tour'&&CFG.id==='test-pier'"));
  await tap(300,300);ok('and the new connection works',await inside("CFG.id==='test-inn'&&view.cx<760"));
- await leave();await topClick('#list li.bwb button','Remove');ok('removing a map an adventure uses asks first',await J(`/cannot be played without it/.test(document.querySelector('#notice').textContent)`,'top')&&(await list()).length===4);
+ await leave();await topClick('#list li.bwb .recent-remove');ok('removing a map an adventure uses asks first',await J(`/cannot be played without it/.test(document.querySelector('#notice').textContent)`,'top')&&(await list()).length===4);
  ok('no errors in any window',!d.errors.length,d.errors.join('\n'));
 }catch(e){await shot('failed','top').catch(()=>{});console.log('Firefox said: '+d.errors.join('\n'));throw e}finally{await d.close()}
 console.log(`\nALL PASS (${n}), pictures in ${shots}`);

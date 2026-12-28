@@ -10,7 +10,7 @@ import fs from 'node:fs';import path from 'node:path';import{createHash}from'nod
 import{readZip,writeZip}from'../runtime/package.mjs';import{writeSafely}from'./build.mjs';
 const HERE=path.dirname(fileURLToPath(import.meta.url)),sha=b=>createHash('sha256').update(b).digest('hex'),json=f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''));
 export const SOURCE='source.json',OPENED='.bwb-open',FINISHED='.bwb-finished';
-const MADE=new Set([OPENED,FINISHED,'.bwb-tested','.bwb-cache']),stop=m=>{throw Object.assign(Error(m),{plain:true})};
+const MADE=new Set([OPENED,FINISHED,'.bwb-tested','.bwb-cache','.bwb-seen']),stop=m=>{throw Object.assign(Error(m),{plain:true})};
 const zipOf=file=>readZip(new Blob([fs.readFileSync(file)]));
 const idOf=dir=>{const f=path.join(dir,'adventure.json');if(fs.existsSync(f))return json(f).id;const own=fs.readdirSync(dir).filter(n=>n.endsWith('.bwb'));return own.length===1?own[0].slice(0,-4):path.basename(dir)};
 /* every file somebody made, by its path in the folder */

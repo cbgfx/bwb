@@ -1,6 +1,6 @@
 // The checks that keep a careless author from delivering a bad map: check-layout.mjs, street(), look.mjs, and lamps the DM switches one by one.
 import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
-import {findLayout,checkLayout} from './check-layout.mjs';import {readAdventure} from './adventure.mjs';import {checkLooked,lookSheets,mustLook,writeLooked} from './look.mjs';import {bake} from './bake.mjs';import {launch} from './browser.mjs';import {buildRuntime} from './runtime.mjs';import {testArtifacts} from './test-artifacts.mjs';
+import {findLayout,checkLayout} from './check-layout.mjs';import {readAdventure} from './adventure.mjs';import {checkLooked,lookSheets,mustLook,writeLooked,lookPrints,keepLooks,offer,hasPrints} from './look.mjs';import {bake} from './bake.mjs';import {launch} from './browser.mjs';import {buildRuntime} from './runtime.mjs';import {testArtifacts} from './test-artifacts.mjs';
 const out=testArtifacts('layout');let n=0;const ok=(name,v,info='')=>{n++;assert.ok(v,name+(info?': '+(typeof info==='string'?info:JSON.stringify(info)):''));console.log('PASS  '+name)};
 /* a one-room map from its art and its room.json */
 let count=0;const put=(f,v)=>{fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,typeof v==='string'?v:JSON.stringify(v,null,1))};
@@ -25,12 +25,15 @@ const T="const TOWN=[{pts:[[-60,560],[600,520],[1200,580],[1980,520]],w:130},{pt
 for(const seed of[1,2,3,4,5]){const d=map({library:T.replace('seed:5','seed:'+seed),ground:'street(L,TOWN,PLAN);',walls:'streetHouses(L,TOWN,PLAN);'}),l=findLayout(d);ok(`street() lays out town ${seed} without one fault`,!l.length,l)}
 /* ---- doors, stairs, roads, walls, furniture */
 ok('a piece before a door is named',has(map({room:{objects:[door,obj('Load','sack',905,545)]}}),/Load .* in the way of gateDoor/)===true);
-{const row=(...l)=>findLayout(map({room:{objects:l.map(([x,y,rot,swing,more],i)=>obj('door'+i,'swingDoor',x,y,{kind:'door',rot,swing,...more}))}})).filter(s=>/opens to the other side/.test(s)),P=Math.PI;
- const odd=row([500,500,0,1],[680,500,0,1],[860,500,0,-1]);ok('a door that opens against its row is named, with the cure',odd.length===1&&/door2 \(860, 500\).*"swing":1$/.test(odd[0]),odd);
- ok('the odd one out is named wherever it stands',/door0/.test(row([500,500,0,-1],[680,500,0,1],[860,500,0,1]).join()));
- ok('a hinge at the other end is no other side',!row([500,500,0,1],[680,500,P,-1]).length&&row([500,500,0,1],[680,500,P,1]).length===1);
- ok('and the same in an upright wall',row([500,300,P/2,1],[500,480,P/2,-1]).length===1&&!row([500,300,P/2,1],[500,480,P/2,1]).length);
- ok('double doors, far doors and other walls may differ',!row([500,500,0,1,{pair:'door1'}],[558,500,P,1,{pair:'door0'}],[900,500,0,-1],[900,740,0,1],[1300,500,0,1]).length)}
+{/* a corridor (y 480 to 600) with rooms above and below it, and one room that opens to the yard */
+ const doors=(l,extra={})=>{const d=map({room:{area:[0,480,1920,120],name:'Corridor',objects:l.map(([x,y,rot,swing,more],i)=>obj('door'+i,'swingDoor',x,y,{kind:'door',rot,swing,...more}))}}),j=path.join(d,'adventure.json'),a=JSON.parse(fs.readFileSync(j,'utf8'));
+  for(const[id,area]of Object.entries({north1:[0,200,600,270],north2:[620,200,600,270],south1:[0,610,600,270],south2:[620,610,600,270],...extra})){a.rooms.push({id,floor:'ground'});put(path.join(d,'rooms',id,'room.json'),{name:id,area})}a.floors[0].sky={indoors:[[0,200,1920,680]]};put(j,a);return findLayout(d).filter(s=>/All doors open the same way/.test(s))},P=Math.PI;
+ const all=[[300,475,0,1],[900,475,0,1],[300,605,0,-1],[900,605,0,-1]],but=(i,v)=>all.map((r,k)=>k===i?v:r);
+ ok('rooms on both sides of a corridor all open out',!doors(all).length,doors(all));ok('or all open in',!doors(all.map(([x,y,r,s])=>[x,y,r,-s])).length);
+ const odd=doors(but(3,[900,605,0,1]));ok('one door that opens the other way is named, with the cure',odd.length===1&&/door3 \(900, 605\) opens into its room.*"swing":-1$/.test(odd[0]),odd);
+ ok('a hinge at the other end changes nothing',!doors(but(3,[900,605,P,1])).length);
+ ok('an outer door opens out into the open',!doors([...all,[300,200,0,-1]]).length&&doors([...all,[300,200,0,1]]).length===1);
+ ok('double doors are not judged',!doors([...all,[1500,475,0,-1,{pair:'door5'}],[1558,475,P,1,{pair:'door4'}]],{north3:[1240,200,600,270]}).length)}
 ok('a size a piece cannot take is named',has(map({room:{placements:[{asset:'townFountain',x:900,y:500,options:{r:9000}}]}}),/townFountain cannot take r: 9000, so it is drawn as/)===true);
 ok('a stair at a door is named',has(map({walls:'stairRun(L,860,650,80,5);',room:{objects:[door]}}),/begin right at gateDoor/)===true);
 {const tower="towerWall(L,960,540,330,{doors:[90]});",shelf=(a,r=309)=>obj('Shelf'+Math.round(a*100),'curvedShelf',960+Math.cos(a)*r,540+Math.sin(a)*r,{rot:a>Math.PI/2?a-Math.PI*1.5:a+Math.PI/2,options:{wall:330,l:180}});
@@ -145,6 +148,19 @@ ok('one switch for two torches is named',has(map({room:{mechanisms:[{id:'lights'
  ok('nor does the command take one',writeLooked(d,['yard=000:Two rows of houses','shed=ABC']).length===2&&checkLooked(d).length===1);
  ok('maps of the skill itself are not asked',!mustLook(fileURLToPath(new URL('./fixtures/declared-hall',import.meta.url))));
 }
+/* ---- after a change only what looks different is looked at again */
+{const make=(id,{x=300,far=false,swing=1}={})=>{const d=map({ground:"flagstones(L,box(0,0,1920,1080),{x:0,y:0,w:1920,h:1080});",walls:"greatWalls(L,["+(far?"[[1500,120],[1500,480]],":"")+"[[60,60],[960,60],[960,960],[60,960],[60,60]],[[960,60],[1860,60],[1860,960],[960,960]]]);",
+  room:{name:'West',area:[81,81,858,858],objects:[obj('load','sack',x,500),obj('hatch','swingDoor',600,60,{kind:'door',swing})]}},id),j=path.join(d,'adventure.json'),a=JSON.parse(fs.readFileSync(j,'utf8'));a.rooms.push({id:'east',floor:'ground'});a.floors[0].sky=false;put(j,a);put(path.join(d,'rooms/east/room.json'),{name:'East',area:[981,81,858,858],revealed:true});return d};
+ const runtime=buildRuntime(path.join(out,'look-runtime.html')).out,see=async d=>{const b=await bake(d,path.join(out,path.basename(d)+'.bwb')),p=await launch(runtime+'?test',{shots:out,pkg:b.out});try{await p.rest(800);return await lookPrints(p)}finally{await p.close()}},
+  codes=d=>{const l=[];for(const id of['yard','east']){for(const a of'ACDEFHJKLMNPRTUVWXY347')for(const b of'ACDEFHJKLMNPRTUVWXY347')for(const c of'ACDEFHJKLMNPRTUVWXY347')l.push(id+'='+a+b+c+':what stands in the '+id+' room')}return l};
+ const base=make('look-base'),first=await see(base);offer(base,first);const all=codes(base),good=[];for(const id of['yard','east']){let l=all.filter(s=>s.startsWith(id));while(l.length>1){const half=l.slice(0,l.length>>1);l=writeLooked(base,half).length<half.length?half:l.slice(l.length>>1)}good.push(l[0])}
+ fs.rmSync(path.join(base,'looked.json'),{force:true});ok('codes from the pictures are taken, and the pictures kept',!writeLooked(base,good).length&&!checkLooked(base).length&&hasPrints(base),checkLooked(base));
+ const after=async(id,o)=>{const d=make(id,o);for(const f of['looked.json','looked.bin'])fs.copyFileSync(path.join(base,f),path.join(d,f));const n=checkLooked(d).length,r=keepLooks(d,await see(d));return{n,kept:r.kept,left:checkLooked(d).map(s=>s.split(':')[0]).join(),parts:r.parts,d}};
+ const[moved,wall,door]=await Promise.all([after('look-moved',{x:310}),after('look-wall',{far:true}),after('look-door',{swing:-1})]);
+ ok('a sack moved by 10 units asks for its own room only',moved.n===2&&moved.left==='yard'&&moved.parts.get('yard').every(p=>Math.abs(p[0]-305)<50&&Math.abs(p[1]-500)<50),[moved.left,moved.parts.get('yard')]);
+ ok('one more wall leaves the stones of the others alone',wall.left==='east'&&wall.parts.get('east').every(p=>Math.abs(p[0]-1500)<70),[wall.left,wall.parts.get('east')?.filter(p=>Math.abs(p[0]-1500)>=70)]);
+ ok('a change nobody can see in the picture still asks for its room',door.left==='yard'&&!door.parts.has('yard'),door.left);
+ const j=path.join(moved.d,'looked.json');fs.copyFileSync(path.join(base,'looked.json'),j);const l=JSON.parse(fs.readFileSync(j,'utf8'));l.rooms.east.code='AAA';put(j,l);ok('a look with a guessed code is not kept',keepLooks(moved.d,first).kept===0)}
 /* ---- water moves by itself: painted into the ground, and inside a fountain that stands on it */
 {const d=map({ground:"meadow(L,box(0,0,1920,1080),{x:0,y:0,w:1920,h:1080});liquidGround(L,box(100,300,600,500),{preset:'water',x:100,y:300,w:600,h:500});place(L,'rock',400,560,{r:90});liquidGround(L,box(1500,300,300,500),{preset:'lava',x:1500,y:300,w:300,h:500});",room:{objects:[obj('fountain','townFountain',1100,560)]}});
  const b=await bake(d,path.join(out,'water.bwb')),p=await launch(buildRuntime(path.join(out,'water-runtime.html')).out+'?test',{shots:out,pkg:b.out});

@@ -1,7 +1,7 @@
 # Testing
-`node scripts/test.mjs <dungeon-folder>` runs the layout check, compiles the map, plays it in a fresh runtime in a real browser, runs the standard checks and then your `test.mjs`. It writes nothing to the folder and fails when the `.bwb` there is not the map just tested: run `build.mjs` first. `--isolated` skips compiling, for quick work on rules. Its last word is `ALL PASS`, `FAILED` or `NOT FINISHED` (nobody has looked at the pictures yet).
+`node scripts/test.mjs <dungeon-folder>` runs the layout check, compiles the map, plays it in a fresh runtime in a real browser, runs the standard checks and then your `test.mjs`. It writes nothing to the folder but its notes on what was looked at (`looked.json`, `looked.bin`), and fails when the `.bwb` there is not the map just tested: run `build.mjs` first. `--isolated` skips compiling, for quick work on rules. Its last word is `ALL PASS`, `FAILED` or `NOT FINISHED` (nobody has looked at the pictures yet).
 
-**The standard checks cover, on every floor:** layout; opening straight on the map; DM button and window; grid, zoom, drag and fit; Light Level, Day / Night and weather present; no secret on the player page; reset; refresh; nothing from the internet; rest at the decorative rate; 40 fps; no console errors. Do not repeat them. Your test covers what is special about this map.
+**The standard checks cover, on every floor:** layout; opening straight on the map; DM button and window; grid, zoom, drag and fit; flame slider, Day / Night and weather present; no secret on the player page; reset; refresh; nothing from the internet; rest at the decorative rate; 40 fps; no console errors. Do not repeat them. Your test covers what is special about this map.
 
 ## Waiting
 - `d.rest(max)` goes on as soon as the scene is at rest (mechanisms still, no timer pending, artwork loaded), after `max` ms at the latest. The game clock runs three times as fast meanwhile. Use it after anything that should finish.

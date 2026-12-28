@@ -60,6 +60,8 @@ function stone(L,p,x,y,w,h,base,o={}){
 
 /* ---- helpers added for reuse ------------------------------------------- */
 const reseed=n=>{seed=n};                       // same seed = same artwork, every load
+/* what stands at x,y takes its chances from that place alone: a wall added elsewhere changes none of its stones, and nothing painted later */
+const rooted=(x,y,fn)=>{const was=seed;seed=Math.imul(Math.round(x*4)+7919,73856093)^Math.imul(Math.round(y*4)+104729,19349663);try{return fn()}finally{seed=was}};
 const both=(L,f)=>{f(L.a);f(L.m);if(L.s)f(L.s)};   // L.s: the cast-shadow layer of reusable artwork while it is made (engine/reuse.js)
 /* run fn with both layers moved/rotated/scaled, so props are drawn around 0,0 */
 function at(L,x,y,fn,rot=0,sc=1){both(L,c=>{c.save();c.translate(x,y);if(rot)c.rotate(rot);if(sc!==1)c.scale(sc,sc)});fn(L);both(L,c=>c.restore())}

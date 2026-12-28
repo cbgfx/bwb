@@ -7,7 +7,7 @@
 // Runs the standard checks below, then <folder>/test.mjs:  export default async d => {...}
 // `d` is documented in references/testing.md. Each run gets its own screenshot directory.
 import path from'node:path';import fs from'node:fs';import{pathToFileURL}from'node:url';import{build,testDigest}from'./build.mjs';import{bake}from'./bake.mjs';import{launch}from'./browser.mjs';import{buildRuntime}from'./runtime.mjs';
-import{testArtifacts}from'./test-artifacts.mjs';import{readZip}from'../runtime/package.mjs';import{checkLayout}from'./check-layout.mjs';import{checkIdentity}from'./identity.mjs';import{mustLook,checkLooked,lookSheets,ASK}from'./look.mjs';import{FINISHED,markFinished}from'./map.mjs';
+import{testArtifacts}from'./test-artifacts.mjs';import{readZip}from'../runtime/package.mjs';import{checkLayout}from'./check-layout.mjs';import{checkIdentity}from'./identity.mjs';import{mustLook,checkLooked,lookSheets,lookPrints,keepLooks,hasPrints,offer,adopt,ASK}from'./look.mjs';import{FINISHED,markFinished}from'./map.mjs';
 const dir=path.resolve(process.argv[2]||'.'),proof=path.join(dir,'.bwb-tested'),rte=!['--html','--isolated','--baked'].some(f=>process.argv.includes(f)),baked=rte||process.argv.includes('--baked'),isolated=baked||process.argv.includes('--isolated');
 const shots=testArtifacts('dungeon-'+path.basename(dir)+(rte?'-rte':baked?'-baked':''));
 if(!isolated)fs.rmSync(proof,{force:true});if(rte)fs.rmSync(path.join(dir,FINISHED),{force:true});
@@ -48,11 +48,11 @@ try{
  if(!await d.ev('!!DM&&!DM.closed'))d.check('Shift+D opens the DM window',await d.openDM());else d.check('Shift+D opens the DM window',true);
  // the environment controls belong to the framework: every dungeon, every floor, whatever the author wrote
  const env=`(()=>{const q=s=>document.querySelector(s),seen=e=>!!e&&!e.hidden&&e.getClientRects().length>0,head=q('header'),tab=q('#tab-environment');if(!seen(tab))return'Environment tab is hidden';
-  if(!seen(head.querySelector('#torch')))return'no Light Level in the header';if(!seen(head.querySelector('[data-c^="daynight:"]')))return'no Day / Night in the header';
-  const was=q('.bwb-tab[aria-selected="true"]');tab.click();const w=[...document.querySelectorAll('#panel-environment [data-c^="weather:"]')].filter(seen).map(b=>b.textContent).join();was.click();return w==='Clear,Rain,Snow,Thunderstorm'?'':'weather choices: '+w})()`;
+  if(!seen(head.querySelector('#torch')))return'no flame slider in the header';if(!seen(head.querySelector('[data-c^="daynight:"]')))return'no Day / Night in the header';
+  const was=q('.bwb-tab[aria-selected="true"]');tab.click();const w=[...document.querySelectorAll('#panel-environment [data-c^="weather:"]')].filter(seen).map(b=>b.ariaLabel).join();was.click();return w==='Clear,Rain,Snow,Thunderstorm'?'':'weather choices: '+w})()`;
  {const here=await d.ev('room.id');for(const id of await d.ev('SCENES.map(s=>s.rooms[0].id)')){
    await d.ev(`goTo(${JSON.stringify(id)})`);await d.ev(`new Promise(r=>{const want=sceneOf(${JSON.stringify(id)}).id;(function f(){scene.id===want?r():setTimeout(f,25)})()})`);await d.ev('drawDM()');
-   const miss=await d.dmEv(env);d.check('Light Level, Day / Night and the four weathers are in the DM window ('+await d.ev('scene.id')+')',!miss,miss)}
+   const miss=await d.dmEv(env);d.check('Flame slider, Day / Night and the four weathers are in the DM window ('+await d.ev('scene.id')+')',!miss,miss)}
   await d.ev(`goTo(${JSON.stringify(here)})`);await d.ev(`new Promise(r=>{const want=sceneOf(${JSON.stringify(here)}).id;(function f(){scene.id===want?r():setTimeout(f,25)})()})`)}
  // DM controls reach the player screen in the same moment, with no delay or reload
  // the camera: the stage's transform on a standard floor, the view itself on a tiled one
@@ -94,7 +94,13 @@ const stale=(()=>{if(!rte||!mustLook(dir))return'';const f=path.join(dir,b.manif
 {const s=await stale;if(rte&&mustLook(dir))d.check('the .bwb in the folder is this map',!s,s+(process.env.BWB_CLOSED?': run node scripts/map.mjs update '+path.relative(process.cwd(),process.env.BWB_CLOSED).replace(/\\/g,'/'):': run node scripts/build.mjs '+path.relative(process.cwd(),dir).replace(/\\/g,'/')+' and test again'))}
 d.check('no console errors or warnings',!d.errors.length,d.errors.join('\n'));
 // the last step is a pair of eyes: see look.mjs. In all.mjs it is only mentioned
-let unseen=[],sheets=[];if(rte&&mustLook(dir)&&!crash&&!d.failed){unseen=checkLooked(dir);if(unseen.length&&!process.env.BWB_SUITE)try{sheets=await lookSheets(d,dir,shots)}catch(e){crash=e;console.log('CRASH '+(e.stack||e))}}
+let unseen=[],sheets=[],parts=new Map();if(rte&&mustLook(dir)&&!crash&&!d.failed){unseen=checkLooked(dir);
+ // rooms that still look the same keep their look; only the others come on the sheets. The pictures are taken in a fresh start, whatever the map's own test left behind
+ if(!process.env.BWB_SUITE&&(unseen.length||!process.env.BWB_CLOSED&&!hasPrints(dir)))try{
+  const p=await launch(buildRuntime(path.join(shots,'runtime.html')).out+'?test',{shots,pkg:b.out});let now;try{await p.rest(1200);now=await lookPrints(p)}finally{await p.close()}
+  if(unseen.length){const r=keepLooks(dir,now),kept=r.kept;parts=r.parts;unseen=checkLooked(dir);if(kept)console.log(`${kept} rooms look as they did when they were last looked at`)}else adopt(dir,now);
+  if(unseen.length){offer(dir,now);sheets=await lookSheets(d,dir,shots,new Map(unseen.map(s=>s.slice(0,s.indexOf(':'))).map(id=>[id,parts.get(id)||null])))}
+ }catch(e){crash=e;console.log('CRASH '+(e.stack||e))}}
 await d.close();
 if(!isolated&&!d.failed&&!crash&&digest)fs.writeFileSync(proof,digest+'\n');
 if(rte&&mustLook(dir)&&!d.failed&&!crash&&!unseen.length&&!await stale)markFinished(dir,b.manifest.adventure.build);   // map.mjs close asks for it
