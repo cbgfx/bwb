@@ -65,7 +65,7 @@ The test browser is headless at 1920 x 1080. It cannot confirm two physical moni
 ## Trusting a result
 - Run a map's test with nothing heavy beside it. The check that a settled scene does not shade again measures one second, and pictures still loading fall into it. Run it again alone before looking for a fault; if it still fails, it is real.
 - Judge new artwork in a wall or a scene, at the angle and width a map uses, lit and unlit, not alone on the gallery's page.
-- `node scripts/cleanup-test-artifacts.mjs` lists old test pictures; `--apply` removes them.
+- `node scripts/cleanup-test-artifacts.mjs` lists the pictures and logs of earlier test runs, all but the newest of each test; `--apply` removes them. A test does this for its own runs when it starts.
 
 ---
 

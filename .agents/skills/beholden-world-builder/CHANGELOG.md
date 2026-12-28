@@ -2,8 +2,24 @@
 
 Version numbers were corrected on 2026-12-14: pages built earlier say 1.0.0 (meaning 0.1.0) or 1.1.0 (meaning 0.1.1). Frozen releases keep their original text.
 
-## 0.8.0 (in progress) · environments
+## 0.8.0 (2026-12-28) · environments
 
+- **Water never stands still.** It froze as soon as a room other than its own was played, for instance after opening a door. A river now runs along its course; before, every river ran to the right.
+- **Rivers and lakes have a natural bank:** small bays, a line of earth and the fine lines of the shallows, when `liquidGround` is given points. A basin or canal keeps its clean edge.
+- **Doors open without a hitch on large maps.** A moving door recalculated the light of every window and the fog of the whole map; now only what is near it. In a town the picture stood still for .8 seconds, now for .02. The map test times every picture while it plays the map.
+- **Lava and pools behind a door no longer stop the picture** the first time they are seen or filled: a map that has one prepares the effect while it opens.
+- **The map test times every picture** drawn while the map is played, and fails when one takes longer than a quarter of a second.
+- **A newer map that does not start never replaces the one that works.** It is started once, unseen, before it takes the place of the kept copy.
+- **Opening a file asks before it leaves your progress behind,** as Update already did.
+- **The adventure editor** keeps asking about what you typed while it was saving, says which map is missing, and does not add a missing map twice.
+- **A marker in the list opens its menu.** It closed again at once.
+- **After the graphics driver restarts, the map comes back** by itself instead of staying black.
+- **One source for the DM window's styles, its right-click menu and the icon.** The menu on the map had a look of its own, written a second time; both are now the same menu.
+- **Furniture in four makes: poor, common, wealthy, royal.** Chair, long table, round table, side table, chest, wardrobe, cabinet, bookcase and writing desk have a `quality`, all in the same size, and chairs follow their table. The other furniture is sorted by rank, so a search with `--context wealthy` names the right bed, fire and rug first, and the map test points out a royal chair in a hovel.
+- **All 805 pieces looked at again.** Redrawn because they read as something else: leaf bed, training dummy, pillar of ice, saddle stand, straw pallet, dress form, bust, the feet of the broken statue, and the sign in open spellbooks. Their sizes on the map stay the same.
+- **The plain hearth reads the right way round.** A mantel hangs over the fire on the wall side, and the hearthstone in front is one low, flat slab. The size is the same; the cooking hearth follows.
+- **A changed map reaches the list.** Chrome and Edge remember where a map came from, and Resume opens the newer file. Firefox gets an **Update** button and the date of its copy. Progress stays, and a map that can no longer use it asks first.
+- **Dead code removed** from the engine and the art library; no picture changes.
 - **Icons in the DM window** for casting a spell, the weather, the resets, Fit map and the grid. Pointing at one shows its name.
 - **The light slider sets flames only.** Fires, lamps and glows follow it; daylight, night, water and the light of a room no longer do. It carries a flame.
 - **Doors work under a spell.** A spell that blocks sight, such as Doomtide, also swallowed the clicks on everything beneath it.
@@ -62,6 +78,10 @@ Version numbers were corrected on 2026-12-14: pages built earlier say 1.0.0 (mea
 - **Large objects are whole.** An object in `room.json` made larger than its standard size (`w`, `h`, `r`, `l`, `d`) was cut off at the standard size.
 - **What can be put out** is marked in the manifest (`"light":"flame"` or `"glass"`), so new lamps and fires join the light switches by themselves.
 - **Dwarven building:** great clamped stone walls, stone doors, a free-standing forge, a block anvil and a stone bench.
+- **Who lives there decides the plan.** `scripts/plan.mjs <map-folder>` lists the rooms, the ways in and what stands in every building, and asks about what does not fit: a poor home with many rooms, a wealthy one where the bed stands in the kitchen, a guardhouse with three doors, ruin without a direction. The map test asks the same. `past` in a building's identity says what it was and what broke it, from which side.
+- **A seat says what it looks at:** `"faces":"<id>"` in `room.json` turns an armchair to the fire. The layout check names easy chairs that look away from the fire beside them, and chairs that cannot be pulled out because a wall is right behind.
+- **The layout check names artwork that cannot stand in a room by itself,** such as a garden bed or a well without its part. The build used to stop there with a long error.
+- **No test needs one of the user's own maps** any more.
 
 ## 0.7.0 (2026-12-24) · adventures
 

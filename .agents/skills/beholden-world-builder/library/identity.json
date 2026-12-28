@@ -1271,7 +1271,15 @@
    "order": 1,
    "summary": "Ordinary means.",
    "craft": "Sound and plain; one good piece in the room.",
-   "layout": "Rooms do two jobs. Things are where they are used."
+   "layout": "Rooms do two jobs. Things are where they are used.",
+   "prefer": [
+    "bed",
+    "narrowBed",
+    "settle",
+    "oilLamp",
+    "woodenTub",
+    "rug"
+   ]
   },
   "impoverished": {
    "kind": "rank",
@@ -1280,13 +1288,52 @@
    "craft": "Mended, mismatched, makeshift.",
    "layout": "One room for all: bed by the fire, table shared with the work. Bare floor. Few things, all in use, none for show.",
    "prefer": [
+    "wornBed",
+    "strawPallet",
+    "wornChair",
+    "wornTable",
+    "makeshiftStove",
+    "patchedBlanket",
+    "ragCurtain",
     "bedroll",
     "stool",
     "crate",
     "sack",
     "bench",
     "chamberPot"
-   ]
+   ],
+   "options": {
+    "chair": {
+     "quality": "poor"
+    },
+    "longTable": {
+     "quality": "poor"
+    },
+    "roundTable": {
+     "quality": "poor"
+    },
+    "sideTable": {
+     "quality": "poor"
+    },
+    "chest": {
+     "quality": "poor"
+    },
+    "wardrobe": {
+     "quality": "poor"
+    },
+    "cabinet": {
+     "quality": "poor"
+    },
+    "bookcase": {
+     "quality": "poor"
+    },
+    "writingDesk": {
+     "quality": "poor"
+    }
+   },
+   "plan": {
+    "maxRooms": 2
+   }
   },
   "wealthy": {
    "kind": "rank",
@@ -1295,11 +1342,18 @@
    "craft": "Better wood, finer joints, matching sets.",
    "layout": "Separate rooms for separate uses, wide clear ways, a place to receive guests, servants' ways and stores out of sight. More floor, not more furniture.",
    "prefer": [
+    "fourPosterBed",
+    "fancyChair",
+    "couch",
     "ornateRug",
+    "vanityTable",
+    "candelabra",
+    "grandFireplace",
+    "copperTub",
+    "longClock",
     "armchair",
     "displayCase",
-    "wallMirror",
-    "fourPosterBed"
+    "wallMirror"
    ],
    "options": {
     "swingDoor": {
@@ -1307,7 +1361,39 @@
     },
     "shopCounter": {
      "wood": "walnut"
+    },
+    "chair": {
+     "quality": "wealthy"
+    },
+    "longTable": {
+     "quality": "wealthy"
+    },
+    "roundTable": {
+     "quality": "wealthy"
+    },
+    "sideTable": {
+     "quality": "wealthy"
+    },
+    "chest": {
+     "quality": "wealthy"
+    },
+    "wardrobe": {
+     "quality": "wealthy"
+    },
+    "cabinet": {
+     "quality": "wealthy"
+    },
+    "bookcase": {
+     "quality": "wealthy"
+    },
+    "writingDesk": {
+     "quality": "wealthy"
     }
+   },
+   "plan": {
+    "minRooms": 4,
+    "apart": true,
+    "maxCover": 0.45
    }
   },
   "royal": {
@@ -1317,6 +1403,15 @@
    "craft": "The best the culture can do.",
    "layout": "An axis, a threshold before every important room, waiting rooms, guards' places; distance is part of the message.",
    "prefer": [
+    "royalBed",
+    "banquetTable",
+    "grandFireplace",
+    "royalPortrait",
+    "ornateRug",
+    "dressingScreen",
+    "marbleBust",
+    "pedestalVase",
+    "bathPool",
     "throne",
     "dais",
     "carpetRunner",
@@ -1326,7 +1421,40 @@
    "options": {
     "swingDoor": {
      "variant": "noble walnut"
+    },
+    "chair": {
+     "quality": "royal"
+    },
+    "longTable": {
+     "quality": "royal"
+    },
+    "roundTable": {
+     "quality": "royal"
+    },
+    "sideTable": {
+     "quality": "royal"
+    },
+    "chest": {
+     "quality": "royal"
+    },
+    "wardrobe": {
+     "quality": "royal"
+    },
+    "cabinet": {
+     "quality": "royal"
+    },
+    "bookcase": {
+     "quality": "royal"
+    },
+    "writingDesk": {
+     "quality": "royal"
     }
+   },
+   "plan": {
+    "minRooms": 5,
+    "apart": true,
+    "maxCover": 0.4,
+    "threshold": 2
    }
   },
   "military": {
@@ -3696,6 +3824,286 @@
   "capstan": {
    "geographies": [
     "coastal"
+   ]
+  },
+  "royalBed": {
+   "contexts": [
+    "royal"
+   ]
+  },
+  "consortThrone": {
+   "contexts": [
+    "royal"
+   ]
+  },
+  "guardPost": {
+   "contexts": [
+    "royal"
+   ]
+  },
+  "heraldicInlay": {
+   "contexts": [
+    "royal"
+   ]
+  },
+  "royalPortrait": {
+   "contexts": [
+    "royal"
+   ]
+  },
+  "royalPew": {
+   "contexts": [
+    "royal"
+   ]
+  },
+  "vanityTable": {
+   "contexts": [
+    "wealthy",
+    "royal"
+   ]
+  },
+  "dressingScreen": {
+   "contexts": [
+    "wealthy",
+    "royal"
+   ]
+  },
+  "councilTable": {
+   "contexts": [
+    "wealthy",
+    "royal"
+   ]
+  },
+  "grandStair": {
+   "contexts": [
+    "wealthy",
+    "royal"
+   ]
+  },
+  "balustrade": {
+   "contexts": [
+    "wealthy",
+    "royal"
+   ]
+  },
+  "marbleColumn": {
+   "contexts": [
+    "wealthy",
+    "royal"
+   ]
+  },
+  "trophyHead": {
+   "contexts": [
+    "wealthy",
+    "royal"
+   ]
+  },
+  "trophyCase": {
+   "contexts": [
+    "wealthy",
+    "royal"
+   ]
+  },
+  "grandPiano": {
+   "contexts": [
+    "wealthy",
+    "royal"
+   ]
+  },
+  "musicStand": {
+   "contexts": [
+    "wealthy",
+    "royal"
+   ]
+  },
+  "marbleBust": {
+   "contexts": [
+    "wealthy",
+    "royal"
+   ]
+  },
+  "pedestalVase": {
+   "contexts": [
+    "wealthy",
+    "royal"
+   ]
+  },
+  "longClock": {
+   "contexts": [
+    "wealthy",
+    "royal"
+   ]
+  },
+  "grandFireplace": {
+   "contexts": [
+    "wealthy",
+    "royal"
+   ]
+  },
+  "gardenFountain": {
+   "contexts": [
+    "wealthy",
+    "royal"
+   ]
+  },
+  "hedge": {
+   "contexts": [
+    "wealthy",
+    "royal"
+   ]
+  },
+  "topiary": {
+   "contexts": [
+    "wealthy",
+    "royal"
+   ]
+  },
+  "narrowBed": {
+   "contexts": [
+    "common",
+    "impoverished"
+   ]
+  },
+  "wallDesk": {
+   "contexts": [
+    "common",
+    "impoverished"
+   ]
+  },
+  "bed": {
+   "contexts": [
+    "common"
+   ]
+  },
+  "settle": {
+   "contexts": [
+    "common"
+   ]
+  },
+  "patchBed": {
+   "contexts": [
+    "common"
+   ]
+  },
+  "strawPallet": {
+   "contexts": [
+    "impoverished"
+   ]
+  },
+  "patchedBlanket": {
+   "contexts": [
+    "impoverished"
+   ]
+  },
+  "ragCurtain": {
+   "contexts": [
+    "impoverished"
+   ]
+  },
+  "makeshiftStove": {
+   "contexts": [
+    "impoverished"
+   ]
+  },
+  "wornBed": {
+   "contexts": [
+    "impoverished",
+    "abandoned",
+    "ruined"
+   ]
+  },
+  "wornTable": {
+   "contexts": [
+    "impoverished",
+    "abandoned",
+    "ruined"
+   ]
+  },
+  "wornChair": {
+   "contexts": [
+    "impoverished",
+    "abandoned",
+    "ruined"
+   ]
+  },
+  "fadedRug": {
+   "contexts": [
+    "impoverished",
+    "abandoned",
+    "ruined"
+   ]
+  },
+  "lootedChest": {
+   "contexts": [
+    "abandoned",
+    "ruined"
+   ]
+  },
+  "ransackedShelf": {
+   "contexts": [
+    "abandoned",
+    "ruined"
+   ]
+  },
+  "wreckedCounter": {
+   "contexts": [
+    "abandoned",
+    "ruined"
+   ]
+  },
+  "spilledDrawer": {
+   "contexts": [
+    "abandoned",
+    "ruined"
+   ]
+  },
+  "brokenStatue": {
+   "contexts": [
+    "abandoned",
+    "ruined"
+   ]
+  },
+  "tornBanner": {
+   "contexts": [
+    "abandoned",
+    "ruined"
+   ]
+  },
+  "boardedWindow": {
+   "contexts": [
+    "abandoned",
+    "ruined"
+   ]
+  },
+  "boardedDoor": {
+   "contexts": [
+    "abandoned",
+    "ruined"
+   ]
+  },
+  "fallenBeam": {
+   "contexts": [
+    "ruined"
+   ]
+  },
+  "floorHole": {
+   "contexts": [
+    "ruined"
+   ]
+  },
+  "burntWall": {
+   "contexts": [
+    "ruined"
+   ]
+  },
+  "toppledColumn": {
+   "contexts": [
+    "ruined"
+   ]
+  },
+  "dustSheet": {
+   "contexts": [
+    "abandoned"
    ]
   }
  }

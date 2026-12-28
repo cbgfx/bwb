@@ -2,7 +2,7 @@
 // It offers the part of browser.mjs's driver that scale-benchmark.mjs uses: ev, errors, idle, openDM, dm, close, pid, profile.
 // Headless by default; pass {show:true} for a real window, which is what to measure on the table machine. FIREFOX_PATH overrides the search.
 import{spawn}from'node:child_process';import fs from'node:fs';import os from'node:os';import path from'node:path';import{pathToFileURL,fileURLToPath}from'node:url';
-import{sleep}from'./browser.mjs';
+import{clearProfiles,sleep}from'./browser.mjs';
 function findFirefox(){
  const c=[process.env.FIREFOX_PATH,'C:/Program Files/Mozilla Firefox/firefox.exe','C:/Program Files (x86)/Mozilla Firefox/firefox.exe','/Applications/Firefox.app/Contents/MacOS/firefox','/usr/bin/firefox','/usr/lib/firefox/firefox','/snap/bin/firefox'];
  const b=c.find(f=>f&&fs.existsSync(f));if(!b)throw Error('No Firefox found. Set FIREFOX_PATH.');return b;
@@ -10,15 +10,25 @@ function findFirefox(){
 export const hasFirefox=()=>{try{return!!findFirefox()}catch{return false}};
 // Firefox on Windows holds this file until it is almost gone
 const unlocked=async prof=>{if(process.platform==='win32')for(let i=0;i<240;i++){try{fs.rmSync(path.join(prof,'parent.lock'),{force:true});return}catch{await sleep(250)}}};
-export async function launchFirefox(file,{show=false,width=1920,height=1080,ready='ready',profile=null,pkg=null,retried=false}={}){
- const prof=profile||fs.mkdtempSync(path.join(os.tmpdir(),'bwb-ff-'));
+export async function launchFirefox(file,options={}){
+ const born={};
+ try{return await begin(file,options,born)}
+ catch(e){   // a browser that did not come up, or a page that never started, is not left behind
+  try{await Promise.race([born.quit?.(),sleep(3000)])}catch{}try{born.ch?.kill()}catch{}
+  if(born.prof&&!options.profile)for(let i=0;i<20;i++){await sleep(250);try{fs.rmSync(born.prof,{recursive:true,force:true});break}catch{}}
+  throw e}
+}
+async function begin(file,{show=false,width=1920,height=1080,ready='ready',profile=null,pkg=null,retried=false},born){
+ clearProfiles();const prof=profile||fs.mkdtempSync(path.join(os.tmpdir(),'bwb-ff-'));born.prof=prof;
  fs.writeFileSync(path.join(prof,'user.js'),['dom.disable_open_during_load',false,'browser.shell.checkDefaultBrowser',false,'datareporting.policy.dataSubmissionEnabled',false,'browser.aboutwelcome.enabled',false,'browser.download.folderList',2,'browser.download.dir',path.join(prof,'downloads'),'browser.download.useDownloadDir',true,'browser.download.always_ask_before_handling_new_types',false,'browser.download.alwaysOpenPanel',false,'widget.windows.window_occlusion_tracking.enabled',false,...(show?[]:['full-screen-api.allow-trusted-requests-only',false])].reduce((s,v,i,a)=>i%2?s:s+`user_pref(${JSON.stringify(v)},${JSON.stringify(a[i+1])});\n`,''));
  const ch=spawn(findFirefox(),[...(show?[]:['--headless']),'--remote-debugging-port','0','--no-remote','--profile',prof,'--width',String(width),'--height',String(height),'--window-size',`${width},${height}`],{stdio:['ignore','ignore','pipe']});
+ born.ch=ch;
  const url=await new Promise((ok,no)=>{let t='';const to=setTimeout(()=>no(Error('Firefox did not start')),30000);ch.stderr.on('data',b=>{t+=b;const m=t.match(/WebDriver BiDi listening on (ws:\/\/\S+)/);if(m){clearTimeout(to);ok(m[1])}})});
  const ws=new WebSocket(url.replace(/\/$/,'')+'/session');await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j});
  let id=0;const w=new Map(),errors=[];
  ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.id&&w.has(d.id)){w.get(d.id)(d);w.delete(d.id)}else if(d.method==='log.entryAdded'&&/error|warn/.test(d.params.level))errors.push(d.params.text)};
  const send=(method,params={})=>new Promise((ok,no)=>{w.set(++id,d=>d.type==='error'?no(Error(method+': '+d.error+' '+d.message)):ok(d.result));ws.send(JSON.stringify({id,method,params}))});
+ born.quit=()=>send('browser.close');
  await send('session.new',{capabilities:{alwaysMatch:{unhandledPromptBehavior:{default:'ignore',file:'dismiss'}}}});   // file dialogs never open; setFile answers them
  await send('session.subscribe',{events:['log.entryAdded']});
  let outer=null;for(let i=0;!outer&&i<100;i++){outer=(await send('browsingContext.getTree')).contexts[0]?.context||null;if(!outer)await sleep(50)}   // the first tab can come after the session
@@ -84,8 +94,10 @@ export async function launchFirefox(file,{show=false,width=1920,height=1080,read
    return{paints,shading};
   },
   async openDM(){   // the real Shift+D key, as a person opens it
-   await send('input.performActions',{context:player,actions:[{type:'key',id:'k',actions:[{type:'keyDown',value:'\uE008'},{type:'keyDown',value:'D'},{type:'keyUp',value:'D'},{type:'keyUp',value:'\uE008'}]}]});await sleep(1200);
-   dmCtx=(await send('browsingContext.getTree')).contexts.map(c=>c.context).find(c=>c!==outer)||null;return!!dmCtx},
+   await send('input.performActions',{context:player,actions:[{type:'key',id:'k',actions:[{type:'keyDown',value:'\uE008'},{type:'keyDown',value:'D'},{type:'keyUp',value:'D'},{type:'keyUp',value:'\uE008'}]}]});dmCtx=null;
+   for(let i=0;i<100&&!dmCtx;i++){await sleep(100);dmCtx=(await send('browsingContext.getTree')).contexts.map(c=>c.context).find(c=>c!==outer)||null}
+   for(let i=0;i<100&&dmCtx&&!await evIn(dmCtx,`document.readyState==='complete'&&!!document.querySelector('.bwb-tabpanel')`).catch(()=>false);i++)await sleep(50);
+   await sleep(300);return!!dmCtx},
   async dmMap(){if(!await evIn(dmCtx,`document.getElementById('tab-map').hidden`))await d.clickOn('#tab-map','dm')},   // a wide DM window always shows the map and has no Map tab
   async dm(cmd){if(!dmCtx)throw Error('Call openDM first');if(!await evIn(dmCtx,`(()=>{const b=document.querySelector('[data-c="${cmd}"]');b?.click();return!!b})()`))throw Error('No DM button '+cmd);await sleep(80)},
   async close({keepProfile=false}={}){nativePs?.kill();try{await Promise.race([send('browser.close'),sleep(3000)])}catch{}

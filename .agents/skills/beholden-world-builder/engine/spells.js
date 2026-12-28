@@ -163,7 +163,6 @@ function spellLoad(records){
    if(e.record.persistent&&(e.record.expiresAt===null||e.record.expiresAt>Date.now())){e.order=++spellOrder;SPELL_EFFECTS.set(e.record.id,e)}
   }catch{/* An invalid saved effect must not prevent the map from loading. */}
  }
- if(typeof ALL==='object'&&Array.isArray(ALL?.undo))spellSyncSeqFromUndo(ALL.undo);
  if(SPELL_EFFECTS.size)spellPersist();
  spellSchedule();
 }
@@ -531,7 +530,7 @@ function castCanonicalSpell(spellId,placement,opts={}){
    if(typeof BWB_UNDO==='object'&&typeof BWB_UNDO.group==='function')BWB_UNDO.group(`${def.name} ignition`,applyIgnition);
    else applyIgnition();
    const envCount=envRes?.changed?.length||0;
-   if(typeof dmLog==='function'&&room)dmLog(`Cast <b>${def.name}</b>`+(envCount||burned.length?` · ignited ${[envCount?`${envCount} object${envCount===1?'':'s'}`:'',burned.length?`${burned.length} Web`:''].filter(Boolean).join(' & ')}`:''));
+   if(typeof dmLog==='function'&&room)dmLog(`Cast <b>${dmEscape(def.name)}</b>`+(envCount||burned.length?` · ignited ${[envCount?`${envCount} object${envCount===1?'':'s'}`:'',burned.length?`${burned.length} Web`:''].filter(Boolean).join(' & ')}`:''));
    if(typeof drawDM==='function')drawDM();
   }
   if(def.visual==='sunburst'){
@@ -631,7 +630,7 @@ function castCanonicalSpell(spellId,placement,opts={}){
   }
  };
  if(def.dousesFlames&&placedEntry){if(typeof BWB_UNDO?.untracked==='function')BWB_UNDO.untracked(runDouse);else runDouse()}
- if(typeof dmLog==='function'&&room)dmLog(`${moveId?'Moved':'Placed'} <b>${def.name}</b>`+(dispelled.length?` · dispelled ${dispelled.join(', ')}`:''));
+ if(typeof dmLog==='function'&&room)dmLog(`${moveId?'Moved':'Placed'} <b>${dmEscape(def.name)}</b>`+(dispelled.length?` · dispelled ${dispelled.map(dmEscape).join(', ')}`:''));
  if(typeof drawDM==='function')drawDM();
  return {id,spell:placedEntry&&SPELL_EFFECTS.has(id)?spellSnapshot(placedEntry):null,cells,dispelled};
 }
@@ -740,8 +739,6 @@ const BWB_SPELLS=window.BWB_SPELLS=Object.freeze({
  cancelTargeting:spellCancelTargeting,
  targetingState:()=>spellTarget?{spellId:spellTarget.spellId,moveId:spellTarget.moveId,anchored:!!spellTarget.anchor,angle:spellTarget.angle,cells:spellTarget.cells.slice(),cfg:{...spellTarget.cfg}}:null,
  rotateTarget:spellRotateTarget,
- updateTargetPreview:spellUpdateTargetPreview,
- commitTargetClick:spellCommitTargetClick,
  place(spec){
   if(!ready)throw Error('Open the map before placing spell effects');
   const e=spellEntry(spec);

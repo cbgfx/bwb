@@ -3,27 +3,19 @@
   --bwb-chrome: #1a222d;
   --bwb-text: #f0ede6;
   --bwb-muted: #acb8c7;
-  --bwb-muted-root: #acb8c7;
   --bwb-surface: #253140;
   --bwb-panel: #1b2430;
   --bwb-border: #3b4757;
   --bwb-panel-border: rgba(255,255,255,.09);
   --bwb-input: rgba(0,0,0,.30);
-  --bwb-modal: rgba(13,21,37,.97);
-  --bwb-scrim: rgba(0,0,0,.72);
   --bwb-primary: #ffc04d;
   --bwb-primary-wash: #ffc04d1a;
   --bwb-gold: #ffc04d;
   --bwb-accent: #b9c7d8;
   --bwb-info: #38b6ff;
-  --bwb-info-bg: rgba(56,182,255,.08);
-  --bwb-info-border: rgba(56,182,255,.22);
   --bwb-good: #5ecb6b;
   --bwb-warn: #ff8c42;
   --bwb-danger: #ff5d5d;
-  --bwb-ritual: #60a5fa;
-  --bwb-orange: #fb923c;
-  --bwb-damage: #f87171;
   --bwb-focus: #ffc04d;
   --bwb-radius: 7px;
   --bwb-panel-radius: 10px;
@@ -36,11 +28,7 @@
   --bwb-subtitle: calc(13px * var(--bwb-scale));
   --bwb-small: calc(12px * var(--bwb-scale));
   --bwb-tiny: calc(10px * var(--bwb-scale));
-  --bwb-gap-2: 2px;
-  --bwb-gap-4: 4px;
-  --bwb-gap-6: 6px;
   --bwb-gap-8: 8px;
-  --bwb-gap-10: 10px;
   --bwb-page: 10px;
   box-sizing: border-box;
   margin: 0;
@@ -157,7 +145,6 @@
   font-weight: 700;
 }
 
-.bwb-dm .bwb-status { font-size: var(--bwb-medium); color: var(--bwb-muted); }
 
 .bwb-dm .bwb-log { max-height: 12rem; margin: 0; padding: 0 3px 0 0; list-style: none; scrollbar-gutter: stable; font-size: var(--bwb-subtitle); }
 .bwb-dm .bwb-log li { display: flex; align-items: baseline; gap: var(--bwb-gap-8); padding: 4px 0; overflow-wrap: anywhere; }
@@ -452,7 +439,7 @@
 .bwb-dm .bwb-encounter.done { opacity: .6; }
 .bwb-dm .bwb-encounter p, .bwb-dm .bwb-trip-note p { margin: 4px 0; white-space: normal; }
 .bwb-dm .bwb-encounter ul, .bwb-dm .bwb-trip-note ul { margin: 4px 0; padding-left: 18px; font-size: var(--bwb-subtitle); line-height: 1.45; }
-#notes { display: grid; gap: 8px; }
+.bwb-dm #notes { display: grid; gap: 8px; }
 .bwb-dm .bwb-encounter strong { font-size: var(--bwb-subtitle); }
 .bwb-dm .bwb-encounter p strong, .bwb-dm .bwb-encounter li strong, .bwb-dm .bwb-trip-note strong { font-size: inherit; }
 .bwb-dm .bwb-stops { display: flex; flex-wrap: wrap; gap: 6px; }

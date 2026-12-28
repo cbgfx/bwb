@@ -35,6 +35,8 @@ ok('a piece before a door is named',has(map({room:{objects:[door,obj('Load','sac
  ok('an outer door opens out into the open',!doors([...all,[300,200,0,-1]]).length&&doors([...all,[300,200,0,1]]).length===1);
  ok('double doors are not judged',!doors([...all,[1500,475,0,-1,{pair:'door5'}],[1558,475,P,1,{pair:'door4'}]],{north3:[1240,200,600,270]}).length)}
 ok('a size a piece cannot take is named',has(map({room:{placements:[{asset:'townFountain',x:900,y:500,options:{r:9000}}]}}),/townFountain cannot take r: 9000, so it is drawn as/)===true);
+ok('a ground painter among the furniture is named',has(map({room:{objects:[obj('bed','gardenBed',900,500)]}}),/bed \(900, 500\) cannot stand in room.json/)===true);
+ok('and so is a thing made of parts',has(map({room:{objects:[obj('well','drawWell',900,500)]}}),/made of parts: give one entry with "part":"ring" and one for each of beam/)===true);
 ok('a stair at a door is named',has(map({walls:'stairRun(L,860,650,80,5);',room:{objects:[door]}}),/begin right at gateDoor/)===true);
 {const tower="towerWall(L,960,540,330,{doors:[90]});",shelf=(a,r=309)=>obj('Shelf'+Math.round(a*100),'curvedShelf',960+Math.cos(a)*r,540+Math.sin(a)*r,{rot:a>Math.PI/2?a-Math.PI*1.5:a+Math.PI/2,options:{wall:330,l:180}});
  const good=findLayout(map({walls:tower,room:{objects:[shelf(-.8),shelf(0),shelf(3)]}}));ok('bent shelves along a round wall are accepted',!good.length,good);
@@ -55,6 +57,7 @@ ok('a stall that a script paints on a road is named',has(map({ground:"dirtPath(L
 {const by=(x,o={})=>map({room:{objects:[obj('Board','longTable',900,500,o),obj('Seat','chair',x,430,{})]}});ok('a chair away from its table is named',has(by(1040),/a chair does not reach Board/)===true);
  const set=o=>readAdventure(map({room:{objects:[obj('Board',o.asset||'longTable',900,500,{rot:1.2,...o})]}})).logic[0].room.objects;
  for(const o of[{seats:2},{seats:8},{seats:7},{seats:{n:12,ends:2,asset:'stool'}},{asset:'roundTable',seats:4},{asset:'roundTable',seats:9},{asset:'elvenTable',seats:8},{asset:'teaTable',seats:2}]){const l=set(o),n=o.seats.n||o.seats,m=map({room:{objects:[obj('Board',o.asset||'longTable',900,500,{rot:1.2,...o})]}});ok(`${o.asset||'longTable'} with ${n} seats has them all at its edge`,l.length===n+1&&!findLayout(m).filter(s=>!/alone in the open/.test(s)).length,findLayout(m))}
+ ok('chairs are of the quality of their table, unless told',set({options:{quality:'royal'},seats:2})[1].options.quality==='royal'&&set({options:{quality:'royal'},seats:{n:2,quality:'poor'}})[1].options.quality==='poor'&&!set({seats:2})[1].options&&!set({options:{quality:'poor'},seats:{n:2,asset:'stool'}})[1].options);
  ok('a table grows with its seats',set({seats:8})[0].options.w===240&&set({seats:2})[0].options.w===180&&set({asset:'roundTable',seats:9})[0].options.r>60);
  for(const[o,re]of[[{asset:'teaTable',seats:8},/takes 2 seats at most/],[{asset:'elvenTable',seats:14},/ends at 300/],[{asset:'sack',seats:2},/belong to a table/],[{seats:0},/whole number/]])assert.throws(()=>set(o),re);ok('seats that cannot be are refused',true)}
 ok('painted snow is named',has(map({room:{placements:[{asset:'snowdrift',x:500,y:500}]}}),/is painted snow/)===true&&has(map({ground:'snowPath(L,[[-50,600],[1970,600]],{w:120});'}),/Use dirtPath/)===true);
@@ -80,6 +83,12 @@ ok('a chair in the fireplace is named',has(map({room:{assemblies:[{type:'hearth'
 ok('a desk in a bookcase is named',has(map({room:{objects:[obj('Desk','writingDesk',500,500),{...obj('Case','bookcase',504,500),rot:1.5708}]}}),/stand in each other/)===true);
 ok('a couch on a hung bed is named',has(map({room:{objects:[obj('Canopy','silkCanopy',500,350),obj('Couch','bench',500,350)]}}),/stand in each other/)===true);
 ok('a bench on a hedge is named',has(map({ground:'dirtPath(L,[[-50,600],[1970,600]],{w:120});',room:{objects:[obj('Hedge','hedge',900,700),obj('Bench','bench',900,690)]}}),/stand in each other/)===true);
+{const wall="walls(L,[[[600,200],[600,800]]]);",table=x=>map({walls:wall,room:{objects:[{...obj('Table','longTable',x,500),rot:1.5708,seats:4}]}}),fire=rot=>map({room:{objects:[obj('Fire','grandFireplace',500,300),{...obj('Armchair','armchair',420,420),rot}]}});
+ ok('chairs with the wall at their backs are named',has(table(525),/2 chairs at Table .* cannot be pulled out/)===true);ok('with room behind them they are accepted',!findLayout(table(480)).some(l=>/pulled out/.test(l)));
+ ok('an easy chair turned away from the fire is named',has(fire(2.6),/Armchair .* degrees away from Fire/)===true);{const facing=m=>readAdventure(m).logic[0].room.objects,at=(x,y,more={faces:'Fire'})=>map({room:{objects:[obj('Fire','grandFireplace',500,300),{...obj('Armchair','armchair',x,y),...more}]}});
+  for(const[x,y]of[[400,420],[600,420],[620,300],[500,180]]){const m=at(x,y),c=facing(m).find(o=>o.id==='Armchair'),d=Math.hypot(500-x,300-y);ok(`a seat at ${x},${y} is turned to what it faces`,(-Math.sin(c.rot)*(500-x)+Math.cos(c.rot)*(300-y))/d>.999&&!('faces'in c)&&!findLayout(m).some(l=>/degrees away/.test(l)),c)}
+  assert.throws(()=>facing(at(400,420,{faces:'Nothing'})),/no other piece/);assert.throws(()=>facing(at(400,420,{faces:'Fire',rot:1})),/give one/);ok('a seat that faces nothing, or is turned as well, is refused',true)}
+ ok('and one that faces it is accepted',!findLayout(fire(-2.55)).some(l=>/degrees away/.test(l)))}
 /* ---- trees and bushes keep clear */
 ok('a tree in a roof is named',has(map({ground:"place(L,'tree',300,300,{r:70});",walls:"place(L,'hippedRoof',500,300,{w:340,h:250});"}),/tree .* grows into a roof/)===true);
 ok('a tree in a large roof is named, too',has(map({ground:"place(L,'tree',300,300,{r:70});",walls:'buildingRoof(L,330,170,400,300,{});'}),/tree .* grows into a roof/)===true);
@@ -162,14 +171,17 @@ ok('one switch for two torches is named',has(map({room:{mechanisms:[{id:'lights'
  ok('a change nobody can see in the picture still asks for its room',door.left==='yard'&&!door.parts.has('yard'),door.left);
  const j=path.join(moved.d,'looked.json');fs.copyFileSync(path.join(base,'looked.json'),j);const l=JSON.parse(fs.readFileSync(j,'utf8'));l.rooms.east.code='AAA';put(j,l);ok('a look with a guessed code is not kept',keepLooks(moved.d,first).kept===0)}
 /* ---- water moves by itself: painted into the ground, and inside a fountain that stands on it */
-{const d=map({ground:"meadow(L,box(0,0,1920,1080),{x:0,y:0,w:1920,h:1080});liquidGround(L,box(100,300,600,500),{preset:'water',x:100,y:300,w:600,h:500});place(L,'rock',400,560,{r:90});liquidGround(L,box(1500,300,300,500),{preset:'lava',x:1500,y:300,w:300,h:500});",room:{objects:[obj('fountain','townFountain',1100,560)]}});
+{const d=map({ground:"meadow(L,box(0,0,1920,1080),{x:0,y:0,w:1920,h:1080});liquidGround(L,box(100,300,600,500),{preset:'water',x:100,y:300,w:600,h:500});place(L,'rock',400,560,{r:90});liquidGround(L,box(1500,300,300,500),{preset:'lava',x:1500,y:300,w:300,h:500});liquidGround(L,[[760,-60],[960,-60],[960,1140],[760,1140]],{preset:'river'});",room:{objects:[obj('fountain','townFountain',1100,560)]}});
+ const j=path.join(d,'adventure.json'),a=JSON.parse(fs.readFileSync(j,'utf8'));a.rooms.push({id:'shed',floor:'ground'});put(j,a);put(path.join(d,'rooms/shed/room.json'),{name:'Shed',area:[1300,850,200,200],revealed:true});
  const b=await bake(d,path.join(out,'water.bwb')),p=await launch(buildRuntime(path.join(out,'water-runtime.html')).out+'?test',{shots:out,pkg:b.out});
  try{
-  await p.rest(1200);const cfg=JSON.parse(await p.ev('JSON.stringify([scene.cfg.liquids,scene.cfg.wetRooms])'));ok('the build notes which liquids a floor holds',JSON.stringify(cfg)==='[[{"preset":"lava","room":"yard"},{"preset":"water","room":"yard"}],["yard"]]',cfg);
+  await p.rest(1200);const cfg=JSON.parse(await p.ev('JSON.stringify([scene.cfg.liquids,scene.cfg.wetRooms])'));ok('the build notes which liquids a floor holds',JSON.stringify(cfg)==='[[{"preset":"lava","room":"yard"},{"preset":"river","room":"yard"},{"preset":"water","room":"yard"}],["yard"]]',cfg);
   /* how much of a square of the floor changes within a second or so */
   const moved=async spots=>{const pics=[await p.picture()];await p.sleep(1100);pics.push(await p.picture());return JSON.parse(await p.ev(`(async()=>{const px=[];for(const s of ${JSON.stringify(pics)}){const m=new Image();m.src='data:image/jpeg;base64,'+s;await m.decode();const c=document.createElement('canvas');c.width=m.width;c.height=m.height;const g=c.getContext('2d');g.drawImage(m,0,0);px.push(g)}
    return JSON.stringify(${JSON.stringify(spots)}.map(([x,y,r])=>{const k=px[0].canvas.width/(VIEWR[2]-VIEWR[0]),q=px.map(g=>g.getImageData((x-r-VIEWR[0])*k,(y-r-VIEWR[1])*k,2*r*k,2*r*k).data);let n=0;for(let i=0;i<q[0].length;i+=4)if(Math.abs(q[0][i]-q[1][i])+Math.abs(q[0][i+1]-q[1][i+1])+Math.abs(q[0][i+2]-q[1][i+2])>14)n++;return n*4/q[0].length}))})()`))};
-  const [pool,lava,basin,rock,grass]=await moved([[220,420,80],[1650,550,110],[1100,560,60],[400,560,24],[900,900,80]]);
+  await p.ev("goTo('shed')");await p.sleep(300);ok('the shed is the room in play',await p.ev('room.id')==='shed');   // the water belongs to the yard, and must not stop for that
+  const [river,pool,lava,basin,rock,grass]=await moved([[860,540,80],[220,420,80],[1650,550,110],[1100,560,60],[400,560,24],[1330,300,80]]);
+  const course=JSON.parse(await p.ev("JSON.stringify(inRoom(scene.rooms.find(r=>r.id==='yard'),()=>sceneSprite(room,'liquid:river').course))"));ok('a river runs along its course',river>.03&&Math.abs(course[1])>9*Math.abs(course[0]),{river,course});
   ok('water and lava in the ground move',pool>.03&&lava>.3,{pool,lava});ok('water in a fountain moves',basin>.02,basin);ok('the rock in the water and the grass do not',rock<.01&&grass<.002,{rock,grass});
   await p.ev("ENV.object('fountain').state().s='wrecked';requestFrame();0");await p.sleep(500);const [broken]=await moved([[1100,560,60]]);ok('a wrecked fountain is dry',broken<.004,broken);
   ok('no errors with moving water',!p.errors.length,p.errors)

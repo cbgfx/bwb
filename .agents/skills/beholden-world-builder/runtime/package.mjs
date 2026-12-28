@@ -8,6 +8,12 @@ export const BWB_FEATURES=['modular','tiled','fog','sky','spells','destruction',
 const CRC=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?c>>>1^0xEDB88320:c>>>1;t[i]=c>>>0}return t})();
 export function crc32(b){let c=-1;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^c>>>8;return(c^-1)>>>0}
 const pump=async(bytes,stream)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+/* unpacks to exactly the size the index gives, and stops there: a damaged file cannot fill the memory */
+async function inflate(bytes,length){
+ const out=new Uint8Array(length),from=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();let at=0;
+ for(;;){const{done,value}=await from.read();if(done)break;if(at+value.length>length){from.cancel().catch(()=>0);throw Error('too long')}out.set(value,at);at+=value.length}
+ if(at!==length)throw Error('too short');return out;
+}
 const bad=m=>Object.assign(Error(m),{name:'PackageError'});
 export function packageEntryName(name){
  const parts=name.split('/');
@@ -52,7 +58,7 @@ export async function readZip(blob){
   const f=files.get(name);if(!f)throw bad('The adventure file has no '+name);
   const h=await view(f.at,30);if(h.byteLength<30||h.getUint32(0,true)!==0x04034b50)throw bad('The adventure file is damaged at '+name);
   const a=f.at+30+h.getUint16(26,true)+h.getUint16(28,true);let b=new Uint8Array(await blob.slice(a,a+f.packed).arrayBuffer());
-  if(f.method)try{b=await pump(b,new DecompressionStream('deflate-raw'))}catch{throw bad('The adventure file is damaged at '+name)}
+  if(f.method)try{b=await inflate(b,f.length)}catch{throw bad('The adventure file is damaged at '+name)}
   if(b.length!==f.length||crc32(b)!==f.crc)throw bad('The adventure file is damaged at '+name);
   return b;
  };

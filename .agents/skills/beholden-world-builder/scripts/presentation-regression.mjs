@@ -12,8 +12,9 @@ const root=fileURLToPath(new URL('../../../../',import.meta.url));
 const evidence=testArtifacts('presentation-firefox');
 console.log('Artifacts:',evidence);
 // builds its own runtime and fixture package into the test artifacts; dist/ is only for what the user plays
-let [pkg,existing=path.join(root,'dungeons/shadow-temple-r1.bwb')]=process.argv.slice(2).filter(a=>a!=='--show');
+let [pkg,existing]=process.argv.slice(2).filter(a=>a!=='--show');
 if(!pkg){pkg=path.join(evidence,'tabletop-presentation.bwb');await bake(fileURLToPath(new URL('./fixtures/tabletop-presentation',import.meta.url)),pkg,{quiet:true})}
+if(!existing){existing=path.join(evidence,'declared-hall.bwb');await bake(fileURLToPath(new URL('./fixtures/declared-hall',import.meta.url)),existing,{quiet:true})}
 const d=await launchFirefox(buildRuntime(path.join(evidence,'runtime.html')).out+'?test',{pkg,width:1450,height:950,show:process.argv.includes('--show')});
 const check=async(label,expression)=>{
  assert.ok(await d.ev(expression),label);console.log('PASS',label);
@@ -146,14 +147,13 @@ try{
  await dm('#tab-spells');
  await check('going to a folded section opens it',spellsHeight+'>40');
  await d.shot(path.join(evidence,'dm-map.png'),'dm');await d.shot(path.join(evidence,'player-map.png'));
- // Shadow Temple R1 is a personal adventure (dungeons/ is not in the repository): played when present
- if(!fs.existsSync(existing))console.log('SKIPPED existing-adventure checks: '+existing+' is not built');else{
+ {   // a second map opened over the first
   await d.top('window.oldFrame=BWB_RTE.playing.frame');
   await d.enter(existing,true);
   for(let i=0;i<120&&await d.top('oldFrame.isConnected');i++)await d.sleep(80);
   await d.enter();
-  await until('unchanged existing package opens in the distributed runtime',"CFG.id!=='tabletop-presentation'&&ready&&ALL.mapNotes.length===0");
-  assert.ok(await d.top('!oldFrame.isConnected'),'old adventure frame disposed');
+  await until('a second map opens in place of the first',"CFG.id!=='tabletop-presentation'&&ready&&ALL.mapNotes.length===0");
+  assert.ok(await d.top('!oldFrame.isConnected'),'the first map is gone');
  }
  console.log('Firefox console:',d.errors);
  assert.ok(!d.errors.some(x=>/TypeError|ReferenceError/.test(x)));

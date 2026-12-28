@@ -6,6 +6,7 @@
 
 /* Deep freestanding double-sided library bookcase (164 x 46) */
 PROPS.bookcase = (L, o = {}) => {
+ if (ranked(L, 'bookcase', o)) return;
  const w = o.w || 164, h = 46, hw = w / 2, hh = h / 2;
  const c = o.color || pick(TONE.darkwood);
  const b = box(-hw, -hh, w, h, 3);
@@ -102,6 +103,7 @@ reusableProp('scrollRack', { n: 4, box: [136, 74], turn: 0 });
 
 /* Scholar's oak writing desk with leather blotter, open book & inkwell (144 x 66) */
 PROPS.writingDesk = (L, o = {}) => {
+ if (ranked(L, 'writingDesk', o)) return;
  const w = o.w || 144, h = 66, hw = w / 2, hh = h / 2;
  const c = o.color || [114, 72, 42];
  const b = box(-hw, -hh, w, h, 3);

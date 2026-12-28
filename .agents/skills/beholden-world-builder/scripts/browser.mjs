@@ -1,6 +1,17 @@
 // Drives a real Chrome/Edge/Chromium through its debugging port. No packages needed (Node 22+).
 import{spawn}from'node:child_process';import fs from'node:fs';import os from'node:os';import path from'node:path';import{pathToFileURL}from'node:url';
 export const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* Profiles of test browsers (Chrome: bwb-XXXXXX, Firefox: bwb-ff-XXXXXX) left behind by a run that was cut off. Only folders a browser has
+   written in, and only after a day, so that a run still going keeps its own */
+export function clearProfiles(age=864e5,root=os.tmpdir()){
+ let n=0;
+ for(const name of fs.readdirSync(root))if(/^bwb-(ff-)?\w{6}$/.test(name))try{
+  const dir=path.join(root,name);
+  if(Date.now()-fs.statSync(dir).mtimeMs<age||!['Default','DevToolsActivePort','PKIMetadata','prefs.js','user.js'].some(f=>fs.existsSync(path.join(dir,f))))continue;
+  fs.rmSync(dir,{recursive:true});n++;
+ }catch{}   // still held by a browser: the next run tries again
+ return n;
+}
 export function findBrowser(){
  const h=os.homedir(),c=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',path.join(h,'AppData/Local/Google/Chrome/Application/chrome.exe'),'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'];
  for(const d of['.cache/ms-playwright','Library/Caches/ms-playwright','AppData/Local/ms-playwright']){const p=path.join(h,d);if(fs.existsSync(p))for(const v of fs.readdirSync(p))if(/^chromium-/.test(v))c.push(path.join(p,v,'chrome-linux/chrome'),path.join(p,v,'chrome-win/chrome.exe'),path.join(p,v,'chrome-win64/chrome.exe'))}
@@ -32,12 +43,13 @@ const RESTED=max=>`new Promise(done=>{const t0=Date.now(),own=window.__ownNow??=
   if(same>3)return over(Date.now()-t0);if(Date.now()-t0>${max})return over(null);setTimeout(look,50)})()})`;
 /* open a built dungeon: a standalone page, or with {pkg} the runtime page and that .bwb package, opened through its own start page.
    With pkg, ev() runs inside the adventure (HOST.eval) and everything else works as for a standalone page. Returns d, the driver handed to test.mjs files. */
-/* test browsers left behind by a run that crashed or was stopped: removed once they are an hour old */
 export async function launch(file,{shots,width=1920,height=1080,ready='ready',pkg=null}={}){
- const prof=fs.mkdtempSync(path.join(os.tmpdir(),'bwb-'));let ch,port,first,p,old=[],oldReq=[];
+ clearProfiles();const prof=fs.mkdtempSync(path.join(os.tmpdir(),'bwb-'));let ch,port,first,p,old=[],oldReq=[];
  const pages=async()=>(await(await fetch(`http://127.0.0.1:${port}/json`)).json()).filter(t=>t.type==='page');
  // start (or start again) the browser on the same profile, so its saved storage is what a real restart would find
- const start=async()=>{fs.rmSync(path.join(prof,'DevToolsActivePort'),{force:true});port=null;
+ const start=()=>begin().catch(async e=>{   // a browser that did not come up is not left behind
+  try{ch?.kill()}catch{}for(let i=0;i<20;i++){await sleep(100);try{fs.rmSync(prof,{recursive:true,force:true});break}catch{}}throw e});
+ const begin=async()=>{fs.rmSync(path.join(prof,'DevToolsActivePort'),{force:true});port=null;
   ch=spawn(findBrowser(),['--headless=new','--remote-debugging-port=0','--user-data-dir='+prof,`--window-size=${width},${height}`,'--disable-popup-blocking','--no-first-run','--enable-unsafe-swiftshader',...(process.platform==='linux'?['--no-sandbox']:[]),'about:blank'],{stdio:'ignore'});
   for(let i=0;i<400&&!port;i++){await sleep(50);try{port=fs.readFileSync(path.join(prof,'DevToolsActivePort'),'utf8').split('\n')[0]}catch{}}if(!port)throw Error('Browser did not start');
   first=(await pages())[0];p=await attach(first);await p.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});

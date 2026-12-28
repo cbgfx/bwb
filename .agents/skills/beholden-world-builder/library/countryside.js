@@ -118,7 +118,7 @@ const speck=(L,x,y,v)=>{const c=R()<.5?'#20140a38':'#f0d8a824',w=rr(.8,2.6),h=rr
      const TOWN=[{pts:[[x,y],...],w:150,houses:'both'},{pts:[...],w:90}];        in library.js
      street(L,TOWN,{keep,seed,grass})         in the ground art: the roads and a trodden path to every front door
      streetHouses(L,TOWN,{keep,seed})         in the architecture art: the roofs, with the same options
-   water:[[x,y],...] in the options is the outline of a river, moat or lake, the same points as in liquidGround(L,smooth(WATER),...): no house stands in it,
+   water:[[x,y],...] in the options is the outline of a river, moat or lake, the same points as in liquidGround(L,WATER,...): no house stands in it,
    the road stops at its bank, and
      streetBridges(L,TOWN,{water})            after the water and the street in the ground art: a bridge wherever a street meets it; bridge:'stone' (default) or 'wood'
    square:[[x,y],...] in the options is the outline of a square paved with cobbles that the streets open into; paving:{tone,size} its stones.
@@ -426,12 +426,15 @@ function windowGlass(w=56){return spriteLayer(w,20,L=>{
  ink(L,p,1.5)})}
 /* open hearth against a wall: the wall at the top, the fire opening down. Add a 'coals' sprite and flame() for the fire */
 PROPS.hearth=(L,o)=>{const w=o.w||150,d=o.d||70,fs=[[128,120,116],[114,108,108],[140,128,118]];
- dropShadow(L,box(-w/2-10,d/2-4,w+20,40,6),8);{let x=-w/2-10;while(x<w/2+9){const l=Math.min(rr(34,50),w/2+10-x),q=[x,d/2-4,l-1.5,rr(34,40)];stone(L,slab(...q,1.4,5),...q,pick(fs),{top:160,ink:2,hatch:3});x+=l}}
+ // the hearthstone: one low, flat slab let into the floor, sooty at the mouth. It must stay darker and flatter than the mantel, or the fireplace reads back to front
+ const hs=box(-w/2-6,d/2-6,w+12,38,3);dropShadow(L,hs,3);fill(L,hs,'#6b625d',mat(96));
+ clipTo(L,hs,()=>{for(const k of[-.17,.2])ink(L,line([w*k,d/2-6],[w*k+rr(-2,2),d/2+32]),1.6,'#38302e',mat(84));const g=L.a.createRadialGradient(0,d/2-6,6,0,d/2-6,w*.42);g.addColorStop(0,'#120c0cd0');g.addColorStop(1,'#120c0c00');L.a.fillStyle=g;L.a.fillRect(-w/2-6,d/2-6,w+12,38)});ink(L,hs,1.8);
  const fb=box(-w/2+28,-d/2,w-56,d,4);fill(L,fb,'#100a0a',mat(70));clipTo(L,fb,()=>{for(let i=0;i<120;i++)fill(L,circle(rr(-w/2+28,w/2-28),rr(-d/2,d/2),rr(1.5,5)),R()<.6?'#3a3434':'#6a625c',mat(rr(70,110)|0));const g=L.a.createRadialGradient(0,-d/2,0,0,-d/2,d);g.addColorStop(0,'#000000c0');g.addColorStop(1,'#00000000');L.a.fillStyle=g;L.a.fillRect(-w/2,-d/2,w,d*1.4)});
  for(const s of[-1,1])iron(L,line([s*20,-d/2+12],[s*20,d/2-6]),3.6,200);
  for(const[x0,x1,y]of[[-34,30,-4],[-28,36,8]]){const q=line([x0,y+rr(-3,3)],[x1,y+rr(-3,3)]);ink(L,q,13,INK,mat(150));ink(L,q,10,'#2a1a12',mat(175,20));ink(L,q,4,'#4a3020',mat(190))}
  for(const s of[-1,1]){let y=-d/2;while(y<d/2-1){const l=Math.min(rr(18,26),d/2-y),q=[s>0?w/2-28:-w/2,y,28,l-1];stone(L,slab(...q,1,4),...q,pick(fs),{top:215,ink:1.8,hatch:1});y+=l}}
- const bk=[-w/2,-d/2-10,w,12];stone(L,slab(...bk,1,3),...bk,[110,104,104],{top:230,ink:2});
+ // the mantel: the highest part, a pale shelf along the wall that hangs over the back of the fire and rests on both piers
+ const bk=[-w/2-7,-d/2-10,w+14,25],shelf=slab(...bk,1,3);dropShadow(L,shelf,16);stone(L,shelf,...bk,[158,149,138],{top:242,ink:2.4,hatch:3});ink(L,line([-w/2-2,-d/2+10],[w/2+2,-d/2+10]),1.4,'#5d5550',mat(226));
  if(o.pot!==false){const x=w/2-16,y=d/2+16;dropShadow(L,circle(x,y,16),8);for(const s of[-1,1])fill(L,circle(x+s*16,y,3.4),rgb(TONE.iron,.6),mat(220,200));fill(L,circle(x,y,16),rgb(TONE.iron,.38),mat(205,190));fill(L,circle(x,y,12),'#4a3020',mat(170,150));fill(L,circle(x-3,y-3,4),'#7a5a36a0');iron(L,circle(x,y,13.5),2.6,235);ink(L,circle(x,y,16),1.8)}};
 /* glowing coals for the hearth, as a sprite: draw with glow = how lit the fire is */
 function coals(w=80,h=50){return spriteLayer(w,h,L=>{for(let i=0;i<40;i++){const x=rr(-w*.4,w*.4),y=rr(-h*.36,h*.36),r=rr(2.5,5.5),p=smooth(ngon(6,r,R()).map(v=>[v[0]+x,v[1]+y])),hot=R()<.65;fill(L,p,hot?rgb([255,rr(90,150),40]):'#2a1c18',mat(150,0,hot?255:20));ink(L,p,.9)}})}

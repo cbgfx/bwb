@@ -26,7 +26,7 @@ const skyOn=()=>!!scene?.cfg.sky&&!((scene.cfg.level??0)<0);
 function releaseSkyMask(){
  if(!SKY.tex)return;
  gl.deleteTexture(SKY.tex);SKY.tex=null;
- SKY.c.width=SKY.t.width=0;SKY.c=SKY.t=null;
+ SKY.c.width=SKY.t.width=0;SKY.c=SKY.t=SKY.lights=null;
 }
 const startWeather=()=>SCENES.find(s=>s.cfg.sky?.weather)?.cfg.sky.weather||'clear';
 const anySky=()=>SCENES.some(s=>s.cfg.sky&&!((s.cfg.level??0)<0));
@@ -58,35 +58,55 @@ function skyOpenings(){
  for(const d of SIGHT.doors){const k=clamp(+d.open||0);if(k<.02)continue;const m=[(d.a[0]+d.b[0])/2,(d.a[1]+d.b[1])/2];o.push([[lerp(m[0],d.a[0],k),lerp(m[1],d.a[1],k)],[lerp(m[0],d.b[0],k),lerp(m[1],d.b[1],k)],true])}
  return o;
 }
-/* the sky mask: red = open sky (0 indoors), green = sunlight, blue = moonlight (half resolution, softened) */
-function skyMask(){
- if(scene.cfg.sky.inside&&!scene.cfg.sky.indoors){console.warn('sky.inside is ignored; use sky.indoors');scene.cfg.sky.indoors=scene.cfg.sky.inside}
- const ins=scene.cfg.sky.indoors||[],ops=skyOpenings(),key=SIGHT.ver+'#'+ops.map(p=>p.flat(2).map(v=>v|0).join()).join('|');if(key===SKY.key&&SKY.tex)return;SKY.key=key;
- const k=maskScale(),mw=Math.round(FW*k),mh=Math.round(FH*k);if(SKY.c&&(SKY.c.width!==mw||SKY.c.height!==mh))releaseSkyMask();   // half resolution, as the fog
- const c=SKY.c||(SKY.c=Object.assign(document.createElement('canvas'),{width:mw,height:mh})),x=c.getContext('2d');
- const t=SKY.t||(SKY.t=Object.assign(document.createElement('canvas'),{width:mw,height:mh})),y=t.getContext('2d');
- y.setTransform(1,0,0,1,0,0);y.globalCompositeOperation='source-over';y.fillStyle='#fff';y.fillRect(0,0,mw,mh);y.setTransform(k,0,0,k,0,0);y.fillStyle='#000';for(const r of ins)y.fillRect(...r);
- y.globalCompositeOperation='lighter';
- for(const[a,b,door]of ops){
+/* The openings that let the sky in, each with the walls near enough to shape its light. An opening whose walls have not moved keeps what it saw last time */
+function skyLights(ins,before){
+ const out=[];
+ for(const[a,b,door]of skyOpenings()){
   const l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<2)continue;let n=[-(b[1]-a[1])/l,(b[0]-a[0])/l];const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
   // 48 units either way is clear of a 42-thick wall: roofed on both sides means a door between two rooms, and no sky
   const far=k=>inRects(ins,m[0]+n[0]*k*48,m[1]+n[1]*k*48),f1=far(1),f2=far(-1);if(f1&&f2)continue;if(f2)n=[-n[0],-n[1]];
   if(!inRects(ins,m[0]+n[0]*16,m[1]+n[1]*16)){n=[-n[0],-n[1]];if(!inRects(ins,m[0]+n[0]*16,m[1]+n[1]*16))continue}
-  const v=visPoly(m[0]+n[0]*16,m[1]+n[1]*16,SIGHT.segs);
-  y.save();y.beginPath();for(const r of ins)y.rect(...r);y.clip();y.beginPath();v.forEach((q,i)=>i?y.lineTo(...q):y.moveTo(...q));y.clip();
+  const pool=l*.85+190,R=pool+32,x=m[0]+n[0]*16,y=m[1]+n[1]*16,segs=wallsNear(x,y,R,SIGHT.segs),key=[...a,...b,+door,...segs.flat()].map(v=>v|0).join();   // nothing it lights lies further than its pool
+  out.push(before?.get(key)||{a,b,door,l,n,m,pool,key,seen:visPoly(x,y,segs,R),box:[m[0]-pool,m[1]-pool,m[0]+pool,m[1]+pool]});
+ }
+ return new Map(out.map(o=>[o.key,o]));
+}
+/* the sky mask: red = open sky (0 indoors), green = sunlight, blue = moonlight (half resolution, softened).
+   A door that moves changes a small part of it, and only that part is painted and sent to the graphics card again */
+function skyMask(){
+ if(scene.cfg.sky.inside&&!scene.cfg.sky.indoors){console.warn('sky.inside is ignored; use sky.indoors');scene.cfg.sky.indoors=scene.cfg.sky.inside}
+ const ins=scene.cfg.sky.indoors||[],asked=SIGHT.ver+'#'+(scene.cfg.sky.windows||[]).length+'#'+SIGHT.doors.map(d=>+d.open||0).join();if(asked===SKY.asked&&SKY.key&&SKY.tex)return;SKY.asked=asked;
+ const k=maskScale(),mw=Math.round(FW*k),mh=Math.round(FH*k);if(SKY.c&&(SKY.c.width!==mw||SKY.c.height!==mh))releaseSkyMask();   // half resolution, as the fog
+ const old=SKY.key&&SKY.tex?SKY.lights:null,now=SKY.lights=skyLights(ins,old);
+ let part=[0,0,mw,mh];   // in pixels of the mask
+ if(old){const moved=[...[...old.values()].filter(o=>!now.has(o.key)),...[...now.values()].filter(o=>!old.has(o.key))].map(o=>o.box);if(!moved.length)return;
+  part=pixelBox(moved,k,2,mw,mh)}
+ SKY.key='sky'+(SKY.count=(SKY.count||0)+1);
+ const c=SKY.c||(SKY.c=Object.assign(document.createElement('canvas'),{width:mw,height:mh})),x=c.getContext('2d',{willReadFrequently:true});   // both on the processor: fetching a piece back from the graphics card takes longer than painting it
+ const t=SKY.t||(SKY.t=Object.assign(document.createElement('canvas'),{width:mw,height:mh})),y=t.getContext('2d',{willReadFrequently:true});
+ y.save();y.setTransform(1,0,0,1,0,0);y.beginPath();y.rect(part[0],part[1],part[2]-part[0],part[3]-part[1]);y.clip();
+ y.globalCompositeOperation='source-over';y.fillStyle='#fff';y.fillRect(0,0,mw,mh);y.setTransform(k,0,0,k,0,0);y.fillStyle='#000';for(const r of ins)y.fillRect(...r);
+ y.globalCompositeOperation='lighter';
+ for(const{a,b,door,l,n,m,pool,seen,box}of now.values()){
+  if(box[0]*k>part[2]||box[2]*k<part[0]||box[1]*k>part[3]||box[3]*k<part[1])continue;
+  y.save();y.beginPath();for(const r of ins)y.rect(...r);y.clip();y.beginPath();seen.forEach((q,i)=>i?y.lineTo(...q):y.moveTo(...q));y.clip();
   // soft light from the sky itself at any opening, whichever way it faces
-  const pool=l*.85+190,g=y.createRadialGradient(...m,l*.22,...m,pool);g.addColorStop(0,'rgba(0,255,255,.42)');g.addColorStop(.5,'rgba(0,255,255,.2)');g.addColorStop(1,'rgba(0,255,255,0)');y.fillStyle=g;y.fillRect(m[0]-pool,m[1]-pool,pool*2,pool*2);
+  const g=y.createRadialGradient(...m,l*.22,...m,pool);g.addColorStop(0,'rgba(0,255,255,.42)');g.addColorStop(.5,'rgba(0,255,255,.2)');g.addColorStop(1,'rgba(0,255,255,0)');y.fillStyle=g;y.fillRect(m[0]-pool,m[1]-pool,pool*2,pool*2);
   // a patch of sun or moon on the floor, where its direction passes the opening
   for(const[s,col]of[[SKY.DAY,'#00ff00'],[SKY.NIGHT,'#0000ff']]){const L=Math.hypot(...s.to),d=[-s.to[0]/L,-s.to[1]/L],into=d[0]*n[0]+d[1]*n[1];if(into<.08)continue;
    const near=door?0:18,far=(door?190:130)*Math.min(1,into*1.6),p=k=>[a,b].map(e=>[e[0]+d[0]*k,e[1]+d[1]*k]),[p0,p1]=p(near),[p3,p2]=p(far);
    y.globalAlpha=Math.min(1,into*1.8);y.fillStyle=col;y.beginPath();for(const[i,q]of[p0,p1,p2,p3].entries())i?y.lineTo(...q):y.moveTo(...q);y.fill();y.globalAlpha=1}
   y.restore()}
- x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='copy';x.filter=`blur(${8*k}px)`;x.drawImage(t,0,0);x.filter='none';x.globalCompositeOperation='source-over';
+ y.restore();
+ // soften: the blur reaches 26 units beyond what was painted, and reads as far again
+ const reach=Math.ceil(26*k),grow=(b,g)=>[Math.max(0,b[0]-g),Math.max(0,b[1]-g),Math.min(mw,b[2]+g),Math.min(mh,b[3]+g)],o=grow(part,reach),s=grow(o,reach),w=o[2]-o[0],h=o[3]-o[1];
+ x.save();x.setTransform(1,0,0,1,0,0);x.beginPath();x.rect(o[0],o[1],w,h);x.clip();x.clearRect(o[0],o[1],w,h);x.filter=`blur(${8*k}px)`;x.drawImage(t,s[0],s[1],s[2]-s[0],s[3]-s[1],s[0],s[1],s[2]-s[0],s[3]-s[1]);x.restore();
  const allocate=!SKY.tex;
  if(allocate){SKY.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,SKY.tex);for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
  gl.bindTexture(gl.TEXTURE_2D,SKY.tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
  if(allocate)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
- else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,c);
+ else if(w===mw&&h===mh)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,c);
+ else gl.texSubImage2D(gl.TEXTURE_2D,0,o[0],o[1],gl.RGBA,gl.UNSIGNED_BYTE,x.getImageData(o[0],o[1],w,h));
 }
 const weatherMoving=()=>(ALL.weather==='rain'||ALL.weather==='storm')&&skyExposed();
 const skyTransitioning=()=>skyOn()&&(Math.abs(SKY.d-(ALL.night?0:1))>.001||ALL.weather==='storm'&&SKY.flashT<.7);

@@ -46,9 +46,26 @@ Recognise a culture by plan, structure and craft before ornament. **Test: cover 
 - **Elves: light carries the look.** Warm wood goes muddy in the dim light that suits a dungeon. Give an elven hall a bright `ambient` (about .78) and pale planks. They live in ordinary houses, not in trees: plan a normal house first, then give it the flair (walls, windows, door, a few fine pieces among plain ones). Curves in the plan, such as a round end, are for halls and temples. Keep roots off the grilles and the ways people walk.
 
 ## Circumstances change the plan
-Do not make a place rich with gold or poor with dirt.
+Do not make a place rich with gold or poor with dirt. Draw the rooms first, then ask `node scripts/plan.mjs dungeons/<slug>`: it lists the rooms, ways in and furniture of every building in `buildings` and asks about what does not fit. The map test asks the same.
+
+| Circumstance | What the plan shows |
+|---|---|
+| impoverished | one or two rooms for everything |
+| wealthy | four rooms or more; the bedroom apart from kitchen and work, never behind the front door; at most 45 % of a room is furniture |
+| royal | five rooms or more, at most 40 % furniture, two doors on the way to the throne |
+| military | one or two ways in |
+| abandoned | no flame burns (`"lit":false`) |
+| ruined | `past.broke` names the side, and the damage lies there |
+| occupied | `past.was`, a second culture, and somewhere they sleep or cook |
+
+Nobody walks through a bedroom to reach another room, except in a poor house. No two homes of a map are the same.
+
+`past` goes in the identity of a map or building: `"past":{"was":"temple","broke":{"from":"northeast","how":"the choir roof fell in"}}`.
 
 - **Wealthy:** more space round fewer, better things; separate rooms for separate uses. **Impoverished:** one room does everything, things are mended, the good piece is the tool of the trade.
+- **The same piece in four makes:** `chair`, `longTable`, `roundTable`, `sideTable`, `chest`, `wardrobe`, `cabinet`, `bookcase` and `writingDesk` take `"quality":"poor"`, `"wealthy"` or `"royal"`; left out, they are common. Same size, so one can take the place of another. Chairs set by `seats` follow their table.
+- **Other furniture has a piece for each rank,** poor / common / wealthy / royal. Bed: `wornBed` or `strawPallet` / `bed`, `narrowBed` / `fourPosterBed` / `royalBed`. Bench: `bench` / `settle` / `couch` / `couch` in gilt. Fire: `makeshiftStove` / `hearth` / `grandFireplace` in red / in white. Floor: `patchedBlanket` / `rug` / `ornateRug` / `ornateRug` or `carpetRunner`. Light: `candles` / `oilLamp` / `candelabra` in silver / in brass. Bath: `waterButt` / `woodenTub` / `copperTub` / `bathPool`. Screen: `ragCurtain` / `roomDivider` / `dressingScreen`. Wall: bare / `tapestry` / `wallMirror` / `royalPortrait`.
+- **Do not furnish a room in one make to the last stool.** A common house may own one wealthy piece, an heir in debt a royal bed and poor chairs. A palace kitchen is common.
 - **Royal:** approach, symmetry, distance from the ruler. **Military:** clear lines, stores by the door, nothing to hide behind.
 - **Ruined:** decide what broke it and from which side; damage has a direction and leaves a way through. **Abandoned:** whole but emptied; what was worth carrying is gone.
 - **Occupied:** taken over by someone who did not build it. The structure stays the builder's; the newcomers' things stand where they are useful now, which is not where the room expected them.

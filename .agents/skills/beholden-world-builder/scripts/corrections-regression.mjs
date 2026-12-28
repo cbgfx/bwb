@@ -6,7 +6,7 @@ import {spawnSync} from 'node:child_process';
 import {build} from './build.mjs';
 import {launch} from './browser.mjs';
 
-import{expiredArtifacts}from'./test-artifacts.mjs';
+import{expiredArtifacts}from'./test-artifacts.mjs';import{clearProfiles}from'./browser.mjs';
 const scripts=path.dirname(fileURLToPath(import.meta.url));
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'bwb-corrections-'));
 const run=(name,...args)=>spawnSync(process.execPath,[path.join(scripts,name),...args],{encoding:'utf8'});
@@ -38,6 +38,10 @@ try{
    return [mask.getImageData(165,100,1,1).data[3],mask.getImageData(100,213,1,1).data[3]];
   })()`);
   check('concealed floor pixels stay opaque at a shared boundary',hiddenAlpha===0,'mask alpha '+hiddenAlpha);
+  const pieces=await d.ev(`(()=>{const read=()=>SIGHT.mask.getContext('2d').getImageData(0,0,SIGHT.mask.width,SIGHT.mask.height).data,was=ALL.seen.concealed;
+   ALL.seen.concealed=true;fogMask();const part=read();SIGHT.fogSeen=null;SIGHT.fogKey='';fogMask();const whole=read();let most=0;for(let i=3;i<part.length;i+=4)most=Math.max(most,Math.abs(part[i]-whole[i]));
+   if(was)ALL.seen.concealed=was;else delete ALL.seen.concealed;fogMask();return most})()`);
+  check('a room added to the fog mask by itself looks as if all had been painted anew',pieces<=2,'off by '+pieces);
   check('fog still feathers into unassigned space without making it interactive',
    edgeAlpha>0&&edgeAlpha<255&&await d.ev('!visibleAt(200,422)'),'mask alpha '+edgeAlpha);
   await d.tapAt(200,412);
@@ -224,12 +228,17 @@ try{
   failed.stdout+failed.stderr);
  const evidence=path.join(temp,'evidence');fs.mkdirSync(evidence);
  const now=Date.now();
- for(const [run,label,days] of [['expired','suite',21],['older','suite',20],['recent','suite',1],['only','other',30],['active',null,30]]){
+ for(const [run,label,days] of [['expired','suite',21],['older','suite',20],['suite-recent','suite',1],['suite-first','suite',2],['only','other',30],['active',null,30]]){
   const dir=path.join(evidence,run);fs.mkdirSync(dir);
   if(label)fs.writeFileSync(path.join(dir,'.bwb-test-complete.json'),JSON.stringify({version:1,label,run,completed:now-days*86400000}));
  }
- check('retention protects recent, newest and unmarked runs',
-  JSON.stringify(expiredArtifacts(evidence,now).map(p=>path.basename(p)).sort())===JSON.stringify(['expired','older']));
+ check('of the finished runs only the newest of each test stays, and an unfinished one is left alone',
+  JSON.stringify(expiredArtifacts(evidence).map(p=>path.basename(p)).sort())===JSON.stringify(['expired','older','suite-first'])&&
+  expiredArtifacts(evidence,'suite').map(p=>path.basename(p)).join()==='suite-first');
+ const tmp=path.join(temp,'profiles'),day=new Date(Date.now()-2*864e5);
+ for(const[name,file,when]of[['bwb-oldone','Default',day],['bwb-ff-oldone','user.js',day],['bwb-newone','Default',new Date()],['bwb-myfile','map.bwb',day],['bwb-editor-oldone','Default',day]]){
+  fs.mkdirSync(path.join(tmp,name),{recursive:true});fs.writeFileSync(path.join(tmp,name,file),'');fs.utimesSync(path.join(tmp,name),when,when)}
+ check('only abandoned test browser profiles are cleared',clearProfiles(864e5,tmp)===2&&fs.readdirSync(tmp).sort().join()==='bwb-editor-oldone,bwb-myfile,bwb-newone');
 }finally{
  fs.rmSync(temp,{recursive:true,force:true});
 }

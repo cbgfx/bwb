@@ -87,6 +87,10 @@ export function findLayout(dir){
    things.push({id,label,poly:id==='curvedShelf'?bent(o,[Math.cos(turn)*k,Math.sin(turn)*k,-Math.sin(turn)*k,Math.cos(turn)*k,...q]):(o.r||typeof BODY[id]==='number')&&!PLANT.test(id)?round(q[0],q[1],(o.r?o.r*(o.scale||1):w/2)*k):turned(q[0],q[1],w*k,h*k,turn),plant:PLANT.test(id),span:[w*k,h*k],hollow:!!o.corner,where,at:q,rot:turn,object:!/\//.test(where)})};
   for(const r of rooms){
    const zone=r.shape||(r.area?[r.area]:[]),raw=r;
+   // two kinds of artwork cannot simply stand in a room, and the build stops at them: ground and wall painters, and things made of parts
+   for(const o of[...raw.objects||[],...raw.placements||[]]){const a=man.get(o.asset),at=`${F}${r.id}: ${o.name||o.asset} (${o.x}, ${o.y})`;if(!a||o.part||/^(door|window|wall|secretDoor|gate)$/.test(o.kind||''))continue;
+    if(a.type==='legacy-painter'&&a.id!=='cobbles')out.push(`${at} cannot stand in room.json: call ${a.id}(L,...) in an art file. find-asset.mjs ${a.id} shows how`);
+    else if(a.type==='assembly')out.push(`${at} is made of parts: give one entry with "part":"${a.components[0].id}"${a.components.length>1?' and one for each of '+a.components.slice(1).map(c=>c.id).join(', '):''}`)}
    for(const o of raw.objects||[]){if(o.kind==='door'||/^(secretDoor|gate)$/.test(o.kind||'')){doors.push({name:o.name||o.id,x:o.x,y:o.y,rot:o.rot||0,room:r.id,secret:o.kind==='secretDoor',stone:o.wall!=='timber',len:o.len||96,leaf:o.kind==='door'&&!o.pair,swing:o.swing||1});continue}if(o.kind==='window'||o.kind==='wall'||!Number.isFinite(o.x))continue;
     add(o.asset,o.name||o.asset,o.x,o.y,o.rot,o.options||{},[1,0,0,1,0,0],r.id,o.part)}
    for(const l of r.lamps||[])lights.push({lamp:!!(l.flame||l.name),steady:!(l.flame||l.name),at:[l.x,l.y]});
@@ -99,9 +103,9 @@ export function findLayout(dir){
    else if(n.kind==='part')add(n.name,n.name,n.x,n.y,n.o.rot,n.o,n.m,n.source,n.part);
    else if(n.kind==='stair'){const q=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(p=>at(n.m,p)),top=n.y-n.h,body=n.name==='stairs'?q(n.x,top+24,n.w,n.h):q(n.x-9,top,n.w+18,n.h);
     const low=n.name==='stairs'?n.y+24:n.y;stairs.push({label:`${n.name} (${R(middle(body)[0])}, ${R(middle(body)[1])})`,poly:body,foot:n.down?q(n.x+6,top-60,n.w-12,58):q(n.x+6,low+2,n.w-12,58),end:n.down?'top':'foot'})}
-   else if(n.kind==='road'){const pts=n.pts.map(p=>at(n.m,p)),out=([x,y])=>x<30||y<30||x>f.w-30||y>f.h-30;roads.push({label:n.name,w:n.w,through:out(pts[0])||out(pts.at(-1)),parts:pieces(pts,n.w)})}
+   else if(n.kind==='road'&&n.pts.length>1){const pts=n.pts.map(p=>at(n.m,p)),out=([x,y])=>x<30||y<30||x>f.w-30||y>f.h-30;roads.push({label:n.name,w:n.w,through:out(pts[0])||out(pts.at(-1)),parts:pieces(pts,n.w)})}
    else if(n.kind==='house'){const q=at(n.m,[n.x,n.y]),k=Math.hypot(n.m[0],n.m[1]),turn=Math.atan2(n.m[1],n.m[0]);roofs.push({label:`${n.name} (${R(q[0])}, ${R(q[1])})`,poly:turned(q[0],q[1],n.w*k,n.h*k,turn),turn,round:false,at:q})}
-   else if(n.kind==='mass')masses.push({label:n.name,poly:n.name==='castleWall'?pieces([n.a,n.b].map(p=>at(n.m,p)),n.w)[0].poly:n.r?round(n.x,n.y,n.r,n.m):turned(n.x,n.y,n.w,n.h,0,n.m)});
+   else if(n.kind==='mass'){const poly=n.name==='castleWall'?pieces([n.a,n.b].map(p=>at(n.m,p)),n.w)[0]?.poly:n.r?round(n.x,n.y,n.r,n.m):turned(n.x,n.y,n.w,n.h,0,n.m);if(poly)masses.push({label:n.name,poly})}   // a wall without length is no wall
    else if(n.kind==='wall')walls.push(...pieces(n.closed?[...n.pts,n.pts[0]]:n.pts,24));
    else if(n.kind==='water'){const p=n.pts.map(p=>at(n.m,p));if(![[1,1],[f.w-1,1],[f.w-1,f.h-1],[1,f.h-1]].every(q=>wetIn(p,q)))water.push(p)}   // a sea or void under the whole map has its land painted over it
    else if(n.kind==='bridge')bridges.push(turned(n.x,n.y,n.l+20,n.w+20,n.rot,n.m));
@@ -158,6 +162,15 @@ export function findLayout(dir){
     for(const t of things)if(/table$/i.test(t.id)&&!TOPLESS.test(t.id)){const gap=inside(front,t.poly)?0:Math.min(...t.poly.map((a,i)=>toLine(front,{a,b:t.poly[(i+1)%t.poly.length]})));if(gap<110&&(t.at[1]-c.at[1])*Math.cos(c.rot)-(t.at[0]-c.at[0])*Math.sin(c.rot)>0&&(!best||gap<best.gap))best={gap,t}}
     if(best&&best.gap>24)far.set(best.t,(far.get(best.t)||0)+1)}
    for(const[t,n]of far)out.push(`${F}${n>1?n+' chairs do':'a chair does'} not reach ${t.label}. Give the table "seats":8 (as many as you need) in room.json and leave its chairs out: it grows to fit them and they stand at its edge`)}
+  // whoever sits at a table has to get up again: the chair needs 1.5 ft behind it
+  {const tight=new Map();for(const c of things)if(/^(chair|elvenChair)$/.test(c.id)){const[w,h]=c.span,s=Math.sin(c.rot),k=Math.cos(c.rot),off=v=>[c.at[0]-s*v,c.at[1]+k*v],back=turned(...off(-h/2-9),w*.6,18,c.rot);
+    const t=things.filter(t=>/table$/i.test(t.id)&&!TOPLESS.test(t.id)&&depth(turned(...off(h/2+6),w*.5,24,c.rot),t.poly)>0)[0];
+    if(t&&[...bodies,...masses.map(m=>m.poly)].some(b=>depth(back,b)>1))tight.set(t,(tight.get(t)||0)+1)}
+   for(const[t,n]of tight)out.push(`${F}${n>1?n+' chairs':'a chair'} at ${t.label} cannot be pulled out: the wall is right behind. Move the table to the middle of its space, or seat nobody on that side`)}
+  // an easy chair beside a fire looks into it
+  for(const c of things)if(/armchair|^(sofa|couch|settle)$/i.test(c.id)){const fire=things.filter(t=>/hearth|fireplace/i.test(t.id)).map(t=>({t,d:Math.hypot(t.at[0]-c.at[0],t.at[1]-c.at[1])})).filter(x=>x.d<210).sort((a,b)=>a.d-b.d)[0];if(!fire)continue;
+   const[dx,dy]=[fire.t.at[0]-c.at[0],fire.t.at[1]-c.at[1]],off=Math.acos(Math.max(-1,Math.min(1,(-Math.sin(c.rot)*dx+Math.cos(c.rot)*dy)/fire.d)))*180/Math.PI;
+   if(off>45)out.push(`${F}${c.label} is turned ${R(off)} degrees away from ${fire.t.label}. Seats by a fire face it: "faces":"<id of the fire>" instead of "rot" turns it`)}
   for(const s of stairs){for(const a of solid)if(depth(a.poly,s.poly)>8||depth(a.poly,s.foot)>8)out.push(`${F}${a.label} blocks the ${s.end} of the ${s.label}`);
    if(walls.some(w=>depth(w.poly,s.foot)>14))out.push(`${F}the ${s.end} of the ${s.label} runs into a wall`)}
   // a road that leaves the map keeps its middle half empty; a lane or yard inside the map keeps at least one square to walk

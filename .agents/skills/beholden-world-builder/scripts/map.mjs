@@ -74,10 +74,10 @@ export async function closeMap(dir,{unfinished=false}={}){
  const late=moved();if(late.length||!removeOnly(dir,files,id))stop(`${out} is written, but the folder stays: something in it changed while it was being closed${late.length?' ('+late.join(', ')+')':''}. Test and close again`);
  return{out,files:files.size,bytes:fs.statSync(out).size};
 }
-const run=(script,dir)=>spawnSync(process.execPath,[path.join(HERE,script),dir],{stdio:'inherit'}).status===0;
+const run=(script,dir,env={})=>spawnSync(process.execPath,[path.join(HERE,script),dir],{stdio:'inherit',env:{...process.env,...env}}).status===0;
 export async function testMap(file){
  const dir=folderOf(file);if(fs.existsSync(dir)){console.log(`${path.basename(dir)} is open: its folder is tested`);return run('test.mjs',dir)}
- await openMap(file);process.env.BWB_CLOSED=file;try{return run('test.mjs',dir)}finally{remove(dir)}
+ await openMap(file);try{return run('test.mjs',dir,{BWB_CLOSED:file})}finally{remove(dir)}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const[what,...rest]=process.argv.slice(2),names=rest.filter(a=>!a.startsWith('--')),at=names[0],size=n=>(n/1048576).toFixed(1)+' MB';

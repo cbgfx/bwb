@@ -1,6 +1,6 @@
 # What is left
 
-Updated 2026-12-27. Delete this file when everything here is done or dropped.
+Updated 2026-12-28. Delete this file when everything here is done or dropped.
 Tick a box when it is finished. What you do not comment on is approved; it can always be changed later. ❓ marks a decision that is yours.
 
 ## At a glance
@@ -8,13 +8,13 @@ Tick a box when it is finished. What you do not comment on is approved; it can a
 | | Part | State |
 |---|---|---|
 | 1 | Your maps | More Astral Sea places for Zandria, when needed |
-| 2 | Bastions | First bastion stands, in two versions. Next: adding a room safely |
+| 2 | Bastions | First bastion stands, and rooms can be added safely. Next: every special room in three sizes |
 | 3 | City gates and military art | Done |
-| 4 | 0.8.0 Environments | The rules and the art are done. Furniture quality, layout rules and the mixed town are open |
+| 4 | 0.8.0 Environments | Done, version 0.8.0 |
 | 5 | Castle | The sample rooms passed. Built for real when the campaign needs one |
 | 6 | Small art | Four pieces |
 
-**Your maps:** `dungeons/` holds `dalamere-temple`, `stranded-observatory` and `zandria-harbour`, one `.bwb` each, and the two adventures. `shadow-temple-r1` stays too: the tests compare against it.
+**Your maps:** `dungeons/` holds `dalamere-temple`, `stranded-observatory` and `zandria-harbour`, one `.bwb` each, and the two adventures. `shadow-temple-r1` is no longer needed by anything: keep it or delete it.
 
 ---
 
@@ -37,10 +37,10 @@ A home base the characters own, which gains rooms as they level (2024 *Dungeon M
 - [x] A finished map opens for a change and closes into one file again, and only when it is tested (`map.mjs`).
 - [x] **Adding a room:** proof that all other rooms, notes and saves stay as they were.
 - [x] A short guide for agents: how to add a room to an existing map.
-- [x] The Compound of Interest as our own map, after your picture: `prototypes/compound-of-interest.bwb`. The other version is Neon's.
+- [x] The Compound of Interest as our own map, after your picture: `prototypes/compound-of-interest.bwb`. Neon's version is `dungeons/compound-of-interest.bwb`.
 - [x] **Test for Neon:** the same bastion from the campaign file alone, `dungeons/compound-of-interest.bwb`. All rooms are there and every check passes.
 - [ ] Every special room in the three sizes.
-- [ ] Then the first real change: one room added between two sessions.
+- [x] The first real change: Neon added a room and took it out again, in about a minute.
 
 ### What the rules ask for
 - Basic rooms: bedroom, dining room, parlour, courtyard, kitchen, storage.
@@ -71,11 +71,11 @@ A home base the characters own, which gains rooms as they level (2024 *Dungeon M
 
 ## 4. 0.8.0 Environments
 - [x] The rules: a map, building or room says who built it, where and in what circumstances
-- [x] The art for peoples and lands: 21 packs, 801 pieces in the library
-- [ ] Furniture quality: poor, common, wealthy, royal
-- [ ] Layout rules: wealth, ruin and occupation change the plan, not just the props
-- [ ] One mixed town: several peoples, one land, buildings that differ for a reason
-- [ ] Version set to 0.8.0, when you say so
+- [x] The art for peoples and lands: 21 packs, 805 pieces in the library
+- [x] Furniture quality: poor, common, wealthy, royal
+- [x] Layout rules: wealth, ruin and occupation change the plan, not just the props
+- [x] One mixed town: several peoples, one land, buildings that differ for a reason (`prototypes/hammerford.bwb`)
+- [x] Version set to 0.8.0
 
 ---
 

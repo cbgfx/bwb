@@ -2,6 +2,7 @@
 // the map test names what is odd, and nothing of it reaches a package.
 import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
 import {identityLibrary,resolveIdentity,checkIdentityFields,checkIdentity,brief,misfit,placeOf} from './identity.mjs';
+import {plans,checkPlan} from './plan.mjs';
 import {readAdventure,adventureContent} from './adventure.mjs';import {bake} from './bake.mjs';import {testArtifacts} from './test-artifacts.mjs';
 const out=testArtifacts('identity'),L=identityLibrary(),here=n=>fileURLToPath(new URL('./fixtures/'+n,import.meta.url)),json=f=>JSON.parse(fs.readFileSync(f,'utf8')),save=(f,o)=>fs.writeFileSync(f,JSON.stringify(o,null,1));
 let n=0;const ok=(name,v,info='')=>{n++;assert.ok(v,name+(info?': '+(typeof info==='string'?info:JSON.stringify(info)):''));console.log('PASS  '+name)};
@@ -39,6 +40,9 @@ ok('the plain pieces are named, not hidden',b.plain.includes('bellows'));
 const bakery=brief('bakery',dwarf);ok('a dwarven bakery is a bakery',bakery.needs.some(x=>x.use==='stoneOven')&&!bakery.needs.some(x=>/anvil|forge/.test(x.use)));
 ok('a look may belong to a people while the thing does not',/dwarf/.test(misfit('forge',plain,{make:'monolith'}))&&misfit('forge',plain,{})===null);
 ok('a throne in a hovel is named, in a palace not',/speaks of/.test(misfit('throne',resolveIdentity({map:{context:['impoverished']}})))&&misfit('throne',resolveIdentity({map:{context:['royal','abandoned']}}))===null);
+ok('a gilded chair in a hovel is named, in a palace not',/royal make/.test(misfit('chair',resolveIdentity({map:{context:['impoverished']}}),{quality:'royal'}))&&misfit('chair',resolveIdentity({map:{context:['royal']}}),{quality:'royal'})===null);
+for(const[context,bed,quality]of[['impoverished','wornBed','poor'],['common','bed',undefined],['wealthy','fourPosterBed','wealthy'],['royal','royalBed','royal']]){const h=brief('home',resolveIdentity({map:{context:[context]}})),b=brief('bedroom',resolveIdentity({map:{context:[context]}}));
+ ok(`${context}: the bed and the furniture of that rank come first`,h.needs[0].use===bed&&b.suits.find(x=>x.id==='wardrobe').look.quality===quality,[h.needs[0].use,b.suits.find(x=>x.id==='wardrobe')])}
 ok('an exception with its reason is left in peace',misfit('orrery',{...resolveIdentity({map:{culture:'orc'}}),exceptions:[{asset:'orrery',why:'loot'}]})===null&&misfit('orrery',resolveIdentity({map:{culture:'orc'}}))!==null);
 /* ---- a map: checked, and packed without a trace */
 const bare=path.join(out,'bare'),told=path.join(out,'told');for(const d of[bare,told])fs.cpSync(here('declared-hall'),d,{recursive:true});
@@ -48,4 +52,22 @@ assert.deepEqual(adventureContent(readAdventure(told)),adventureContent(readAdve
 const[x,y]=await Promise.all([bare,told].map(d=>bake(d,d+'.bwb',{quiet:true})));void x;void y;ok('the package is the same, byte for byte',fs.readFileSync(bare+'.bwb').equals(fs.readFileSync(told+'.bwb')));
 const look=checkIdentity(told);ok('the map test names a bakery without its oven',look.some(s=>/a bakery without stoneOven/.test(s)),look);ok('a map without identity is left in peace',!checkIdentity(bare).length);
 cfg.buildings={};save(told+'/adventure.json',cfg);assert.throws(()=>readAdventure(told),/unknown building/);ok('refused: a room in an unknown building',true);
+/* ---- the plan of a building, measured */
+const door=(x,y,rot=0)=>({id:'d'+x+y,kind:'door',x,y,rot}),bit=(asset,x,y,options)=>({id:asset+x+y,asset,x,y,options});
+// a street along y 600, rooms above it. rooms: {id:[area,things,building,lamps]}
+const drawn=(b,rooms)=>{const d=fs.mkdtempSync(path.join(out,'plan-'));fs.mkdirSync(d+'/rooms');save(d+'/adventure.json',{floors:[{id:'g'}],buildings:b,rooms:['street',...Object.keys(rooms)].map(id=>({id,floor:'g'}))});
+ for(const[id,[area,objects,building,lamps]]of Object.entries({street:[[0,600,2400,300],[]],...rooms})){fs.mkdirSync(d+'/rooms/'+id);save(d+'/rooms/'+id+'/room.json',{area,objects,building,lamps})}return d};
+const said=(b,rooms)=>checkPlan(drawn(b,rooms)).join(' | '),one=(context,more={})=>({h:{context:[context].flat(),...more}}),bedAndStove=[bit('bed',100,350),bit('kitchenCounter',300,350),door(200,600)];
+ok('one room for everything suits the poor',said(one('impoverished'),{a:[[0,300,360,300],bedAndStove,'h']})==='');
+const grand=said(one('wealthy'),{a:[[0,300,360,300],bedAndStove,'h']});ok('the same room is no plan for the wealthy',/a room for each use/.test(grand)&&/bedroom and kitchen/.test(grand),grand);
+const row={a:[[0,300,360,299],[bit('bed',100,350),door(200,600)],'h'],b:[[0,0,360,299],[bit('bed',100,60),door(200,300)],'h']};
+ok('a bedroom behind a bedroom is named',/b is reached only through a bedroom/.test(said(one('common'),row)));
+row.a[1][0]=bit('longTable',100,350);ok('behind a living room it is not',said(one('common'),row)==='');
+ok('the doors lead where they are',plans(drawn(one('common'),row))[0].depth.b===2);
+{const p=plans(drawn(one('common'),{a:[[1000,-900,360,300],[door(1180,-600)],'h']}))[0];ok('a door to the open counts as a way in where the map has no room outside',p.depth.a===1&&p.ways===1,p)}
+const fallen=(x,y)=>[0,1,2].map(i=>bit('rubble',x+i*20,y)),ruin=(x,y,past)=>said(one('ruined',{past}),{a:[[0,0,600,599],[...fallen(x,y),door(300,600)],'h']}),from={broke:{from:'northeast',how:'fire'}};
+ok('a ruin says what broke it',/not by what/.test(ruin(500,60)));ok('damage lies on the side it came from',ruin(500,60,from)===''&&/broke from the northeast/.test(ruin(40,500,from)));
+ok('nobody lights lamps in an abandoned house',/a flame burns/.test(said(one('abandoned'),{a:[[0,300,360,299],[door(200,600)],'h',[{x:9,y:9,flame:true}]]})));
+ok('new owners need a name, a past and a use',/what was it before/.test(said(one('occupied'),{a:[[0,300,360,299],[door(200,600)],'h']}))&&said(one('occupied',{culture:['human','orc'],past:{was:'temple'}}),{a:[[0,300,360,299],[bit('orcBed',100,350),door(200,600)],'h']})==='');
+ok('refused: a past nobody can read',[{was:'nowhere'},{broke:{from:'up',how:'x'}},{then:1}].every(past=>{try{checkIdentityFields({past},'building','here')}catch{return true}return false}));
 console.log(`ALL PASS identity (${n})`);

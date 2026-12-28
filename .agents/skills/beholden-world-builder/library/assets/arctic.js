@@ -81,8 +81,10 @@ registerScenicProp('icePillar',{cat:'arctic',name:'Pillar of ice',desc:'A column
   const column=(x,y,q,n,top,lean=.12)=>{const a=R()*TAU,A=hex(x,y,q,n,a,.13),t=R()*TAU,B=A.map(v=>[x+(v[0]-x)*.56+Math.cos(t)*q*lean,y+(v[1]-y)*.56+Math.sin(t)*q*lean]),p=poly(A);dropShadow(L,p,q*.4);ink(L,p,4,INK,mat(top-50));
    for(let i=0;i<n;i++){const j=(i+1)%n,m=Math.atan2((A[i][1]+A[j][1])/2-y,(A[i][0]+A[j][0])/2-x),k=.86-.34*Math.cos(m-Math.PI/4),f=poly([A[i],A[j],B[j],B[i]]);fill(L,f,rgb(c[0],k),mat(top-26,210));ink(L,line(A[i],B[i]),1.2,'#1c3f5ab0')}
    const b=poly(B);fill(L,b,rgb(c[2],1.14),mat(top,235));clipTo(L,b,()=>{ink(L,line([x-q*.5,y+q*.24],[x+q*.3,y-q*.5]),q*.13,'#ffffffa0');ink(L,line([x-q*.3,y+q*.4],[x+q*.46,y-q*.34]),q*.05,'#ffffffa0')});ink(L,b,1.4,'#1c3f5a')};
-  const s=R()*TAU;for(let i=0;i<7;i++){const a=s+i/7*TAU+rr(-.25,.25),q=r*rr(.2,.4);column(Math.cos(a)*(r*1.02),Math.sin(a)*(r*1.02),q,5,164,.3)}
-  column(0,0,r,7,232);const k=rr(0,TAU);column(Math.cos(k)*r*.78,Math.sin(k)*r*.78,r*.46,6,206,.2);
+  // the foot is a splash of long splinters, no two alike, that run into each other: a few round knobs round one big plate were a turtle
+  const s=R()*TAU;for(let i=0;i<11;i++){const a=s+i/11*TAU+rr(-.14,.14),u=r*rr(1.08,1.5),v=r*.66,g=rr(.32,.44),P1=[Math.cos(a-g)*v,Math.sin(a-g)*v],P2=[Math.cos(a+g)*v,Math.sin(a+g)*v],T=[Math.cos(a)*u,Math.sin(a)*u],M=[Math.cos(a)*v,Math.sin(a)*v],p=poly([P1,T,P2]);
+   dropShadow(L,p,r*.14);ink(L,p,3.6,INK,mat(130));fill(L,poly([P1,T,M]),rgb(c[2],1.02),mat(168,220));fill(L,poly([M,T,P2]),rgb(c[0],.62),mat(158,200));ink(L,line(M,T),1,'#eaf8ffb0')}
+  const k=rr(0,TAU);column(Math.cos(k+2.2)*r*.62,Math.sin(k+2.2)*r*.62,r*.5,5,196,.24);column(Math.cos(k)*r*.5,Math.sin(k)*r*.5,r*.66,6,214,.2);column(Math.cos(k+3.9)*r*.24,Math.sin(k+3.9)*r*.24,r*.74,7,236,.16);
   const w=k+2.4;Inked.snowMass(L,[0,1,2].map(i=>smooth(ngon(8,r*(.3-i*.05),0,r*.2).map(v=>[Math.cos(w+i*.36)*r*1.12+v[0],Math.sin(w+i*.36)*r*1.12+v[1]]))),{d:2,ink:1.1,soft:2,top:180})}});
 
 registerScenicProp('sled',{cat:'arctic',name:'Sled',desc:'A long sled of ash slats on two runners that curl up at the front, with a pulling rope.',

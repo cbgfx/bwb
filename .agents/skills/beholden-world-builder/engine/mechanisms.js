@@ -265,6 +265,8 @@ function joinHooks(list){
 }
 const MECH_LIQUIDS=typeof CANONICAL_LIQUIDS==='object'?CANONICAL_LIQUIDS.presets:{};
 /* the moving surface of a liquid preset, for a room that shapes it with a mask of its own: liquidSurface('astral',0,0,FW,FH,{mask:'voidMask'}) in draw() */
+/* does this preset need the heavy liquid effect? Painted into the ground, only what glows does: the rest has ripples (drawFloorLiquids) */
+const needsLiquid=(P,painted)=>!!P&&!P.surface&&(!painted||P.emission>=.99);
 function liquidSurface(preset,x,y,w,h,{mask,look,amt=1,flow,source,front=0,depth=1}={}){
  const P=typeof preset==='string'?{...MECH_LIQUIDS[preset],...look}:preset;
  effect(P.surface||'liquid',x,y,w,h,{mask,amt,k:P.opacity??.75,c1:P.deep,c2:P.shallow,c3:P.highlight,
@@ -276,9 +278,23 @@ function drawFloorLiquids(){
  const c=scene.cfg;if(!c.liquids?.length)return;
  let day;
  for(const{preset,room:id}of c.liquids){
-  const r=scene.rooms.find(r=>r.id===id),mask=r&&sceneSprite(r,'liquid:'+preset),P=MECH_LIQUIDS[preset];if(!mask||mask.w<2)continue;
-  if(P.surface||P.emission>=.99)liquidSurface(preset,0,0,FW,FH,{mask});else rippleOver(preset,mask,0,0,FW,FH,day??=waterLight());
+  // the mask is among the pictures of that room, whichever room is played now
+  const r=scene.rooms.find(r=>r.id===id),mask=r&&inRoom(r,()=>sceneSprite(r,'liquid:'+preset)),P=MECH_LIQUIDS[preset];if(!mask||mask.w<2)continue;
+  if(P.surface||P.emission>=.99)liquidSurface(preset,0,0,FW,FH,{mask});else rippleOver(preset,mask,0,0,FW,FH,day??=waterLight(),P.interactions?.current?riverCourse(mask,P.flow):undefined);
  }
+}
+/* A river runs along its course. The long axis of its mask gives the direction, read once from some fifty lines of the picture; a pond keeps the flow of its preset */
+function riverCourse(mask,flow){
+ if(mask.course)return mask.course;
+ const {w,h}=mask,step=Math.max(6,h/48|0),px=new Uint8Array(w*4),fb=gl.createFramebuffer(),was=gl.getParameter(gl.FRAMEBUFFER_BINDING);let n=0,X=0,Y=0,xx=0,yy=0,xy=0;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,mask.a,0);
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE)for(let j=0;j<h;j+=step){gl.readPixels(0,j,w,1,gl.RGBA,gl.UNSIGNED_BYTE,px);for(let i=0;i<w;i+=6)if(px[i*4+3]>40){n++;X+=i;Y+=j;xx+=i*i;yy+=j*j;xy+=i*j}}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,was);gl.deleteFramebuffer(fb);
+ if(!n)return mask.course=flow;
+ X/=n;Y/=n;xx=xx/n-X*X;yy=yy/n-Y*Y;xy=xy/n-X*Y;
+ const a=.5*Math.atan2(2*xy,xx-yy),half=Math.hypot((xx-yy)/2,xy),mid=(xx+yy)/2;if(mid+half<3*(mid-half))return mask.course=flow;
+ let d=[Math.cos(a),Math.sin(a)];if(d[0]*flow[0]+d[1]*flow[1]<0)d=d.map(v=>-v);const speed=Math.hypot(...flow);
+ return mask.course=d.map(v=>v*speed);
 }
 const waterLight=()=>{const c=scene.cfg;return skyOn()?skyLit():(typeof c.ambient==='function'?inRoom(room,()=>c.ambient(now)):c.ambient||[.43,.4,.52]).map(v=>v*1.2)};
 function rippleOver(preset,mask,x,y,w,h,day,flow,rot=0,scale){
@@ -730,7 +746,7 @@ const BWB_MECH=window.BWB_MECH=(()=>{
   scenestate(id){SCENE_STATES.command(id)}
  });
  const list=floor=>[...REG.values()].filter(m=>!floor||floorOf(m.host)===floor).map(m=>({id:m.id,type:m.type,host:m.host,floor:floorOf(m.host),...stateOf(m),stops:m.stops.map(s=>s.id)}));
- return Object.freeze({hooks,register,act,on,emit,list,validateAll,
+ return Object.freeze({hooks,register,presets:type=>[...REG.values()].filter(m=>m.type===type).map(m=>m.preset),act,on,emit,list,validateAll,
   state:id=>{const m=REG.get(id);return m?{...stateOf(m)}:null},
   pose:id=>{const m=REG.get(id);return m?.type==='transform'?R_.pose(m.spec,track(m).p):null},
   level:id=>{const m=REG.get(id);return m?track(m).p:null},

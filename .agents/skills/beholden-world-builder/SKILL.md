@@ -59,7 +59,7 @@ A finished map is only `dungeons/<slug>.bwb`. It holds what the table plays and 
 
 **5. Make it really work.** If the beam bends, trace the beam. Keep rules in small plain functions, apart from drawing, and test them first. Every action shows its consequence at once: movement, light, a shake. Failure is dramatic; success changes the room. Facts go in `S`, then `save()`; moving values in `anim`; delays through `later()`, never `setTimeout`.
 
-**6. Check while you work:** `node <this skill>/scripts/check-layout.mjs dungeons/<slug>` takes a second and names what stands wrong: blocked doors, stairs and roads, pieces in walls or in each other, crooked or tiny houses, plants in roofs or water, lamps nobody can put out. **Move the piece.** `layout.json` is only for what is truly meant; tell the user about every entry.
+**6. Check while you work:** `node <this skill>/scripts/check-layout.mjs dungeons/<slug>` takes a second and names what stands wrong: blocked doors, stairs and roads, pieces in walls or in each other, crooked or tiny houses, plants in roofs or water, lamps nobody can put out. For a town or a house with several rooms, `scripts/plan.mjs` asks whether the plan fits who lives there. **Move the piece.** `layout.json` is only for what is truly meant; tell the user about every entry.
 
 **7. Build and test.** `node <this skill>/scripts/build.mjs dungeons/<slug>` writes the `.bwb`. Write `dungeons/<slug>/test.mjs` (the solution, each wrong answer, shortcuts, reset in the middle, overrides, refresh), then `node <this skill>/scripts/test.mjs dungeons/<slug>`. Build again after every change, or the test says the file is outdated.
 

@@ -87,7 +87,7 @@ function load(){
  }
  spellLoad(saved?.spells);
  // Older saves can recover damage undo from the environment history.
- BWB_UNDO.load(saved?.undo??ENV.undoEntries());
+ BWB_UNDO.load(saved?.undo??ENV.undoEntries());spellSyncSeqFromUndo(ALL.undo);   // a new spell never takes the id of one that Undo can bring back
 }
 /* private note for the DM window: damage, saves, hidden events. Never shown to players. */
 function dmLog(html){ALL.log.unshift({room:room.id,html,at:new Date().toTimeString().slice(0,5)});ALL.log.length=Math.min(ALL.log.length,40);save()}
@@ -653,32 +653,17 @@ function dmEnsureMenuHost(d){
  let menu=d.getElementById('dm-ctx-menu');
  if(menu)return menu;
  if(d===document){
-  if(!d.getElementById('bwb-map-ctx-css')){
-   const st=d.createElement('style');st.id='bwb-map-ctx-css';
-   st.textContent=
-    '#dm-ctx-menu.bwb-ctx{position:fixed;z-index:20;min-width:190px;max-width:280px;padding:4px;border-radius:8px;background:#141a24;border:1px solid #2b3545;box-shadow:0 12px 32px rgba(0,0,0,.62);font:13px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;color:#e6eaf2}'+
-    '#dm-ctx-menu .bwb-ctx-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px 6px;border-bottom:1px solid #232c3a;margin-bottom:4px}'+
-    '#dm-ctx-menu .bwb-ctx-title{font-weight:600;color:#f3f6fb;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
-    '#dm-ctx-menu .bwb-obj-status{font-size:11px;padding:1px 6px;border-radius:999px;background:#1e2736;color:#b8c3d6;border:1px solid #2e3b50;white-space:nowrap}'+
-    '#dm-ctx-menu .bwb-ctx-group{padding:4px 8px 2px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8090a8}'+
-    '#dm-ctx-menu .bwb-ctx-sep{height:1px;background:#232c3a;margin:4px 2px}'+
-    '#dm-ctx-menu .bwb-ctx-item{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:6px 8px;border:0;border-radius:5px;background:transparent;color:#dde3ee;font:inherit;cursor:pointer}'+
-    '#dm-ctx-menu .bwb-ctx-item:hover:not(:disabled),#dm-ctx-menu .bwb-ctx-item:focus-visible:not(:disabled){background:#223047;color:#fff;outline:none}'+
-    '#dm-ctx-menu .bwb-ctx-item.active{color:#f3cb6c}'+
-    '#dm-ctx-menu .bwb-ctx-item.danger{color:#f28b82}'+
-    '#dm-ctx-menu .bwb-ctx-item.danger:hover:not(:disabled),#dm-ctx-menu .bwb-ctx-item.danger:focus-visible:not(:disabled){background:#3a1d22;color:#ffb4ad}'+
-    '#dm-ctx-menu .bwb-ctx-item:disabled{opacity:.48;cursor:default}'+
-    '#dm-ctx-menu .bwb-ctx-check{color:#f3cb6c;font-weight:700}';
-   d.head.appendChild(st);
-  }
+  // the look of this menu is written once, in dm.css. Every rule there belongs to .bwb-dm, which on the map holds nothing but the menu
+  const css=d.createElement('style'),host=d.createElement('div');css.textContent=$('dmcss').textContent;d.head.appendChild(css);
+  host.className='bwb-dm';host.style.display='contents';d.body.appendChild(host);
   menu=d.createElement('div');
-  menu.id='dm-ctx-menu';menu.className='bwb-ctx';menu.setAttribute('role','menu');menu.hidden=true;
+  menu.id='dm-ctx-menu';menu.className='bwb-ctx-menu';menu.setAttribute('role','menu');menu.hidden=true;
   menu.addEventListener('contextmenu',e=>e.preventDefault());   // on Windows it follows the release that opened this menu
   menu.addEventListener('click',e=>{
    const btn=e.target.closest('[data-ctx-idx]');
    if(btn&&dmCtx&&dmCtx.doc===d)dmRunMenuItem(d,dmCtx.items[+btn.dataset.ctxIdx],dmCtx.target);
   });
-  d.body.appendChild(menu);
+  host.appendChild(menu);
  }
  return menu;
 }
@@ -1000,7 +985,7 @@ function openDM(given=null){
  else{const at=dmBounds();DM=window.open('','_blank','popup,left='+at.x+',top='+at.y+',width='+at.w+',height='+at.h)}
  if(!DM){say('Pop-up blocked. Allow pop-ups for this page.');return}
  dmListening=new AbortController();const signal=dmListening.signal;
- const mark=$('dmmark').textContent.trim();
+ const mark=document.querySelector('link[rel=icon]').href;
  const d=DM.document;d.head.innerHTML='<meta charset="utf-8"><title></title><link rel="icon" type="image/png" href="'+mark+'"><style>'+$('dmcss').textContent+'</style>';d.title='DM Screen: '+(TRIP?TRIP.plan.title:CFG.title);   // after the head is written, or it wipes the title
  d.body.className='bwb-dm';
  dmPrefs={};try{dmPrefs=JSON.parse(localStorage.getItem(dmPrefsKey()))||{}}catch{}

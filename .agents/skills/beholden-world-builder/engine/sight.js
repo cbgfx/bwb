@@ -20,6 +20,10 @@ const fogOn=()=>!!scene?.cfg.fog,occOn=()=>!!scene?.cfg.occlusion;
 const lightOcclusionOn=()=>occOn()||spellLightSegments.length>0;
 const shapeOf=r=>r.shape||[r.area||[0,0,FW,FH]];
 const inRects=(rs,x,y,p=0)=>rs.some(([a,b,w,h])=>x>=a-p&&x<=a+w+p&&y>=b-p&&y<=b+h+p);
+/* walls within r of x,y: all that can shape a light which reaches no further */
+const wallsNear=(x,y,r,segs)=>segs.filter(s=>Math.max(s[0],s[2])>=x-r&&Math.min(s[0],s[2])<=x+r&&Math.max(s[1],s[3])>=y-r&&Math.min(s[1],s[3])<=y+r);
+/* the pixels of a w x h picture, k to the unit, that hold these [left,top,right,bottom] boxes with `pad` units round them */
+const pixelBox=(boxes,k,pad,w,h)=>[Math.max(0,Math.floor((Math.min(...boxes.map(b=>b[0]))-pad)*k)),Math.max(0,Math.floor((Math.min(...boxes.map(b=>b[1]))-pad)*k)),Math.min(w,Math.ceil((Math.max(...boxes.map(b=>b[2]))+pad)*k)),Math.min(h,Math.ceil((Math.max(...boxes.map(b=>b[3]))+pad)*k))];
 /* points seen from x,y: rays to every wall end, nearest hit on each */
 function visPoly(x,y,segs,R=2600){
  const angs=[];for(const s of segs)for(const[px,py]of[[s[0],s[1]],[s[2],s[3]]]){const a=Math.atan2(py-y,px-x);angs.push(a-1e-4,a,a+1e-4)}
@@ -70,22 +74,30 @@ function secretRooms(){
  return{rooms:out,before,reach:Math.min(reach,42)+23,key:out.size?[...out,'<',...before].map(r=>r.id||r).join():''};
 }
 function fogMask(){
- const seen=scene.rooms.filter(revealed),secret=secretRooms(),key=seen.map(r=>r.id).join()+'|'+secret.key;if(key===SIGHT.fogKey&&SIGHT.mask)return;SIGHT.fogKey=key;SIGHT.secret=secret.rooms;
+ const seen=scene.rooms.filter(revealed),secret=secretRooms(),key=seen.map(r=>r.id).join()+'|'+secret.key;if(key===SIGHT.fogKey&&SIGHT.mask)return;
+ const shown=SIGHT.fogKey&&SIGHT.fogSeen,plain=!secret.rooms.size;SIGHT.fogKey=key;SIGHT.secret=secret.rooms;
  SIGHT.fogVersion++;
  // half resolution; on a large floor no more than 2048 pixels across, since the edges are feathered anyway
  const k=maskScale(),mw=Math.round(FW*k),mh=Math.round(FH*k);
  if(SIGHT.mask&&(SIGHT.mask.width!==mw||SIGHT.mask.height!==mh)){SIGHT.mask.width=0;SIGHT.mask=null}
- const c=SIGHT.mask||(SIGHT.mask=Object.assign(document.createElement('canvas'),{width:mw,height:mh})),x=c.getContext('2d',{willReadFrequently:true});
- x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.setTransform(k,0,0,k,0,0);const soft=secret.rooms.size?4:14,pad=secret.rooms.size?secret.reach:26;x.filter=`blur(${soft*k}px)`;x.fillStyle='#fff';
+ const made=!SIGHT.mask,c=SIGHT.mask||(SIGHT.mask=Object.assign(document.createElement('canvas'),{width:mw,height:mh})),x=c.getContext('2d',{willReadFrequently:true});
+ const soft=secret.rooms.size?4:14,pad=secret.rooms.size?secret.reach:26;
+ // rooms that have only been added change the mask round themselves; anything else paints it anew
+ const fresh=made||!plain||!shown||[...shown].some(r=>!seen.includes(r))?null:seen.filter(r=>!shown.has(r)).flatMap(shapeOf);SIGHT.fogSeen=plain?new Set(seen):null;
+ const reach=pad+soft*3+2,part=fresh?.length?pixelBox(fresh.map(([a,b,w,h])=>[a,b,a+w,b+h]),k,reach,mw,mh):[0,0,mw,mh],[px,py]=part,pw=part[2]-px,ph=part[3]-py,m=Math.ceil(soft*3*k)+1;
+ x.save();x.setTransform(1,0,0,1,0,0);x.beginPath();x.rect(px,py,pw,ph);x.clip();x.clearRect(px,py,pw,ph);
+ // all rooms are laid down first and softened once: a blur for every rectangle held up a town for most of a second
+ const flat=Object.assign(document.createElement('canvas'),{width:pw+2*m,height:ph+2*m}),f=flat.getContext('2d',{willReadFrequently:true});f.setTransform(k,0,0,k,m-px,m-py);f.fillStyle='#fff';
  const rects=seen.flatMap(shapeOf),bounds=[FW,FH,0,0];
  for(const[a,b,w,h]of rects){
-  x.fillRect(a-pad,b-pad,w+2*pad,h+2*pad);
+  f.fillRect(a-pad,b-pad,w+2*pad,h+2*pad);
   // Include the feathered fringe in the material pass's conservative bounds.
   bounds[0]=Math.min(bounds[0],a-80);bounds[1]=Math.min(bounds[1],b-80);
   bounds[2]=Math.max(bounds[2],a+w+80);bounds[3]=Math.max(bounds[3],b+h+80);
  }
  SIGHT.fogBounds=bounds;
  // Keep the soft fringe in unassigned space, but never expose a concealed room's artwork.
+ x.filter=`blur(${soft*k}px)`;x.drawImage(flat,px-m,py-m);flat.width=0;x.setTransform(k,0,0,k,0,0);x.fillStyle='#fff';
  x.filter='none';x.globalCompositeOperation='destination-out';
  for(const r of scene.rooms)if(!revealed(r))for(const rect of shapeOf(r))x.fillRect(...rect);
  if(secret.rooms.size){
@@ -93,7 +105,7 @@ function fogMask(){
   x.globalCompositeOperation='source-over';x.filter=`blur(${3*k}px)`;for(const r of secret.before)for(const[a,b,w,h]of shapeOf(r))x.fillRect(a-pad,b-pad,w+2*pad,h+2*pad);
   x.filter='none';x.globalCompositeOperation='destination-out';for(const r of scene.rooms)if(!revealed(r)&&!secret.rooms.has(r))for(const rect of shapeOf(r))x.fillRect(...rect);
  }
- x.globalCompositeOperation='source-over';
+ x.restore();
 }
 /* can the players see this point? */
 const visibleAt=(x,y,owner)=>!fogOn()||(
@@ -131,9 +143,10 @@ function setupOcc(){
 function lightPoly(x,y,r){
  const segs=occOn()?SIGHT.segs:spellLightSegments;
  if(!TILES.on)return visPoly(x,y,segs);
- const key=`${x|0},${y|0},${r|0},${SIGHT.ver}`;let p=OCC.polys.get(key);if(p)return p;
+ const near=wallsNear(x,y,r,segs),key=`${x},${y},${r},`+near.flat().join();let p=OCC.polys.get(key);   // a door elsewhere changes nothing here
+ if(p)return p;
  if(OCC.polys.size>256)OCC.polys.clear();
- p=visPoly(x,y,segs.filter(s=>Math.max(s[0],s[2])>=x-r&&Math.min(s[0],s[2])<=x+r&&Math.max(s[1],s[3])>=y-r&&Math.min(s[1],s[3])<=y+r),r+2);
+ p=visPoly(x,y,near,r+2);
  OCC.polys.set(key,p);return p;
 }
 function occUpdate(LP,LR){

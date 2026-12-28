@@ -59,14 +59,22 @@ async function travel(plan,state,placeId,end){
 function askForMaps(plan,missing){
  waiting={id:plan.id,maps:new Set(missing.map(p=>p.map))};const names=[...new Map([...missing].reverse().map(p=>[p.map,`${p.title} (${p.map}.bwb)`])).values()];
  const text=`"${plan.title}" needs ${names.length>1?'maps':'a map'} this browser does not have yet: ${names.join(', ')}. Drop ${names.length>1?'those files':'that file'} on this page.`;
- if(playing)refuse(text);else notice(text,[button('Choose files',()=>$('file').click(),'bwb-button main')]);
+ if(playing)refuse(text);else notice(text,[button('Choose files',chooseFiles,'bwb-button main')]);
 }
 async function openAdventure(id){
- const entry=await entryOf(tripKey(id));if(!entry?.plan){refuse('This browser no longer has that adventure. Open its .bwa file again.');sessionStorage.removeItem(RESUME);showList();return}
- const plan=readPlan(entry.plan),have=new Set((await shelf()).map(e=>e.id)),missing=plan.places.filter(p=>!have.has(p.map));
+ const turn=beginOpen(),clicked=!!navigator.userActivation?.isActive,entry=await entryOf(tripKey(id));if(turn!==opening)return;
+ if(!entry?.plan){refuse('This browser no longer has that adventure. Open its .bwa file again.');tab.clear();showList();return}
+ const plan=readPlan(entry.plan),have=new Set((await shelf()).map(e=>e.id)),missing=plan.places.filter(p=>!have.has(p.map));if(turn!==opening)return;
  if(editing())closeEditor();
- if(missing.length){beginOpen();askForMaps(plan,missing);return}
- waiting=null;const state=savedTrip(plan);return travel(plan,state,state.place,null);
+ if(missing.length){askForMaps(plan,missing);return}
+ // newer versions of its maps, before the first one opens
+ let note='';
+ for(const map of new Set(plan.places.map(p=>p.map))){
+  const newer=await follow(await entryOf(map),turn);if(turn!==opening)return;
+  if(newer.pkg)try{await keepMap(newer,turn)}catch(e){note||=e.message}else note||=newer.note||'';
+  if(turn!==opening)return;
+ }
+ waiting=null;const state=savedTrip(plan),opened=await travel(plan,state,state.place,null);if(opened&&note&&clicked)tell(note);return opened;
 }
 const keepPlan=async(plan,openedAt=Date.now())=>{const text=writePlan(plan);return remember({id:tripKey(plan.id),kind:'bwa',title:plan.title,plan:readPlan(plan),bytes:new Blob([text]).size,openedAt},null)};
 const downloadPlan=plan=>{const a=el('a',{href:URL.createObjectURL(new Blob([writePlan(plan)],{type:'application/json'})),download:plan.id+'.bwa'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
@@ -76,16 +84,24 @@ const picturesOf=id=>{const run=()=>takePictures(id);return picturing=picturing.
 async function takePictures(id){
  const entry=await entryOf(id),blob=await fileOf(id);if(!entry||!(blob instanceof Blob))throw Error('This browser does not have the map '+id);
  const stamp=framework.version+'|'+entry.build,kept=await fileOf('pictures:'+id);if(kept?.stamp===stamp)return kept;
- const pkg=await readMap(blob),page=await assemble(pkg),frame=document.createElement('iframe');let timer=0;
+ // plain copies: nothing of the frame may be kept once it is gone
+ const pictures=await unseen(await readMap(blob),async got=>({stamp,...JSON.parse(JSON.stringify(got)),floors:await Promise.all(got.floors.map(async f=>({...JSON.parse(JSON.stringify({...f,picture:null})),picture:new Blob([await f.picture.arrayBuffer()],{type:'image/webp'})})))}));
+ await stored('readwrite',(_,f)=>f.put(pictures,'pictures:'+id));return pictures;
+}
+/* Starts a map where nobody sees it, and ends it again. It neither reads nor keeps progress. Throws when it does not start.
+   pictures: takes the picture of every floor instead, and says what to keep of them */
+const TRIAL='bwb-fresh:';
+async function unseen(pkg,pictures=null){
+ const a=pkg.manifest.adventure,frame=document.createElement('iframe'),key=`${TRIAL}${a.id}:v${a.stateVersion}`,forget=()=>{try{localStorage.removeItem(key);localStorage.removeItem(key+':checkpoint')}catch{}};let timer=0;
  try{
+  forget();const page=await assemble(pkg);
   const got=await new Promise((resolve,reject)=>{
-   timer=setTimeout(()=>reject(Error('Its picture took too long.')),60000);
+   const failed=m=>reject(Object.assign(Error(`"${a.title}" could not start: ${m}`),{name:'PackageError'}));
+   timer=setTimeout(()=>failed('it took too long.'),60000);
    frame.className='adventure-frame staging';frame.inert=true;
-   frame.bwbHost={document,staging:true,fresh:true,pictures:resolve,assets:pkg.assets,prepared:preparedOf(pkg),ready(){},leave(){},acceptDrops(){},failed:m=>reject(Error(m))};
+   frame.bwbHost={document,staging:true,fresh:true,...(pictures?{pictures:resolve}:{}),assets:pkg.assets,prepared:preparedOf(pkg),ready:()=>resolve(true),leave(){},acceptDrops(){},failed};
    frame.srcdoc=page;document.body.append(frame);
   });
-  // plain copies: nothing of the frame may be kept once it is gone
-  const pictures={stamp,...JSON.parse(JSON.stringify(got)),floors:await Promise.all(got.floors.map(async f=>({...JSON.parse(JSON.stringify({...f,picture:null})),picture:new Blob([await f.picture.arrayBuffer()],{type:'image/webp'})})))};
-  await stored('readwrite',(_,f)=>f.put(pictures,'pictures:'+id));return pictures;
- }finally{clearTimeout(timer);try{frame.contentWindow.eval('disposeAdventure()')}catch{}frame.bwbHost=null;frame.remove();releaseAssets(pkg)}
+  return pictures?await pictures(got):got;
+ }finally{clearTimeout(timer);try{frame.contentWindow.eval('disposeAdventure()')}catch{}frame.bwbHost=null;frame.remove();releaseAssets(pkg);forget()}
 }

@@ -18,7 +18,9 @@ await bake(sources['declared-hall'],at('hall.html'),opts);
 const runtime=at('runtime.html'),framework=captureFramework();buildRuntime(runtime);
 let n=0;const ok=(name,v,info='')=>{n++;assert.ok(v,name+(info?': '+info:''));console.log('PASS  '+name)};
 
+{const page=fs.readFileSync(runtime,'utf8'),times=s=>page.split(s).length-1;ok('the icon and the styles of the DM window stand in the page once',times(framework.mark)===1&&times('.bwb-ctx-menu {')===1&&!/ctx-item[^\n]*\{[^\n]*padding/.test(framework.engine.join('\n')))}
 /* ---- the package ---- */
+{const b=await writeZip([['a.txt',new Uint8Array(5000)]]),v=new DataView(b.buffer),dir=v.getUint32(b.length-6,true);v.setUint32(dir+24,10,true);const z=await readZip(new Blob([b]));let m='';await z.bytes('a.txt').catch(e=>{m=e.message});ok('an entry larger than it says is refused',/damaged at a\.txt/.test(m))}
 const bytes=f=>fs.readFileSync(at(f)),zip=await readZip(new Blob([bytes('hall.bwb')])),names=zip.names,bank=readBank();
 ok('the same source compiles to the same package, byte for byte',bytes('hall.bwb').equals((await bake(sources['declared-hall'],at('again.bwb'),opts),bytes('again.bwb'))));
 {const all=(await Promise.all(names.filter(f=>!f.startsWith('art/')).map(f=>zip.text(f)))).join('\n');
@@ -100,7 +102,7 @@ try{
  ok('no warning about leaked graphics contexts or anything else',!d.errors.length,d.errors.join('\n'));
 
  /* trouble inside a package */
- const broken=async(code)=>{const z=await readZip(new Blob([bytes('lever.bwb')]));fs.writeFileSync(at('broken.bwb'),await writeZip(await Promise.all(z.names.map(async f=>[f,f==='scripts/adventure.js'?Buffer.from(code):f==='bwb.json'?Buffer.from((await z.text(f)).replace(/"build": "\w+"/,'"build": "'+code.length+'"').replace('lever-room','broken-room')):await z.bytes(f)]))));let m='';await d.enter(at('broken.bwb'),true).catch(e=>{m=e.message});return await until(`document.querySelector('#notice').className==='error'`,true)?d.top(`document.querySelector('#notice').textContent`):m};
+ const damaged=async(code,id='broken-room',file='broken.bwb')=>{const z=await readZip(new Blob([bytes('lever.bwb')]));fs.writeFileSync(at(file),await writeZip(await Promise.all(z.names.map(async f=>[f,f==='scripts/adventure.js'?Buffer.from(code):f==='bwb.json'?Buffer.from((await z.text(f)).replace(/"build": "\w+"/,'"build": "'+code.length+'"').replace('lever-room',id)):await z.bytes(f)]))))},broken=async code=>{await damaged(code);let m='';await d.enter(at('broken.bwb'),true).catch(e=>{m=e.message});return await until(`document.querySelector('#notice').className==='error'`,true)?d.top(`document.querySelector('#notice').textContent`):m};
  ok('a script that does not parse is named',/scripts\/adventure\.js/.test(await broken('const = 3')));
  ok('a script that fails at the start returns to the start page with the reason',/could not start.*no such thing/.test(await broken(`throw Error('no such thing')`)));
  await open('lever.bwb');
@@ -122,6 +124,37 @@ try{
  ok('a new engine name does not disturb an adventure that uses the same name',await d.ev(`FUTURE_NAME`)==='mine');
  ok('and progress is kept',await d.ev('S.pulls')===1);
  await d.restartBrowser();ok('after closing the browser, Resume brings the adventure back as it was',await d.ev('CFG.id+S.pulls')==='lever-room1');
+ /* a file that changes after it was opened */
+ await leave();
+ const shown=e=>d.top(`(()=>{const li=[...document.querySelectorAll('#list li')].find(l=>l.innerText.includes('Lever Room'));return ${e}})()`),recompile=async(title,version,to='lever.bwb')=>{const src=path.join(sources.lever,'dungeon.js'),was=fs.readFileSync(src,'utf8');fs.writeFileSync(src,was.replace("title:'Lever Room'",`title:'${title}'`+(version?`,stateVersion:${version}`:'')));await bake(sources.lever,at(to),opts);fs.writeFileSync(src,was)};
+ const listed=()=>until(`!BWB_RTE.playing&&[...document.querySelectorAll('#list li')].some(l=>l.innerText.includes('Lever Room'))`,true),press=async words=>{const at=await d.top(`(()=>{const b=[...document.querySelectorAll('#home button')].find(b=>b.getClientRects().length&&(b.closest('li')?.innerText.includes('Lever Room')||b.closest('#notice'))&&b.textContent===${JSON.stringify(words)});b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})()`);await d.tapScreen(...at)};
+ await listed();ok('a map opened without its place offers Update, and says when its copy was added',await shown(`[...li.querySelectorAll('button')].some(b=>b.textContent==='Update')&&/copy added/.test(li.innerText)`));
+ await d.shot('05-update');
+ await recompile('Lever Room Two');
+ const give=name=>d.top(`(()=>{const t=new DataTransfer();t.items.add(new File([Uint8Array.from(atob(${JSON.stringify(bytes(name).toString('base64'))}),c=>c.charCodeAt(0))],${JSON.stringify(name)}));const i=document.querySelector('#update-file');i.files=t.files;i.dispatchEvent(new Event('change'))})()`);
+ await d.top('window.showOpenFilePicker=undefined');
+ await press('Update');await give('hall.bwb');ok('Update refuses the file of another map',await until(`/not "Lever Room"/.test(document.querySelector('#notice').textContent)`,true));
+ await damaged(`throw Error('no such thing')`,'lever-room','bad.bwb');await press('Update');await give('bad.bwb');
+ ok('Update refuses a newer map that does not start, and says so',await until(`/could not start.*no such thing.*was kept/.test(document.querySelector('#notice').textContent)`,true),await d.top(`document.querySelector('#notice').textContent`));
+ await press('Resume');await until('ready');ok('and the map from before still plays',await d.ev('CFG.title+S.pulls')==='Lever Room1');await leave();await listed();
+ await press('Update');await give('lever.bwb');await until(`/up to date/.test(document.querySelector('#notice').textContent)`,true);
+ await press('Resume');await until('ready');ok('after Update, Resume opens the newer map with its progress',await d.ev('CFG.title+S.pulls')==='Lever Room Two1',await d.ev('CFG.title+S.pulls'));
+ await leave();await recompile('Lever Room Two',7,'seven.bwb');await listed();await d.drop(at('seven.bwb'));ok('a file that cannot use the progress asks too, however it is opened',await until(`/cannot use your saved progress/.test(document.querySelector('#notice').textContent)`,true));
+ await press('Cancel');await d.sleep(200);await press('Resume');await until('ready');ok('and Cancel leaves the map and its progress',await d.ev('CFG.title+S.pulls')==='Lever Room Two1');
+ const born=await d.ev('performance.timeOrigin');await d.ev(`(()=>{const x=gl.getExtension('WEBGL_lose_context');x.loseContext();setTimeout(()=>x.restoreContext(),300)})()`);
+ let back=false;for(let i=0;i<100&&!back;i++){await d.sleep(100);back=await d.ev(`ready&&!gl.isContextLost()&&performance.timeOrigin!==${born}&&CFG.title+S.pulls==='Lever Room Two1'`).catch(()=>false)}ok('after the graphics driver restarts the map comes back as it was',back);
+ await leave();await recompile('Lever Room Three');await d.drop(at('lever.bwb'));await until(`/same identity/.test(document.querySelector('#notice').textContent)`,true);await press('Continue');await until('ready');await leave();await listed();
+ ok('a dropped map is followed, and needs no Update',await shown(`![...li.querySelectorAll('button')].some(b=>b.textContent==='Update')&&/follows its file/.test(li.innerText)`),await shown('li.innerText'));
+ await recompile('Lever Room Four');await press('Resume');await until('ready');ok('Resume takes the newer file by itself, with the progress',await d.ev('CFG.title+S.pulls')==='Lever Room Four1',await d.ev('CFG.title+S.pulls'));
+ await d.reload();ok('a refresh opens the map again, whether or not the browser still reaches the file',await d.ev('CFG.title+S.pulls')==='Lever Room Four1');
+ await leave();await listed();
+ if(await shown(`[...li.querySelectorAll('button')].some(b=>b.textContent==='Update')`)){await d.drop(at('lever.bwb'));await until('ready')}
+ await leave();const good=bytes('lever.bwb');fs.writeFileSync(at('lever.bwb'),good.subarray(0,20000));await listed();await press('Resume');await until('ready');
+ ok('half a file leaves the kept copy in use, and says so',await d.ev('CFG.title+S.pulls')==='Lever Room Four1'&&await until(`/could not be read/.test(document.querySelector('#toast').textContent)`,true));
+ await leave();await recompile('Lever Room Five',7);await listed();await press('Resume');ok('a version that cannot use the progress asks first',await until(`/cannot use your saved progress/.test(document.querySelector('#notice').textContent)`,true));
+ await press('Cancel');await until('ready');ok('and Cancel keeps the version with the progress',await d.ev('CFG.title+S.pulls')==='Lever Room Four1');
+ await leave();fs.rmSync(at('lever.bwb'));await listed();await press('Resume');await until('ready');ok('a file that is gone leaves the kept copy',await d.ev('CFG.title+S.pulls')==='Lever Room Four1');
+ await leave();await listed();ok('and Update comes back',await shown(`[...li.querySelectorAll('button')].some(b=>b.textContent==='Update')`));
  ok('nothing was requested from a network',!d.requests.some(u=>/^(https?|wss?):/.test(u)));
  await d.open(at('hall.html'));
  ok('the standalone export draws exactly the same picture as the package',await d.plain(still)===inRuntime);

@@ -22,20 +22,22 @@ async function askClose(){
  closeEditor();
 }
 async function saveDraft({file=false}={}){   // file: the .bwa is downloaded anyway, so a full browser does not stop it
- notice('');let plan;
+ notice('');let plan;const mine=draft;
  if(!draft.title.trim()){notice('Give the adventure a name first.',[],true);scrollTo(0,0);$('ed-title').focus();return null}
  if(!draft.places.length){notice('Add at least one map first.',[],true);scrollTo(0,0);return null}
- if(!draft.id){const taken=new Set((await shelf()).map(e=>e.id));draft.id=freshPlanId(draft.title,id=>taken.has(tripKey(id)))}
+ if(!draft.id){const taken=new Set((await shelf()).map(e=>e.id));if(draft!==mine)return null;draft.id=freshPlanId(draft.title,id=>taken.has(tripKey(id)))}
+ const text=draftText();   // writing takes a moment: what is typed meanwhile is not in this copy
  try{plan=readPlan(draft)}catch(e){notice(e.message,[],true);scrollTo(0,0);return null}
- if(!await keepPlan(plan,(await entryOf(tripKey(plan.id)))?.openedAt)){notice('This browser has no room to keep the adventure. Download the .bwa file instead.',[],true);scrollTo(0,0);$('ed-state').textContent='Not saved in this browser.';return file?plan:null}
- draftSaved=draftText();$('ed-state').textContent='Saved in this browser at '+new Date().toLocaleTimeString([],{timeStyle:'short'})+'.';return plan;
+ const ok=await keepPlan(plan,(await entryOf(tripKey(plan.id)))?.openedAt);if(draft!==mine)return null;
+ if(!ok){notice('This browser has no room to keep the adventure. Download the .bwa file instead.',[],true);scrollTo(0,0);$('ed-state').textContent='Not saved in this browser.';return file?plan:null}
+ draftSaved=text;$('ed-state').textContent='Saved in this browser at '+new Date().toLocaleTimeString([],{timeStyle:'short'})+'.';return plan;
 }
 /* maps from the shelf or from files: [{id,title}] */
 function addToAdventure(maps){for(const m of maps)draft.places.push({id:newId(),map:m.id,title:m.title});drawEditor()}
 async function dropStop(p){
  const uses=[...draft.links.filter(l=>l.a.place===p.id||l.b.place===p.id),...draft.notes.filter(n=>n.place===p.id),...draft.encounters.filter(e=>e.place===p.id)].length;
  if(uses){beginOpen();scrollTo(0,0);if(!await confirmOpen(`Take "${p.title}" out of the adventure? Its connections, notes and encounters (${uses}) go with it.`))return}
- draft.places=draft.places.filter(x=>x!==p);draft.links=draft.links.filter(l=>l.a.place!==p.id&&l.b.place!==p.id);draft.notes=draft.notes.filter(n=>n.place!==p.id);draft.encounters=draft.encounters.filter(e=>e.place!==p.id);drawEditor();
+ draft.places=draft.places.filter(x=>x!==p);draft.links=draft.links.filter(l=>l.a.place!==p.id&&l.b.place!==p.id);draft.notes=draft.notes.filter(n=>n.place!==p.id);draft.encounters=draft.encounters.filter(e=>e.place!==p.id);if(!draft.encounters.some(e=>e.id===movingEncounter))movingEncounter=null;drawEditor();
 }
 /* ---- one map picture to point at: the wheel zooms, dragging moves it, a click picks a spot ---- */
 function makeBoard({place,pick,marks}){
@@ -88,13 +90,13 @@ function drawEditor(){
   return row;
  }));
  const ready=el('div',{className:'ed-row ed-shelf'});
- shelf().then(all=>{const maps=all.filter(e=>e.kind!=='bwa').sort((a,b)=>a.title.localeCompare(b.title));ready.replaceChildren(...maps.map(m=>quiet('+ '+m.title,()=>addToAdventure([m]),`Add ${m.title} to the adventure`)),quiet('Choose files…',()=>$('file').click()))});
+ shelf().then(all=>{const maps=all.filter(e=>e.kind!=='bwa').sort((a,b)=>a.title.localeCompare(b.title));ready.replaceChildren(...maps.map(m=>quiet('+ '+m.title,()=>addToAdventure([m]),`Add ${m.title} to the adventure`)),quiet('Choose files…',chooseFiles))});
  const parts=[el('div',{className:'ed-head'},el('h2',{textContent:draft.id?'Edit adventure':'Create Adventure'}),quiet('Close',askClose)),
   section('Adventure','',el('div',{className:'ed-grid'},field('Name',title),field('Starts at',choice([['day','Day'],['night','Night']],draft.start.night?'night':'day',v=>{draft.start.night=v==='night'})),field('Weather',choice([['clear','Clear'],['rain','Rain'],['snow','Snow'],['storm','Thunderstorm']],draft.start.weather,v=>{draft.start.weather=v})))),
   section('Maps in order',n?'Drag a map by its handle to reorder. The same map may be used more than once.':'Add maps from this browser, or drop .bwb files anywhere on this page.',stops,ready)];
  if(n)parts.push(connectionsPart(section),encountersPart(section),notesPart(section));
  const state=el('span',{id:'ed-state',role:'status'});
- parts.push(el('div',{className:'ed-foot'},button('Save and play',async()=>{const p=await saveDraft();if(p){closeEditor();openAdventure(p.id)}},'bwb-button main'),quiet('Save',saveDraft),quiet('Download .bwa',async()=>{const p=await saveDraft({file:true});if(p)downloadPlan(p)}),state));
+ parts.push(el('div',{className:'ed-foot'},button('Save and play',async()=>{let p;do p=await saveDraft();while(p&&draftText()!==draftSaved);if(p){closeEditor();openAdventure(p.id)}},'bwb-button main'),quiet('Save',saveDraft),quiet('Download .bwa',async()=>{const p=await saveDraft({file:true});if(p)downloadPlan(p)}),state));
  $('editor').replaceChildren(...parts);
  for(const b of boards)b.start();
 }
@@ -117,7 +119,7 @@ function encountersPart(section){
  const b=makeBoard({marks:(b,s)=>draft.encounters.map((e,i)=>({x:e.x,y:e.y,mark:String(i+1),cls:'fight',title:e.name,e})).filter(m=>m.e.place===b.place&&m.e.floor===s.id),
   pick:(b,at)=>{const e=draft.encounters.find(e=>e.id===movingEncounter);if(e){Object.assign(e,{place:b.place,...at});movingEncounter=null}else draft.encounters.push({id:newId(),place:b.place,...at,name:'',creatures:'',text:''});b.draw();list();say();if(!e)cards.lastElementChild.querySelector('input').focus()}});
  b.start=()=>b.show(draft.places[0].id);boards.push(b);
- const list=()=>cards.replaceChildren(...draft.encounters.map((e,i)=>el('li',{},el('div',{className:'ed-row'},el('b',{textContent:`${i+1}. ${stopOf(e.place).title}`}),quiet('Move',()=>{movingEncounter=e.id;if(b.place!==e.place||b.floor!==e.floor)b.show(e.place,e.floor);say();b.box.scrollIntoView({block:'center'})}),quiet('Remove',()=>{draft.encounters=draft.encounters.filter(x=>x!==e);list();b.draw()})),
+ const list=()=>cards.replaceChildren(...draft.encounters.map((e,i)=>el('li',{},el('div',{className:'ed-row'},el('b',{textContent:`${i+1}. ${stopOf(e.place).title}`}),quiet('Move',()=>{movingEncounter=e.id;if(b.place!==e.place||b.floor!==e.floor)b.show(e.place,e.floor);say();b.box.scrollIntoView({block:'center'})}),quiet('Remove',()=>{draft.encounters=draft.encounters.filter(x=>x!==e);if(movingEncounter===e.id){movingEncounter=null;say()}list();b.draw()})),
   field('Name',textBox(e.name,v=>{e.name=v},{max:200,hint:'Ambush at the bridge'})),field('Creatures',textBox(e.creatures,v=>{e.creatures=v},{lines:2,max:4000,hint:'- 4 bandits\n- 1 bandit captain'})),field('Tactics and notes',textBox(e.text,v=>{e.text=v},{lines:3,max:40000})))));
  list();say();
  return section('Encounters','',hint,el('div',{className:'ed-one'},b.node),cards);

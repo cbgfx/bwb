@@ -58,7 +58,7 @@ cobbles=(L,p,o={})=>__note(L,'paving','cobbles',{x:o.x??0,y:o.y??0,w:o.w??FW,h:o
 {const g=name=>(L,p,o={})=>__note(L,'ground',name,{});meadow=g('meadow');leafLitter=g('leafLitter');caveGround=g('caveGround')}
 for(const n of['sandGround','mudGround','jungleFloor','basaltGround','planarGround'])if(typeof globalThis[n]==='function')globalThis[n]=L=>__note(L,'ground',n,{});
 planks=boulders=ringTiles=nothing;
-liquidGround=(L,p,o)=>{if(p.pts.length>2)__note(L,'water','water',{pts:p.pts})};
+liquidGround=(L,p,o)=>{const pts=Array.isArray(p)?waterEdge(p):p.pts;if(pts.length>2)__note(L,'water','water',{pts})};
 streetBridges=(L,roads,o)=>{for(const s of bridgeSites(roads,o))__note(L,'bridge','bridge',s)};
 {const body=(L,runs,v0,v1,closed)=>{for(const r of runs){const p=closed?[...r,r[0]]:r;for(let i=1;i<p.length;i++)__note(L,'body','wall',{a:p[i-1],b:p[i],v0,v1})}};
  for(const[f,list,v0,v1]of[[walls,1,0,42],[wallPath,0,0,42],[cottageWalls,0,0,48]]){const g=(L,r,o={})=>{body(L,list?r:[r],v0,o.thick||v1,o.closed);return f(L,r,o)};if(f===walls)walls=g;else if(f===wallPath)wallPath=g;else cottageWalls=g}

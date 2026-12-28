@@ -1,5 +1,7 @@
 // Also the engine's multi-room test.
 export default async d=>{
+ // the second room draws every effect at once, which no map does: the heavy liquid is prepared here, as a map that declares one has it
+ await d.ev(`(()=>{const p=PRE.liquid=progStart(fxShader(EFFECTS.liquid));gl.getProgramParameter(p.p,gl.LINK_STATUS)})()`);
  await d.openDM();await d.dm('bump');d.check('room 1 state changes',(await d.state()).n===1);
  await d.tap('next');await d.sleep(4500);d.check('players can move to room 2',await d.ev(`room.id==='mech'`));await d.shot('02-mechanisms');
  await d.dm('bump');await d.dm('bump');await d.dm('reset');d.check('resetting room 2 leaves room 1 alone',await d.ev(`ALL.rooms.mech.n===0&&ALL.rooms.props.n===1`));

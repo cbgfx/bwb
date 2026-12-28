@@ -57,7 +57,7 @@ try{
  await test('travel',async()=>{
   await d.ev(`window.__seen=new Set()`);const visits=[];
   for(const[fx,fy]of[[.15,.2],[.5,.2],[.85,.2],[.85,.8],[.5,.8],[.15,.8],[.15,.2]]){   // the last is a return to the first
-   const p0=await d.ev('TILES.painted'),u0=await d.ev('TILES.reused'),ms0=await d.ev('TILES.tileMs.length');
+   const p0=await d.ev('TILES.painted'),u0=await d.ev('TILES.reused');
    await d.ev(`(()=>{view.z=zoomMax()/2;view.cx=FW*${fx};view.cy=FH*${fy};viewChanged()})()`);await sleep(30);
    const fill=Math.round(await idleTiles(LIMIT/2));await d.ev(`for(const t of TILES.map.values())__seen.add(t)`);
    const painted=await d.ev('TILES.painted')-p0,paintMs=painted?Math.round(await d.ev(`TILES.tileMs.slice(-${painted}).reduce((a,b)=>a+b,0)`)):0;

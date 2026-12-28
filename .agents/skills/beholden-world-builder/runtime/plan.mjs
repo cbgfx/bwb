@@ -12,7 +12,7 @@ export function freshPlanId(title,taken=()=>false){
 /* checks a parsed .bwa and gives it back with known fields only. Throws the reason in plain words */
 export function readPlan(raw){
  const bad=m=>Object.assign(Error(m),{name:'PackageError'}),obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),list=v=>Array.isArray(v)?v:[];
- if(!obj(raw)||raw.format!=='bwa'||!Number.isInteger(raw.schema))throw bad('This file is not a .bwa adventure');
+ if(!obj(raw)||raw.format!=='bwa'||!Number.isInteger(raw.schema)||raw.schema<1)throw bad('This file is not a .bwa adventure');
  if(raw.schema>BWA_SCHEMA)throw bad(`This adventure uses .bwa format ${raw.schema}, which is newer than this runtime reads (${BWA_SCHEMA}). Use a newer BWB Runtime.`);
  if(!isPlanId(raw.id)||!planText(raw.title,200).trim())throw bad('The adventure has no valid id and title');
  const places=[],known=new Set();

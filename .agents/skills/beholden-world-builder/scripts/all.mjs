@@ -48,7 +48,7 @@ suite('check-materials',1,/materials|manifest|library\/assets/);
 suite('tower-regression',14,/tower|check-layout|library\/|scripts\/(adventure|build)/);
 suite('map-regression',12,/scripts\/(map|pack|test|build|read-adventure)\.mjs|runtime\/package/);
 suite('layout-regression',20,/check-layout|site\.mjs|look\.mjs|engine\/(paint|reuse|modular-art)|library\/|scripts\/(adventure|build)/);
-suite('identity-regression',10,/identity|search\.json|manifest|scripts\/(adventure|find-asset)|declared-hall/);
+suite('identity-regression',10,/identity|plan\.mjs|search\.json|manifest|scripts\/(adventure|find-asset)|declared-hall/);
 suite('regression',9,LOOK,'shadow-temple');   // compiles examples/shadow-temple/v1.1, as reuse-regression and its own example test do
 suite('reuse-regression',19,/engine\/(reuse|paint|scene-art)|library\/|artwork-codec/,'shadow-temple');
 suite('corrections-regression',26,/engine\/(core|light|sky|paint)|scripts\/(build|bake|release|all|test-artifacts)|library\//);
@@ -94,7 +94,8 @@ if(only||changed){
  // a suite's own file, or one it covers. The drivers and the runner itself are used by all, so any change there is checked by three that use every part
  const wanted=j=>only&&only!==true?only.includes(j.name):!j.covers||files.some(f=>j.covers.test(f)||f==='scripts/'+j.name+'.mjs'||/scripts\/(browser|firefox|test|all|test-artifacts)\.mjs/.test(f)&&['fixture-mechanism-works','session-regression','interaction-regression'].includes(j.name));
  // code that no suite says it covers is named, and is no success
- if(changed)bare=files.filter(f=>/^(engine|library|runtime|scripts)\/.*\.(m?js|json|html|css)$/.test(f)&&!/^library\/(gallery\.html|review\/)/.test(f)&&!lanes.some(l=>l.jobs.some(j=>j.covers&&(j.covers.test(f)||f==='scripts/'+j.name+'.mjs')))&&!/scripts\/(browser|firefox|test|all|test-artifacts)\.mjs/.test(f));
+ const byHand=/scripts\/(scale-benchmark|firefox-check|trace-map)\.mjs$/;   // tools a person runs and reads; no suite says pass or fail about them
+ if(changed)bare=files.filter(f=>!byHand.test(f)&&/^(engine|library|runtime|scripts)\/.*\.(m?js|json|html|css)$/.test(f)&&!/^library\/(gallery\.html|review\/)/.test(f)&&!lanes.some(l=>l.jobs.some(j=>j.covers&&(j.covers.test(f)||f==='scripts/'+j.name+'.mjs')))&&!/scripts\/(browser|firefox|test|all|test-artifacts)\.mjs/.test(f));
  lanes=lanes.map(l=>({...l,jobs:l.jobs.filter(wanted)})).filter(l=>l.jobs.length);
  console.log('Suites: '+(lanes.flatMap(l=>l.jobs.map(j=>j.name)).join(', ')||'none'));
 }

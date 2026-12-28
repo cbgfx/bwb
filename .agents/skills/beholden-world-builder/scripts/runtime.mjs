@@ -5,10 +5,11 @@ import fs from 'node:fs';import path from 'node:path';import crypto from 'node:c
 import {captureFramework,captureLibrary,writeSafely} from './build.mjs';import {readBank,bankImage} from './bank.mjs';
 const ROOT=fileURLToPath(new URL('../',import.meta.url)),rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8').replace(/\r\n/g,'\n');
 export const RUNTIME=path.resolve(ROOT,'../../..','dist','bwb-runtime.html');
+/* The DM window's styles and the icon stand in the page once, and the page hands them to the maps it opens (runtime/host.js) */
 export function buildRuntime(out=RUNTIME,{framework=captureFramework(),library=captureLibrary()}={}){
  const bank=readBank(),json=v=>JSON.stringify(v).replace(/</g,'\\u003c'),packed=v=>zlib.gzipSync(JSON.stringify(v),{level:9}).toString('base64'),shared=Object.fromEntries(Object.keys(bank.files).map(h=>[h,[bank.files[h],bankImage(bank,h).toString('base64')]]));
  const js=['runtime/compose.mjs','runtime/package.mjs','runtime/plan.mjs','runtime/journey.js','runtime/editor.js','runtime/host.js'].map(rd).join('\n').replace(/^export /gm,'').replace(/<\/script/gi,'<\\/script').replace(/<!--/g,'<\\!--');
- const fill={DM_CSS:framework.dmCss,MARK:framework.mark,FRAMEWORK:packed(framework),LIBRARY:packed({...library,shared:Object.keys(shared)}),SHARED:json(shared),JS:js};
+ const fill={DM_CSS:framework.dmCss,MARK:framework.mark,FRAMEWORK:packed({...framework,dmCss:undefined,mark:undefined}),LIBRARY:packed({...library,shared:Object.keys(shared)}),SHARED:json(shared),JS:js};
  const html=rd('runtime/runtime.html').replace(/\{\{(\w+)\}\}/g,(_,k)=>fill[k]);
  fs.mkdirSync(path.dirname(path.resolve(out)),{recursive:true});writeSafely(path.resolve(out),html);
  return {out:path.resolve(out),bytes:Buffer.byteLength(html),sharedBytes:fill.SHARED.length,hash:crypto.createHash('sha256').update(html).digest('hex'),version:framework.version};

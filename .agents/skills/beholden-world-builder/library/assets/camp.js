@@ -119,49 +119,38 @@ PROPS.trainingDummy = (L, o = {}) => {
  const mode = o.mode || pick(['straw', 'shield', 'battered']);
  const oak = pick(TONE.wood);
 
- // heavy crossed-timber X-base weighted on the ground
- for (const ang of [TAU / 8, -TAU / 8]) {
-  at(L, 0, 0, () => {
-   const b = slab(-25, -4.5, 50, 9, .6, 2);
-   dropShadow(L, b, 7);
-   wood(L, b, -25, -4.5, 50, 9, oak.map(v => v * .84), { top: 158, knots: 0, ink: 1.8 });
-   fill(L, circle(-18, 0, 2), '#8c94a4', mat(168, 180));
-   fill(L, circle(18, 0, 2), '#8c94a4', mat(168, 180));
-  }, ang);
- }
- // counterweight fieldstones resting on two base legs
- for (const [sx, sy] of [[-14, 13], [15, -13]]) {
-  const st = smooth(ngon(7, 6.5, R(), 5.5).map(p => [p[0] + sx, p[1] + sy]));
-  dropShadow(L, st, 4);
-  stone(L, st, sx - 7, sy - 7, 14, 14, [118, 114, 110], { top: 174, ink: 1.4, hatch: 1 });
- }
+ // The outline has to say "a figure with its arms out". A round body over four crossed feet with a ringed cap was a turtle.
+ // the foot: one low timber running front to back, a stone on its rear end
+ const foot = slab(-5, -25, 10, 50, .6, 2);
+ dropShadow(L, foot, 6);
+ wood(L, foot, -5, -25, 10, 50, oak.map(v => v * .7), { top: 150, knots: 0, ink: 1.8 });
+ const st = smooth(ngon(7, 7, R(), 6).map(p => [p[0], p[1] - 21]));
+ dropShadow(L, st, 4);
+ stone(L, st, -8, -29, 16, 16, [118, 114, 110], { top: 174, ink: 1.4, hatch: 1 });
 
- // horizontal timber crossbar arm (seen from directly above)
- const bar = slab(-27, -4.5, 54, 9, .5, 2);
+ // the crossbar, with loose straw bursting from both sleeves
+ const bar = slab(-43, -3.5, 86, 7, .5, 2);
  dropShadow(L, bar, 11);
- wood(L, bar, -27, -4.5, 54, 9, oak, { top: 212, knots: .2, ink: 2.1 });
-
- // padded burlap & wrapped-straw torso seen from above (broad oval shoulder silhouette)
- const torso = smooth([[-19, -6], [-11, -13], [0, -14.5], [11, -13], [19, -6], [19, 6], [11, 13], [0, 14.5], [-11, 13], [-19, 6]]);
- dropShadow(L, torso, 12);
- cloth(L, torso, -20, -16, 40, 32, mode === 'battered' ? [154, 130, 86] : [172, 148, 98], 130);
- const gm = L.m.createRadialGradient(-3, -3, 2, 0, 0, 20);
- gm.addColorStop(0, mat(236, 18)); gm.addColorStop(1, mat(190, 10));
- fill(L, torso, null, gm);
- // coarse straw wisps peeking out of shoulder ends & slash tears
- clipTo(L, torso, () => {
-  for (let i = 0; i < 42; i++) {
-   const x = rr(-18, 18), y = rr(-13, 13), a = rr(-.4, .4);
-   ink(L, line([x, y], [x + Math.cos(a) * 7, y + Math.sin(a) * 7]), .8, pick(['#d8b46499', '#6e522c88', '#f0d68a88']));
-  }
- });
- // crossed leather harness straps & brass buckle across shoulders
- for (const s of [-1, 1]) {
-  ink(L, line([-12, s * 10], [12, -s * 10]), 4.4, INK, mat(228));
-  ink(L, line([-12, s * 10], [12, -s * 10]), 2.8, '#6a4028', mat(236, 45));
+ wood(L, bar, -43, -3.5, 86, 7, oak, { top: 206, knots: .2, ink: 1.9 });
+ const sack = mode === 'battered' ? [154, 130, 86] : [186, 160, 110];
+ for (const s of [-1, 1]) for (let k = 0; k < 13; k++) {
+  const y = rr(-6, 6), len = rr(6, 12);
+  ink(L, line([s * 29, y * .6], [s * (31 + len), y * 1.5]), 2.6, INK, mat(206));
+  ink(L, line([s * 29, y * .6], [s * (31 + len), y * 1.5]), 1.4, pick(['#e6c470', '#d0a850', '#f0d68a']), mat(212));
  }
- // sword slash marks with protruding straw tufts
- const slashes = mode === 'battered' ? [[-8, -4, 4, 5], [5, -7, 13, 2], [-12, 4, -2, 8]] : [[-7, -3, 3, 4]];
+ // shoulders and sleeves in one: broad and shallow, narrowing to a tied cuff
+ const torso = smooth([[-31, -6], [-20, -8], [-11, -11], [0, -11.5], [11, -11], [20, -8], [31, -6], [32, 0], [31, 6], [20, 8], [11, 11], [0, 12], [-11, 11], [-20, 8], [-31, 6], [-32, 0]]);
+ dropShadow(L, torso, 12);
+ cloth(L, torso, -33, -13, 66, 26, sack, 90);
+ const gm = L.m.createRadialGradient(-3, -3, 2, 0, 0, 32);
+ gm.addColorStop(0, mat(236, 18)); gm.addColorStop(1, mat(196, 10));
+ fill(L, torso, null, gm);
+ for (const s of [-1, 1]) {
+  ink(L, line([s * 27, -7], [s * 27, 7]), 3.6, INK, mat(226));
+  ink(L, line([s * 27, -7], [s * 27, 7]), 2, '#6a4028', mat(232, 45));
+ }
+ // sword cuts with straw standing out of them
+ const slashes = mode === 'battered' ? [[-22, -5, -14, 5], [13, -7, 21, 4], [-12, 5, -5, 10]] : [[14, -5, 21, 4]];
  for (const [x1, y1, x2, y2] of slashes) {
   ink(L, line([x1, y1], [x2, y2]), 2.2, '#221610', mat(198));
   for (let k = 0; k < 4; k++) {
@@ -173,7 +162,7 @@ PROPS.trainingDummy = (L, o = {}) => {
 
  // optional battered wooden buckler / painted target shield strapped to right arm (+x)
  if (mode === 'shield' || mode === 'battered') {
-  at(L, 24, 6, () => {
+  at(L, 24, 9, () => {
    const sh = box(-4.5, -13, 9, 26, 3);
    dropShadow(L, sh, 8);
    wood(L, sh, -4.5, -13, 9, 26, [138, 96, 56], { top: 224, knots: 0, ink: 1.9 });
@@ -184,7 +173,7 @@ PROPS.trainingDummy = (L, o = {}) => {
   }, .18);
  }
 
- // central post top: either a dented iron training pot-helm or a rope-bound straw cap
+ // central post top: either a dented iron training pot-helm or a sack of straw, its neck gathered and tied
  if (mode === 'shield') {
   dropShadow(L, circle(0, 0, 10.5), 6);
   fill(L, circle(0, 0, 10.5), rgb(TONE.iron, 1.05), mat(252, 225));
@@ -192,11 +181,13 @@ PROPS.trainingDummy = (L, o = {}) => {
   ink(L, line([-6, -6], [5, 5]), 1.5, '#ffffff66');
   bronze(L, line([0, -10], [0, 10]), 1.8, 255);
  } else {
-  dropShadow(L, circle(0, 0, 9.5), 6);
-  cloth(L, circle(0, 0, 9.5), -10, -10, 20, 20, [166, 138, 84], 45);
-  fill(L, circle(0, 0, 4.5), rgb(oak, .95), mat(250, 25));
-  ink(L, circle(0, 0, 9.5), 2);
-  ink(L, circle(0, 0, 6.2), 1.4, '#6e4e2e');
+  const head = smooth([[-9, -6], [-1, -10], [8, -7], [10.5, 1], [7, 9], [-2, 10.5], [-9.5, 6]]);
+  dropShadow(L, head, 7);
+  cloth(L, head, -11, -11, 22, 22, [214, 190, 142], 40);
+  for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + .3; ink(L, line([1 + Math.cos(a) * 3, -1 + Math.sin(a) * 3], [Math.cos(a) * 8, Math.sin(a) * 8]), 1, '#7a5a34a0'); }
+  ink(L, head, 2);
+  for (let k = 0; k < 6; k++) { const a = -1.9 + k * .32; ink(L, line([1, -1], [1 + Math.cos(a) * 7, -1 + Math.sin(a) * 7]), 1.5, '#e6c470', mat(250)); }
+  ink(L, circle(1, -1, 2.8), 1.8, '#8a3c2c', mat(252));
  }
 };
 reusableProp('trainingDummy', { n: 4, box: 108, turn: TAU });

@@ -725,10 +725,7 @@ const ENV=(()=>{
   });
   S.commands={
    env(action,id){apply({action,ids:[String(id)],source:'DM'})},
-   envAuth(action,id){id=String(id);apply({action,ids:[id],source:'DM',force:true,authorize:[id]})},
-   envUndo(){BWB_UNDO.undo()},
-   envEnd(tx){revert(+tx,S)},
-   envRestoreAll(){apply({action:'restore',ids:objects.map(ob=>ob.id),source:'DM'})}
+   envAuth(action,id){id=String(id);apply({action,ids:[id],source:'DM',force:true,authorize:[id]})}
   };
   S.room=()=>({state:()=>({env:blank()}),sprites:eager,lazySprites:lazy,layers:S.layers,doors:S.doors,hits:S.hits,
    animating:S.animating,update:S.update,enter:S.enter,reset:S.reset,environmentLights:S.lights,atmosphere:S.atmosphere,
@@ -827,7 +824,7 @@ const ENV=(()=>{
      const[p,q]=roomsAcross(ob);
      for(const[x1,y1]of[[p,q],[q,p]])if(x1&&y1&&ALL.seen[y1.id]&&!ALL.seen[x1.id]){ALL.seen[x1.id]=true;t.seen.push(x1.id);revealed.push(x1.id)}
     }
-    ob.onChange?.({id:ob.id,action:e.action,before:was,after:pick(o),state:roomState(S.host),authorized:!!e.authorize});
+    ob.onChange?.({id:ob.id,action:e.action,before:was,after:pick(o),state:roomState(S.host)});
     if(onFloor(ob))cue(ob,e.action,n);
    }
    for(const k of S.linked){const key=JSON.stringify(k),now2=linkGet(S,k);if(now2!==linkBefore[key])t.link[key]=[linkBefore[key],now2]}

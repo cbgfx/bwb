@@ -64,7 +64,7 @@ const TRIP_TOOLS=(()=>{
   else dmOpenContextMenu(d,p.name,done(p)?'Done':'',{kind:'encounter'},[{label:'Read encounter',run:()=>read(p)},{label:done(p)?'Mark as not done':'Mark as done',run:()=>mark(p.id)}],cx,cy);
   return true;
  }
- function read(e){focused=e.id;if(DM&&!DM.closed){dmSelectTab(DM.document,'adventure');drawDM();paintOverview();DM.document.querySelector('[data-encounter="'+e.id+'"]')?.scrollIntoView({block:'nearest'})}}
+ function read(e){focused=e.id;if(DM&&!DM.closed){dmSelectTab(DM.document,'adventure');drawDM();paintOverview();DM.document.querySelector('[data-encounter="'+CSS.escape(e.id)+'"]')?.scrollIntoView({block:'nearest'})}}
  function mark(id){const s=TRIP.state;s.done=s.done.includes(id)?s.done.filter(x=>x!==id):[...s.done,id];TRIP.store();drawDM();paintOverview()}
  /* plain text with **bold**, "- " lists and empty lines between paragraphs. Never HTML */
  const rich=t=>t.split(/\n\s*\n/).filter(p=>p.trim()).map(p=>{

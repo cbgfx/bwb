@@ -7,7 +7,8 @@ const LIB=path.join(path.dirname(fileURLToPath(import.meta.url)),'../library'),r
 let lib;
 export function identityLibrary(){return lib??={...read(path.join(LIB,'identity.json')),places:read(path.join(LIB,'search.json')).settings,manifest:new Map(read(path.join(LIB,'manifest.json')).assets.map(a=>[a.id,a]))}}
 const list=v=>v===undefined?undefined:Array.isArray(v)?v:[v];
-const KEYS=['place','culture','geography','context','exceptions'];
+const KEYS=['place','culture','geography','context','exceptions','past'];
+const SIDES=['north','northeast','east','southeast','south','southwest','west','northwest'];
 /* the setting a word names: "blacksmith" and "smithy" are one place */
 export function placeOf(word,L=identityLibrary()){const w=String(word).toLowerCase();return Object.keys(L.places).find(n=>n===w)??Object.entries(L.places).find(([,s])=>s.also.includes(w))?.[0]}
 /* throws on a field that says nothing or says it in the wrong spot. level: map, floor, building, room */
@@ -20,6 +21,10 @@ export function checkIdentityFields(o,level,where,fail=m=>{throw Error(m)}){
  if(o.culture!==undefined&&!list(o.culture).length)fail(where+': culture names nobody; leave it out, or write universal');
  if(o.geography!==undefined&&(typeof o.geography!=='string'||!Object.hasOwn(L.geographies,o.geography)))fail(`${where}: unknown geography ${o.geography}. There are: ${Object.keys(L.geographies).join(', ')}`);
  if(o.place!==undefined&&!placeOf(o.place,L))fail(`${where}: unknown place ${o.place}. find-asset.mjs --settings lists them`);
+ if(o.past!==undefined){   // what it was built as, and which side it broke from (scripts/plan.mjs)
+  if(level==='floor'||level==='room')fail(where+': past belongs to a building or the map');const p=o.past,odd=Object.keys(p??{}).filter(k=>k!=='was'&&k!=='broke');
+  if(!p||typeof p!=='object'||odd.length)fail(where+': past is {"was":"temple","broke":{"from":"northeast","how":"the roof fell in"}}');if(p.was!==undefined&&!placeOf(p.was,L))fail(where+': unknown place '+p.was);
+  if(p.broke!==undefined&&(!SIDES.includes(p.broke?.from)||!p.broke.how))fail(`${where}: past.broke needs from (${SIDES.join(', ')}) and how`)}
  for(const e of list(o.exceptions)??[])if(!L.manifest.has(e?.asset)||typeof e.why!=='string'||!e.why.trim())fail(where+': an exception needs an asset of the library and a why');
 }
 /* nearest level wins, field by field. Exceptions add up. geography: floor, map, then the home of the map's own people (dwarves: mountains), then temperate */
@@ -37,6 +42,7 @@ export function takeIdentity(cfg,rooms,fail){
  delete cfg.identity;delete cfg.buildings;for(const f of cfg.floors??[])delete f.identity;
 }
 /* why an asset does not suit, or null. options: a look of an asset may belong to a people while the asset does not */
+const QUALITY=['poor','common','wealthy','royal'];   // in the order of the ranks in identity.json
 const RANKS=(L,c)=>c.filter(k=>L.contexts[k].kind==='rank').map(k=>L.contexts[k].order);
 export function misfit(id,who,options={}){
  const L=identityLibrary(),t=L.assets[id]??{};if(who.exceptions?.some(e=>e.asset===id))return null;
@@ -46,6 +52,8 @@ export function misfit(id,who,options={}){
  if(L.geographies[who.geography].avoid?.includes(id))return `out of place in ${who.geography} country`;
  // rank: only what is far above the means of the place. Decay and use never forbid anything
  const own=RANKS(L,t.contexts??[]),have=RANKS(L,who.context);if(own.length&&have.length&&Math.min(...own)-Math.max(...have)>=2)return `speaks of ${t.contexts.join(' or ')}`;
+ // a chair is anybody's, a gilded one is not: the quality option speaks of means as a tag does
+ const made=QUALITY.indexOf(options.quality);if(made>=0&&have.length&&made-Math.max(...have)>=2)return `is of ${options.quality} make`;
  return null;
 }
 /* the options that give an asset the look asked for. Land first, then means, then the first people: means choose the finish, they do not turn a dwarven door into someone else's */
@@ -63,7 +71,7 @@ export function brief(place,who){
  const why=id=>{const t=L.assets[id]??{},r=[];if(s.assets.split(' ').includes(id))r.push('used here');if(who.culture.some(c=>L.cultures[c].prefer?.includes(id)))r.push(who.culture.find(c=>L.cultures[c].prefer?.includes(id)));if(L.geographies[who.geography].add?.includes(id))r.push(who.geography);const c=who.context.find(c=>L.contexts[c].prefer?.includes(id));if(c)r.push(c);return r};
  const score=id=>(s.assets.split(' ').includes(id)?8:0)+(who.culture[0]&&L.cultures[who.culture[0]].prefer?.includes(id)?3:0)+(Object.keys(lookOf(id,full)).length?2:0)+why(id).length;
  const fits=all.map(id=>({id,look:lookOf(id,full),bad:misfit(id,full,lookOf(id,full)),why:why(id),score:score(id)}));
- const needs=(s.needs??[]).map(n=>{const ids=n.split('|'),ok=ids.filter(id=>L.manifest.has(id)&&!misfit(id,full,lookOf(id,full)));const use=ok.find(id=>L.cultures[who.culture[0]].prefer?.includes(id))??ok[0]??null;return{any:ids,use,look:use?lookOf(use,full):{}}});
+ const needs=(s.needs??[]).map(n=>{const ids=n.split('|'),ok=ids.filter(id=>L.manifest.has(id)&&!misfit(id,full,lookOf(id,full)));const use=ok.find(id=>L.cultures[who.culture[0]].prefer?.includes(id))??who.context.flatMap(c=>L.contexts[c].prefer??[]).find(id=>ok.includes(id))??ok[0]??null;return{any:ids,use,look:use?lookOf(use,full):{}}});
  return {place:name,who:full,needs,suits:fits.filter(f=>!f.bad&&!needs.some(n=>n.use===f.id)).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id)),leave:fits.filter(f=>f.bad),
   missing:needs.filter(n=>!n.use).map(n=>n.any.join(' or ')),plain:who.culture[0]==='human'||who.culture[0]==='universal'?[]:needs.filter(n=>n.use&&!Object.keys(n.look).length&&!(L.assets[n.use]?.cultures)).map(n=>n.use)};
 }

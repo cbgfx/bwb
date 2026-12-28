@@ -4,7 +4,6 @@
    from the upper left, so they are not turned; their cast shadows are separate. */
 
 /* the crown of a tree that has its own limbs or strands (leafCrown in countryside.js) */
-function cbCanopy(L,r,c,o={}){leafCrown(L,r,c,{leaf:o.leaf||5+r*.09})}
 function cbTreeShadow(L,r,k=1){const p=smooth(ngon(14,r*.92*k,R()*TAU).map(([x,y])=>[x*rr(.9,1.05),y*rr(.9,1.05)]));if(L.s)return castShadow(L,p,14,'#0a0c10a0');L.a.save();L.a.filter=`blur(${14*Q}px)`;L.a.translate(r*.45,r*.18);fill(L,p,'#0a0c10a0');L.a.restore()}
 
 registerScenicProp('birch',{cat:'wilderness',name:'Birch tree',desc:'A full, light crown: sprays of small leaves in three heights, with white, black-scarred limbs glinting through the gaps.',

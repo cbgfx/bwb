@@ -92,6 +92,7 @@ reusableProp('bunkBed', { n: 4, box: [118, 158], turn: 0 });
 
 /* Tall oak wardrobe against a wall (wall at top, doors face down: 112 x 44) */
 PROPS.wardrobe = (L, o = {}) => {
+ if (ranked(L, 'wardrobe', o)) return;
  const w = o.w || 112, d = 44, hw = w / 2, hd = d / 2;
  const c = o.color || pick(TONE.darkwood);
  const b = box(-hw, -hd, w, d, 3);
@@ -112,6 +113,7 @@ reusableProp('wardrobe', { n: 4, box: [152, 86], turn: 0 });
 
 /* Carved wooden cabinet / sideboard (86 x 38) */
 PROPS.cabinet = (L, o = {}) => {
+ if (ranked(L, 'cabinet', o)) return;
  const w = o.w || 86, d = 38, hw = w / 2, hd = d / 2;
  const c = o.color || pick(TONE.wood);
  const b = box(-hw, -hd, w, d, 3);
@@ -136,6 +138,7 @@ reusableProp('cabinet', { n: 4, box: [126, 78], turn: 0 });
 
 /* Small bedside / end table (round or square, ~36 units) */
 PROPS.sideTable = (L, o = {}) => {
+ if (ranked(L, 'sideTable', o)) return;
  const r = o.r || 19, c = o.color || pick(TONE.wood), round = o.shape !== 'square';
  const at0 = k => round ? circle(0, 0, r * k) : box(-r * k, -r * k, r * 2 * k, r * 2 * k, 3), p = at0(1);
  dropShadow(L, p, 10);

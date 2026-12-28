@@ -5874,6 +5874,18 @@
      ],
      "kind": "enum",
      "useGeneratorDefault": true
+    },
+    "quality": {
+     "default": "common",
+     "values": [
+      "common",
+      "poor",
+      "wealthy",
+      "royal"
+     ],
+     "kind": "enum",
+     "useGeneratorDefault": true,
+     "description": "whose it is. poor: planks, few books and some scrolls. wealthy: walnut and full matching sets. royal: gilding and a marble bust"
     }
    },
    "dimensions": [
@@ -5883,7 +5895,16 @@
    "variants": {
     "count": 4,
     "options": [
-     {}
+     {},
+     {
+      "quality": "poor"
+     },
+     {
+      "quality": "wealthy"
+     },
+     {
+      "quality": "royal"
+     }
     ]
    },
    "components": [],
@@ -6318,6 +6339,18 @@
       ]
      ],
      "kind": "enum"
+    },
+    "quality": {
+     "default": "common",
+     "values": [
+      "common",
+      "poor",
+      "wealthy",
+      "royal"
+     ],
+     "kind": "enum",
+     "useGeneratorDefault": true,
+     "description": "whose it is. poor: a board on two crates. wealthy: walnut, leather and brass. royal: a curved desk with gilding, a golden inkstand and sealed charters"
     }
    },
    "dimensions": [
@@ -6327,7 +6360,16 @@
    "variants": {
     "count": 4,
     "options": [
-     {}
+     {},
+     {
+      "quality": "poor"
+     },
+     {
+      "quality": "wealthy"
+     },
+     {
+      "quality": "royal"
+     }
     ]
    },
    "components": [],
@@ -10055,8 +10097,8 @@
     }
    },
    "dimensions": [
-    68,
-    62
+    100,
+    66
    ],
    "variants": {
     "count": 4,
@@ -10577,6 +10619,18 @@
       ]
      ],
      "kind": "enum"
+    },
+    "quality": {
+     "default": "common",
+     "values": [
+      "common",
+      "poor",
+      "wealthy",
+      "royal"
+     ],
+     "kind": "enum",
+     "useGeneratorDefault": true,
+     "description": "whose it is. poor: a board on bricks. wealthy: walnut with a silver tray. royal: a marble top on a curved front, with a vase"
     }
    },
    "dimensions": [
@@ -10586,7 +10640,16 @@
    "variants": {
     "count": 4,
     "options": [
-     {}
+     {},
+     {
+      "quality": "poor"
+     },
+     {
+      "quality": "wealthy"
+     },
+     {
+      "quality": "royal"
+     }
     ]
    },
    "components": [],
@@ -10626,6 +10689,46 @@
       ]
      ],
      "kind": "enum"
+    },
+    "quality": {
+     "default": "common",
+     "values": [
+      "common",
+      "poor",
+      "wealthy",
+      "royal"
+     ],
+     "kind": "enum",
+     "useGeneratorDefault": true,
+     "description": "whose it is. poor: patched, a crooked back. wealthy: walnut with a padded seat. royal: tall padded back in a gilded frame. cloth sets the padding"
+    },
+    "cloth": {
+     "default": null,
+     "values": [
+      null,
+      [
+       164,
+       44,
+       52
+      ],
+      [
+       58,
+       96,
+       160
+      ],
+      [
+       62,
+       122,
+       82
+      ],
+      [
+       116,
+       66,
+       146
+      ]
+     ],
+     "kind": "enum",
+     "description": "the colour of its cloth, wealthy and royal only"
     }
    },
    "dimensions": [
@@ -10635,7 +10738,16 @@
    "variants": {
     "count": 4,
     "options": [
-     {}
+     {},
+     {
+      "quality": "poor"
+     },
+     {
+      "quality": "wealthy"
+     },
+     {
+      "quality": "royal"
+     }
     ]
    },
    "components": [],
@@ -11080,6 +11192,18 @@
       ]
      ],
      "kind": "enum"
+    },
+    "quality": {
+     "default": "common",
+     "values": [
+      "common",
+      "poor",
+      "wealthy",
+      "royal"
+     ],
+     "kind": "enum",
+     "useGeneratorDefault": true,
+     "description": "whose it is. poor: boards on two trestles. wealthy: polished walnut with a line of pale wood. royal: gilded edge and a fringed runner. cloth sets the runner"
     }
    },
    "dimensions": [
@@ -11089,7 +11213,16 @@
    "variants": {
     "count": 1,
     "options": [
-     {}
+     {},
+     {
+      "quality": "poor"
+     },
+     {
+      "quality": "wealthy"
+     },
+     {
+      "quality": "royal"
+     }
     ]
    },
    "components": [],
@@ -11212,6 +11345,18 @@
       "TONE.wood"
      ],
      "kind": "enum"
+    },
+    "quality": {
+     "default": "common",
+     "values": [
+      "common",
+      "poor",
+      "wealthy",
+      "royal"
+     ],
+     "kind": "enum",
+     "useGeneratorDefault": true,
+     "description": "whose it is. poor: rough boards on battens. wealthy: veneer cut in a star. royal: marble let with coloured stones"
     }
    },
    "dimensions": [
@@ -11221,7 +11366,16 @@
    "variants": {
     "count": 1,
     "options": [
-     {}
+     {},
+     {
+      "quality": "poor"
+     },
+     {
+      "quality": "wealthy"
+     },
+     {
+      "quality": "royal"
+     }
     ]
    },
    "components": [],
@@ -11351,6 +11505,18 @@
      ],
      "kind": "enum",
      "useGeneratorDefault": true
+    },
+    "quality": {
+     "default": "common",
+     "values": [
+      "common",
+      "poor",
+      "wealthy",
+      "royal"
+     ],
+     "kind": "enum",
+     "useGeneratorDefault": true,
+     "description": "whose it is. poor: a slice of a log. wealthy: walnut with a book and a brass dish. royal: marble with a vase"
     }
    },
    "dimensions": [
@@ -11360,7 +11526,16 @@
    "variants": {
     "count": 4,
     "options": [
-     {}
+     {},
+     {
+      "quality": "poor"
+     },
+     {
+      "quality": "wealthy"
+     },
+     {
+      "quality": "royal"
+     }
     ]
    },
    "components": [],
@@ -11566,6 +11741,18 @@
      ],
      "kind": "enum",
      "useGeneratorDefault": true
+    },
+    "quality": {
+     "default": "common",
+     "values": [
+      "common",
+      "poor",
+      "wealthy",
+      "royal"
+     ],
+     "kind": "enum",
+     "useGeneratorDefault": true,
+     "description": "whose it is. poor: a shelf and a pole of clothes. wealthy: bowed walnut doors with inlay. royal: painted panels, gilding and a crest"
     }
    },
    "dimensions": [
@@ -11575,7 +11762,16 @@
    "variants": {
     "count": 4,
     "options": [
-     {}
+     {},
+     {
+      "quality": "poor"
+     },
+     {
+      "quality": "wealthy"
+     },
+     {
+      "quality": "royal"
+     }
     ]
    },
    "components": [],
@@ -11828,6 +12024,46 @@
       ]
      ],
      "kind": "enum"
+    },
+    "quality": {
+     "default": "common",
+     "values": [
+      "common",
+      "poor",
+      "wealthy",
+      "royal"
+     ],
+     "kind": "enum",
+     "useGeneratorDefault": true,
+     "description": "whose it is. poor: boards, leather straps and cord. wealthy: walnut with brass. royal: covered in cloth, studded and gilded; cloth sets its colour"
+    },
+    "cloth": {
+     "default": null,
+     "values": [
+      null,
+      [
+       164,
+       44,
+       52
+      ],
+      [
+       58,
+       96,
+       160
+      ],
+      [
+       62,
+       122,
+       82
+      ],
+      [
+       116,
+       66,
+       146
+      ]
+     ],
+     "kind": "enum",
+     "description": "the colour of its cloth, royal only"
     }
    },
    "dimensions": [
@@ -11837,7 +12073,16 @@
    "variants": {
     "count": 1,
     "options": [
-     {}
+     {},
+     {
+      "quality": "poor"
+     },
+     {
+      "quality": "wealthy"
+     },
+     {
+      "quality": "royal"
+     }
     ]
    },
    "components": [],
@@ -15058,7 +15303,7 @@
     "separateShadow": null
    },
    "estimatedBytes": 766080,
-   "placement": "streetBridges(L,STREETS,{water:[[x,y],...],bridge}) in the ground art, after the water and after street(L,STREETS,{water,...}). bridge: stone or wood. water: the points given to liquidGround(L,smooth(WATER),...). A road over water without a bridge fails the test.",
+   "placement": "streetBridges(L,STREETS,{water:[[x,y],...],bridge}) in the ground art, after the water and after street(L,STREETS,{water,...}). bridge: stone or wood. water: the points given to liquidGround(L,WATER,...). A road over water without a bridge fails the test.",
    "scale": {
     "unitsPerSquare": 60,
     "feetPerSquare": 5
@@ -15273,7 +15518,7 @@
     "separateShadow": null
    },
    "estimatedBytes": 563200,
-   "placement": "Call with the shape as a path, before what stands in or over it. Lay a liquid mechanism over it for a moving surface.",
+   "placement": "A river, lake or coast as points, liquidGround(L,RIVER,{preset:'river'}): it gets a natural bank. A basin or canal as a path: clean edge. Before what stands in or over it. It moves by itself.",
    "scale": {
     "unitsPerSquare": 60,
     "feetPerSquare": 5

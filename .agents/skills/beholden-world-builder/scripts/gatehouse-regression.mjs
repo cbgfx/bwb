@@ -50,6 +50,7 @@ try{
  await d.sleep(750);await d.shot(path.join(evidence,'06-discovered-storeroom.png'));
  await right(615,530);await menu('Place marker');await dm('#map-tool-editor [type=submit]');
  await check('marker placed in DM overview',"ALL.mapNotes.length===1");
+ await dm('[data-map-item]');await d.sleep(200);assert.ok(await d.dmEv(`!!document.querySelector('#dm-ctx-menu')&&/Edit marker/.test(document.querySelector('#dm-ctx-menu').textContent)`),'a marker in the list opens its menu');await d.key('\uE00C','dm');
  const [x,y]=await d.ev('[ALL.mapNotes[0].x,ALL.mapNotes[0].y]');
  await right(x,y);await menu('Edit marker');await dm('#map-tool-editor [name=elevation]');await d.key('5','dm');await dm('#map-tool-editor [type=submit]');
  await check('marker edited',"ALL.mapNotes[0].elevation==='5'");

@@ -137,6 +137,10 @@ try{
  ok('the file can be downloaded even then',got.length===1);await d.top('IDBObjectStore.prototype.put=window.realPut;0');
  const mine=got.length?readPlan(JSON.parse(fs.readFileSync(got[0],'utf8'))):null;
  ok('the .bwa file holds what was made',mine?.title==='My Tour'&&mine.places.map(p=>p.map).join()==='test-pier,test-inn'&&mine.links[0].a.exit==='boat'&&Math.abs(mine.links[0].b.x-480)<8&&mine.encounters[0].name==='Rat King'&&Math.abs(mine.encounters[0].x-960)<8&&mine.notes.length===1,mine);
+ await topClick('.ed-foot button','Save');await until(`/^Saved/.test(document.querySelector('#ed-state').textContent)`,'top');
+ await d.top(`(()=>{[...document.querySelectorAll('.ed-foot button')].find(b=>b.textContent==='Save').click();document.querySelector('#ed-state').textContent='';const t=document.querySelector('#ed-title');t.value='My Tour, later';t.dispatchEvent(new Event('input'))})()`);
+ await until(`/^Saved/.test(document.querySelector('#ed-state').textContent)`,'top');await topClick('.ed-head button');ok('what is typed while a save is written still counts as unsaved',await J(`/not saved/.test(document.querySelector('#notice').textContent)`,'top'));await topClick('#notice button','Cancel');
+ await d.top(`(()=>{const t=document.querySelector('#ed-title');t.value='My Tour';t.dispatchEvent(new Event('input'))})()`);
  await topClick('.ed-foot button','Save and play');ok('Save and play opens it',await inside("TRIP.plan.id==='my-tour'&&CFG.id==='test-pier'"));
  await tap(300,300);ok('and the new connection works',await inside("CFG.id==='test-inn'&&view.cx<760"));
  await leave();await topClick('#list li.bwb .recent-remove');ok('removing a map an adventure uses asks first',await J(`/cannot be played without it/.test(document.querySelector('#notice').textContent)`,'top')&&(await list()).length===4);

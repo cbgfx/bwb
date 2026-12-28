@@ -11,6 +11,9 @@ export default async d=>{
  d.check('starts as authored: vault concealed, portcullis lowered, pool empty, lava flowing',
   !(await d.ev('!!ALL.seen.vault'))&&(await st('portcullis')).at==='lowered'&&(await level('pool'))===0&&(await level('lava'))===1);
  await d.shot('01-start');
+ // the first effect the engine prepares, as on a page that has just opened: a pool must not stop the picture when it fills
+ await settle();d.check('the liquid is prepared before it is needed',await d.ev(`(()=>{const px=PX,pre=PRE,later=setTimeout,at=SCENE_ART.inputAt;let step;PX={};PRE={};SCENE_ART.inputAt=-1e9;window.setTimeout=f=>{step=f};
+  try{warmEffects();step();return Object.keys(PRE)[0]}finally{window.setTimeout=later;PX=px;PRE=pre;SCENE_ART.inputAt=at}})()`)==='liquid');
 
  // a prerequisite: the plate cannot lift the portcullis while the winch is disengaged
  await d.tap('mech-plate');await settle();

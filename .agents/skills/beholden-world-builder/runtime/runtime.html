@@ -5,10 +5,10 @@
 <!-- Offline, and held to it: neither this page nor an adventure's code can load or send anything over a network. Frames inherit this. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src data: blob:; frame-src 'self' blob:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/png" href="data:image/png;base64,{{MARK}}">
+<link id="mark" rel="icon" type="image/png" href="data:image/png;base64,{{MARK}}">
 <title>BWB Runtime</title>
+<style id="dm-css">{{DM_CSS}}</style>
 <style>
-{{DM_CSS}}
 html{height:100%;background:#131820}
 body.bwb-dm{min-height:100%;padding:0}
 body.bwb-dm:not(.playing){display:block;height:auto;overflow:visible}
@@ -125,7 +125,7 @@ body:not(.editing) #editor{display:none}
 <p id="toast" role="alert" hidden></p>
 <div id="home">
  <header class="bwb-header">
-  <div class="bwb-brand"><div class="bwb-brand-tile"><img src="data:image/png;base64,{{MARK}}" alt="" width="17" height="17"></div><h1 class="bwb-title">Beholden World Builder</h1></div>
+  <div class="bwb-brand"><div class="bwb-brand-tile"><img id="brand" alt="" width="17" height="17"></div><h1 class="bwb-title">Beholden World Builder</h1></div>
   <button type="button" class="bwb-button bwb-ghost" id="show-guide" aria-haspopup="dialog">Help</button>
  </header>
  <main>
@@ -146,7 +146,7 @@ body:not(.editing) #editor{display:none}
     </section>
    </div>
   </section>
-  <section id="recent" hidden><h2>Recent files</h2><ul id="list"></ul></section>
+  <section id="recent" hidden><h2>Recent files</h2><ul id="list"></ul><input type="file" id="update-file" accept=".bwb" hidden></section>
   <section id="editor"></section>
  </main>
  <footer>
@@ -157,7 +157,7 @@ body:not(.editing) #editor{display:none}
  <dialog id="guide" aria-labelledby="guide-title">
   <h2 id="guide-title">How to use the runtime</h2>
   <ol>
-   <li><strong>Open a map or an adventure.</strong> A <code>.bwb</code> file is one map; a <code>.bwa</code> file is an adventure that names maps in order. Drop them together the first time, from a source you trust. This browser keeps them in the list.</li>
+   <li><strong>Open a map or an adventure.</strong> A <code>.bwb</code> file is one map; a <code>.bwa</code> file is an adventure that names maps in order. Drop them together the first time, from a source you trust. This browser keeps them in the list. <strong>When a file has changed,</strong> Chrome and Edge pick up the new version by themselves the next time you open it; where a map has an <strong>Update</strong> button, use that to choose the new file.</li>
    <li><strong>Create an adventure.</strong> Choose <strong>Create Adventure</strong>, add maps in order, join them with pins, add your notes and encounters, then save. <strong>Download .bwa</strong> gives you the file for another computer, which also needs the maps.</li>
    <li><strong>Set up the table.</strong> Put the map on the players’ display and use the map’s fullscreen button. Scroll to zoom, drag to pan, and press <kbd>0</kbd> to fit the map.</li>
    <li><strong>Open the DM window.</strong> Click <strong>DM</strong> or press <kbd>Shift</kbd> + <kbd>D</kbd>, then move the window to your display. Reveal rooms, control the environment, place spells, and right-click objects on either the overview or the main map.</li>

@@ -22,7 +22,7 @@ function legacyPaint(L,id,w,h,o){
  case 'planks':planks(L,floor,bounds);break;
  case 'ringTiles':ringTiles(L,0,0,36,70,o.sectors??16,o);break;
  case 'ritualCircle':ritualCircle(L,0,0,o.radius??75);break;
- case 'stairs':stairs(L,0,-64,o.width??116,o.steps??5);break;
+ case 'stairs':stairs(L,-(o.width??116)/2,48,o.width??116,o.steps??5);break;
  case 'spiralStair':spiralStair(L,0,0,o.radius??70,o.steps??18);break;
  case 'walls':walls(L,[run],{occlude:false});break;
  case 'wallPath':wallPath(L,[[-70,18],[-48,-19],[0,-36],[55,-20],[71,20]],{...o,occlude:false});break;
@@ -36,7 +36,7 @@ function legacyPaint(L,id,w,h,o){
  case 'dirtPath':dirtPath(L,[[-w/2,15],[-15,-10],[w/2,9]],{w:o.w??50});break;
  case 'meadow':meadow(L,floor,bounds);break;
  case 'caveGround':caveGround(L,floor,bounds);break;
- case 'liquidGround':liquidGround(L,floor,{...bounds,...o});break;
+ case 'liquidGround':liquidGround(L,floor,{...bounds,...o,still:true});break;
  case 'leafLitter':leafLitter(L,floor,bounds);break;
  case 'gardenBed':gardenBed(L,-63,-38,126,76,{crop:o.crop??'cabbage'});break;
  case 'fence':fence(L,[[-70,-26],[-20,-5],[65,21]],o);break;
@@ -87,8 +87,14 @@ function motionPose(part,phase){
  }
  return {x:x+hx-hx*Math.cos(rot)+hy*Math.sin(rot),y:y+hy-hx*Math.sin(rot)-hy*Math.cos(rot),rot,alpha};
 }
+/* How far a piece really reaches from its centre: its stated size is only its body. A piece that lands at a chance angle needs room all round */
+function reachOf(a,o){
+ const K=a.type==='prop'||a.type==='legacy-prop'?REUSE.kinds[a.id]:null;if(!K)return [0,0];
+ const [x,y,w,h]=variant(a.id,o,0).box,u=Math.max(-x,x+w),v=Math.max(-y,y+h),all=Math.hypot(u,v);
+ return K.turn>1?[all*2,all*2]:[u*2,v*2];
+}
 function previewResource(a,o={}){
- const [aw,ah]=stampSize(a),w=Math.max(132,Math.ceil(aw+40)),h=Math.max(104,Math.ceil(ah+33));
+ const [aw,ah]=stampSize(a),[rw,rh]=reachOf(a,o),w=Math.max(132,Math.ceil(aw+40),Math.ceil(rw+16)),h=Math.max(104,Math.ceil(ah+33),Math.ceil(rh+16));
  const L=layer(w,h),x=w/2,y=h/2,parts=[];
  const add=(part,pixels)=>parts.push({part,image:sprite(pixels)});
  reseed(317);L.reuse=true;L.view=[0,0,w,h];baseGround(L,w,h);

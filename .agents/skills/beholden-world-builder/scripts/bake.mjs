@@ -22,10 +22,12 @@ export async function bake(dir, out, { quality = DEFAULT_COLOUR_QUALITY, bakeTil
  const { prepared, summary, identity, report, reused } = bundle.adventure ? await compileAdventure(bundle, options)
   : await wholeArtwork(bundle, { quality, bakeTiles, allLevels }, clean, noted => compileLegacy(noted, options));
  const results = [];
- if (format !== 'bwb') results.push(build(dir, out, { write: true, prepared, bundle }));
+ // both: the name given is for either file, each with its own ending
+ const named = ext => format === 'both' && out ? out.replace(/\.(bwb|html)$/i, '') + ext : out;
+ if (format !== 'bwb') results.push(build(dir, named('.html'), { write: true, prepared, bundle }));
  if (format !== 'html') {
   const { pack } = await import('./pack.mjs');
-  results.push(await pack(bundle, { prepared, identity }, format === 'both' ? undefined : out, { sharedArt }));
+  results.push(await pack(bundle, { prepared, identity }, named('.bwb'), { sharedArt }));
  }
  const elapsedMs = Date.now() - tStart;
  if (!quiet) {

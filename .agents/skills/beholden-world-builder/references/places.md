@@ -10,7 +10,8 @@ Contents: Sizes · Rooms and furniture · Walls, doors and windows · Towns · T
 
 ## Rooms and furniture
 - **Ask who uses it.** A desk needs a chair and room to sit; a counter a clear square behind it and customers in front; a chest a wall. A clerk's desk and a bar are two places: never push one against the other to fill a corner.
-- **A table brings its own chairs:** `"seats":8` on the table in `room.json`, or `{"n":8,"ends":2,"asset":"stool"}`. It grows to fit them and they stand at its edge. Never place chairs round a table by hand.
+- **A table brings its own chairs:** `"seats":8` on the table in `room.json`, or `{"n":8,"ends":2,"asset":"stool"}`. Chairs take the `quality` of their table. It grows to fit them and they stand at its edge. Never place chairs round a table by hand. Keep 1.5 ft between their backs and a wall.
+- **A seat says what it looks at:** `"faces":"<id>"` instead of `rot` turns an armchair to the fire, or a throne to the altar. Never work out the angle.
 - A fireplace stands against a wall of a room, never in a corridor. A `bathBoiler` belongs in a public bathhouse, not in a home.
 - **A single chair turns its back away from what it faces:** `chair` has `rot` 0 on the north side, `Math.PI` south, `-TAU/4` west, `TAU/4` east.
 - Furnish for the purpose, not for show. A tavern seats a crowd round a hearth or a stage.
@@ -35,7 +36,7 @@ A town grew; nobody planned it. Only the buildings players enter stand on the gr
 const STREETS=[{pts:[[-60,700],[600,660],[1300,720],[2220,640]],w:150},{pts:[[980,680],[1010,380],[930,-60]],w:96}];
 const RIVER=[[1500,-200],[1540,500],[1480,1400],[1700,1400],[1760,500],[1700,-200]];
 const TOWN={seed:3,keep:[[1200,760,400,300]],grass:LAWN,water:RIVER};      // keep: the inn, the square, the town wall
-// ground art:  liquidGround(L,smooth(RIVER),{preset:'river'}); street(L,STREETS,TOWN); streetBridges(L,STREETS,TOWN);
+// ground art:  liquidGround(L,RIVER,{preset:'river'}); street(L,STREETS,TOWN); streetBridges(L,STREETS,TOWN);
 // wall art:    streetHouses(L,STREETS,TOWN);
 ```
 - Make the streets bend; the houses follow. `hippedRoof` must be in `artwork.json`. Another `seed` gives another town; `houses:'left'` or `'none'` leaves a side open; `surface:'none'` is the edge of a square. Houses are 6 to 8 squares long: fewer, never smaller. Roofs run off the edge of the map, so the town goes on.

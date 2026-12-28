@@ -1,4 +1,4 @@
-/* Catalogue of the artwork library. Rebuild gallery-*.png after adding to the library: node scripts/gallery.mjs */
+/* Catalogue of the artwork library, on three maps */
 const cells=(names,cols,x0,y0,dx,dy)=>names.map((n,i)=>({n,x:x0+(i%cols)*dx,y:y0+Math.floor(i/cols)*dy}));
 const FURN=cells(['barrel','barrelSide','crate','chest','sack','urn','candles','torch','stool','chair','roundTable','longTable','bookshelf','bed','sarcophagus','rug','plaque','gargoyle','bones','papers','rubble','bush','mushrooms','cobweb','art: shield'],7,165,130,265,265);
 const MECH=cells(['sealPillar','leverBase','leverArm','valve','gear','pressurePlate','crystal','mirror','brazier','portalRing','doorLeaf','pipe','stairs','spiralStair'],7,165,130,265,250);

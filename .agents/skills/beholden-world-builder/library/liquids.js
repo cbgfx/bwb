@@ -1,6 +1,7 @@
 /* ============================================================================
    LIQUIDS  (library/liquids.js): painted water, lava, acid and the rest, as ground.
-     liquidGround(L, path, {preset, look, shore, x,y,w,h})
+     liquidGround(L, [[x,y],...], {preset, look, shore, x,y,w,h})   a river, lake or coast: points give it a natural bank
+     liquidGround(L, path, {...})                                   a basin, moat or canal: a path is filled as it is, with a clean edge
    preset: a name in library/liquids.json, the same as for animated liquids. look: {deep, shallow, highlight} (0..1) instead
    of the preset's colours. shore: width of the light band inside the edge (46; 0 = none). The open surface repeats
    (GROUND_REPEAT in engine/reuse.js) and is stored once, so a sea costs little more than its coast.
@@ -43,16 +44,29 @@ function liquidSheet({preset}){
   TILES.sc=scene;return liquidShown(paint('#000'),paint('#fff'),P.surface||P.emission>=.99?1.8:1);
  }finally{LIQUID_FIND=own;TILES.plan=was}
 }
+/* the bank nature leaves: small bays and points along the smoothed outline. Returns the edge and, inside it, the lines of the shallows */
+function naturalBank(pts){
+ const was=seed,e=waterEdge(pts),q=along([...e,e[0]],6),n=q.length;let area=0;e.forEach((a,i)=>{const b=e[(i+1)%e.length];area+=a[0]*b[1]-b[0]*a[1]});
+ const out=area>0?1:-1,off=[];reseed(7919);
+ let from=rr(-3,3);while(off.length<n){const to=rr(-4,3),m=rr(4,11)|0,bay=R()<.24?-rr(1,4):rr(4,11);for(let j=0;j<m;j++){const u=j/m;off.push(from+(to-from)*u+bay*Math.sin(Math.PI*u)**.75)}from=to}
+ off.length=n;seed=was;
+ // d units inside the edge; the further in, the calmer the line
+ const inside=d=>{const r=Math.round(d/7);return q.map(([x,y,t],i)=>{let o=0;for(let k=-r;k<=r;k++)o+=off[(i+k+n)%n];o=o/(2*r+1)-d;return[x+Math.sin(t)*o*out,y-Math.cos(t)*o*out]})},closed=l=>{const p=line(...l);p.closePath();return p};
+ return{edge:closed(inside(0)),lines:[7,13.5,20.5,28,36].map(d=>closed(inside(d)))};
+}
 GROUNDS.liquid=(L,look)=>{const v=viewOf(L);openLiquid(L,look,[v[0]-9,v[1]-9,v[2]-v[0]+18,v[3]-v[1]+18])};
 function liquidGround(L,path,o={}){
- const look=liquidLook(o),area=[o.x??0,o.y??0,o.w??FW,o.h??FH],shore=o.shore??46,was=seed;
+ const bank=Array.isArray(path)?naturalBank(path):null;if(bank)path=bank.edge;
+ const look={...liquidLook(o),...(o.still||o.look?.strokes?{}:{moves:true})},area=[o.x??0,o.y??0,o.w??FW,o.h??FH],shore=o.shore??46,was=seed;
  if(!inView(viewOf(L),...area,60))return;
- if(!o.still&&liquidMark(L,path,o.preset||'water'))return;
+ if(!o.still&&liquidMark(L,path,o.preset||'water')){if(bank)ink(L,path,6,'#000');return}   // the water ends at the line of the bank
  repeats('liquid',look);
  clipTo(L,path,()=>{
   openLiquid(L,look,area);
   if(shore){L.a.save();L.a.filter=`blur(${shore*.26*Q}px)`;ink(L,path,shore,liquidInk(look.crust?look.deep:look.shallow,look.crust?.7:.55));L.a.restore()}
+  const flat={a:L.a,m:{stroke(){}}};bank?.lines.forEach((l,i)=>ink(flat,l,1.1,liquidInk(look.deep,.5-i*.085)));
  });
+ if(bank){ink({a:L.a,m:{stroke(){}}},path,13,'rgba(74,54,30,.32)');ink(L,path,5.4,'#3b2715',mat(74,12));seed=was;return}
  if(look.crust)ink(L,path,4,liquidInk(look.deep,.9),mat(170,20));else ink(L,path,2.4,liquidInk(look.highlight,.45),mat(120,200,look.emission*120|0));
  seed=was;
 }
@@ -83,7 +97,8 @@ function openNebula(L,look,[X,Y,w,h]){
 /* short strokes of light on faint patches */
 function rippleDetail(T,S,look){
  for(let i=0;i<134;i++)fill(T,circle(R()*S,R()*S,rr(30,90)),i%2?liquidInk(look.shallow,.045):liquidInk(look.deep,.08));
- for(let i=0,n=120+430*look.ripples;i<n;i++){
+ if(!look.moves)for(let i=0,n=120+430*look.ripples;i<n;i++){   // what moves gets its light from the moving surface: strokes that stand still would give it away
+ 
   const x=R()*S,y=R()*S,l=rr(6,22),a=rr(-.25,.25);
   ink(T,line([x,y],[x+l*.5,y+Math.sin(a)*4],[x+l,y+Math.sin(a)*2]),rr(.6,1.3),liquidInk(look.highlight,pick([.12,.15,.19])),mat(70,240,look.emission*200|0));
  }

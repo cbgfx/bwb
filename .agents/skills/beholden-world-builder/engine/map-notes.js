@@ -204,7 +204,7 @@ const MAP_TOOLS=(()=>{
     if(ids.length)change('Clear '+clear+' markers',[],ids);
    }
    const b=e.target.closest('[data-map-item]'),m=b&&records().find(m=>m.id===b.dataset.mapItem);
-   if(m){const p=b.getBoundingClientRect();dmOpenContextMenu(d,m.text||shapes[m.kind],'',{kind:'map-item'},itemActions(m,d),p.left,p.bottom,b)}
+   if(m){e.stopPropagation();/* the window closes a menu on any click that reaches it */const p=b.getBoundingClientRect();dmOpenContextMenu(d,m.text||shapes[m.kind],'',{kind:'map-item'},itemActions(m,d),p.left,p.bottom,b)}
   };
  }
  /* the Notes tab: every DM note of the adventure, in full, grouped by floor */

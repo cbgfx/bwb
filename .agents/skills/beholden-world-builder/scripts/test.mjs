@@ -7,8 +7,8 @@
 // Runs the standard checks below, then <folder>/test.mjs:  export default async d => {...}
 // `d` is documented in references/testing.md. Each run gets its own screenshot directory.
 import path from'node:path';import fs from'node:fs';import{pathToFileURL}from'node:url';import{build,testDigest}from'./build.mjs';import{bake}from'./bake.mjs';import{launch}from'./browser.mjs';import{buildRuntime}from'./runtime.mjs';
-import{testArtifacts}from'./test-artifacts.mjs';import{readZip}from'../runtime/package.mjs';import{checkLayout}from'./check-layout.mjs';import{checkIdentity}from'./identity.mjs';import{mustLook,checkLooked,lookSheets,lookPrints,keepLooks,hasPrints,offer,adopt,ASK}from'./look.mjs';import{FINISHED,markFinished}from'./map.mjs';
-const dir=path.resolve(process.argv[2]||'.'),proof=path.join(dir,'.bwb-tested'),rte=!['--html','--isolated','--baked'].some(f=>process.argv.includes(f)),baked=rte||process.argv.includes('--baked'),isolated=baked||process.argv.includes('--isolated');
+import{testArtifacts}from'./test-artifacts.mjs';import{readZip}from'../runtime/package.mjs';import{checkLayout}from'./check-layout.mjs';import{checkIdentity}from'./identity.mjs';import{checkPlan}from'./plan.mjs';import{mustLook,checkLooked,lookSheets,lookPrints,keepLooks,hasPrints,offer,adopt,ASK}from'./look.mjs';import{FINISHED,markFinished}from'./map.mjs';
+const dir=path.resolve(process.argv.slice(2).find(a=>!a.startsWith('--'))||'.'),proof=path.join(dir,'.bwb-tested'),rte=!['--html','--isolated','--baked'].some(f=>process.argv.includes(f)),baked=rte||process.argv.includes('--baked'),isolated=baked||process.argv.includes('--isolated');
 const shots=testArtifacts('dungeon-'+path.basename(dir)+(rte?'-rte':baked?'-baked':''));
 if(!isolated)fs.rmSync(proof,{force:true});if(rte)fs.rmSync(path.join(dir,FINISHED),{force:true});
 const layout=checkLayout(dir);   // before the build: it takes a second and names every fault at once
@@ -18,7 +18,7 @@ const b=baked?await bake(dir,path.join(shots,rte?'dungeon.bwb':'dungeon.html')):
 const digest=fs.existsSync(path.join(dir,'test.mjs'))?testDigest(dir,b.hash):null;
 console.log(`Built ${b.out} (${(b.bytes/1024).toFixed(0)} KB), screenshots in ${shots}`);
 const d=rte?await launch(buildRuntime(path.join(shots,'runtime.html')).out+'?test',{shots,pkg:b.out}):await launch(b.out,{shots});let crash;
-for(const s of checkIdentity(dir))console.log('LOOK  '+s);
+for(const s of [...checkIdentity(dir),...checkPlan(dir)])console.log('LOOK  '+s);
 const secrets=async()=>{const s=await d.ev('CFG.rooms.flatMap(r=>r.secrets||[])'),t=(await d.playerText()).toLowerCase();return s.filter(x=>t.includes(x.toLowerCase()))};
 try{
  d.check('everything stands where it should (WRONG lines above)',!layout.wrong.length,layout.wrong.length+' to put right');
@@ -42,18 +42,30 @@ try{
  await d.key('0');d.check('0 fits the whole map again',await d.ev(T)===t0&&await d.ev('view.z')===1);
  d.check('fit-map button present',await d.ev(`!!$('bFit')`));
  d.check('fullscreen button present',await d.ev(`!!$('bFull')&&document.fullscreenEnabled!==undefined`));
+ // every picture drawn while the map is played is timed: a door that opens must not hold up the table
+ // The engine prepares its effects in the first quiet seconds after a map opens. A test does not wait for that, so they are prepared here first.
+ // A test may load the page again: the worst time so far is kept, and the new page is timed as well
+ let slowest=0;
+ const time=()=>d.ev(`(()=>{for(const k in EFFECTS)if(k!=='liquid'&&!PX[k]&&!PRE[k])PRE[k]=progStart(fxShader(EFFECTS[k]));for(const k in PRE)if(PRE[k])gl.getProgramParameter(PRE[k].p,gl.LINK_STATUS);
+  const draw=frame;window.__slowest=0;frame=function(...a){const t=performance.now(),r=draw.apply(this,a);__slowest=Math.max(__slowest,performance.now()-t);return r}})()`);
+ const readTime=async()=>{const ms=await d.ev('window.__slowest??-1');if(ms>=0)slowest=Math.max(slowest,Math.round(ms));return ms>=0};
+ const again={reload:d.reload,open:d.open,restartBrowser:d.restartBrowser};
+ for(const k in again)if(again[k])d[k]=async(...a)=>{await readTime();const r=await again[k].apply(d,a);await time();return r};
+ await time();
  const custom=path.join(dir,'test.mjs');
  if(fs.existsSync(custom))await(await import(pathToFileURL(custom).href)).default(d);else d.check('dungeon has its own test.mjs',false,'write one: solution, wrong answers, reset, overrides');
+ const timed=await readTime();Object.assign(d,again);   // now: the checks below load the page again
  // standard checks that must hold whatever the dungeon does
  if(!await d.ev('!!DM&&!DM.closed'))d.check('Shift+D opens the DM window',await d.openDM());else d.check('Shift+D opens the DM window',true);
  // the environment controls belong to the framework: every dungeon, every floor, whatever the author wrote
  const env=`(()=>{const q=s=>document.querySelector(s),seen=e=>!!e&&!e.hidden&&e.getClientRects().length>0,head=q('header'),tab=q('#tab-environment');if(!seen(tab))return'Environment tab is hidden';
   if(!seen(head.querySelector('#torch')))return'no flame slider in the header';if(!seen(head.querySelector('[data-c^="daynight:"]')))return'no Day / Night in the header';
   const was=q('.bwb-tab[aria-selected="true"]');tab.click();const w=[...document.querySelectorAll('#panel-environment [data-c^="weather:"]')].filter(seen).map(b=>b.ariaLabel).join();was.click();return w==='Clear,Rain,Snow,Thunderstorm'?'':'weather choices: '+w})()`;
- {const here=await d.ev('room.id');for(const id of await d.ev('SCENES.map(s=>s.rooms[0].id)')){
-   await d.ev(`goTo(${JSON.stringify(id)})`);await d.ev(`new Promise(r=>{const want=sceneOf(${JSON.stringify(id)}).id;(function f(){scene.id===want?r():setTimeout(f,25)})()})`);await d.ev('drawDM()');
+ {const here=await d.ev('room.id'),go=async id=>{const q=JSON.stringify(id);await d.ev(`goTo(${q})`);if(!await d.until(`scene.id===sceneOf(${q}).id`,60000))throw Error('The floor of '+id+' did not open within a minute')};
+  for(const id of await d.ev('SCENES.map(s=>s.rooms[0].id)')){
+   await go(id);await d.ev('drawDM()');
    const miss=await d.dmEv(env);d.check('Flame slider, Day / Night and the four weathers are in the DM window ('+await d.ev('scene.id')+')',!miss,miss)}
-  await d.ev(`goTo(${JSON.stringify(here)})`);await d.ev(`new Promise(r=>{const want=sceneOf(${JSON.stringify(here)}).id;(function f(){scene.id===want?r():setTimeout(f,25)})()})`)}
+  await go(here)}
  // DM controls reach the player screen in the same moment, with no delay or reload
  // the camera: the stage's transform on a standard floor, the view itself on a tiled one
  const now=b=>`(()=>{const c=()=>opener.eval('JSON.stringify([view.z,view.cx,view.cy,$("stage").style.transform])'),a=c();document.querySelector('[data-c="${b}"]').click();return a!==c()})()`;
@@ -87,7 +99,8 @@ try{
   d.check('baked runtime never invoked static procedural painters',ps.enabled&&ps.hits>0&&ps.paintCalls===0&&ps.spritePaintCalls===0&&ps.tilePaintCalls===0&&!ps.missing?.length&&!ps.errors?.length&&!ps.fallbacks.length&&!d.errors.some(e=>e.includes('BWB prepared artwork fallback for ')),JSON.stringify(ps));
  }
  const fps=await d.ev(`new Promise(r=>{let n=0,t=performance.now();(function f(){n++;performance.now()-t>2000?r(Math.round(n/2)):requestAnimationFrame(f)})()})`),gpu=await d.ev(`(()=>{const e=gl.getExtension('WEBGL_debug_renderer_info');return e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):'?'})()`);
- console.log(`INFO  ${fps} fps on ${gpu}`);if(!/swiftshader|llvmpipe|basic render/i.test(gpu))d.timed('at least 40 fps',fps>=40,fps+' fps');
+ console.log(`INFO  ${fps} fps on ${gpu}`);if(!/swiftshader|llvmpipe|basic render/i.test(gpu)){d.timed('at least 40 fps',fps>=40,fps+' fps');d.timed('nothing holds the picture up while the map is played',timed&&slowest<=250,timed?'one picture took '+slowest+' ms':'the page loaded again and was not timed: use d.reload()')}
+ console.log(`INFO  slowest picture ${slowest} ms`);
 }catch(e){crash=e;console.log('CRASH '+(e.stack||e))}
 // what the user opens is the .bwb in the folder; the package just tested says whether it is the same map
 const stale=(()=>{if(!rte||!mustLook(dir))return'';const f=path.join(dir,b.manifest.adventure.id+'.bwb'),sum=file=>readZip(new Blob([fs.readFileSync(file)])).then(z=>z.json('bwb.json')).then(m=>m.adventure.build);return fs.existsSync(f)?sum(f).then(v=>v===b.manifest.adventure.build?'':path.basename(f)+' is an older build than the map just tested'):path.basename(f)+' does not exist yet'})();
