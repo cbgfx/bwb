@@ -24,7 +24,9 @@ async function take(file,id,floor){
  try{
   buildRuntime(path.join(tmp,'runtime.html'));
   d=await launch(path.join(tmp,'runtime.html')+'?test',{shots:tmp,width:1280,height:720,pkg:path.resolve(file)});
-  const url=await d.top(`(async()=>{const{floors}=await BWB_RTE.pictures(${JSON.stringify(id)}),f=${floor?`floors.find(f=>f.id===${JSON.stringify(floor)})`:'floors[0]'};if(!f)return'';
+  // the page shows a map a moment before it has put it on its shelf, and the pictures are taken from the shelf
+  const url=await d.top(`(async()=>{for(const end=Date.now()+20000;!sessionStorage.getItem('bwb-runtime:open')&&Date.now()<end;)await new Promise(r=>setTimeout(r,50));
+   const{floors}=await BWB_RTE.pictures(${JSON.stringify(id)}),f=${floor?`floors.find(f=>f.id===${JSON.stringify(floor)})`:'floors[0]'};if(!f)return'';
    const b=await createImageBitmap(f.picture),k=Math.min(1,${SIDE}/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);
    const g=c.getContext('2d');g.imageSmoothingQuality='high';g.fillStyle='#07060a';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)})()`);
   if(!url)throw Error(`"preview" names no floor: ${floor}`);

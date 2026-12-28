@@ -13,10 +13,9 @@
 // place, culture, geography and context: find-asset.mjs --settings lists them.
 // It writes an ordinary map that can be changed by hand. After that it will not write over your changes: change the files, or give --force to lose them.
 import fs from 'node:fs';import path from 'node:path';import{createHash}from'node:crypto';import{fileURLToPath,pathToFileURL}from'node:url';
-import{findLayout,sizeOf,depth,turned,round,FLAT}from'./check-layout.mjs';
+import{findLayout,sizeOf,depth,turned,round,FLAT}from'./check-layout.mjs';import{furnish,n1,n3}from'./furnish.mjs';
 const HERE=path.dirname(fileURLToPath(import.meta.url)),D=Math.PI/180,T=Math.PI/2,read=f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,'')),sha=s=>createHash('sha256').update(s).digest('hex').slice(0,16);
-const n1=v=>Math.round(v*10)/10,n3=v=>{while(v>Math.PI)v-=2*Math.PI;while(v<=-Math.PI)v+=2*Math.PI;return Math.round(v*1000)/1000},q=JSON.stringify,quote=s=>String(s).replace(/[\\']/g,'\\$&');
-const STAND=/^(starFloor|floatingSteps|flyingBooks|flyingCarpet|tree|bush|standingStone|giantMushroom|glowcaps|rock|rockOutcrop|flowers|fern|hedge|topiary)$/;
+const q=JSON.stringify,quote=s=>String(s).replace(/[\\']/g,'\\$&');
 const TONES={flagstones:[[118,112,116],[106,100,106],[128,122,124]],planks:[[132,98,66],[122,88,58],[142,106,72]],rings:[[138,130,122],[126,118,112],[146,138,128]]};
 const GRASS=[[104,124,76],[112,132,82],[96,116,70]];
 
@@ -36,14 +35,9 @@ export function planTower(M,id){
   const stair=round(sx,sy,way.disc?66:60);
   const piece=(asset,x,y,rot,o,where,set)=>{
    const a=man.get(asset);if(!a)bad(`${where}: there is no asset ${asset}. Ask find-asset.mjs`);if(a.type==='assembly'||a.type==='legacy-painter')bad(`${where}: ${asset} is not a piece of furniture. Doors go in "doors", windows in "windows"; anything else by hand, after the tower is made`);
-   used.add(asset);const{rot:_,...opt}=o,item={asset,x:n1(x),y:n1(y),...(rot?{rot:n3(rot)}:{}),...(Object.keys(opt).length?{options:opt}:{})};
+   used.add(asset);const{rot:_,...opt}=o;
    if(set&&!FLAT.test(asset)){const[w,h]=sizeOf(a,opt);if(depth(turned(x,y,w,h,rot),stair)>8)problems.push(`${f.id}: ${asset} (${Math.round(x)}, ${Math.round(y)}) stands on the ${way.disc?'disc':'stair'} at ${way.angle} degrees`)}
-   if(FLAT.test(asset)||STAND.test(asset)||a.type!=='prop'&&a.type!=='legacy-prop')placements.push(item);else objects.push({id:`${where}-${asset}-${objects.length+1}`,name:a.name,...item});
-   const c=Math.cos(rot),s=Math.sin(rot);
-   if(asset==='wallTorch')lamps.push({x:n1(x-s*20),y:n1(y+c*20),radius:340,power:1,flame:true});
-   else if(/^(oilLamp|candles)$/.test(asset))lamps.push({x:n1(x),y:n1(y),radius:270,power:.8,flame:.45,name:a.name});
-   else if(a.light==='glass')lamps.push({x:n1(x),y:n1(y),radius:330,power:.9,name:a.name,glow:'#ffd9a0',color:[1,.85,.63]});
-   else if(a.light==='flame')lamps.push({x:n1(x),y:n1(y),radius:360,power:1,flame:true});
+   const{list,item,lamp}=furnish(a,x,y,rot,opt,()=>`${where}-${asset}-${objects.length+1}`);(list==='objects'?objects:placements).push(item);if(lamp)lamps.push(lamp);
   };
   for(const[asset,angle,o={}]of f.wall||[]){
    if(!Number.isFinite(angle))bad(`${f.id}: "wall" holds [asset, angle, options]; ${q(asset)} has no angle`);const face=(angle+90)*D+(o.rot||0),a=man.get(asset);

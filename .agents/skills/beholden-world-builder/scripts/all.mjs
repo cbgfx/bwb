@@ -46,6 +46,7 @@ const LOOK=/^(engine\/(paint|art|reuse|light|tiles|scene-art|modular-art)|librar
 const suite=(name,s,covers,lane)=>run(name,[path.join(D,name+'.mjs')],{s,covers,lane:lane||name});
 suite('check-materials',1,/materials|manifest|library\/assets/);
 suite('tower-regression',14,/tower|check-layout|library\/|scripts\/(adventure|build)/);
+suite('bastion-regression',20,/bastion|furnish|check-layout|library\/|scripts\/(adventure|build)/);
 suite('map-regression',12,/scripts\/(map|pack|test|build|read-adventure)\.mjs|runtime\/package/);
 suite('layout-regression',20,/check-layout|site\.mjs|look\.mjs|engine\/(paint|reuse|modular-art)|library\/|scripts\/(adventure|build)/);
 suite('identity-regression',10,/identity|plan\.mjs|search\.json|manifest|scripts\/(adventure|find-asset)|declared-hall/);

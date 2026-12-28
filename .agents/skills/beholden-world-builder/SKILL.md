@@ -51,6 +51,7 @@ A finished map is only `dungeons/<slug>.bwb`. It holds what the table plays and 
 - **Data before code.** Furniture, doors, lamps, hearths and mechanisms are declared in `room.json`; `logic.js` holds only what that cannot say. What a script paints cannot burn, move or be switched.
 - **Every flame is its own lamp:** the fixture in `placements` or `objects`, and `{x,y,flame:true}` in `lamps`.
 - **A round tower:** `node <this skill>/scripts/tower.mjs dungeons/<slug>` makes the whole map from a short plan, `tower.json`. Copy `scripts/fixtures/watchtower/tower.json` and change it. Never work out round walls by hand.
+- **A room of a bastion:** `node <this skill>/scripts/bastion.mjs` lists every room of the book at its sizes; `bastion.mjs add dungeons/<slug> <room> <size> <x> <y>` furnishes it. Never furnish these by hand.
 - **Streets first:** `street()`, `streetHouses()`, `streetBridges()` set the houses and bridges. Never place outside houses by hand.
 - **Ground from the library** (`meadow`, `caveGround`, `flagstones`, `cobbles`, `planks`, `liquidGround`): it repeats and costs nothing.
 - **Outdoors needs `sky`** on the floor, with `indoors` and `windows`. Underground leaves it out. Rock (`boulders`) surrounds only what is cut into rock; elsewhere paint what is really outside, or plain black.

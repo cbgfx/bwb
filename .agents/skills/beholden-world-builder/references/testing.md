@@ -77,6 +77,7 @@ The test browser is headless at 1920 x 1080. It cannot confirm two physical moni
 | `regression` | the original Shadow Temple still renders as it did (`scripts/fixtures/golden/`) |
 | `map-regression` | a map closes into one file and opens byte for byte as it was; unfinished, foreign or changed files are never overwritten |
 | `tower-regression` | `tower.mjs` makes a tower that passes the layout check and can be played, refuses bad plans, and never writes over changes made by hand |
+| `bastion-regression` | every bastion room of the book is there at its sizes, stands right turned and enlarged, and can be put into an existing map and played |
 | `layout-regression` | every layout fault is caught, and a town made with `street()` has none |
 | `tiles-`, `reuse-`, `ground-`, `stamp-regression` | tiles join without seams, artwork is stored once and drawn as painted, memory stays in budget |
 | `prepared-art-regression` | compiled pictures stay close to the painted ones (limits in the file; look at the saved pairs before changing one) |

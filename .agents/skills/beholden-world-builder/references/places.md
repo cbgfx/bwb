@@ -76,12 +76,14 @@ const TOWN={seed:3,keep:[[1200,760,400,300]],grass:LAWN,water:RIVER};      // ke
 
 ## Bastions
 - A home base the players own; it gains rooms as they level. **From a campaign export**, read the entry under `bastions` and ignore the rest of the file unless the map needs it. Each entry of `facilities` is one room: `facilityKey` what it is, `size` how big, `notes` what is special about it (a garden with the note "Poison" grows poison plants). Two entries of the same key are two rooms. `walled:false` means no wall round the grounds. Orders, gold and hirelings are the DM's and never go on the map.
-- Floor inside the walls: `cramped` 4 squares, `roomy` 16, `vast` 36. A little more is fine, less is not. A roomy `barrack` sleeps twelve.
+- **The rooms are ready made:** `bastion.mjs` lists all of them at the sizes the book gives; `bastion.mjs add <map-folder> <room> <size> <x> <y>` writes the furnished room with its door and prints the lines for floor and walls. `--turn` brings the door to another side, `--w` and `--h` fill a larger floor. A garden is `garden-decorative`, `-food`, `-herb` or `-poison`. `prototypes/bastion-rooms.bwb` shows them. After that change what the owner would have changed.
+- Floor inside the walls: `cramped` 4 squares, `roomy` 16, `vast` 36. A little more is fine, less is not.
 - Then what every house needs and nobody lists: an entrance hall, corridors that reach every room, bedrooms, a kitchen with a pantry, a privy and a bath. No room is reached only through a bedroom.
 - Outside walls thick (`wallPath` in timber, `greatWalls` in stone), inner walls thin: `partitions` on the grid lines with `roomDoor`. A bedroom of 2 by 3 squares holds a `narrowBed` across its short end, a `wallDesk` and a `footLocker`; its door is in the middle of the long side.
 - Write wall points as plain numbers, one straight run for each piece of inner wall, and put furniture in `room.json`. Then a wall or a bed can be moved later without redrawing the house. Leave free ground beside the house for the next room.
 
 ### Adding a room
+- `bastion.mjs add` first (above). It names rooms, mostly the yard, that reach under the new one, and prints what is left of them.
 - Make all changes first and run only `check-layout.mjs` (a second) between them. Build and test once at the end: the test asks for a look only at what changed.
 - Copy the `.bwb` outside the repo first to compare `room.json` files and test an old save against the new build; open the map with `map.mjs open`.
 - Never change `id`, `stateVersion`, or any existing room or object id, and never shift the map — old saves and notes break if coordinates or ids move.

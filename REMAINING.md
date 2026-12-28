@@ -1,4 +1,4 @@
-# What is left
+# What is left, for 0.8.1
 
 Updated 2026-12-28. Delete this file when everything here is done or dropped.
 Tick a box when it is finished. What you do not comment on is approved; it can always be changed later. ❓ marks a decision that is yours.
@@ -8,7 +8,7 @@ Tick a box when it is finished. What you do not comment on is approved; it can a
 | | Part | State |
 |---|---|---|
 | 1 | Your maps | More Astral Sea places for Zandria, when needed |
-| 2 | Bastions | First bastion stands, and rooms can be added safely. Next: every special room in three sizes |
+| 2 | Bastions | Done. First bastion stands, and every room of the book is ready to add |
 | 3 | City gates and military art | Done |
 | 4 | 0.8.0 Environments | Done, version 0.8.0 |
 | 5 | Castle | The sample rooms passed. Built for real when the campaign needs one |
@@ -39,13 +39,13 @@ A home base the characters own, which gains rooms as they level (2024 *Dungeon M
 - [x] A short guide for agents: how to add a room to an existing map.
 - [x] The Compound of Interest as our own map, after your picture: `prototypes/compound-of-interest.bwb`. Neon's version is `dungeons/compound-of-interest.bwb`.
 - [x] **Test for Neon:** the same bastion from the campaign file alone, `dungeons/compound-of-interest.bwb`. All rooms are there and every check passes.
-- [ ] Every special room in the three sizes.
+- [x] Every room of the book at every size it gives: 59 rooms, `prototypes/bastion-rooms.bwb`. Special rooms have one size, six can be enlarged.
 - [x] The first real change: Neon added a room and took it out again, in about a minute.
 
 ### What the rules ask for
 - Basic rooms: bedroom, dining room, parlour, courtyard, kitchen, storage.
 - Three sizes: 4, 16 or 36 squares.
-- Special rooms arrive at four levels. The library has furniture for all of them, except glass walls for the greenhouse.
+- Special rooms arrive at four levels. The library has furniture for all of them.
 
 | Level | Special rooms |
 |---|---|

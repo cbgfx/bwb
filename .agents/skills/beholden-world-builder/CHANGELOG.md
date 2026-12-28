@@ -2,6 +2,12 @@
 
 Version numbers were corrected on 2026-12-14: pages built earlier say 1.0.0 (meaning 0.1.0) or 1.1.0 (meaning 0.1.1). Frozen releases keep their original text.
 
+## 0.8.1 (in progress) · bastions
+
+- **Every bastion room of the book, ready made:** 35 facilities in 59 rooms, each at the sizes the book gives it (`library/bastion-rooms.json`). `bastion.mjs add` puts one into a map with its furniture, lamps and door, turned or enlarged as needed; `bastion.mjs show` makes a map of them all.
+- **The layout check measures pieces whose size is a word,** such as a large cage, and seats at desks as well as at tables.
+- **A map that opens very fast gets its picture for file managers,** too. The build used to stop there.
+
 ## 0.8.0 (2026-12-28) · environments
 
 - **Water never stands still.** It froze as soon as a room other than its own was played, for instance after opening a door. A river now runs along its course; before, every river ran to the right.

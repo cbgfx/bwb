@@ -40,7 +40,7 @@ function clash(a,b){
  for(const[s,t]of[[a,b],[b,a]]){if(SEAT.test(s.id)&&TOP.test(t.id)&&!inside(s.at,t.poly))return false;if(TOP.test(t.id)&&!SEAT.test(s.id)&&!TALL.test(s.id)&&!BED.test(s.id)&&inside(s.at,t.poly)&&narrow(s.poly)<narrow(t.poly)*.9)return false}
  return d>Math.max(14,Math.min(narrow(a.poly),narrow(b.poly))*(HEAP.test(a.id)||HEAP.test(b.id)?.5:.3))}
 const WALL=15,FIRE=/^(brazier|fireBowl|standingTorch)$/,wetIn=(p,[x,y])=>{let s=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[c,d]=p[j];if(b>y!==d>y&&x<(c-a)*(y-b)/(d-b)+a)s=!s}return s};
-const inside=([x,y],p)=>{let s=0;for(let i=0;i<p.length;i++){const[a,b]=p[i],[c,d]=p[(i+1)%p.length],k=(c-a)*(y-b)-(d-b)*(x-a);if(k*s<0)return false;if(k)s=k}return true};
+export const inside=([x,y],p)=>{let s=0;for(let i=0;i<p.length;i++){const[a,b]=p[i],[c,d]=p[(i+1)%p.length],k=(c-a)*(y-b)-(d-b)*(x-a);if(k*s<0)return false;if(k)s=k}return true};
 /* the older props list their size with the shadow; this is the piece itself. One number: it is round */
 const BODY={brazier:74,waterButt:52,sack:40,stool:38,lantern:18,crate:[50,50],chest:[64,42],woodpile:[150,44],toolRack:[112,24],dresser:[130,35]};
 export function sizeOf(a,o,part){if(a.id==='shipMast')return[34,34];   // its yard and sail hang overhead
@@ -74,7 +74,9 @@ export function findLayout(dir){
    if(a.type==='prop'&&Object.keys(a.parameters||{}).length)for(const k of Object.keys(o))if(!KNOWN.has(k)&&!Object.hasOwn(a.parameters,k))out.push(`${F}${label}: ${id} has no option "${k}", so it does nothing. It knows ${Object.keys(a.parameters).join(', ')}`);
    if(a.type==='prop')for(const[k,v]of Object.entries(o)){const p=Object.hasOwn(a.parameters||{},k)?a.parameters[k]:null;if(p&&v!==undefined&&(p.kind==='bounded'?!(Number.isFinite(v)&&v>=p.min&&v<=p.max&&(!p.integer||Number.isInteger(v))):p.kind==='enum'&&!p.values.some(q=>JSON.stringify(q)===JSON.stringify(v))))out.push(`${F}${label}: ${id} cannot take ${k}: ${JSON.stringify(v)}, so it is drawn as ${JSON.stringify(p.default)}. It takes ${p.kind==='bounded'?`${p.integer?'a whole number':'a number'} from ${p.min} to ${p.max}`:p.values.map(q=>JSON.stringify(q)).join(', ')}`)}
    const own=!/\//.test(where)||/\/placement-/.test(where);if(a.light&&!part)lights.push({id,label,at:q,script:!own,reach:Math.max(90,...(a.footprint||[]).map(v=>v/2))});
-   const more=part||a.type!=='prop'||!Object.keys(o).some(q=>!KNOWN.has(q)&&!SIZES.has(q))?[0,0]:site.grow(id,{...Object.fromEntries(Object.entries(o).filter(([q])=>!SIZES.has(q))),__plain:Object.fromEntries(Object.entries(a.parameters||{}).map(([q,p])=>[q,p.default]))});
+   // sizeOf knows a size in units. A size with a name (a large cage) is asked of the artwork itself
+   const units=q=>SIZES.has(q)&&typeof o[q]==='number';
+   const more=part||a.type!=='prop'||!Object.keys(o).some(q=>q==='size'?!units(q):!KNOWN.has(q)&&!units(q))?[0,0]:site.grow(id,{...Object.fromEntries(Object.entries(o).filter(([q])=>!units(q))),__plain:Object.fromEntries(Object.entries(a.parameters||{}).map(([q,p])=>[q,p.default]))});
    const[w,h]=sizeOf(a,o).map((v,i)=>v+more[i]*(o.scale||1)),k=Math.hypot(m[0],m[1]);if(id==='noticeBoard')boards.push({label,front:turned(q[0]-Math.sin(turn)*(h/2+34)*k,q[1]+Math.cos(turn)*(h/2+34)*k,w*k*.8,60*k,turn),at:q});
    if(/^(window|elvenWindow|roundWindow|brassWindow)$/.test(id)&&!part&&!panes.some(p=>Math.hypot(p.at[0]-q[0],p.at[1]-q[1])<40))panes.push({at:q,elven:id==='elvenWindow',poly:turned(q[0],q[1],w*k*.8,130*k,turn)});
    if(REST.test(id)&&!part)seats.push({label,at:q,near:turned(q[0],q[1],w*k+150,h*k+150,turn)});
@@ -159,7 +161,7 @@ export function findLayout(dir){
   if(f.open&&roads.some(r=>r.label==='snowPath'))out.push(`${F}snowPath paints snow that stays when the weather clears. Use dirtPath: under the Snow weather it becomes a trodden path by itself`);
   // a chair that faces a table stands at it
   {const far=new Map();for(const c of things)if(/^(chair|elvenChair)$/.test(c.id)){const front=[c.at[0]-Math.sin(c.rot)*18,c.at[1]+Math.cos(c.rot)*18];let best=null;
-    for(const t of things)if(/table$/i.test(t.id)&&!TOPLESS.test(t.id)){const gap=inside(front,t.poly)?0:Math.min(...t.poly.map((a,i)=>toLine(front,{a,b:t.poly[(i+1)%t.poly.length]})));if(gap<110&&(t.at[1]-c.at[1])*Math.cos(c.rot)-(t.at[0]-c.at[0])*Math.sin(c.rot)>0&&(!best||gap<best.gap))best={gap,t}}
+    for(const t of things)if(/(table|desk)$/i.test(t.id)&&!TOPLESS.test(t.id)){const gap=inside(front,t.poly)?0:Math.min(...t.poly.map((a,i)=>toLine(front,{a,b:t.poly[(i+1)%t.poly.length]})));if(gap<110&&(t.at[1]-c.at[1])*Math.cos(c.rot)-(t.at[0]-c.at[0])*Math.sin(c.rot)>0&&(!best||gap<best.gap))best={gap,t}}
     if(best&&best.gap>24)far.set(best.t,(far.get(best.t)||0)+1)}
    for(const[t,n]of far)out.push(`${F}${n>1?n+' chairs do':'a chair does'} not reach ${t.label}. Give the table "seats":8 (as many as you need) in room.json and leave its chairs out: it grows to fit them and they stand at its edge`)}
   // whoever sits at a table has to get up again: the chair needs 1.5 ft behind it
