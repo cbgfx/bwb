@@ -43,6 +43,9 @@ const RESTED=max=>`new Promise(done=>{const t0=Date.now(),own=window.__ownNow??=
   if(same>3)return over(Date.now()-t0);if(Date.now()-t0>${max})return over(null);setTimeout(look,50)})()})`;
 /* open a built dungeon: a standalone page, or with {pkg} the runtime page and that .bwb package, opened through its own start page.
    With pkg, ev() runs inside the adventure (HOST.eval) and everything else works as for a standalone page. Returns d, the driver handed to test.mjs files. */
+/* the DM screen opens as a tab, which hides the map behind it. Most tests watch both pages at once, as at a table with two screens: there the tab has been
+   dragged out of the window, and here it opens in a window of its own. openDM({tab:true}) leaves it a tab */
+export const TWO_SCREENS=`window.open=(o=>(u,n)=>o.call(window,u,n,'popup,width=1080,height=780'))(window.__open??=window.open);0`;
 export async function launch(file,{shots,width=1920,height=1080,ready='ready',pkg=null}={}){
  clearProfiles();const prof=fs.mkdtempSync(path.join(os.tmpdir(),'bwb-'));let ch,port,first,p,old=[],oldReq=[];
  const pages=async()=>(await(await fetch(`http://127.0.0.1:${port}/json`)).json()).filter(t=>t.type==='page');
@@ -130,7 +133,7 @@ export async function launch(file,{shots,width=1920,height=1080,ready='ready',pk
   // open another built dungeon in the same browser (same storage), or the one under test with no argument
   async open(other){dm=null;await leave(()=>p.send('Page.navigate',{url:other?pathToFileURL(path.resolve(other)).href:url}));if(pkg&&other){for(let i=0;i<100&&!await p.top(ready).catch(()=>false);i++)await sleep(200)}else await settle();if(pkg&&other)await sleep(1500);else await d.rest(1500)},
   async reload(){await leave(()=>p.send('Page.reload'));await settle();dm=null;await p.ev('begin()');await d.rest(1800)},
-  async openDM(){await d.key('d',true);let t;for(let i=0;i<30&&!t;i++){await sleep(i?50:100);t=(await pages()).find(t=>t.id!==first.id)}if(!t)return false;dm=await attach(t);
+  async openDM({tab=false}={}){if(!tab)await p.ev(TWO_SCREENS);await d.key('d',true);let t;for(let i=0;i<30&&!t;i++){await sleep(i?50:100);t=(await pages()).find(t=>t.id!==first.id)}if(!t)return false;dm=await attach(t);
    for(let i=0;i<40&&!await dm.ev(`document.readyState==='complete'&&!!document.querySelector('.bwb-tabpanel')`).catch(()=>false);i++)await sleep(50);await sleep(250);return true},
   async dm(cmd){if(!dm)throw Error('Call openDM first');const ok=await dm.ev(`(()=>{const b=document.querySelector('[data-c="${cmd}"]');if(b){b.click();return true}const row=[...document.querySelectorAll('.bwb-obj-row[data-ctx-cmds]')].find(el=>el.dataset.ctxCmds.split(' ').includes(${JSON.stringify(cmd)}));if(row){const k=row.querySelector('.bwb-kebab');if(k){k.click();const mi=document.querySelector('#dm-ctx-menu [data-c="${cmd}"]');if(mi){mi.click();return true}}}const m=/^(floor|room):(\\d+)$/.exec(${JSON.stringify(cmd)});if(m){const it=document.querySelector('[data-loc="floor:'+m[2]+'"]');if(it){it.click();return true}}const r=/^([^>]+)>reset$/.exec(${JSON.stringify(cmd)});if(r){const it=document.querySelector('[data-loc="room:'+r[1]+'"]');if(it){it.click();const rb=document.querySelector('[data-c="'+r[1]+'>reset"]');if(rb){rb.click();return true}}}return false})()`);if(!ok)throw Error('No DM button '+cmd);await sleep(80)},  // clicks the real control (button, context menu, or location picker)
   // real pointer click in the DM window, on the centre of an element or at [x,y]; fails when the element is missing, hidden or covered

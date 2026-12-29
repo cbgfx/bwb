@@ -64,11 +64,16 @@ function shutIn(f,walls,things,spots){
    const by=things.filter(beside).find(t=>{const l=full(things.filter(u=>Math.hypot(u.at[0]-t.at[0],u.at[1]-t.at[1])>30));return near(l,lost[0].at)===near(l,from.at)});
    out.push([lost.map(s=>s.name),by?.label])}}
  return out}
-export function findLayout(dir){
+// what lies or grows in a wood by itself, or is hung in a tree on purpose, may be under its crown
+const WILD=/log|stump|rock|stone|boulder|branch|root|mushroom|cairn|nest|lantern|swing|ladder|grave|fern|ivy|hedge/i;
+// what a flame above it would set on fire
+const BURNS=/table|desk|bed$|bedroll|couch|sofa|chair|bench|stool|tent|crate|barrel|basket|sack|hay|straw|book|shelf|wardrobe|cabinet|dresser|rack|loom|curtain|canopy|stall|cart|wagon|firewood|woodpile/i;
+/* notes: what may be meant, but is worth a second look. They are printed and fail nothing */
+export function findLayout(dir,notes=[]){
  const site=fs.existsSync(path.join(dir,'adventure.json'))?readSite(dir):null;if(!site)return[];
  const man=new Map(read(path.join(HERE,'../library/manifest.json')).assets.map(a=>[a.id,a])),out=[...site.problems],R=Math.round;
  for(const f of site.floors){
-  const F=site.floors.length>1?f.id+': ':'',rooms=site.rooms.filter(r=>r.floor===f.id),things=[],roofs=[],doors=[],stairs=[],roads=[],walls=[],masses=[],lights=[];let paved=0;const laid=[],water=[],bridges=[],bodies=[],laidWalls=[],flat=[],boards=[],small=[],panes=[],seats=[];
+  const F=site.floors.length>1?f.id+': ':'',rooms=site.rooms.filter(r=>r.floor===f.id),things=[],roofs=[],doors=[],stairs=[],roads=[],walls=[],masses=[],lights=[];let paved=0;const laid=[],water=[],bridges=[],bodies=[],laidWalls=[],flat=[],torches=[],boards=[],small=[],panes=[],seats=[];
   const add=(id,name,x,y,rot,o,m,where,part)=>{
    const a=man.get(id);if(!a)return;const q=at(m,[x,y]),turn=(rot||0)+Math.atan2(m[1],m[0]),label=`${name} (${R(q[0])}, ${R(q[1])})`;
    if(a.type==='prop'&&Object.keys(a.parameters||{}).length)for(const k of Object.keys(o))if(!KNOWN.has(k)&&!Object.hasOwn(a.parameters,k))out.push(`${F}${label}: ${id} has no option "${k}", so it does nothing. It knows ${Object.keys(a.parameters).join(', ')}`);
@@ -83,6 +88,7 @@ export function findLayout(dir){
    if(/bridge/i.test(id))bridges.push(turned(q[0],q[1],w*k,h*k,turn));
    if(/\//.test(where)&&!part&&!/rug|carpet|runner|stain|puddle|dais|platform|bridge/i.test(id))flat.push({label,poly:turned(q[0],q[1],w*k*.8,h*k*.8,turn),at:q});
    if(id==='snowdrift'&&f.open)out.push(`${F}${label} is painted snow. Leave it out: the Snow weather covers the ground by itself, and it goes when the weather clears`);
+   if(id==='wallTorch')torches.push({label,at:q,rot:turn});
    if(part||FLAT.test(id))return;
    if(ROOF.test(id)){if(id==='hippedRoof'&&(Math.max(w,h)*k<330||Math.min(w,h)*k<240))small.push(`${F}${label} is ${(w*k/60).toFixed(1)} x ${(h*k/60).toFixed(1)} squares: too small to live in beside the buildings the players enter. A house is at least 5.5 x 4 squares; streetHouses makes them so`);
     roofs.push({label,poly:o.r?round(q[0],q[1],o.r):turned(q[0],q[1],(w+16)*k,(h+16)*k,turn),turn,round:!!o.r||id==='conicalRoof',at:q});return}
@@ -105,7 +111,10 @@ export function findLayout(dir){
    else if(n.kind==='part')add(n.name,n.name,n.x,n.y,n.o.rot,n.o,n.m,n.source,n.part);
    else if(n.kind==='stair'){const q=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(p=>at(n.m,p)),top=n.y-n.h,body=n.name==='stairs'?q(n.x,top+24,n.w,n.h):q(n.x-9,top,n.w+18,n.h);
     const low=n.name==='stairs'?n.y+24:n.y;stairs.push({label:`${n.name} (${R(middle(body)[0])}, ${R(middle(body)[1])})`,poly:body,foot:n.down?q(n.x+6,top-60,n.w-12,58):q(n.x+6,low+2,n.w-12,58),end:n.down?'top':'foot'})}
-   else if(n.kind==='road'&&n.pts.length>1){const pts=n.pts.map(p=>at(n.m,p)),out=([x,y])=>x<30||y<30||x>f.w-30||y>f.h-30;roads.push({label:n.name,w:n.w,through:out(pts[0])||out(pts.at(-1)),parts:pieces(pts,n.w)})}
+   else if(n.kind==='road'&&n.pts.length>1){
+    // engine/light.js, snowOn(): earth shows through lying snow by its red. Under a difference of 8 to green it is buried like a meadow, from 23 on it stays open
+    const red=n.tone&&Math.min(...n.tone.map(c=>c[0]-c[1]));if(f.open&&f.weather==='snow'&&red<15)out.push(`${F}the ${n.name} at (${R(at(n.m,n.pts[0])[0])}, ${R(at(n.m,n.pts[0])[1])}) disappears under the snow this map starts with: its colour is too grey. Leave out "tone", or make its red at least 20 higher than its green`);
+    const pts=n.pts.map(p=>at(n.m,p)),out=([x,y])=>x<30||y<30||x>f.w-30||y>f.h-30;roads.push({label:n.name,w:n.w,through:out(pts[0])||out(pts.at(-1)),parts:pieces(pts,n.w)})}
    else if(n.kind==='house'){const q=at(n.m,[n.x,n.y]),k=Math.hypot(n.m[0],n.m[1]),turn=Math.atan2(n.m[1],n.m[0]);roofs.push({label:`${n.name} (${R(q[0])}, ${R(q[1])})`,poly:turned(q[0],q[1],n.w*k,n.h*k,turn),turn,round:false,at:q})}
    else if(n.kind==='mass'){const poly=n.name==='castleWall'?pieces([n.a,n.b].map(p=>at(n.m,p)),n.w)[0]?.poly:n.r?round(n.x,n.y,n.r,n.m):turned(n.x,n.y,n.w,n.h,0,n.m);if(poly)masses.push({label:n.name,poly})}   // a wall without length is no wall
    else if(n.kind==='wall')walls.push(...pieces(n.closed?[...n.pts,n.pts[0]]:n.pts,24));
@@ -200,6 +209,15 @@ export function findLayout(dir){
   for(const a of things)if(a.plant&&CROWN.test(a.id)){const[w,h]=a.span,q=round(a.at[0],a.at[1],(w+h)/4),over=(l,far)=>l.some(p=>depth(q,p)>far);
    const what=over(roofs.map(r=>r.poly),6)?'a roof':over([...bodies,...walls.map(w=>w.core)],6)||over(masses.map(m=>m.poly),6)?'a wall':!/reed|willow/i.test(a.id)&&q.some(p=>wet([a.at[0]+(p[0]-a.at[0])*.85,a.at[1]+(p[1]-a.at[1])*.85]))?'water':'';
    if(what)out.push(`${F}${a.label} grows into ${what}. Its crown is ${((w+h)/120).toFixed(1)} squares wide: move it to open ground, or make it smaller`)}
+  // nobody leaves a sack in the top of a pine
+  for(const a of things)if(a.plant&&CROWN.test(a.id)&&!/bush|shrub/i.test(a.id)){const r=(a.span[0]+a.span[1])/4;for(const b of things)if(!b.plant&&!WILD.test(b.id)&&Math.hypot(a.at[0]-b.at[0],a.at[1]-b.at[1])<r*.85)out.push(`${F}${b.label} lies in the crown of ${a.label}. Move it out from under the tree`)}
+  // a torch burns 20 units in front of its wall
+  for(const t of torches)for(const b of things)if(BURNS.test(b.id)&&inside([t.at[0]-Math.sin(t.rot)*20,t.at[1]+Math.cos(t.rot)*20],b.poly))out.push(`${F}${t.label} burns right over ${b.label}. Move it along the wall`);
+  // a wood is full to its edges, and a town is more than a few roofs
+  if(f.open&&!f.below&&!bodies.length&&!roofs.length&&!masses.length&&!f.notes.some(n=>n.kind==='rock')){const trees=things.filter(t=>t.plant&&CROWN.test(t.id));let empty=0,all=0;
+   if(trees.length>5)for(let y=120;y<f.h;y+=240)for(let x=120;x<f.w;x+=240){if(roads.some(r=>r.parts.some(p=>toLine([x,y],p)<r.w/2+120))||water.some(p=>wetIn(p,[x,y])))continue;all++;if(!things.some(t=>Math.hypot(t.at[0]-x,t.at[1]-y)<190+(t.span?.[0]||0)/2))empty++}
+   if(all>5&&empty>all*.5)notes.push(`${F}${trees.length} trees, and ${R(100*empty/all)}% of the ground away from the road is bare. If this is a wood, fill it to the edges of the map: see Woods in references/places.md`)}
+  if(f.open&&f.w*f.h>4e6&&roads.filter(r=>r.label==='street').length>1&&roofs.length<6)notes.push(`${F}${roofs.length} houses along ${roads.filter(r=>r.label==='street').length} streets. If this is a town, give it more streets and smaller "keep" boxes`);
   // a road needs a bridge
   for(const r of roads){const first=r.parts.flatMap(p=>[.25,.75].map(u=>[p.a[0]+(p.b[0]-p.a[0])*u,p.a[1]+(p.b[1]-p.a[1])*u])).find(q=>q[0]>0&&q[1]>0&&q[0]<f.w&&q[1]<f.h&&wet(q)&&!bridges.some(b=>inside(q,b)));
    if(first)out.push(`${F}the ${r.label} runs through water at (${R(first[0])}, ${R(first[1])}) without a bridge. Give street() the outline as water:[[x,y],...] and add streetBridges(L,STREETS,{water}) after it`)}
@@ -211,10 +229,10 @@ export function findLayout(dir){
 }
 /* what still has to be moved, what was accepted, and what is wrong with layout.json itself */
 export function checkLayout(dir){
- const found=findLayout(dir),file=path.join(dir,'layout.json');let accepted=[];const bad=[];
+ const notes=[],found=findLayout(dir,notes),file=path.join(dir,'layout.json');let accepted=[];const bad=[];
  if(fs.existsSync(file)){accepted=read(file).accepted;if(!Array.isArray(accepted)){bad.push('layout.json needs {"accepted":[...]}');accepted=[]}}
  for(const a of accepted){if(typeof a?.finding!=='string'||typeof a.why!=='string'||a.why.trim().length<12)bad.push('layout.json: every accepted finding needs its exact text and a real reason');else if(!found.includes(a.finding))bad.push(`layout.json accepts something that is no longer there; delete it: ${a.finding}`)}
  const meant=accepted.filter(a=>typeof a?.why==='string'&&a.why.trim().length>=12);
- return{wrong:[...found.filter(s=>!meant.some(a=>a.finding===s)),...bad],accepted:meant.filter(a=>found.includes(a.finding))};
+ return{wrong:[...found.filter(s=>!meant.some(a=>a.finding===s)),...bad],accepted:meant.filter(a=>found.includes(a.finding)),notes};
 }
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){const{wrong,accepted}=checkLayout(path.resolve(process.argv[2]||'.'));for(const a of accepted)console.log(`ACCEPTED  ${a.finding}   because: ${a.why}`);console.log(wrong.length?wrong.map(s=>'WRONG  '+s).join('\n')+`\n\n${wrong.length} to put right`:'Everything stands where it should');process.exit(wrong.length?1:0)}
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){const{wrong,accepted,notes}=checkLayout(path.resolve(process.argv[2]||'.'));for(const n of notes)console.log('NOTE  '+n);for(const a of accepted)console.log(`ACCEPTED  ${a.finding}   because: ${a.why}`);console.log(wrong.length?wrong.map(s=>'WRONG  '+s).join('\n')+`\n\n${wrong.length} to put right`:'Everything stands where it should');process.exit(wrong.length?1:0)}

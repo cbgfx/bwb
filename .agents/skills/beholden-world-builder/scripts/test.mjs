@@ -4,23 +4,48 @@
 //   --html        writes an unbaked page into the folder, and the proof release.mjs asks for
 //   --isolated    the same page, in a directory of its own
 //   --baked       a compiled page, in a directory of its own
+//   --all         plays the whole map even when only a part of it changed since its last passing test (see played.mjs)
 // Runs the standard checks below, then <folder>/test.mjs:  export default async d => {...}
 // `d` is documented in references/testing.md. Each run gets its own screenshot directory.
 import path from'node:path';import fs from'node:fs';import{pathToFileURL}from'node:url';import{build,testDigest}from'./build.mjs';import{bake}from'./bake.mjs';import{launch}from'./browser.mjs';import{buildRuntime}from'./runtime.mjs';
-import{testArtifacts}from'./test-artifacts.mjs';import{readZip}from'../runtime/package.mjs';import{checkLayout}from'./check-layout.mjs';import{checkIdentity}from'./identity.mjs';import{checkPlan}from'./plan.mjs';import{mustLook,checkLooked,lookSheets,lookPrints,keepLooks,hasPrints,offer,adopt,ASK}from'./look.mjs';import{FINISHED,markFinished}from'./map.mjs';
+import{testArtifacts}from'./test-artifacts.mjs';import{readZip}from'../runtime/package.mjs';import{checkLayout}from'./check-layout.mjs';import{checkIdentity}from'./identity.mjs';import{checkPlan}from'./plan.mjs';import{mustLook,checkLooked,lookSheets,lookPrints,stillSeen,keepLooks,hasPrints,offer,adopt,ASK}from'./look.mjs';import{FINISHED,markFinished}from'./map.mjs';import{playedKey,readPlayed,writePlayed,changedFloors}from'./played.mjs';
 const dir=path.resolve(process.argv.slice(2).find(a=>!a.startsWith('--'))||'.'),proof=path.join(dir,'.bwb-tested'),rte=!['--html','--isolated','--baked'].some(f=>process.argv.includes(f)),baked=rte||process.argv.includes('--baked'),isolated=baked||process.argv.includes('--isolated');
 const shots=testArtifacts('dungeon-'+path.basename(dir)+(rte?'-rte':baked?'-baked':''));
 if(!isolated)fs.rmSync(proof,{force:true});if(rte)fs.rmSync(path.join(dir,FINISHED),{force:true});
 const layout=checkLayout(dir);   // before the build: it takes a second and names every fault at once
-for(const s of layout.wrong)console.log('WRONG '+s);for(const a of layout.accepted)console.log(`ACCEPTED ${a.finding}   because: ${a.why}`);
+for(const s of layout.notes)console.log('NOTE  '+s);for(const s of layout.wrong)console.log('WRONG '+s);for(const a of layout.accepted)console.log(`ACCEPTED ${a.finding}   because: ${a.why}`);
 if(layout.wrong.length)console.log('Move or turn what is named. Only what is truly meant goes into layout.json with its reason: see the top of scripts/check-layout.mjs');
-const b=baked?await bake(dir,path.join(shots,rte?'dungeon.bwb':'dungeon.html')):build(dir,isolated?path.join(shots,'dungeon.html'):undefined);
-const digest=fs.existsSync(path.join(dir,'test.mjs'))?testDigest(dir,b.hash):null;
-console.log(`Built ${b.out} (${(b.bytes/1024).toFixed(0)} KB), screenshots in ${shots}`);
+// only what changed since the last passing test is played again: "changed" holds those floors, null means everything.
+// The suites of all.mjs, a closed map, and the maps of the skill itself are always played whole
+const buildIn=file=>readZip(new Blob([fs.readFileSync(file)])).then(z=>z.json('bwb.json')).then(m=>m.adventure);
+const partly=rte&&mustLook(dir)&&!process.env.BWB_SUITE&&!process.env.BWB_CLOSED&&!process.argv.includes('--all'),key=rte&&mustLook(dir)?playedKey(dir):null,was=partly?readPlayed(dir):null;
+let changed=was?changedFloors(key,was):null,same=null;
+if(changed&&!changed.size){   // nothing changed: when the .bwb in the folder is the one that was played, there is nothing to play
+ const file=path.join(dir,JSON.parse(fs.readFileSync(path.join(dir,'adventure.json'),'utf8').replace(/^\uFEFF/,'')).id+'.bwb'),adventure=fs.existsSync(file)?await buildIn(file):null;
+ if(adventure?.build===was.build&&!layout.wrong.length)same={out:file,bytes:fs.statSync(file).size,manifest:{adventure}};else changed=null;
+}
+if(same){
+ console.log(`Nothing changed since the last passing test (${was.checks} checks), so it is not played again. --all plays it all the same`);
+ if(!checkLooked(dir).length&&hasPrints(dir)){markFinished(dir,was.build);console.log(`\nALL PASS (${was.checks})`);process.exit(0)}
+}else if(changed)console.log('Changed since the last passing test: '+[...changed].join(', ')+'. Only that is played again. --all plays everything');
+const b=same||baked?same||await bake(dir,path.join(shots,rte?'dungeon.bwb':'dungeon.html')):build(dir,isolated?path.join(shots,'dungeon.html'):undefined);
+const digest=!same&&fs.existsSync(path.join(dir,'test.mjs'))?testDigest(dir,b.hash):null;
+if(!same)console.log(`Built ${b.out} (${(b.bytes/1024).toFixed(0)} KB), screenshots in ${shots}`);
 const d=rte?await launch(buildRuntime(path.join(shots,'runtime.html')).out+'?test',{shots,pkg:b.out}):await launch(b.out,{shots});let crash;
-for(const s of [...checkIdentity(dir),...checkPlan(dir)])console.log('LOOK  '+s);
+if(!same)for(const s of [...checkIdentity(dir),...checkPlan(dir)])console.log('LOOK  '+s);
 const secrets=async()=>{const s=await d.ev('CFG.rooms.flatMap(r=>r.secrets||[])'),t=(await d.playerText()).toLowerCase();return s.filter(x=>t.includes(x.toLowerCase()))};
-try{
+// a part of the map's own test that belongs to one or more floors: played when one of them changed, always from a fresh start on the first of them
+const unchanged=[];
+d.on=async(floors,part)=>{
+ const l=[floors].flat(),all=await d.ev('SCENES.map(s=>s.id)'),odd=l.filter(f=>!all.includes(f));if(!l.length||odd.length)throw Error('d.on: no floor '+odd.join(', ')+'. This map has '+all.join(', '));
+ if(changed&&!l.some(f=>changed.has(f))){unchanged.push(l.join(' + '));return}
+ await d.ev("command('resetall:yes');0");await d.ev(`goTo(SCENES.find(s=>s.id===${JSON.stringify(l[0])}).rooms[0].id);0`);
+ if(!await d.until(`scene.id===${JSON.stringify(l[0])}&&ready`,60000))throw Error('The floor '+l[0]+' did not open within a minute');
+ await d.rest(1500);await part();
+};
+const toPlay=l=>l.filter(([floor])=>!changed||changed.has(floor)).map(([,room])=>room);   // [floor, first room] pairs
+if(same)await d.rest(1200);   // only the pictures are taken
+else try{
  d.check('everything stands where it should (WRONG lines above)',!layout.wrong.length,layout.wrong.length+' to put right');
  await d.rest(1200);d.check('opens straight onto the map, nothing to click',await d.ev('started'));await d.shot('01-start');
  const b=await d.ev(`(()=>{const r=$('bDM').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.left,innerHeight-r.bottom,$('bDM').textContent]})()`);
@@ -62,7 +87,7 @@ try{
   if(!seen(head.querySelector('#torch')))return'no flame slider in the header';if(!seen(head.querySelector('[data-c^="daynight:"]')))return'no Day / Night in the header';
   const was=q('.bwb-tab[aria-selected="true"]');tab.click();const w=[...document.querySelectorAll('#panel-environment [data-c^="weather:"]')].filter(seen).map(b=>b.ariaLabel).join();was.click();return w==='Clear,Rain,Snow,Thunderstorm'?'':'weather choices: '+w})()`;
  {const here=await d.ev('room.id'),go=async id=>{const q=JSON.stringify(id);await d.ev(`goTo(${q})`);if(!await d.until(`scene.id===sceneOf(${q}).id`,60000))throw Error('The floor of '+id+' did not open within a minute')};
-  for(const id of await d.ev('SCENES.map(s=>s.rooms[0].id)')){
+  for(const id of toPlay(await d.ev('SCENES.map(s=>[s.id,s.rooms[0].id])'))){
    await go(id);await d.ev('drawDM()');
    const miss=await d.dmEv(env);d.check('Flame slider, Day / Night and the four weathers are in the DM window ('+await d.ev('scene.id')+')',!miss,miss)}
   await go(here)}
@@ -83,7 +108,7 @@ try{
  const leak=await secrets();d.check('no DM secrets in player text',!leak.length,leak.join(' | '));
  await d.ev('S.__probe=1,save()');await d.reload();d.check('state survives a refresh',(await d.state()).__probe===1);await d.ev('resetRoom()');
  // static-first: once its mechanisms settle, every floor paints at most at the decorative rate and reuses its lit floor
- const floors=await d.ev('SCENES.map(s=>s.rooms[0].id)'),home=await d.ev('room.id');
+ const floors=toPlay(await d.ev('SCENES.map(s=>[s.id,s.rooms[0].id])')),home=await d.ev('room.id');
  for(const id of floors){
   await d.ev(`goTo(${JSON.stringify(id)})`);
   if(baked)await d.ev(`new Promise(r=>{const want=sceneOf(${JSON.stringify(id)}).id;(function f(){scene.id===want?r():setTimeout(f,25)})()})`);
@@ -103,18 +128,21 @@ try{
  console.log(`INFO  slowest picture ${slowest} ms ${slowAt}`);
 }catch(e){crash=e;console.log('CRASH '+(e.stack||e))}
 // what the user opens is the .bwb in the folder; the package just tested says whether it is the same map
-const stale=(()=>{if(!rte||!mustLook(dir))return'';const f=path.join(dir,b.manifest.adventure.id+'.bwb'),sum=file=>readZip(new Blob([fs.readFileSync(file)])).then(z=>z.json('bwb.json')).then(m=>m.adventure.build);return fs.existsSync(f)?sum(f).then(v=>v===b.manifest.adventure.build?'':path.basename(f)+' is an older build than the map just tested'):path.basename(f)+' does not exist yet'})();
+const stale=(()=>{if(!rte||!mustLook(dir))return'';const f=path.join(dir,b.manifest.adventure.id+'.bwb'),sum=file=>buildIn(file).then(a=>a.build);return fs.existsSync(f)?sum(f).then(v=>v===b.manifest.adventure.build?'':path.basename(f)+' is an older build than the map just tested'):path.basename(f)+' does not exist yet'})();
 {const s=await stale;if(rte&&mustLook(dir))d.check('the .bwb in the folder is this map',!s,s+(process.env.BWB_CLOSED?': run node scripts/map.mjs update '+path.relative(process.cwd(),process.env.BWB_CLOSED).replace(/\\/g,'/'):': run node scripts/build.mjs '+path.relative(process.cwd(),dir).replace(/\\/g,'/')+' and test again'))}
+if(unchanged.length)console.log('SAME  not played again: '+unchanged.join(', '));
 d.check('no console errors or warnings',!d.errors.length,d.errors.join('\n'));
 // the last step is a pair of eyes: see look.mjs. In all.mjs it is only mentioned
 let unseen=[],sheets=[],parts=new Map();if(rte&&mustLook(dir)&&!crash&&!d.failed){unseen=checkLooked(dir);
  // rooms that still look the same keep their look; only the others come on the sheets. The pictures are taken in a fresh start, whatever the map's own test left behind
  if(!process.env.BWB_SUITE&&(unseen.length||!process.env.BWB_CLOSED&&!hasPrints(dir)))try{
-  const p=await launch(buildRuntime(path.join(shots,'runtime.html')).out+'?test',{shots,pkg:b.out});let now;try{await p.rest(1200);now=await lookPrints(p)}finally{await p.close()}
+  const p=await launch(buildRuntime(path.join(shots,'runtime.html')).out+'?test',{shots,pkg:b.out});let now;try{await p.rest(1200);now=await lookPrints(p,process.argv.includes('--all')||!unseen.length?new Set():stillSeen(dir))}finally{await p.close()}
   if(unseen.length){const r=keepLooks(dir,now),kept=r.kept;parts=r.parts;unseen=checkLooked(dir);if(kept)console.log(`${kept} rooms look as they did when they were last looked at`)}else adopt(dir,now);
   if(unseen.length){offer(dir,now);sheets=await lookSheets(d,dir,shots,new Map(unseen.map(s=>s.slice(0,s.indexOf(':'))).map(id=>[id,parts.get(id)||null])))}
  }catch(e){crash=e;console.log('CRASH '+(e.stack||e))}}
 await d.close();
 if(!isolated&&!d.failed&&!crash&&digest)fs.writeFileSync(proof,digest+'\n');
+// before markFinished, which also counts this file. After a partial test the record is whole again: the other floors are those that passed before
+if(key&&!process.env.BWB_SUITE&&!process.env.BWB_CLOSED&&!d.failed&&!crash&&!same)writePlayed(dir,key,b.manifest.adventure.build,changed?was.checks:d.results.length);
 if(rte&&mustLook(dir)&&!d.failed&&!crash&&!unseen.length&&!await stale)markFinished(dir,b.manifest.adventure.build);   // map.mjs close asks for it
-console.log(crash?`\nCRASHED after ${d.results.length} checks (${d.failed} failed); the remaining checks did not run`:d.failed?`\n${d.failed} FAILED`:unseen.length&&!process.env.BWB_SUITE?`\nNOT FINISHED: ${d.results.length} checks pass, but nobody has looked at the map as it is now\n`+unseen.map(s=>'LOOK  '+s).join('\n')+'\n'+sheets.map(f=>'SHEET '+f).join('\n')+'\n'+ASK:`\nALL PASS (${d.results.length})`+(unseen.length?', not looked at since its last change':''));console.log('Screenshots in '+shots+'; judge them against references/visual-quality.md');process.exit(d.failed||crash||unseen.length&&!process.env.BWB_SUITE?1:0);
+console.log(crash?`\nCRASHED after ${d.results.length} checks (${d.failed} failed); the remaining checks did not run`:d.failed?`\n${d.failed} FAILED`:unseen.length&&!process.env.BWB_SUITE?`\nNOT FINISHED: ${same?was.checks:d.results.length} checks pass, but nobody has looked at the map as it is now\n`+unseen.map(s=>'LOOK  '+s).join('\n')+'\n'+sheets.map(f=>'SHEET '+f).join('\n')+'\n'+ASK:`\nALL PASS (${same?was.checks:d.results.length}${changed&&!same?', only what changed':''})`+(unseen.length?', not looked at since its last change':''));console.log('Screenshots in '+shots+'; judge them against references/visual-quality.md');process.exit(d.failed||crash||unseen.length&&!process.env.BWB_SUITE?1:0);

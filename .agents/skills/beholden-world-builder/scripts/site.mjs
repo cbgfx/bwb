@@ -45,7 +45,7 @@ stamp=(L,name,x,y,o={})=>__note(L,'prop',name,{x,y,o:__straight(o)});
 if(typeof paintAssetPart==='function')paintAssetPart=(L,id,part,x,y,o={})=>__note(L,'part',id,{part,x,y,o:__straight(o)});
 stairs=(L,x,y,w=116,n=5)=>__note(L,'stair','stairs',{x,y,w,h:n*24,foot:1});
 stairRun=(L,x,y,w=80,n=8,o={})=>__note(L,'stair','stairRun',{x,y,w,h:n*(o.tread||24),down:!!o.down});
-dirtPath=(L,pts,o={})=>__note(L,'road','dirtPath',{pts:chaikin(pts,4),w:o.w||84});dirtRoads=(L,list)=>{for(const r of list)dirtPath(L,r.pts,r)};
+dirtPath=(L,pts,o={})=>__note(L,'road','dirtPath',{pts:chaikin(pts,4),w:o.w||84,tone:__straight(o.tone||TONE.earth)});dirtRoads=(L,list)=>{for(const r of list)dirtPath(L,r.pts,r)};
 squarePaving=(L,pts)=>{const x=pts.map(p=>p[0]),y=pts.map(p=>p[1]);__note(L,'paving','cobbles',{x:Math.min(...x),y:Math.min(...y),w:Math.max(...x)-Math.min(...x),h:Math.max(...y)-Math.min(...y)})};
 if(typeof snowPath==='function')snowPath=(L,pts,o={})=>__note(L,'road','snowPath',{pts:chaikin(pts,4),w:o.w||84});
 {const real=castleWall;castleWall=(L,a,b,o={})=>__note(L,'mass','castleWall',{a,b,w:o.w||110})}
@@ -57,7 +57,7 @@ flagstones=(L,p,o={})=>__note(L,'paving','flagstones',{x:o.x??0,y:o.y??0,w:o.w??
 cobbles=(L,p,o={})=>__note(L,'paving','cobbles',{x:o.x??0,y:o.y??0,w:o.w??FW,h:o.h??FH});
 {const g=name=>(L,p,o={})=>__note(L,'ground',name,{});meadow=g('meadow');leafLitter=g('leafLitter');caveGround=g('caveGround')}
 for(const n of['sandGround','mudGround','jungleFloor','basaltGround','planarGround'])if(typeof globalThis[n]==='function')globalThis[n]=L=>__note(L,'ground',n,{});
-planks=boulders=ringTiles=nothing;
+planks=ringTiles=nothing;boulders=(L,p,o={})=>__note(L,'rock','boulders',{});
 liquidGround=(L,p,o)=>{const pts=Array.isArray(p)?waterEdge(p):p.pts;if(pts.length>2)__note(L,'water','water',{pts})};
 streetBridges=(L,roads,o)=>{for(const s of bridgeSites(roads,o))__note(L,'bridge','bridge',s)};
 {const body=(L,runs,v0,v1,closed)=>{for(const r of runs){const p=closed?[...r,r[0]]:r;for(let i=1;i<p.length;i++)__note(L,'body','wall',{a:p[i-1],b:p[i],v0,v1})}};
@@ -69,7 +69,7 @@ streetBridges=(L,roads,o)=>{for(const s of bridgeSites(roads,o))__note(L,'bridge
   body(L,A.map(([a,b])=>{const n=Math.max(2,Math.ceil((b-a)/6));return Array.from({length:n+1},(_,i)=>{const t=(a+(b-a)*i/n)*D;return[cx+Math.cos(t)*(r+21),cy+Math.sin(t)*(r+21)]})}),-21,21);return rw(L,cx,cy,r,o)}}
  const tw=timberWalls;timberWalls=(L,runs,o={})=>{body(L,runs,-21,21);body(L,o.outer||[],-21,30);return tw(L,runs,o)}}
 occludeRun=(pts,closed)=>{if(!__quiet)__notes.push({kind:'wall',name:'wall',m:[1,0,0,1,0,0],pts:__straight(pts),closed:!!closed})};
-street=(L,roads,o)=>{for(const r of roads)__note(L,'road',r.surface==='none'?'square edge':'street',{pts:chaikin(r.pts,4),w:r.w||120})};
+street=(L,roads,o)=>{for(const r of roads)__note(L,'road',r.surface==='none'?'square edge':'street',{pts:chaikin(r.pts,4),w:r.w||120,...(r.surface==='none'?{}:{tone:__straight(o?.tone||TONE.earth)})})};
 `;
 export function readSite(dir){
  const bundle=captureBuild(dir),{adventure,framework,artworkLib}=bundle;if(!adventure)return null;
@@ -90,7 +90,7 @@ export function readSite(dir){
    vm.runInContext(`for(let i=${from};i<__notes.length;i++)__notes[i].source=${JSON.stringify(p.id)}`,scope);
   }
   notes=JSON.parse(vm.runInContext('JSON.stringify(__notes)',scope));
-  return{id:f.id,name:meta.name||f.id,level:meta.level??0,below:meta.below,open:meta.sky!==false&&meta.sky!==undefined,indoors:meta.sky?.indoors||[],w,h,notes};
+  return{id:f.id,name:meta.name||f.id,level:meta.level??0,below:meta.below,weather:meta.sky?.weather||'',open:meta.sky!==false&&meta.sky!==undefined,indoors:meta.sky?.indoors||[],w,h,notes};
  });
  /* how much larger a piece is drawn with these options than without: a bench for two, a pew for four */
  const grow=(id,o)=>{scope.__ask={id,o};try{return JSON.parse(vm.runInContext('(()=>{const b=REUSE.kinds[__ask.id]?.box;if(typeof b!=="function")return"[0,0]";const p=__ask.o,d=__ask.o.__plain||{},q=v=>b(v).slice(-2),A=q({...d,...p}),B=q(d);return JSON.stringify([A[0]-B[0],A[1]-B[1]])})()',scope)).map(v=>Number.isFinite(v)?v:0)}catch{return[0,0]}};

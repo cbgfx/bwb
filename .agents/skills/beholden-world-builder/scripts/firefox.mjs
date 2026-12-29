@@ -2,7 +2,7 @@
 // It offers the part of browser.mjs's driver that scale-benchmark.mjs uses: ev, errors, idle, openDM, dm, close, pid, profile.
 // Headless by default; pass {show:true} for a real window, which is what to measure on the table machine. FIREFOX_PATH overrides the search.
 import{spawn}from'node:child_process';import fs from'node:fs';import os from'node:os';import path from'node:path';import{pathToFileURL,fileURLToPath}from'node:url';
-import{clearProfiles,sleep}from'./browser.mjs';
+import{clearProfiles,sleep,TWO_SCREENS}from'./browser.mjs';
 function findFirefox(){
  const c=[process.env.FIREFOX_PATH,'C:/Program Files/Mozilla Firefox/firefox.exe','C:/Program Files (x86)/Mozilla Firefox/firefox.exe','/Applications/Firefox.app/Contents/MacOS/firefox','/usr/bin/firefox','/usr/lib/firefox/firefox','/snap/bin/firefox'];
  const b=c.find(f=>f&&fs.existsSync(f));if(!b)throw Error('No Firefox found. Set FIREFOX_PATH.');return b;
@@ -93,7 +93,8 @@ async function begin(file,{show=false,width=1920,height=1080,ready='ready',profi
    const[paints,shading]=JSON.parse(await ev(`new Promise(r=>{let n=0,f=0;const o=frame,od=draw;frame=(...a)=>{n++;return o(...a)};draw=(m,...a)=>{if(m===IMG._map||m?.floor)f++;return od(m,...a)};setTimeout(()=>{frame=o;draw=od;r(JSON.stringify([n,f]))},1000)})`));
    return{paints,shading};
   },
-  async openDM(){   // the real Shift+D key, as a person opens it
+  async openDM({tab=false}={}){   // the real Shift+D key, as a person opens it; TWO_SCREENS: see browser.mjs
+   if(!tab)await ev(TWO_SCREENS);
    await send('input.performActions',{context:player,actions:[{type:'key',id:'k',actions:[{type:'keyDown',value:'\uE008'},{type:'keyDown',value:'D'},{type:'keyUp',value:'D'},{type:'keyUp',value:'\uE008'}]}]});dmCtx=null;
    for(let i=0;i<100&&!dmCtx;i++){await sleep(100);dmCtx=(await send('browsingContext.getTree')).contexts.map(c=>c.context).find(c=>c!==outer)||null}
    for(let i=0;i<100&&dmCtx&&!await evIn(dmCtx,`document.readyState==='complete'&&!!document.querySelector('.bwb-tabpanel')`).catch(()=>false);i++)await sleep(50);

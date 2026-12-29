@@ -49,12 +49,21 @@ function removeOnly(dir,files,id){
  if(sourceFiles(dir,id).size)return false;remove(dir);return true;
 }
 const folderOf=file=>path.join(path.dirname(path.resolve(file)),path.basename(file,'.bwb'));
-export async function openMap(file){
- file=path.resolve(file);if(!fs.existsSync(file))stop('There is no '+file);const dir=folderOf(file);if(fs.existsSync(dir))stop(`${dir} exists: the map is open already. Go on there, or close it`);
+/* a test of a closed map opens it for a while. When such a test was cut off, its folder is left behind: it goes when that test is no longer running and
+   every file in it is still the one in the package. Anything else stays, because somebody may have worked there. Says whether a folder was removed */
+export async function clearLeftover(file){
+ file=path.resolve(file);const dir=folderOf(file),o=path.join(dir,OPENED);if(!fs.existsSync(file)||!fs.existsSync(o))return false;
+ const pid=json(o).testing;if(!pid)return false;
+ try{process.kill(pid,0);return false}catch(e){if(e.code!=='ESRCH')return false}   // signal 0 only asks whether the process is there
+ const kept=await readSource(file),now=sourceFiles(dir);if(!kept||kept.size!==now.size||[...now].some(([n,b])=>!kept.get(n)?.equals(b)))return false;
+ remove(dir);return true;
+}
+export async function openMap(file,{testing=false}={}){
+ file=path.resolve(file);if(!fs.existsSync(file))stop('There is no '+file);const dir=folderOf(file);await clearLeftover(file);if(fs.existsSync(dir))stop(`${dir} exists: the map is open already. Go on there, or close it`);
  const bytes=fs.readFileSync(file),zip=await readZip(new Blob([bytes])),files=await readSource(file,zip);if(!files)stop(path.basename(file)+' holds only the playable map, not the files it was made from');
  const id=(await zip.json('bwb.json')).adventure.id;
  for(const[n,b]of files){const p=path.join(dir,n);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,b)}
- fs.writeFileSync(path.join(dir,id+'.bwb'),await writeZip(await entries(zip),frontOf(bytes)));fs.writeFileSync(path.join(dir,OPENED),JSON.stringify({file:path.basename(file),sha:sha(bytes)})+'\n');return{dir,files:files.size};
+ fs.writeFileSync(path.join(dir,id+'.bwb'),await writeZip(await entries(zip),frontOf(bytes)));fs.writeFileSync(path.join(dir,OPENED),JSON.stringify({file:path.basename(file),sha:sha(bytes),...(testing?{testing:process.pid}:{})})+'\n');return{dir,files:files.size};
 }
 const buildOf=async file=>(await (await zipOf(file)).json('bwb.json')).adventure.build;
 export async function closeMap(dir,{unfinished=false}={}){
@@ -76,8 +85,8 @@ export async function closeMap(dir,{unfinished=false}={}){
 }
 const run=(script,dir,env={})=>spawnSync(process.execPath,[path.join(HERE,script),dir],{stdio:'inherit',env:{...process.env,...env}}).status===0;
 export async function testMap(file){
- const dir=folderOf(file);if(fs.existsSync(dir)){console.log(`${path.basename(dir)} is open: its folder is tested`);return run('test.mjs',dir)}
- await openMap(file);try{return run('test.mjs',dir,{BWB_CLOSED:file})}finally{remove(dir)}
+ const dir=folderOf(file);await clearLeftover(file);if(fs.existsSync(dir)){console.log(`${path.basename(dir)} is open: its folder is tested`);return run('test.mjs',dir)}
+ await openMap(file,{testing:true});try{return run('test.mjs',dir,{BWB_CLOSED:file})}finally{remove(dir)}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const[what,...rest]=process.argv.slice(2),names=rest.filter(a=>!a.startsWith('--')),at=names[0],size=n=>(n/1048576).toFixed(1)+' MB';

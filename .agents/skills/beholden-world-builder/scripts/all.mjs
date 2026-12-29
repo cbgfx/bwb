@@ -26,6 +26,8 @@ async function execute({name,args,timeout},alone){
  let result;
  try{result=await new Promise(done=>{const c=spawn(process.execPath,args,{timeout,stdio:['ignore',fd,fd]});c.on('error',error=>done({error,status:null}));c.on('close',(status,signal)=>done({status,signal}))})}
  finally{fs.closeSync(fd)}
+ // a map test that ran out of time could not close its map again
+ if(result.signal&&args[1]==='test'&&args[2]?.endsWith('.bwb'))await(await import('./map.mjs')).clearLeftover(args[2]);
  const output=fs.readFileSync(log,'utf8');
  // a suite that could not run proves nothing: it fails the run instead of passing quietly
  const skipped=/^NOT RUN/m.test(output),failed=skipped||!!result.error||result.signal!=null||result.status!==0;
@@ -79,6 +81,7 @@ fixture('mechanism-works',72,/engine\/mechanisms|library\/liquids|mechanism-work
 fixture('destructible-tavern',75,/engine\/(env|scene-art|map-notes)|materials|destructible-tavern/);
 // map notes, presentation and switching adventures, with real Firefox input on fixtures they build themselves
 suite('gatehouse-regression',28,/engine\/(map-notes|core|dm)|^runtime\/|gatehouse/);
+suite('dm-tab-regression',25,/engine\/(core|dm|shell|tiles|scene-art)|runtime\//);
 suite('presentation-regression',28,/engine\/(core|dm|shell|map-notes)|tabletop-presentation/);
 const maps=option('--maps');
 if(maps){const{readSource}=await import('./map.mjs'),play=path.join(MAPS,'adventures/playthrough.mjs');   // the maps joined, on the installed files

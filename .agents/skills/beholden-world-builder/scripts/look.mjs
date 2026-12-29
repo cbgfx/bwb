@@ -7,10 +7,10 @@
 //   node look.mjs <dungeon-folder> --seen hall=3HK:"hearth on the wall, table clear" yard=UFT
 //                                       writes looked.json: room=code, and once a few words on what is there. After a change the codes alone are enough
 //   node look.mjs <dungeon-folder>      makes only the sheets (from the .bwb in the folder) and says what looked.json still needs
-import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import zlib from 'node:zlib';import {fileURLToPath,pathToFileURL} from 'node:url';
+import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import zlib from 'node:zlib';import {fileURLToPath,pathToFileURL} from 'node:url';import {playedKey} from './played.mjs';
 const SKILL=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
 export const PRINTS='looked.bin',FRESH='.bwb-seen';
-const SKIP=new Set(['looked.json',PRINTS,FRESH,'layout.json','test.mjs','.bwb-tested','.bwb-cache','.tower','.bwb-open','.bwb-finished']);
+const SKIP=new Set(['looked.json','played.json',PRINTS,FRESH,'layout.json','test.mjs','.bwb-tested','.bwb-cache','.tower','.bwb-open','.bwb-finished']);
 function digest(dir){const h=crypto.createHash('sha256'),walk=d=>{for(const f of fs.readdirSync(d,{withFileTypes:true}).sort((a,b)=>a.name<b.name?-1:1)){if(SKIP.has(f.name)||/\.(bwb|html|md)$/.test(f.name))continue;const p=path.join(d,f.name);if(f.isDirectory())walk(p);else h.update(path.relative(dir,p).replace(/\\/g,'/')+'\0').update(fs.readFileSync(p))}};walk(dir);return h.digest('hex')}
 const codeOf=(sum,room)=>{const b=crypto.createHash('sha256').update(sum+room).digest(),A='ACDEFHJKLMNPRTUVWXY347';return[0,1,2].map(i=>A[b[i]%A.length]).join('')};
 /* maps of the skill itself are judged by its own tests */
@@ -51,10 +51,10 @@ export async function lookSheets(d,dir,shots,only=null){
    one average colour per CELL units. Several pictures in a row tell what only flickers. The same map differs by 3 of 255 at most, and floors repainted with a change elsewhere by 6,
    so more than LIMIT in a single cell of a room, or within EDGE units of it, means: look again */
 const CELL=12,LIMIT=8,EDGE=15,json=f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''));
-export async function lookPrints(d){
+export async function lookPrints(d,skip=new Set()){   // skip: floors that need no new picture, see stillSeen
  const floors={},rooms={},list=JSON.parse(await d.ev('JSON.stringify(CFG.rooms.map(r=>({id:r.id,floor:sceneOf(r.id).id,shape:shapeOf(r)})))'));
  await d.ev(`(()=>{document.head.append(Object.assign(document.createElement('style'),{textContent:'#bDM,#bFit,#bFull,#ctl,.ctl,button{visibility:hidden!important}'}));for(const r of CFG.rooms)ALL.seen[r.id]=true;gridOn=false;command('daynight:day')})()`);
- for(const r of list){rooms[r.id]={floor:r.floor,shape:r.shape};if(floors[r.floor])continue;
+ for(const r of list){rooms[r.id]={floor:r.floor,shape:r.shape};if(floors[r.floor]||skip.has(r.floor))continue;
   await d.ev(`goTo(${JSON.stringify(r.id)})`);if(!await d.until(`scene.id===${JSON.stringify(r.floor)}&&ready`,15000))throw Error('floor '+r.floor+' did not open');
   await d.ev('view.z=1;view.cx=FW/2;view.cy=FH/2;viewChanged()');await d.idle();const pics=[];for(let i=0;i<5;i++){pics.push(await d.picture());await d.sleep(230)}
   const{w,h,shots}=JSON.parse(await d.ev(`(async()=>{const w=Math.ceil(FW/${CELL}),h=Math.ceil(FH/${CELL}),shots=[];for(const s of ${JSON.stringify(pics)}){const m=new Image();m.src='data:image/jpeg;base64,'+s;await m.decode();
@@ -71,23 +71,33 @@ const filesOf=(dir,room,ids)=>{const h=crypto.createHash('sha256'),walk=(d,at)=>
   if(mine)h.update(n+'\0').update(fs.readFileSync(path.join(d,f.name)))}};walk(dir,'');return h.digest('hex')};
 const idsOf=dir=>new Set(json(path.join(dir,'adventure.json')).rooms.map(r=>r.id)),stamp=(dir,id,ids)=>filesOf(dir,id,ids)+filesOf(dir,'',ids);
 const cellsOf=(room,f)=>{const s=new Set();for(const[x,y,w,h]of room.shape)for(let j=Math.max(0,Math.floor((y-EDGE)/CELL));j<Math.min(f.h,Math.ceil((y+h+EDGE)/CELL));j++)for(let i=Math.max(0,Math.floor((x-EDGE)/CELL));i<Math.min(f.w,Math.ceil((x+w+EDGE)/CELL));i++)s.add(j*f.w+i);return s};
+/* one checksum per floor of everything that can change its picture: engine, shared files and its own. "" for a floor that is not listed in adventure.json */
+const floorKeys=dir=>{const k=playedKey(dir);return id=>k.floors[id]?k.engine+k.shared+k.floors[id]:''};
+/* the floors whose rooms were all looked at exactly as they are now: they are not photographed again */
+export function stillSeen(dir){
+ const was=unpack(path.join(dir,PRINTS)),key=floorKeys(dir),out=new Set();let looked;try{looked=json(path.join(dir,'looked.json')).rooms}catch{}if(!was||!looked)return out;
+ for(const id of idsOf(dir)){const f=was.rooms[id]?.floor;if(f&&was.floors[f])out.add(f)}
+ for(const{id,floor}of json(path.join(dir,'adventure.json')).rooms){const r=was.rooms[id];if(!r||r.floor!==floor||!key(floor)||r.key!==key(floor)||looked[id]?.code!==r.code){out.delete(floor);if(r)out.delete(r.floor)}}
+ return out;
+}
 /* the middles of the cells of a room that look different */
 const changed=(room,a,b)=>{const out=[];for(const i of cellsOf(room,b)){const x=i%b.w,y=(i/b.w)|0,o=y*a.w+x,free=x<a.w&&y<a.h?LIMIT+Math.max(a.wild[o],b.wild[i]):-1;if([0,1,2].some(c=>free<0||Math.abs(a.px[o*3+c]-b.px[i*3+c])>free))out.push([(x+.5)*CELL,(y+.5)*CELL])}return out};
 /* these rooms were looked at as they are in "now": keep that picture of them */
 function remember(dir,now,list){
- const file=path.join(dir,PRINTS),old=unpack(file)||{floors:{},rooms:{}},ids=idsOf(dir),looked=json(path.join(dir,'looked.json')).rooms,next={floors:{},rooms:{}};
+ const file=path.join(dir,PRINTS),old=unpack(file)||{floors:{},rooms:{}},ids=idsOf(dir),looked=json(path.join(dir,'looked.json')).rooms,next={floors:{},rooms:{}},key=floorKeys(dir);
+ for(const r of Object.values(now.rooms))if(!now.floors[r.floor]&&old.floors[r.floor])next.floors[r.floor]=old.floors[r.floor];   // not photographed again
  for(const[id,f]of Object.entries(now.floors)){const was=old.floors[id],g={w:f.w,h:f.h,px:Buffer.from(f.px),wild:Buffer.from(f.wild)};next.floors[id]=g;
   if(was)for(let y=0;y<Math.min(f.h,was.h);y++)for(let x=0;x<Math.min(f.w,was.w);x++){const i=y*f.w+x,o=y*was.w+x;was.px.copy(g.px,i*3,o*3,o*3+3);g.wild[i]=was.wild[o]}}
  for(const id of ids)if(old.rooms[id])next.rooms[id]=old.rooms[id];
- for(const id of list){const r=now.rooms[id],f=now.floors[r.floor],g=next.floors[r.floor];for(const i of cellsOf(r,f)){f.px.copy(g.px,i*3,i*3,i*3+3);g.wild[i]=f.wild[i]}
-  next.rooms[id]={...r,files:stamp(dir,id,ids),code:looked[id].code}}
+ for(const id of list){const r=now.rooms[id],f=now.floors[r.floor],g=next.floors[r.floor];if(!f){if(next.rooms[id])next.rooms[id].code=looked[id].code;continue}for(const i of cellsOf(r,f)){f.px.copy(g.px,i*3,i*3,i*3+3);g.wild[i]=f.wild[i]}
+  next.rooms[id]={...r,files:stamp(dir,id,ids),key:key(r.floor),code:looked[id].code}}
  fs.writeFileSync(file,pack(next))}
 /* after a change: rooms that look as they did when somebody looked keep that look. Returns how many, and the changed points of the others for lookSheets */
 export function keepLooks(dir,now){
- const file=path.join(dir,'looked.json'),was=unpack(path.join(dir,PRINTS)),sum=digest(dir),ids=idsOf(dir);let looked=null;try{looked=json(file).rooms}catch{}const parts=new Map();if(!was||!looked)return{kept:0,parts};
+ const file=path.join(dir,'looked.json'),was=unpack(path.join(dir,PRINTS)),sum=digest(dir),ids=idsOf(dir),key=floorKeys(dir);let looked=null;try{looked=json(file).rooms}catch{}const parts=new Map();if(!was||!looked)return{kept:0,parts};
  const kept=[];for(const id of ids){const a=was.rooms[id],b=now.rooms[id],l=looked[id];if(!a||!b||!l||l.code!==a.code||l.code===codeOf(sum,id)||a.floor!==b.floor||!was.floors[a.floor])continue;
-  const points=changed(b,was.floors[a.floor],now.floors[b.floor]),same=JSON.stringify(a.shape)===JSON.stringify(b.shape)&&a.files===stamp(dir,id,ids);if(points.length)parts.set(id,points);
-  if(!points.length&&same){l.code=a.code=codeOf(sum,id);kept.push(id)}}
+  const points=now.floors[b.floor]?changed(b,was.floors[a.floor],now.floors[b.floor]):[],same=JSON.stringify(a.shape)===JSON.stringify(b.shape)&&a.files===stamp(dir,id,ids);if(points.length)parts.set(id,points);
+  if(!points.length&&same){l.code=a.code=codeOf(sum,id);a.key=key(a.floor);kept.push(id)}}
  if(kept.length){fs.writeFileSync(file,JSON.stringify({rooms:looked},null,1)+'\n');fs.writeFileSync(path.join(dir,PRINTS),pack(was))}   // the picture stays the one somebody saw, so small changes cannot add up unseen
  return{kept:kept.length,parts}}
 /* the pictures that belong to the sheets just made: --seen keeps them for the rooms it is told about */

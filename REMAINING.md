@@ -1,5 +1,16 @@
 # Remaining BWB work
 
+## At the table
+
+- [x] Open the DM screen as a browser tab instead of a window, reachable on Linux and macOS. Shift+D goes from the map to the DM screen and back; with two screens, drag the tab to your own.
+- [ ] Try the DM tab on the table machine (Firefox on Linux).
+
+## Faster checks
+
+- [x] Do not play a map again when nothing about it changed, for example after only signing off its pictures.
+- [ ] When part of a map changed, repeat the checks of its changed floors only. A change to the engine still repeats everything.
+- [x] A test run that is cut off must not leave an opened map folder in `dungeons/`.
+
 ## Authoring quality
 
 - [ ] Apply the implementation plan in [BWB Authoring Gaps](BWB-AUTHORING-GAPS.md).

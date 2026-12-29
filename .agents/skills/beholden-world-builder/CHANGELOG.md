@@ -10,6 +10,9 @@ Version numbers were corrected on 2026-12-14: pages built earlier say 1.0.0 (mea
 - **Ship fittings suit the Astral Sea** as well as the coast.
 - **Cities:** a building nobody has entered stands under its roof, which lifts when a door is opened (`roofs`). Streets can stay free of snow, lose houses to war and stand closer together (`trodden`, `ruins`, `plots`).
 - **New artwork:** ruined houses, a gallows, ice floes and a prismatic wizard's tower. **New effects:** crystal that breaks the light (`prism`) and a rolling ring of darkness (`darkSwirl`).
+- **The DM screen is a tab,** not a window, so it is easy to reach on Linux and macOS as well. Shift+D goes from the map to the DM screen and back. With two screens, drag the tab to your own.
+- **The map test plays only what changed.** Nothing changed: it says so within seconds. A changed floor: that floor. A changed engine: everything. A map's own test names the floors of its parts with `d.on`.
+- **The layout check finds wall torches that hang in a doorway.**
 - **Two heights on one floor:** cliffs of tall rock pillars (`cliffLine` with `columns`) and a stone road that runs down them (`cliffRamp`).
 - **Two maps built at the same time** no longer trip over each other's pictures.
 - **The stairs to a large floor no longer stop the picture:** the next floor is made ready piece by piece while the old one stays on the screen, .3 seconds became .1.

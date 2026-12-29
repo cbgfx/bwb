@@ -1,5 +1,5 @@
 # Testing
-`node scripts/test.mjs <dungeon-folder>` runs the layout check, compiles the map, plays it in a fresh runtime in a real browser, runs the standard checks and then your `test.mjs`. It writes nothing to the folder but its notes on what was looked at (`looked.json`, `looked.bin`), and fails when the `.bwb` there is not the map just tested: run `build.mjs` first. `--isolated` skips compiling, for quick work on rules. Its last word is `ALL PASS`, `FAILED` or `NOT FINISHED` (nobody has looked at the pictures yet).
+`node scripts/test.mjs <dungeon-folder>` runs the layout check, compiles the map, plays it in a fresh runtime in a real browser, runs the standard checks and then your `test.mjs`. It writes nothing to the folder but its notes on what was looked at (`looked.json`, `looked.bin`), and fails when the `.bwb` there is not the map just tested: run `build.mjs` first. A second test plays only the floors that changed since the last passing one (`played.json`), or nothing; `--all` plays everything. `--isolated` skips compiling, for quick work on rules. Its last word is `ALL PASS`, `FAILED` or `NOT FINISHED` (nobody has looked at the pictures yet).
 
 **The standard checks cover, on every floor:** layout; opening straight on the map; DM button and window; grid, zoom, drag and fit; flame slider, Day / Night and weather present; no secret on the player page; reset; refresh; nothing from the internet; rest at the decorative rate; 40 fps; no console errors. Do not repeat them. Your test covers what is special about this map.
 
@@ -32,8 +32,9 @@ export default async d=>{
 | `check(name,ok,info)` | records a result |
 | `shot(name)`, `dmShot(name)` | screenshots |
 | `artifactPath(filename)` | absolute path for an auxiliary file in this run's output directory |
-| `openDM()`, then `dm('command:args')` | clicks the real DM button. On a floor with several rooms the button is `dm('room>command')`; on a single-room floor it has no prefix. Floor buttons are `dm('floor:1')` |
+| `openDM()`, then `dm('command:args')` | (the DM screen in a window of its own, so that both pages are drawn; `openDM({tab:true})` opens the tab people get) clicks the real DM button. On a floor with several rooms the button is `dm('room>command')`; on a single-room floor it has no prefix. Floor buttons are `dm('floor:1')` |
 | `dm('daynight:night')`, `'daynight:day'`, `'weather:snow'` | the time and the weather (`clear`, `rain`, `snow`, `storm`), after `openDM()`. Light and lamps change over about 2 seconds: wait with `d.until('lampLit(x,y)>.98',5000)` |
+| `on('cells',async()=>{…})`, `on(['town','cells'],…)` | a part of the test that belongs to these floors. It starts fresh on the first one and is left out while none of them changed, so name **every** floor it touches. Worth it from two floors on |
 | `playerText()`, `dmText()` | visible text |
 | `reload()` | refreshes and re-enters; the DM window closes |
 | `restartBrowser()` | closes the whole browser as a person would, starts it again on the same profile and reopens the dungeon: proves the save survives |

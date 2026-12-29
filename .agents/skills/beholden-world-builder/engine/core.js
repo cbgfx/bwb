@@ -266,6 +266,8 @@ function renderingVisibilityChanged(){
  requestFrame();
 }
 document.addEventListener('visibilitychange',renderingVisibilityChanged);
+// back from the DM tab, the keys work at once: in the runtime the map is a frame, which does not get the focus back by itself
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.focus()});
 function frame(ms,clipToPlayer=false){
  const t=ms/1000,dt=Math.max(0,Math.min(.05,t-last));last=now=t;const rs=scene.rooms,c=scene.cfg,each=f=>{for(const r of rs)inRoom(r,()=>f(r))};
  camera();TILES.frame++;const camKey=closeUp()?CAM.join():'';
@@ -611,18 +613,6 @@ function dmMapSplit(d,percent,save=false){
  d.body.style.setProperty('--bwb-map-width',at+'%');
  if(save){dmPrefs.mapSplit=at;dmSavePrefs()}
  OVT=-1;requestFrame();
-}
-/* The DM window opens just large enough for every section (measured over whole adventures: most are under 320 px tall, and wider than
-   about 400 px gains them nothing), then wherever and however large the DM last left it. */
-const DM_BOUNDS='bwb-dm:bounds',DM_SIZE=[1080,780];
-function dmBounds(){
- try{const b=JSON.parse(localStorage.getItem(DM_BOUNDS));if(b&&['x','y','w','h'].every(k=>Number.isFinite(b[k]))&&b.w>=320&&b.h>=320)return b}catch{}
- const w=Math.min(DM_SIZE[0],screen.availWidth),h=Math.min(DM_SIZE[1],screen.availHeight-40);   // 40: the window's own title bar
- return{x:(screen.availLeft||0)+Math.round((screen.availWidth-w)/2),y:(screen.availTop||0)+Math.round((screen.availHeight-40-h)/2),w,h};
-}
-function dmKeepBounds(){
- if(!DM||DM.closed||DM.document.fullscreenElement||!(DM.innerWidth>=320))return;
- try{localStorage.setItem(DM_BOUNDS,JSON.stringify({x:DM.screenX,y:DM.screenY,w:DM.innerWidth,h:DM.innerHeight}))}catch{}
 }
 function dmApplyFogFilter(d){
  const fq=dmFogQuery.trim().toLowerCase();
@@ -977,13 +967,24 @@ function dmHitToObject(r,o){
 let dmListening=null;
 function releaseDM(){
  if(!DM||DM.closed)return null;
- const w=DM;dmCloseContextMenu(dmCtx?.doc,false);w.document.querySelector('dialog[open]')?.close();dmKeepBounds();dmListening?.abort();DM=null;return w;
+ const w=DM;dmCloseContextMenu(dmCtx?.doc,false);w.document.querySelector('dialog[open]')?.close();dmListening?.abort();DM=null;return w;
 }
+/* The DM screen is a tab beside the map: Ctrl+Tab reaches it on every system, and Shift+D goes there and back. With two screens the DM drags the tab
+   out of the window; it stays connected. A tab behind another one is not drawn by the browser, so either page may be the hidden one: see requestFrame.
+   Firefox does not let a page bring another tab to the front. But a new tab always opens in front, and closing it leads back to the map, so that is how
+   the two change places. Nothing is lost: everything the DM screen shows is kept here. Only a dialog with half a note in it stays open */
+const dmBusy=()=>!!DM.document.querySelector('dialog[open]');
+const showPlayers=()=>{if(document.hidden&&!dmBusy())DM.close();else window.top.focus()};
 function openDM(given=null){
- if(!ready)return;if(DM&&!DM.closed){DM.focus();return}
+ if(!ready)return;
+ if(DM&&!DM.closed){
+  if(!DM.document.hidden){DM.focus();return}
+  if(dmBusy()){DM.focus();say('A note is still open on the DM screen. Go to its tab.');return}
+  releaseDM().close();
+ }
  const adopted=!!given?.document;
  if(adopted)DM=given;
- else{const at=dmBounds();DM=window.open('','_blank','popup,left='+at.x+',top='+at.y+',width='+at.w+',height='+at.h)}
+ else DM=window.open('','_blank');
  if(!DM){say('Pop-up blocked. Allow pop-ups for this page.');return}
  dmListening=new AbortController();const signal=dmListening.signal;
  const mark=document.querySelector('link[rel=icon]').href;
@@ -1039,6 +1040,7 @@ function openDM(given=null){
    '<div class="bwb-header-controls">'+
     '<label class="bwb-light-ctl" for="torch" title="Flame intensity"><span class="bwb-ctl-icon">'+dmIcons.flame+'</span><input id="torch" type="range" min="0" max="1.3" step=".05" aria-label="Flame intensity"><span id="tl-val">100%</span></label>'+
     '<span id="time-ctl" title="Time of day, for the whole dungeon"></span>'+
+    '<button type="button" class="bwb-button bwb-ghost" id="dm-players" title="Back to the players\' map (Shift+D)" aria-label="Back to the players\' map">'+dmIcons.map+'</button>'+
     '<button type="button" class="bwb-button bwb-ghost" id="dm-full" title="Full screen" aria-label="Full screen">'+dmIcons.full+'</button>'+
    '</div>'+
    (locHtml?'<div class="bwb-header-loc">'+locHtml+'</div>':'')+
@@ -1068,6 +1070,7 @@ function openDM(given=null){
   if(!Object.hasOwn(change,e.key))return;
   e.preventDefault();dmMapSplit(d,change[e.key],true);
  };
+ d.getElementById('dm-players').onclick=showPlayers;
  d.getElementById('dm-full').onclick=()=>{const p=d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen?.();p?.catch?.(()=>{})};
  const oc=d.getElementById('ovc');
  const hoverOverview=id=>{if(OVH!==id){OVH=id;paintOverview()}};
@@ -1080,8 +1083,7 @@ function openDM(given=null){
   const r=ovRoom(e,oc);hoverOverview(r?.id??null);oc.style.cursor=r&&fogOn()?'pointer':'default';
  };
  oc.onmouseleave=()=>hoverOverview(null);
- DM.addEventListener('resize',()=>{dmCloseContextMenu(d);dmLayout(d);dmKeepBounds();drawDM();requestFrame()},{signal});
- DM.addEventListener('pagehide',dmKeepBounds,{signal});
+ DM.addEventListener('resize',()=>{dmCloseContextMenu(d);dmLayout(d);drawDM();requestFrame()},{signal});
  DM.addEventListener('blur',()=>dmCloseContextMenu(d),{signal});
  for(const id of ['dm-main','panel-map'])d.getElementById(id).addEventListener('scroll',()=>dmCloseContextMenu(d),{passive:true});
  d.addEventListener('visibilitychange',()=>{dmCloseContextMenu(d);OVT=-1;renderingVisibilityChanged()},{signal});
@@ -1133,6 +1135,7 @@ function openDM(given=null){
    if(e.key==='Enter'||e.key===' '){if(i>=0){e.preventDefault();items[i].click()}return}
    if(e.key==='Tab'){dmCloseContextMenu(d,false)}
   }
+  if(e.shiftKey&&e.key.toLowerCase()==='d'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.closest?.('input:not([type=range]),textarea,select,[contenteditable]')){e.preventDefault();showPlayers();return}
   if(e.key==='Escape'&&spellTarget){e.preventDefault();spellCancelTargeting();return}
   if((e.key==='r'||e.key==='R'||e.key==='e'||e.key==='E')&&spellTarget&&!d.activeElement?.matches?.('input,select,textarea')){e.preventDefault();spellRotateTarget(Math.PI/4);return}
   if((e.key==='q'||e.key==='Q')&&spellTarget&&!d.activeElement?.matches?.('input,select,textarea')){e.preventDefault();spellRotateTarget(-Math.PI/4);return}
@@ -1731,7 +1734,7 @@ function drawDM(){
  if(g('room-visibility')&&g('room-visibility').scrollTop!==visScroll)g('room-visibility').scrollTop=visScroll;
  if(logScroll)g('l')?.querySelector('ol')?.scrollTo(0,logScroll);
 }
-addEventListener('pagehide',()=>{clearTimeout(storeT);if(ALL)store();if(DM&&!DM.closed){dmKeepBounds();DM.close()}});
+addEventListener('pagehide',()=>{clearTimeout(storeT);if(ALL)store();if(DM&&!DM.closed)DM.close()});
 
 /* ---- Entire Map (DM window): the whole current floor with the fog lifted, each room marked revealed or concealed.
    Clicking a room reveals or conceals it. It is a still picture, taken again once a change to the
