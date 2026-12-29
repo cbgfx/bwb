@@ -45,9 +45,13 @@ async function execute({name,args,timeout},alone){
  console.log((skipped?'NOT RUN ':failed?'FAILED ':'OK     ')+name+'  '+(output.match(/ALL PASS.*|ENGINE MATCHES.*|PASS canonical artwork|PASS material registry.*|NOT RUN.*/)||[''])[0]+'  '+Math.round((Date.now()-t0)/1000)+' s  '+log);
 }
 const LOOK=/^(engine\/(paint|art|reuse|light|tiles|scene-art|modular-art)|library\/|runtime\/compose|scripts\/(bake|build|incremental|paint-trace|artwork-codec|adventure))/;   // what pictures are made of
-const suite=(name,s,covers,lane)=>run(name,[path.join(D,name+'.mjs')],{s,covers,lane:lane||name});
+// 'script part' runs one part of a script, for a suite that is quicker in halves
+const suite=(name,s,covers,lane)=>{const[file,...part]=name.split(' '),id=name.replaceAll(' ','-');run(id,[path.join(D,file+'.mjs'),...part],{s,covers,lane:lane||id})};
 suite('check-materials',1,/materials|manifest|library\/assets/);
 suite('tower-regression',14,/tower|check-layout|library\/|scripts\/(adventure|build)/);
+// two halves, because the pictures of a city take as long as all its plans
+suite('city-regression plan',30,/city|town-buildings|check-layout|furnish|tower\.mjs|library\/countryside|scripts\/(adventure|build)/);
+suite('city-regression play',120,/city|town-buildings|check-layout|furnish|tower\.mjs|library\/countryside|scripts\/(adventure|build)/);
 suite('bastion-regression',20,/bastion|furnish|check-layout|library\/|scripts\/(adventure|build)/);
 suite('map-regression',12,/scripts\/(map|pack|test|build|read-adventure)\.mjs|runtime\/package/);
 suite('layout-regression',20,/check-layout|site\.mjs|look\.mjs|engine\/(paint|reuse|modular-art)|library\/|scripts\/(adventure|build)/);

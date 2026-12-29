@@ -289,6 +289,11 @@ export function readAdventure(dir) {
   const g=floors.get(f.below);if(!g||g===f||(g.level??0)>=(f.level??0))fail('floor '+f.id+' names a floor below that is not below it: '+f.below);
   if(g.size.join()!==f.size.join())fail('floors '+f.id+' and '+g.id+' must have the same size, so that they lie on one grid');
  }
+ // places the DM jumps to from the list of locations: a gate, a square, a quarter
+ for(const f of floors.values())for(const u of index(f.landmarks??[],'landmark').values()){
+  if(!u.name)fail('landmark '+u.id+' needs a name');if(![u.x,u.y,u.w,u.h].every(Number.isFinite)||u.w<=0||u.h<=0)fail('landmark '+u.id+' needs x, y (its middle), w and h');
+  if(u.x<0||u.y<0||u.x>f.size[0]||u.y>f.size[1])fail('landmark '+u.id+' lies outside floor '+f.id);
+ }
  // roofs over buildings nobody has entered: one picture each, open above the doors in the outer walls
  for(const f of floors.values())for(const u of index(f.roofs??[],'roof').values()){
   const a=canonical().catalog.get(u.asset??='hippedRoof');if(!a)fail('roof '+u.id+' names an unknown asset '+u.asset);assets.add(u.asset);

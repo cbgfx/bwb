@@ -1,0 +1,31 @@
+{
+ "title": "The Walled Town",
+ "subtitle": "One quarter is held, one lies in ruins",
+ "context": ["occupied", "ruined"],
+ "size": [4800, 3600],
+ "seed": 2,
+ "water": [[-300, 3060], [1400, 3030], [3000, 3050], [5100, 3020], [5100, 3900], [-300, 3900]],
+ "quay": [[560, 2840], [4180, 2840], [4180, 3010], [560, 3010]],
+ "quayName": "The harbour",
+ "jetties": [{"at": [1500, 3010], "l": 360}],
+ "wall": {"line": [[400, 3020], [340, 1940], [560, 700], [1700, 320], [3300, 340], [4300, 760], [4440, 1800], [4360, 3020]], "open": [7]},
+ "gates": [{"id": "westGate", "name": "West Gate", "at": [380, 1500]}, {"id": "northGate", "name": "North Gate", "at": [2500, 330]}],
+ "streets": [
+  {"pts": [[-60, 1420], [420, 1440], [1300, 1520], [2350, 1560], [3400, 1600], [3990, 1560]], "w": 130, "to": "The west road"},
+  {"pts": [[2350, 1560], [2300, 900], [2440, -60]], "w": 120, "to": "The north road"},
+  {"pts": [[2350, 1560], [2420, 2200], [2400, 2800]], "w": 120},
+  {"pts": [[700, 2780], [2400, 2790], [4080, 2780]], "w": 100}
+ ],
+ "lanes": true,
+ "squares": [{"id": "market", "name": "Market square", "at": [2350, 1560], "r": 300, "stalls": 5}],
+ "quarters": [
+  {"id": "held", "name": "The held quarter", "state": "occupied", "area": [[2500, 300], [4500, 300], [4500, 1480], [2700, 1420]]},
+  {"id": "fallen", "name": "The fallen quarter", "state": "ruined", "share": 0.7, "area": [[300, 1700], [1500, 1700], [1500, 2740], [300, 2740]]}
+ ],
+ "buildings": [
+  {"kind": "inn", "near": [3150, 2100], "name": "Inn"},
+  {"kind": "guardhouse", "near": [850, 1150], "name": "Gatehouse guard"},
+  {"kind": "shop", "near": [1750, 1200], "name": "Shop"},
+  {"kind": "house", "near": [1900, 2300], "name": "House", "exit": "The cellar"}
+ ]
+}

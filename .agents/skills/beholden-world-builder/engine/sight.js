@@ -80,7 +80,18 @@ function drawRoofs(){
   const host=scene.rooms.find(r=>r.id===f.rooms[0]);inRoom(host,()=>{const s=IMG['roof:'+f.id];if(s)draw(s,f.x-f.w/2-40,f.y-f.h/2-40,f.w+80,f.h+80,{sky:1});if(s&&f.effect)effect(f.effect.name,f.x-f.w/2-40,f.y-f.h/2-40,f.w+80,f.h+80,{mask:s,...f.effect})})}
 }
 /* ---- fog ----------------------------------------------------------------------- */
-const revealed=r=>!!ALL.seen?.[r.id];
+const revealed=r=>!!ALL.seen?.[r.id]||overlooked(r);
+/* does this room of floor sc lie under the open sky? A roof that ends a little short of the walls does not make it open */
+const OUTDOORS=new WeakMap();
+function outdoors(r,sc){
+ let v=OUTDOORS.get(r);if(v!==undefined)return v;
+ const sky=sc.cfg.sky,open=!!sky&&!((sc.cfg.level??0)<0);
+ v=open&&shapeOf(r).some(([x,y,w,h])=>w>60&&h>60&&uncovered([x+26,y+26,x+w-26,y+h-26],sky.indoors||[]));
+ OUTDOORS.set(r,v);return v;
+}
+/* From an open place high up (a wall walk, a terrace) everything under the sky below is in sight, though nobody has been there.
+   It is only seen: nothing is found out by it, and rooms stay dark */
+const overlooked=r=>BELOW.on&&!!BELOW.sc&&outdoors(r,scene)&&BELOW.kept.scene.rooms.some(u=>ALL.seen?.[u.id]&&outdoors(u,BELOW.kept.scene));
 /* Rooms behind a panel nobody has opened. The wall before them keeps its whole thickness, and the light beyond the walls ends at the
    walls on the whole floor: what lies behind must look like solid ground, or the dark gives the room away */
 function secretRooms(){

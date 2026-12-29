@@ -2,13 +2,16 @@
 
 Version numbers were corrected on 2026-12-14: pages built earlier say 1.0.0 (meaning 0.1.0) or 1.1.0 (meaning 0.1.1). Frozen releases keep their original text.
 
-## 0.8.2 (in progress)
+## 0.8.5 (2026-12-29) · cities and upper floors
 
 - **The start page keeps adventures and maps apart:** adventures on the left in violet, maps on the right. The maps of an adventure lie folded in its card and no longer fill the list.
 - **A way out can be a door:** `"on"` ties an exit to a door, an object or a patch of ground, and the icon goes from the players' map.
 - **House fronts** in three kinds, poor, common and wealthy (`houseFront`, or `fronts` for a street), **a hole in a roof**, **a narrow drow window**, **a sea cave** and **a shingle beach**.
 - **Ship fittings suit the Astral Sea** as well as the coast.
 - **Cities:** a building nobody has entered stands under its roof, which lifts when a door is opened (`roofs`). Streets can stay free of snow, lose houses to war and stand closer together (`trodden`, `ruins`, `plots`).
+- **Whole cities from a short plan:** `city.mjs` lays out a walled city with gates, winding lanes, packed blocks, squares and a waterfront, sets furnished inns, shops, guardhouses, smithies, chapels, warehouses and homes on its streets, and makes any quarter ruined, burned or occupied without moving a house.
+- **Landmarks:** on a large floor the DM jumps to a gate, a square, a quarter or a building from the list of locations (`landmarks`), and the Entire Map names them.
+- **Large towns build several times faster:** painted roofs and floors are kept while a map is built instead of being painted again for every tile.
 - **New artwork:** ruined houses, a gallows, ice floes and a prismatic wizard's tower. **New effects:** crystal that breaks the light (`prism`) and a rolling ring of darkness (`darkSwirl`).
 - **The DM screen is a tab,** not a window, so it is easy to reach on Linux and macOS as well. Shift+D goes from the map to the DM screen and back. With two screens, drag the tab to your own.
 - **The map test plays only what changed.** Nothing changed: it says so within seconds. A changed floor: that floor. A changed engine: everything. A map's own test names the floors of its parts with `d.on`.
@@ -16,6 +19,7 @@ Version numbers were corrected on 2026-12-14: pages built earlier say 1.0.0 (mea
 - **The layout check finds more:** props standing in a tree, wall torches burning over furniture and roads that vanish under snow. It also remarks on a wood with too few trees and a town with too few houses.
 - **Woods in one step:** `woods.mjs` fills a room with trees round its roads, right to the edges.
 - **Upper floors look down.** Where an upper floor is open (a wall walk, a gallery, a balcony) the floor below shows live, darker and in the shadow of the floor above, with its own fog, doors, fires and snow. What can be seen down there can be used from above. Going up or down keeps the view and fades. An upper floor now paints everything that is solid up there, wall tops too, and leaves its holes unpainted.
+- **The open ground is seen from the wall.** From a wall walk, terrace or any open place high up, everything under the open sky below shows, though nobody has been there. Rooms stay dark, and looking finds nothing out.
 - **An oak `balustrade`** for taverns.
 - **Trees stand above everything** but a roof: tents, carts, moving things and spells pass under their crowns. Felled, a tree lies on the ground.
 - **Rain and Snow together make falling snow,** and the ground stays white. Each button switches its own part off again.

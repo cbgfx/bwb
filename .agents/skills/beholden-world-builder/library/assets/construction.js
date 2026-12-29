@@ -196,7 +196,7 @@ PROPS.hippedRoof = (L, o = {}) => {
   fill(L, box(cx - 11, cy - 11, 22, 4), '#ffffff30');
  }
 };
-reusableProp('hippedRoof', { n: 3, box: [290, 220], turn: 0, shade: [12, 18] });
+reusableProp('hippedRoof', { n: 3, box: o => [(o.w || 220) + 80, (o.h || 150) + 80], turn: 0, shade: [12, 18] });
 
 /* Conical turret roof seen from above: radial tiled wedges and brass finial */
 PROPS.conicalRoof = (L, o = {}) => {

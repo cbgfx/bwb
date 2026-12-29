@@ -366,6 +366,13 @@ function castleWall(L,a,b,o={}){
   battlement(L,l,-h,tone);
  },Math.atan2(b[1]-a[1],b[0]-a[0]));
 }
+/* The edge of a quay: one row of great blocks from a to b with the WATER on your left, reaching far enough out to hide the natural bank. After the paving, before the jetties */
+function quayEdge(L,a,b,o={}){
+ const l=Math.hypot(b[0]-a[0],b[1]-a[1]),w=o.w||44;
+ at(L,...a,()=>{const all=box(0,-w+12,l,w);dropShadow(L,all,16);fill(L,all,'#15111a',mat(150));
+  for(let u=0;u<l-2;){const left=l-u,q=left<130?left:rr(66,104);stone(L,slab(u+1,-w+13,q-2,w-2),u+1,-w+13,q-2,w-2,pick(o.tone||CASTLE_STONE),{top:232,ink:2.6,hatch:2,shine:44});u+=q}
+ },Math.atan2(b[1]-a[1],b[0]-a[0]));
+}
 /* one row of merlons along x from 0 to l; the outer edge lies at y */
 function battlement(L,l,y,tone){
  for(let u=0;u<l-2;){const left=l-u,q=left<60?left:rr(36,48);stone(L,slab(u+1,y+2,q-2,26),u+1,y+2,q-2,26,pick(tone).map(v=>v*.5),{top:190,ink:2,hatch:1});u+=q}

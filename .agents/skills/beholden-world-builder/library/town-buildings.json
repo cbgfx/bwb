@@ -1,0 +1,83 @@
+{
+ "about": "The buildings scripts/city.mjs sets into a city, seen with the front door at the bottom. size and cells are in squares on the middle lines of the walls; cells of a room: [x, y, w, h]. doors: [name, wall, x, y, room behind], wall h or v; the first door of a building is its front door. windows: [side, along]. put: [asset, x, y, quarter turns, options] in units from the inner face of the room's walls; a negative number counts from the far wall.",
+ "house": {"name": "House", "size": [7, 5], "place": "house", "tone": "terracotta", "rooms": [
+  {"id": "living", "name": "Living room", "cells": [0, 0, 4, 5], "floor": "planks", "doors": [["House door", "h", 2.6, 5]], "windows": [["w", 90]],
+   "put": [["hearth", 99, 29], ["longTable", 34, 190, 1, {"w": 90, "h": 46, "n": 0}], ["stool", 82, 190, 1], ["oilLamp", 34, 190]]},
+  {"id": "bedroom", "name": "Bedroom", "cells": [4, 0, 3, 5], "floor": "planks", "place": "bedroom", "doors": [["Bedroom door", "v", 4, 2.4]], "windows": [["e", 60]],
+   "put": [["narrowBed", 96, -58, 2], ["footLocker", 100, 24], ["oilLamp", 100, 24]]}],
+  "plans": [
+   {"size": [6, 7], "rooms": [
+    {"id": "living", "name": "Living room", "cells": [0, 3, 6, 4], "floor": "planks", "doors": [["House door", "h", 4.4, 7]], "windows": [["e", 130]], "put": [["hearth", 29, 132, 3], ["roundTable", 184, 92, 0, {"r": 34, "n": 0}], ["stool", 128, 92], ["stool", 240, 92], ["oilLamp", 184, 92]]},
+    {"id": "bedroom", "name": "Bedroom", "cells": [0, 0, 3, 3], "floor": "planks", "place": "bedroom", "doors": [["Bedroom door", "h", 2.1, 3]], "windows": [["n", 100]], "put": [["narrowBed", 32, 56], ["footLocker", 100, 22, 0, {"scale": 0.7}]]},
+    {"id": "pantry", "name": "Pantry", "cells": [3, 0, 3, 3], "floor": "flagstones", "tone": "dark", "place": "store", "doors": [["Pantry door", "h", 4.2, 3]], "put": [["pantryShelf", 69, 24], ["uprightBarrel", 112, 96]]}]},
+   {"size": [8, 4], "rooms": [
+    {"id": "living", "name": "Living room", "cells": [0, 0, 5, 4], "floor": "planks", "doors": [["House door", "h", 3.6, 4]], "windows": [["w", 130]], "put": [["hearth", 120, 29], ["longTable", 34, 130, 1, {"w": 90, "h": 46, "n": 0}], ["stool", 82, 130, 1], ["oilLamp", 34, 130]]},
+    {"id": "bedroom", "name": "Bedroom", "cells": [5, 0, 3, 4], "floor": "planks", "place": "bedroom", "doors": [["Bedroom door", "v", 5, 2.4]], "windows": [["e", 150]], "put": [["narrowBed", 106, 56], ["footLocker", 40, 22, 0, {"scale": 0.7}]]}]},
+   {"size": [6, 6], "rooms": [
+    {"id": "living", "name": "One room for all", "cells": [0, 0, 6, 6], "floor": "planks", "doors": [["House door", "h", 4.2, 6]], "windows": [["w", 60], ["e", 180]], "put": [["hearth", 150, 29], ["narrowBed", 36, 240, 2], ["footLocker", 30, 130, 3, {"scale": 0.7}], ["longTable", 200, 150, 0, {"w": 110, "h": 46, "n": 0}], ["stool", 170, 198], ["stool", 230, 198], ["oilLamp", 200, 150]]}]}]},
+ "townhouse": {"name": "Townhouse", "size": [8, 6], "place": "house", "tone": "slate", "rooms": [
+  {"id": "parlour", "name": "Parlour", "cells": [0, 0, 5, 6], "floor": "planks", "doors": [["Front door", "h", 3.2, 6]], "windows": [["w", 240]],
+   "put": [["hearth", 29, 150, 3], ["roundTable", 165, 150, 0, {"r": 34, "n": 0}], ["chair", 165, 92], ["chair", 165, 208, 2], ["oilLamp", 165, 150], ["bookcase", 80, 22, 0, {"w": 124}]]},
+  {"id": "kitchen", "name": "Kitchen", "cells": [5, 3, 3, 3], "floor": "flagstones", "place": "kitchen", "doors": [["Kitchen door", "v", 5, 4.2]], "windows": [["e", 90]],
+   "put": [["stoneOven", 100, -34, 2, {"scale": 0.6}], ["waterButt", 90, 28]]},
+  {"id": "bedroom", "name": "Bedroom", "cells": [5, 0, 3, 3], "floor": "planks", "place": "bedroom", "doors": [["Bedroom door", "v", 5, 1.9]],
+   "put": [["narrowBed", 106, 56], ["footLocker", 100, -18, 2, {"scale": 0.7}]]}],
+  "plans": [
+   {"size": [7, 7], "rooms": [
+    {"id": "parlour", "name": "Parlour", "cells": [0, 3, 7, 4], "floor": "planks", "doors": [["Front door", "h", 4.7, 7]], "windows": [["s", 120]], "put": [["hearth", 29, 132, 3], ["roundTable", 190, 100, 0, {"r": 34, "n": 0}], ["chair", 190, 42], ["chair", 190, 158, 2], ["oilLamp", 190, 100], ["bookcase", 356, 110, 1, {"w": 124}]]},
+    {"id": "kitchen", "name": "Kitchen", "cells": [0, 0, 3, 3], "floor": "flagstones", "place": "kitchen", "doors": [["Kitchen door", "h", 2.1, 3]], "windows": [["w", 110]], "put": [["stoneOven", 44, 34, 0, {"scale": 0.6}], ["waterButt", 110, 28]]},
+    {"id": "bedroom", "name": "Bedroom", "cells": [3, 0, 4, 3], "floor": "planks", "place": "bedroom", "doors": [["Bedroom door", "h", 5, 3]], "windows": [["n", 90]], "put": [["narrowBed", 166, 56], ["footLocker", 34, 22, 0, {"scale": 0.7}]]}]}]},
+ "shop": {"name": "Shop", "size": [8, 7], "place": "store", "tone": "sage", "rooms": [
+  {"id": "front", "name": "Shop", "cells": [0, 3, 8, 4], "floor": "planks", "place": "store", "doors": [["Shop door", "h", 5.6, 7]], "windows": [["s", 110]],
+   "put": [["goodsShelf", 24, 105, 3, {"w": 150}], ["shopCounter", 122, 110, 1, {"w": 170}], ["displayTable", 396, 60, 1, {"w": 100}], ["wallTorch", 330, 24]]},
+  {"id": "store", "name": "Storeroom", "cells": [0, 0, 4, 3], "floor": "flagstones", "tone": "dark", "place": "store", "doors": [["Storeroom door", "h", 3.2, 3]],
+   "put": [["crate", 36, 36], ["crate", 96, 36], ["sack", 30, 104], ["uprightBarrel", 170, 32]]},
+  {"id": "room", "name": "Shopkeeper's room", "cells": [4, 0, 4, 3], "floor": "planks", "tone": "walnut", "place": "bedroom", "doors": [["Shopkeeper's door", "h", 4.9, 3]], "windows": [["n", 90]],
+   "put": [["narrowBed", -56, 38, 3], ["strongbox", 170, -24, 2], ["oilLamp", 30, 26]]}],
+  "plans": [
+   {"size": [7, 8], "rooms": [
+    {"id": "front", "name": "Shop", "cells": [0, 4, 7, 4], "floor": "planks", "place": "store", "doors": [["Shop door", "h", 4.8, 8]], "windows": [["s", 130]], "put": [["goodsShelf", 24, 105, 3, {"w": 150}], ["shopCounter", 122, 110, 1, {"w": 170}], ["displayTable", 336, 120, 1, {"w": 100}], ["wallTorch", 170, 24]]},
+    {"id": "store", "name": "Storeroom", "cells": [3, 0, 4, 4], "floor": "flagstones", "tone": "dark", "place": "store", "doors": [["Storeroom door", "h", 4.6, 4]], "put": [["crate", 168, 34], ["crate", 168, 96], ["sack", 166, 164], ["uprightBarrel", 96, 34]]},
+    {"id": "room", "name": "Shopkeeper's room", "cells": [0, 0, 3, 4], "floor": "planks", "tone": "walnut", "place": "bedroom", "doors": [["Shopkeeper's door", "v", 3, 2.4]], "windows": [["n", 90]], "put": [["narrowBed", 32, 56], ["footLocker", 40, -20, 2]]}]}]},
+ "inn": {"name": "Inn", "size": [14, 10], "place": "tavern", "tone": "terracotta", "rooms": [
+  {"id": "common", "name": "Common room", "cells": [0, 4, 9, 6], "floor": "planks", "place": "tavern", "doors": [["Inn door", "h", 5.4, 10]], "windows": [["s", 110], ["w", 90]],
+   "put": [["hearth", 29, 200, 3], ["tavernCounter", 170, 80, 2, {"w": 200}], ["barStool", 110, 132], ["barStool", 170, 132], ["barStool", 230, 132], ["roundTable", 180, 240, 0, {"r": 38, "n": 0}], ["stool", 118, 240], ["stool", 242, 240], ["oilLamp", 180, 240], ["longTable", 390, 112, 1, {"w": 170, "h": 60, "stools": 6}], ["oilLamp", 390, 112], ["wallTorch", 380, -24, 2], ["cradledKeg",62,38]]},
+  {"id": "kitchen", "name": "Kitchen", "cells": [0, 0, 5, 4], "floor": "flagstones", "place": "kitchen", "doors": [["Kitchen door", "h", 4.2, 4]], "windows": [["w", 150]],
+   "put": [["cookingHearth", 110, 54], ["longTable", 90, 160, 0, {"w": 120, "h": 50}], ["uprightBarrel", -30, 30]]},
+  {"id": "pantry", "name": "Pantry", "cells": [5, 0, 4, 4], "floor": "flagstones", "tone": "dark", "place": "store", "doors": [["Pantry door", "v", 5, 2.4]],
+   "put": [["pantryShelf", 110, 24], ["largeBeerCask", 160, 150], ["sack", 30, 30], ["crate", 90, -30]]},
+  {"id": "hall", "name": "Corridor", "cells": [9, 0, 2, 10], "floor": "planks", "tone": "walnut", "doors": [["Corridor door", "v", 9, 8.4]], "windows": [["s", 39]],
+   "put": [["wallTorch", 39, 24]]},
+  {"id": "roomA", "name": "Bedroom", "cells": [11, 0, 3, 3], "floor": "planks", "place": "bedroom", "doors": [["Bedroom door", "v", 11, 1.8]],
+   "put": [["narrowBed", 106, 56], ["footLocker", 100, -18, 2, {"scale": 0.7}]]},
+  {"id": "roomB", "name": "Bedroom", "cells": [11, 3, 3, 3], "floor": "planks", "place": "bedroom", "doors": [["Bedroom door", "v", 11, 4.8]], "windows": [["e", 100]],
+   "put": [["narrowBed", 106, 56], ["footLocker", 30, 22, 0, {"scale": 0.7}]]},
+  {"id": "large", "name": "Large bedroom", "cells": [11, 6, 3, 4], "floor": "planks", "place": "bedroom", "doors": [["Large bedroom door", "v", 11, 7.2]], "windows": [["e", 60]],
+   "put": [["doubleBed", 82, -56, 2], ["chest", 100, 26]]}]},
+ "guardhouse": {"name": "Guardhouse", "size": [9, 7], "place": "guardroom", "tone": "slate", "rooms": [
+  {"id": "guard", "name": "Guardroom", "cells": [0, 3, 6, 4], "floor": "flagstones", "place": "guardroom", "doors": [["Guardhouse door", "h", 4.2, 7]], "windows": [["s", 80]],
+   "put": [["longTable", 128, 116, 0, {"w": 110, "h": 54, "stools": 4}], ["oilLamp", 128, 116], ["weaponRack", 28, 130, 3], ["wallTorch", 24, 30, 3]]},
+  {"id": "bunks", "name": "Bunk room", "cells": [0, 0, 5, 3], "floor": "planks", "place": "barracks", "doors": [["Bunk room door", "h", 3.8, 3]], "windows": [["n", 160]],
+   "put": [["bunkBed", 36, 56], ["bunkBed", 112, 56], ["footLocker", 230, 24]]},
+  {"id": "cell", "name": "Lock-up", "cells": [5, 0, 4, 3], "floor": "flagstones", "tone": "dark", "doors": [["Lock-up door", "h", 5.45, 3, "riveted iron"]],
+   "put": [["strawPallet", 150, 60], ["chamberPot", 36, 24]]},
+  {"id": "captain", "name": "Captain's room", "cells": [6, 3, 3, 4], "floor": "planks", "tone": "walnut", "place": "guardroom", "doors": [["Captain's door", "v", 6, 5.6]], "windows": [["e", 100]],
+   "put": [["writingDesk", 80, 34], ["stool", 80, 84], ["narrowBed", 106, -56, 2]]}]},
+ "smithy": {"name": "Smithy", "size": [9, 6], "place": "smithy", "tone": "slate", "rooms": [
+  {"id": "forge", "name": "Forge", "cells": [0, 0, 6, 6], "floor": "flagstones", "tone": "dark", "place": "smithy", "doors": [["Smithy door", "h", 4.2, 6]], "windows": [["w", 230]],
+   "put": [["forge", 110, 54, 0, {"lit": true}], ["anvil", 120, 170], ["waterButt", 30, 120], ["bellows",206,54,2],["ingotStack",-40,40], ["toolRack", 80, -24, 2], ["crate", -36, -36]]},
+  {"id": "home", "name": "Smith's room", "cells": [6, 0, 3, 6], "floor": "planks", "place": "bedroom", "doors": [["Smith's door", "v", 6, 2.6]], "windows": [["e", 150]],
+   "put": [["narrowBed", 106, -56, 2], ["chest", 90, 26], ["smallTable", 100, 190, 0, {"cloth": "none"}], ["oilLamp", 100, 190]]}]},
+ "warehouse": {"name": "Warehouse", "size": [10, 7], "place": "store", "tone": "sage", "rooms": [
+  {"id": "floor", "name": "Warehouse", "cells": [0, 0, 7, 7], "floor": "planks", "place": "store", "doors": [["Warehouse door", "h", 3.5, 7]], "windows": [["w", 190]],
+   "put": [["crate", 40, 40], ["crate", 100, 40], ["crate", 40, 100], ["supplyCrate", 190, 36], ["uprightBarrel", 260, 34], ["uprightBarrel", 316, 34], ["largeBeerCask", 340, 130], ["sack", 40, 320], ["sack", 84, 340], ["crate", 330, 330], ["cratesInNet", 190, 190], ["wallTorch", 24, 270, 3]]},
+  {"id": "office", "name": "Counting room", "cells": [7, 0, 3, 7], "floor": "planks", "tone": "walnut", "place": "store", "doors": [["Counting room door", "v", 7, 3.8]], "windows": [["e", 180]],
+   "put": [["writingDesk", 90, 60], ["stool", 90, 112], ["oilLamp", 60, 56], ["strongbox", 90, -28, 2], ["goodsShelf", -24, 270, 1, {"w": 110}]]}]},
+ "chapel": {"name": "Chapel", "size": [7, 10], "place": "temple", "tone": "slate", "rooms": [
+  {"id": "nave", "name": "Nave", "cells": [0, 3, 7, 7], "floor": "flagstones", "tone": "pale", "place": "temple", "doors": [["Chapel door", "h", 3.5, 10]], "windows": [["w", 200], ["e", 200]],
+   "put": [["altar", 189, 54], ["pew", 80, 190, 0, {"seats": 2}], ["pew", 298, 190, 0, {"seats": 2}], ["pew", 80, 260, 0, {"seats": 2}], ["pew", 298, 260, 0, {"seats": 2}], ["standingTorch", 50, 340], ["standingTorch", 328, 340], ["standingTorch", 330, 50]]},
+  {"id": "vestry", "name": "Vestry", "cells": [0, 0, 4, 3], "floor": "planks", "doors": [["Vestry door", "h", 1.3, 3]], "windows": [["n", 156]],
+   "put": [["wardrobe", 62, 24], ["wallTorch", 150, -24, 2]]},
+  {"id": "cell", "name": "Priest's room", "cells": [4, 0, 3, 3], "floor": "planks", "place": "bedroom", "doors": [["Priest's door", "v", 4, 1.7]],
+   "put": [["narrowBed", 106, 56], ["footLocker", 100, -18, 2, {"scale": 0.7}]]}]}
+}

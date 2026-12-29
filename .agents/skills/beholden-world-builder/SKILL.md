@@ -53,6 +53,7 @@ A finished map is only `dungeons/<slug>.bwb`. It holds what the table plays and 
 - **A round tower:** `node <this skill>/scripts/tower.mjs dungeons/<slug>` makes the whole map from a short plan, `tower.json`. Copy `scripts/fixtures/watchtower/tower.json` and change it. Never work out round walls by hand.
 - **A room of a bastion:** `node <this skill>/scripts/bastion.mjs` lists every room of the book at its sizes; `bastion.mjs add dungeons/<slug> <room> <size> <x> <y>` furnishes it. Never furnish these by hand.
 - **A wood:** `node <this skill>/scripts/woods.mjs dungeons/<slug> <room>` fills a room with trees round its roads. Never place them one by one.
+- **A walled city:** `node <this skill>/scripts/city.mjs dungeons/<slug>` lays out all of it from a short plan, `city.json`: lanes, packed blocks, wall and gates, squares, waterfront, ruined, burned or occupied quarters, furnished buildings under their roofs. Copy `scripts/fixtures/walled-city/city.json` and change it.
 - **Streets first:** `street()`, `streetHouses()`, `streetBridges()` set the houses and bridges. Never place outside houses by hand.
 - **Ground from the library** (`meadow`, `caveGround`, `flagstones`, `cobbles`, `planks`, `liquidGround`): it repeats and costs nothing.
 - **Outdoors needs `sky`** on the floor, with `indoors` and `windows`. Underground leaves it out. Rock (`boulders`) surrounds only what is cut into rock; elsewhere paint what is really outside, or plain black.

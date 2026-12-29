@@ -74,15 +74,19 @@ export function planTower(M,id){
  put('test.mjs',`export default async d => {\n const room = () => d.ev('ALL.room'), seen = id => d.ev(\`!!ALL.seen['\${id}']\`);\n d.check('starts outside, the tower unseen', await seen('outside') && !await seen('${home.id}'));\n await d.tap('towerDoor'); await d.rest(1100); d.check('the door opens ${home.id}', await seen('${home.id}')); await d.shot('${home.id}');\n${go(above,'up','down')}${go(below,'down','up')}};`);
  return{files,problems};
 }
-/* writes the map; returns what was changed by hand and so left alone, in which case nothing at all is written */
 export function writeTower(dir,{force=false}={}){
  const plan=path.join(dir,'tower.json');if(!fs.existsSync(plan))throw Error(`There is no ${plan}. Copy scripts/fixtures/watchtower/tower.json there and change it`);
- const id=path.basename(path.resolve(dir)),{files,problems}=planTower(read(plan),id),log=path.join(dir,'.tower'),was=fs.existsSync(log)?read(log):{},full=f=>path.join(dir,f),now=f=>fs.existsSync(full(f))?sha(fs.readFileSync(full(f),'utf8').replace(/\r\n/g,'\n')):null;
+ const{files,problems}=planTower(read(plan),path.basename(path.resolve(dir)));return{...writePlanned(dir,files,'.tower',force),problems};
+}
+/* Writes the files made from a plan (city.mjs does the same). log: the file that remembers what was written. Returns what was changed by hand and so left
+   alone (touched), in which case nothing at all is written; an own test.mjs is always kept */
+export function writePlanned(dir,files,logName,force=false){
+ const log=path.join(dir,logName),was=fs.existsSync(log)?read(log):{},full=f=>path.join(dir,f),now=f=>fs.existsSync(full(f))?sha(fs.readFileSync(full(f),'utf8').replace(/\r\n/g,'\n')):null;
  const touched=[...new Set([...Object.keys(files),...Object.keys(was)])].filter(f=>{const h=now(f);return h&&h!==was[f]&&(!files[f]||h!==sha(files[f]))});
- const own=touched.filter(f=>f==='test.mjs'),stop=touched.filter(f=>f!=='test.mjs');if(stop.length&&!force)return{touched:stop,problems};
+ const own=touched.filter(f=>f==='test.mjs'),stop=touched.filter(f=>f!=='test.mjs');if(stop.length&&!force)return{touched:stop};
  for(const f of Object.keys(was))if(!files[f]&&now(f)&&!own.includes(f)){fs.rmSync(full(f));const up=path.dirname(full(f));if(path.resolve(up)!==path.resolve(dir)&&!fs.readdirSync(up).length)fs.rmdirSync(up)}
  const record={};for(const[f,s]of Object.entries(files)){if(own.includes(f)&&!force)continue;fs.mkdirSync(path.dirname(full(f)),{recursive:true});fs.writeFileSync(full(f),s);record[f]=sha(s)}
- fs.writeFileSync(log,JSON.stringify(record,null,1)+'\n');return{touched:[],kept:force?[]:own,problems};
+ fs.writeFileSync(log,JSON.stringify(record,null,1)+'\n');return{touched:[],kept:force?[]:own};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const dir=process.argv[2];if(!dir||dir.startsWith('-')){console.log('node tower.mjs <dungeon-folder> [--force]   the plan is <dungeon-folder>/tower.json');process.exit(1)}

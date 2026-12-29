@@ -714,7 +714,7 @@
    ],
    "assets": "washstand chamberPot woodenTub copperTub towelRack privySeat armchair ornateRug bed doubleBed bunkBed fourPosterBed wardrobe dresser cabinet sideTable wallMirror roomDivider rug furPelt cushion chair stool chest hearth oilLamp candles window doorLeaf stairs planks tavernCounter barStool roundTable tavernSign noticeBoard uprightBarrel narrowBed wallDesk partitions roomDoor",
    "needs": [
-    "bed|doubleBed|fourPosterBed|bunkBed|bedroll|royalBed|dwarfBed|orcBed|patchBed|foldingBed|wornBed|strawPallet|silkCanopy",
+    "bed|narrowBed|doubleBed|fourPosterBed|bunkBed|bedroll|royalBed|dwarfBed|orcBed|patchBed|foldingBed|wornBed|strawPallet|silkCanopy",
     "washstand|waterButt|chamberPot"
    ]
   },
@@ -779,7 +779,7 @@
    ],
    "assets": "washstand chamberPot woodenTub copperTub towelRack privySeat chaiseLongue armchair ornateRug ottoman bed doubleBed fourPosterBed wardrobe dresser cabinet sideTable wallMirror roomDivider rug furPelt cushion tapestry chair writingDesk bookcase chest candles oilLamp hearth window planks elvenBed narrowBed wallDesk partitions roomDoor",
    "needs": [
-    "bed|doubleBed|fourPosterBed|bunkBed|bedroll|elvenBed|royalBed|dwarfBed|orcBed|patchBed|foldingBed|wornBed|strawPallet|silkCanopy"
+    "bed|narrowBed|doubleBed|fourPosterBed|bunkBed|bedroll|elvenBed|royalBed|dwarfBed|orcBed|patchBed|foldingBed|wornBed|strawPallet|silkCanopy"
    ]
   },
   "library": {
@@ -831,7 +831,7 @@
    ],
    "assets": "bed doubleBed bedroll hearth cookingHearth roundTable longTable chair stool bench cabinet dresser wardrobe chest washstand chamberPot potsPans woodpile waterButt rug window candles oilLamp gardenBed",
    "needs": [
-    "bed|doubleBed|fourPosterBed|bunkBed|bedroll|elvenBed|royalBed|dwarfBed|orcBed|patchBed|foldingBed|wornBed|strawPallet|silkCanopy",
+    "bed|narrowBed|doubleBed|fourPosterBed|bunkBed|bedroll|elvenBed|royalBed|dwarfBed|orcBed|patchBed|foldingBed|wornBed|strawPallet|silkCanopy",
     "hearth|cookingHearth|campfirePit|brazier|grandFireplace|dwarfHearth|kettleHearth|orcFirePit|cookingStones|clayOven|makeshiftStove|bronzeBrazier|drowLamp|cauldronRig",
     "roundTable|longTable|sideTable|bench|elvenTable|councilTable|dwarfTable|orcTable|drowTable|smallTable|teaTable|lowTable|bambooTable|wornTable",
     "chair|stool|bench|cushion|elvenChair|elvenBench|drowChair|dwarfBench|orcBench|roundChair|settle|bambooChair|floorCushions|wornChair|drowCouch",

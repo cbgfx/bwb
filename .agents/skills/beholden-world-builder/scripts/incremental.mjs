@@ -147,7 +147,9 @@ function compilerPages(bundle){
  const idle=[],waiting=[],pages=[],starting=new Set();let tmp,file,closed=false;
  const open=()=>{
   if(!file){tmp=fs.mkdtempSync(path.join(os.tmpdir(),'bwb-incremental-'));file=build(bundle.dir,path.join(tmp,'compiler.html'),{bundle,compiler:true}).out}
-  const start=launch(file,{shots:tmp}).then(async d=>{pages.push(d);await d.ev(ENCODE_HELPER+BROWSER_HELPER+USED_HELPER);d.floors=new Set();d.stamps=new Set();return d});
+  const start=launch(file,{shots:tmp}).then(async d=>{pages.push(d);await d.ev(ENCODE_HELPER+BROWSER_HELPER+USED_HELPER);
+   // a city has more looks of roofs and floors than the page of a table may keep. Here they stay, or every tile would paint them all again
+   await d.ev('REUSE.budget=384*1048576;REUSE.limit=2048;0');d.floors=new Set();d.stamps=new Set();return d});
   starting.add(start);start.then(d=>{starting.delete(start);give(d)},error=>{starting.delete(start);closed=true;for(const w of waiting.splice(0))w.reject(error)});
  };
  const give=d=>{const next=waiting.shift();if(next)next.resolve(d);else idle.push(d)};

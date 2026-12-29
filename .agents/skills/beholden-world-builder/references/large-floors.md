@@ -55,6 +55,18 @@ Development machine: Windows 11, AMD Radeon RX 6750 XT, headless browsers, 1920 
 | Reusable artwork made: variants, textures, memory, time | 127, 0, 16 MB, 0.25 s | same | 49, 2, 28 MB, 1.0 s | same |
 | Browser GPU memory: start / peak / settled | 629 / 1130 / 800 MB | 140 / 287 / 287 MB | 145 / 226 / 223 MB | 82 / 269 / 269 MB |
 
+**A finished city** (`dungeons/walled-harbour-city.bwb`, 7800 x 6000 units, 60 houses, 15 furnished buildings, about 60 lamps; 2026-12-29, same machine, 1920 x 1080, 34 squares across). The compiled file is what a table plays; `scale-benchmark.mjs --dungeon` paints everything live and says nothing about it.
+
+| | Chrome | Firefox |
+|---|---|---|
+| Ready after opening | 1.8 s | 3.6 s |
+| Fill one view | 0.5-0.8 s | 0.7-1.3 s |
+| Frames, whole city / close up | 57 / 57 fps | 30-40 in the first 15 s / 57-63 fps |
+| Engine's own work for one picture of the whole city | 5 ms | 9 ms (`occupation-city`: 15 ms) |
+| Tiles held / file | 100 MB, at the budget | 9 MB |
+
+Building it takes 4-5 minutes the first time and seconds afterwards.
+
 Historical measurements for a privately imported floor (6720 x 8160 units, 35 areas, 11,361 outline points that block light). Use `--dungeon <local-folder>` to profile your own imported geometry.
 
 | | Chrome | Firefox |

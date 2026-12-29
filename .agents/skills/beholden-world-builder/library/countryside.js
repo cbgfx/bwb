@@ -102,7 +102,7 @@ function dirtRoads(L,list,o={}){
  L.a.save();for(const[g,b,k]of[[30,14,.42],[12,6,.6]]){L.a.filter=`blur(${b*Q}px)`;if(sq)fill({a:L.a,m:{fill(){}}},sq,tint(T0[1],k,.8)),ink({a:L.a,m:{stroke(){},save(){},restore(){}}},sq,g*1.6,tint(T0[1],k,.8));for(const r of roads){L.a.lineCap='butt';ink(L,r.P,r.w+g,r.out(L.a,tint(r.tone[1],k,.8)))}}L.a.restore();
  const flat=(P,c,h)=>{L.a.fillStyle=c;L.a.fill(P);L.m.fillStyle=h;L.m.fill(P)};
  for(const[k,e,c,h]of[[1,2.6,r=>rgb(r.tone[0],.93),mat(106,10)],[.9,3,r=>rgb(r.tone[0]),mat(108,10)],[.56,4,r=>rgb(r.tone[2],1.05),mat(105,14)]]){if(sq)flat(sq,c({tone:T0}),h);for(const r of roads)flat(r.body(k,e*Math.min(1,r.w/70)),r.out(L.a,c(r)),r.out(L.m,h))}
- for(const r of roads){const{p,w,near}=r;
+ for(const r of roads){const{p,w,near}=r;region(L,r.box[0]-w/2,r.box[1]-w/2,r.box[2]-r.box[0]+w,r.box[3]-r.box[1]+w,()=>{   // a tile the road does not cross needs none of it
   for(const[x,y,d]of along(p,2))for(let i=0;i<5;i++){const s=rr(-.5,.5)*w;speck(L,x-Math.sin(d)*s+rr(-2,2),y+Math.cos(d)*s+rr(-2,2),v)}
   // crumbs of earth beyond the edge
   for(const[x,y,d]of along(p,7))for(const s of[-1,1]){const q=s*(w/2+rr(-3,9)),X=x-Math.sin(d)*q,Y=y+Math.cos(d)*q,c=rr(1,3.4),hue=rgb(r.tone[R()*2|0],rr(.8,1));if(!near(X,Y,.8)&&inView(v,X,Y,0,0,5))fill(L,circle(X,Y,c),hue,null)}
@@ -110,7 +110,7 @@ function dirtRoads(L,list,o={}){
   for(const side of[-.22,.22]){let run=[];const lay=()=>{if(run.length>2){ink(L,line(...run),5,'#3a281636',mat(92));L.a.save();L.a.translate(1.2,1.6);ink(L,line(...run),1.6,'#e8c89a26');L.a.restore()}run=[]};for(const[x,y,d]of along(p,4)){const X=x-Math.sin(d)*w*side+rr(-1,1),Y=y+Math.cos(d)*w*side+rr(-1,1);if(near(x,y,.8)||onOther(r,X,Y,-4))lay();else run.push([X,Y])}lay()}
   for(const[x,y,d]of r.pebbles===0?[]:along(p,r.pebbles??36)){const s=rr(-.45,.45)*w,cx=x-Math.sin(d)*s,cy=y+Math.cos(d)*s,q=rr(2,4.6);region(L,cx-q,cy-q,q*2,q*2,()=>{const u=smooth(ngon(6,q,R(),q*rr(.7,1)).map(v=>[v[0]+cx,v[1]+cy]));dropShadow(L,u,3);stone(L,u,cx-q,cy-q,q*2,q*2,pick([[168,156,140],[150,142,132],[180,166,146]]),{top:190,hatch:0,ink:1.1})},20)}
   // grass: colours of the blades that hang over the edge; none without it
-  if(r.grass){const edge=[];for(const[x,y,d]of along(p,3))for(const side of[-1,1]){const s=side*(w/2+rr(-8,6)),X=x-Math.sin(d)*s,Y=y+Math.cos(d)*s;if(!near(x,y,.7)&&!onOther(r,X,Y,8))edge.push([X,Y])}grassBlades(L,edge,{n:2,k:.95,tone:r.grass})}}
+  if(r.grass){const edge=[];for(const[x,y,d]of along(p,3))for(const side of[-1,1]){const s=side*(w/2+rr(-8,6)),X=x-Math.sin(d)*s,Y=y+Math.cos(d)*s;if(!near(x,y,.7)&&!onOther(r,X,Y,8))edge.push([X,Y])}grassBlades(L,edge,{n:2,k:.95,tone:r.grass})}},60)}
 }
 const segGap=([ax,ay],[bx,by],x,y)=>{const u=bx-ax,w=by-ay,t=Math.max(0,Math.min(1,((x-ax)*u+(y-ay)*w)/(u*u+w*w||1)));return Math.hypot(ax+u*t-x,ay+w*t-y)};
 const speck=(L,x,y,v)=>{const c=R()<.5?'#20140a38':'#f0d8a824',w=rr(.8,2.6),h=rr(.6,1.8);if(inView(v,x,y,w,h)){L.a.fillStyle=c;L.a.fillRect(x,y,w,h)}};   // v: viewOf(L), to skip marks a tile cannot see
@@ -126,7 +126,11 @@ const speck=(L,x,y,v)=>{const c=R()<.5?'#20140a38':'#f0d8a824',w=rr(.8,2.6),h=rr
    square:[[x,y],...] in the options is the outline of a square paved with cobbles that the streets open into; paving:{tone,size} its stones.
    surface: 'earth' (default), or 'none' for a street painted by other means. houses: 'both', 'left', 'right' (seen walking along pts) or 'none'.
    keep:[[x,y,w,h],...] stays free of houses: walls, squares, gates, anything of your own. seed: another number, another town.
-   houseSites(TOWN,o) gives what stands where: {x,y,w,h,rot,tone,chimney,door:[x,y],step:[x,y]}. */
+   A city: dense:true lets the houses stand wall to wall and fills the blocks behind them with a second and third row; wall:{line,w} keeps them inside a
+   town wall and off it; yards:.1 leaves that share of the plots open. paths:[{pts,w}] in the options of street() are ways to doors of your own.
+   quarters:[{area:[[x,y],...],state,share}] are parts of the town in another state: 'ruined', 'burned' or 'occupied' (see houseState). The houses stand
+   where they stood before, whatever the state. scripts/city.mjs lays out a whole walled city with all of this from one short plan.
+   houseSites(TOWN,o) gives what stands where: {x,y,w,h,rot,tone,chimney,door:[x,y],step:[x,y]}; in a dense town also row, and yard for an open plot. */
 /* a house holds a hearth, a table and beds within walls of 42 units: 6 to 8 squares long, 4 to 5 deep, as big as one the players could enter */
 const HOUSE_PLOTS=[[430,290],[370,260],[480,300],[340,250],[400,275]],HOUSE_TONES=['terracotta','slate','sage','terracotta','slate'];
 /* the outline of water as smooth() draws it, and whether a point lies in it */
@@ -171,6 +175,7 @@ function timberBridge(L,l,w){
 /* Where the houses stand is worked out once for a town and remembered: every tile of a large floor asks for it again. The caller gets copies, as it marks them */
 const TOWN_SITES=new Map();
 function houseSites(roads,o={}){
+ if(o.sites)return o.sites.map(s=>({...s}));   // worked out beforehand, by scripts/city.mjs
  const key=JSON.stringify([roads,o]);let sites=TOWN_SITES.get(key);if(!sites)TOWN_SITES.set(key,sites=findHouseSites(roads,o));
  return sites.map(s=>({...s}));
 }
@@ -179,25 +184,55 @@ function findHouseSites(roads,o){
  const lines=roads.map(r=>({r,w:r.w||120,p:chaikin(r.pts,4)})),corners=s=>{const c=Math.cos(s.rot),n=Math.sin(s.rot);return[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[s.x+(a*c*s.w-b*n*s.h)/2,s.y+(a*n*s.w+b*c*s.h)/2])};
  const apart=(a,b,gap)=>{for(const[p,k]of[[a,b],[b,a]])for(let i=0;i<4;i++){const[x,y]=p[i],[X,Y]=p[(i+1)%4],l=Math.hypot(X-x,Y-y),nx=(Y-y)/l,ny=(x-X)/l,s=v=>v.map(e=>e[0]*nx+e[1]*ny),A=s(p),B=s(k);if(Math.max(...A)+gap<Math.min(...B)||Math.max(...B)+gap<Math.min(...A))return true}return false};
  const strips=lines.flatMap(({p,w})=>p.slice(1).map((b,i)=>{const a=p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);return l<1?null:corners({x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,w:l,h:w,rot:Math.atan2(b[1]-a[1],b[0]-a[0])})}).filter(Boolean));
+ // most strips are nowhere near a plot, and the boxes round both say so at once
+ const boxOf=c=>[Math.min(...c.map(p=>p[0])),Math.min(...c.map(p=>p[1])),Math.max(...c.map(p=>p[0])),Math.max(...c.map(p=>p[1]))],near=(a,b)=>a[0]<b[2]+20&&b[0]<a[2]+20&&a[1]<b[3]+20&&b[1]<a[3]+20,boxed=l=>l.map(c=>[c,boxOf(c)]),meets=(c,list,gap)=>{const b=boxOf(c);return list.some(([v,q])=>near(b,q)&&!apart(c,v,gap))};
+ const ways=boxed(strips),dense=!!o.dense,town=o.wall?.line,rampart=town?boxed(town.map((a,i)=>{const b=town[(i+1)%town.length],w=o.wall.w||150;return corners({x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,w:Math.hypot(b[0]-a[0],b[1]-a[1])+w,h:w+60,rot:Math.atan2(b[1]-a[1],b[0]-a[0])})})):[];
+ const outside=c=>town&&(c.some(p=>!inWater(town,p[0],p[1]))||meets(c,rampart,0));
  const keep=(o.keep||[]).map(([x,y,w,h])=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]),taken=[],edge=o.water&&waterEdge(o.water),wet=c=>edge&&(Array.from({length:40},(_,i)=>{const k=i/10|0,u=i%10/10,a=c[k],b=c[(k+1)%4];return inWater(edge,a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u)}).some(Boolean)||edge.some(p=>inWater(c,p[0],p[1])));
  for(const{r,w,p}of lines){
   const sides={both:[-1,1],left:[-1],right:[1],none:[]}[r.houses||'both'];if(!sides)throw Error("street: houses is 'both', 'left', 'right' or 'none', not "+r.houses);
   const at=[0];p.slice(1).forEach((b,i)=>at.push(at[i]+Math.hypot(b[0]-p[i][0],b[1]-p[i][1])));const len=at[at.length-1];
   const spot=d=>{d=Math.max(0,Math.min(len,d));let i=1;while(i<p.length-1&&at[i]<d)i++;const u=(d-at[i-1])/(at[i]-at[i-1]||1);return[p[i-1][0]+(p[i][0]-p[i-1][0])*u,p[i-1][1]+(p[i][1]-p[i-1][1])*u]};
   for(const side of sides)for(let d=rnd()*30,last=-1;d<len;){
-   const plots=o.plots||HOUSE_PLOTS,first=rnd()*plots.length|0,back=20+rnd()*16,turn=(rnd()-.5)*.09,gap=18+rnd()*46,pickTone=rnd()*HOUSE_TONES.length|0,tone=HOUSE_TONES[HOUSE_TONES[pickTone]===HOUSE_TONES[last]?(pickTone+1)%HOUSE_TONES.length:pickTone],chimney=rnd()<.75,door=(rnd()-.5)*.5;let done=0;
+   const plots=o.plots||HOUSE_PLOTS,first=rnd()*plots.length|0,back=dense?14+rnd()*8:20+rnd()*16,turn=(rnd()-.5)*(dense?.02:.09),gap=dense?17+rnd()*6:18+rnd()*46,pickTone=rnd()*HOUSE_TONES.length|0,tone=HOUSE_TONES[HOUSE_TONES[pickTone]===HOUSE_TONES[last]?(pickTone+1)%HOUSE_TONES.length:pickTone],chimney=rnd()<.75||dense,door=(rnd()-.5)*.5;let done=0;
    for(let t=0;t<plots.length&&!done;t++){
     const[hw,hh]=plots[(first+t)%plots.length];if(d+hw>len+hw*.4)continue;
-    const a=spot(d),b=spot(d+hw),m=spot(d+hw/2),ang=Math.atan2(b[1]-a[1],b[0]-a[0]),nx=-Math.sin(ang)*side,ny=Math.cos(ang)*side,off=w/2+back+hh/2;
-    const s={x:Math.round(m[0]+nx*off),y:Math.round(m[1]+ny*off),w:hw,h:hh,rot:+(ang+turn).toFixed(3),tone:r.tone||tone,chimney,ruins:r.ruins??o.ruins},c=corners({...s,w:hw+16,h:hh+16});
-    if(strips.some(v=>!apart(c,v,6))||keep.some(v=>!apart(c,v,8))||taken.some(v=>!apart(c,v,8))||wet(corners({...s,w:hw+50,h:hh+50})))continue;
+    const a=spot(d),b=spot(d+hw),m=spot(d+hw/2),ang=Math.atan2(b[1]-a[1],b[0]-a[0]),nx=-Math.sin(ang)*side,ny=Math.cos(ang)*side,side0=w/2+back+hh/2;
+    // where the street bends a row needs a little more room in front of it
+    for(const more of dense&&!done?[0,16,36,60]:[0]){if(done)break;const off=side0+more;
+    const s={x:Math.round(m[0]+nx*off),y:Math.round(m[1]+ny*off),w:hw,h:hh,rot:+(ang+turn).toFixed(3),tone:r.tone||tone,chimney,ruins:r.ruins??o.ruins},c=corners({...s,w:hw+16,h:hh+16});if(dense)s.row=0;
+    if(meets(c,ways,dense?4:6)||outside(c)||keep.some(v=>!apart(c,v,8))||meets(c,taken,dense?0:8)||wet(corners({...s,w:hw+50,h:hh+50})))continue;
     const e=Math.cos(ang)*door*hw,f=Math.sin(ang)*door*hw;s.door=[s.x+e-nx*hh*.46,s.y+f-ny*hh*.46];const fronts=r.fronts??o.fronts;if(fronts){const q=s.rot+(side>0?Math.PI:0);s.fronts=fronts;s.front=[Math.round(s.x+e-nx*(hh/2+10)),Math.round(s.y+f-ny*(hh/2+10)),+q.toFixed(3)]}
     s.step=[m[0]+e+nx*(w/2-8),m[1]+f+ny*(w/2-8)];
-    taken.push(c);out.push(s);done=hw;last=HOUSE_TONES.indexOf(tone)}
+    taken.push([c,boxOf(c)]);out.push(s);done=hw;last=HOUSE_TONES.indexOf(tone)}}
    d+=done?done+gap:24;
   }
  }
+ // behind the houses on the street stand others, back to back with them, until the block is full. Their way in is a passage between the houses
+ if(dense)for(let row=1,front=out.slice();row<4&&front.length;row++){const next=[];
+  for(const s of front){const c=Math.cos(s.rot),n=Math.sin(s.rot),k=s.side??=Math.sign((s.x-s.door[0])*-n+(s.y-s.door[1])*c)||1,plots=o.plots||HOUSE_PLOTS,first=rnd()*plots.length|0,tone=rnd()*HOUSE_TONES.length|0,chimney=rnd()<.75||dense,slip=(rnd()-.5)*90;let done=false;
+   for(const shift of[slip,0,-120,120])for(let t=0;t<plots.length&&!done;t++){const[hw,hh]=plots[(first+t)%plots.length],off=k*((s.h+hh)/2+18),q={x:Math.round(s.x-n*off+c*shift),y:Math.round(s.y+c*off+n*shift),w:hw,h:hh,rot:s.rot,tone:HOUSE_TONES[tone],chimney,ruins:s.ruins,row,side:k},p=corners({...q,w:hw+16,h:hh+16});
+    if(meets(p,ways,4)||outside(p)||keep.some(v=>!apart(p,v,8))||meets(p,taken,0)||wet(corners({...q,w:hw+50,h:hh+50})))continue;taken.push([p,boxOf(p)]);next.push(q);done=true}}
+  out.push(...next);front=next}
+ // what is still open is filled from the streets inwards, each house square to the street nearest to it
+ if(dense){const ground=town||lines.flatMap(l=>l.p),[x0,y0,x1,y1]=boxOf(ground),spots=[],blocks=lines.map(l=>({...l,b:boxOf(l.p)}));
+  for(let y=y0;y<y1;y+=36)for(let x=x0;x<x1;x+=36){if(town&&!inWater(town,x,y))continue;let d=460,t=0,ruins;for(const{p,w,b,r}of blocks){if(x<b[0]-460||x>b[2]+460||y<b[1]-460||y>b[3]+460)continue;for(let i=1;i<p.length;i++){const g=segGap(p[i-1],p[i],x,y)-w/2;if(g<d){d=g;t=Math.atan2(p[i][1]-p[i-1][1],p[i][0]-p[i-1][0]);ruins=r.ruins??o.ruins}}}
+   if(d>128&&d<460)spots.push([d,x,y,t,ruins])}
+  for(const[,x,y,t,ruins]of spots.sort((a,b)=>a[0]-b[0])){const plots=o.plots||HOUSE_PLOTS,first=rnd()*plots.length|0,tone=HOUSE_TONES[rnd()*HOUSE_TONES.length|0],chimney=rnd()<.75||dense;if(taken.some(([c])=>inWater(c,x,y)))continue;
+   fit:for(let k=0;k<plots.length;k++)for(const turn of[0,Math.PI/2]){const[w,h]=plots[(first+k)%plots.length],s={x:Math.round(x),y:Math.round(y),w,h,rot:+(t+turn).toFixed(3),tone,chimney,ruins,row:4},p=corners({...s,w:w+16,h:h+16});
+    if(meets(p,ways,4)||outside(p)||keep.some(v=>!apart(p,v,8))||meets(p,taken,0)||wet(corners({...s,w:w+50,h:h+50})))continue;taken.push([p,boxOf(p)]);out.push(s);break fit}}}
+ // a house stands square to the street nearest to it, or nobody could say which street it belongs to, and near enough to walk to
+ if(dense)for(let k=out.length;k--;){const s=out[k];let d=Infinity,t=0,far=Infinity;for(const{p,w}of lines)for(let i=1;i<p.length;i++){const g=segGap(p[i-1],p[i],s.x,s.y);far=Math.min(far,g-w/2);if(g<d){d=g;t=Math.atan2(p[i][1]-p[i-1][1],p[i][0]-p[i-1][0])}}
+  const off=Math.abs((s.rot-t)%(Math.PI/2)),q=Math.min(off,Math.PI/2-off);if(q>.19||far>540)out.splice(k,1)}
+ if(o.yards)for(const s of out)if(rnd()<o.yards)s.yard=true;
+ for(const s of out){const q=(o.quarters||[]).find(q=>inWater(q.area,s.x,s.y));if(q){s.quarter=q.state;s.ruins=/^(ruined|burned)$/.test(q.state)?q.share??.6:q.share??0}}
  return out;
+}
+/* What became of a house: null while it stands, else how ruinedHouse shows it. The place alone decides, so it is the same for every tile and every visit.
+   A ruined quarter fell to siege and neglect, a burned one to fire; an occupied one is whole, and others live in it */
+function houseState(s){
+ const u=Math.abs(Math.sin(s.x*12.9898+s.y*78.233)*43758.5453)%1,k=s.ruins||0;if(u>=k)return null;
+ return{ruined:['collapsed','holed','collapsed','holed'],burned:['burnt','burnt','collapsed','burnt']}[s.quarter]?.[Math.floor(u/k*4)]??['collapsed','burnt','holed','collapsed'][Math.floor(u/k*4)];
 }
 function street(L,roads,o={}){
  if(!Array.isArray(roads)||!roads.every(r=>Array.isArray(r?.pts)&&r.pts.length>1))throw Error('street(L,[{pts:[[x,y],[x,y]],w,surface,houses}],{keep,seed}) takes a list of streets');
@@ -208,7 +243,7 @@ function street(L,roads,o={}){
   // open at both ends: two halves, each running out at its own end
   if(a&&b){const p=along(chaikin(r.pts,4),20).map(([x,y])=>[x,y]),m=p.length>>1;if(m>2)return[t(p.slice(0,m+1).reverse()),t(p.slice(m))]}
   return[t(a&&!b?r.pts.slice().reverse():r.pts)]});
- dirtRoads(L,[...houseSites(roads,o).map(s=>({pts:[s.step,[(s.step[0]+s.door[0])/2,(s.step[1]+s.door[1])/2],s.door],w:30,pebbles:0,grass:o.grass,tone:o.tone})),
+ dirtRoads(L,[...(o.paths||[]).map(p=>({pebbles:0,grass:o.grass,tone:o.tone,...p})),...houseSites(roads,o).filter(s=>s.step&&!s.yard).map(s=>({pts:[s.step,[(s.step[0]+s.door[0])/2,(s.step[1]+s.door[1])/2],s.door],w:30,pebbles:0,grass:o.grass,tone:o.tone})),
   // a street that stops in the open runs out into the ground
   ...tracks],{square:o.square});
  if(o.square)squarePaving(L,o.square,o.paving);
@@ -227,8 +262,8 @@ function squarePaving(L,pts,o={}){const q=waterEdge(pts),xs=q.map(p=>p[0]),ys=q.
 /* ruins:.4 in the options, or on one street: that share of its houses is lost to war (ruinedHouse), always the same ones for the same town */
 function streetHouses(L,roads,o={}){
  if(!PROPS.hippedRoof)throw Error('streetHouses needs hippedRoof in artwork.json');
- const sites=houseSites(roads,o),lost=s=>{const u=Math.abs(Math.sin(s.x*12.9898+s.y*78.233)*43758.5453)%1;return u<(s.ruins||0)?['collapsed','burnt','holed','collapsed'][Math.floor(u/s.ruins*4)]:null};
- for(const s of sites)if(s.ruin=lost(s)){if(!PROPS.ruinedHouse)throw Error('ruins need ruinedHouse in artwork.json');s.fronts=null;place(L,'ruinedHouse',s.x,s.y,{w:s.w,h:s.h,state:s.ruin,tone:s.tone,rot:s.rot})}
+ const sites=houseSites(roads,o).filter(s=>!s.yard);
+ for(const s of sites)if(s.ruin=houseState(s)){if(!PROPS.ruinedHouse)throw Error('ruins need ruinedHouse in artwork.json');s.fronts=null;place(L,'ruinedHouse',s.x,s.y,{w:s.w,h:s.h,state:s.ruin,tone:s.tone,rot:s.rot})}
  // fronts: 'poor', 'common' or 'wealthy' for all, or on one street: doorstep and windows under the eave, before every roof is laid
  for(const s of sites)if(s.fronts){if(!PROPS.houseFront)throw Error('fronts need houseFront in artwork.json');place(L,'houseFront',s.front[0],s.front[1],{quality:s.fronts,rot:s.front[2]})}
  for(const s of sites)if(!s.ruin)place(L,'hippedRoof',s.x,s.y,{w:s.w,h:s.h,tone:s.tone,chimney:s.chimney,rot:s.rot});

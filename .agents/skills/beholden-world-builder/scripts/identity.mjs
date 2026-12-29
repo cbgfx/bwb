@@ -105,6 +105,8 @@ export function checkIdentity(dir){
   const place=r.identity?.place??building?.place??(r.building?undefined:cfg.identity?.place);if(!place)continue;
   const g=groups.get(key)??groups.set(key,{place,who,have:new Set()}).get(key);for(const id of [...own,...(floorArt[r.floor]??[])])g.have.add(id);
  }
+ // a building has what stands in any of its rooms, also in one that says for itself what it is
+ for(const r of rooms){const g=groups.get('building '+r.building);if(g)for(const p of[...(r.objects??[]),...(r.placements??[]),...(r.assemblies??[]).map(a=>({asset:a.type}))])g.have.add(p.asset)}
  for(const[key,g]of groups)for(const n of L.places[placeOf(g.place,L)].needs??[])if(!n.split('|').some(id=>g.have.has(id)))out.push(`${key}: a ${placeOf(g.place,L)} without ${n.split('|').join(' or ')}`);
  return out;
 }

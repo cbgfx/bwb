@@ -44,6 +44,13 @@ try{
  /* the stored picture is open where the art is, in every way it can be packed */
  ok('no floor is drawn into the opening',await j('(()=>{let n=0;for(let y=590;y<830;y+=10)for(let x=330;x<1050;x+=10)if(!openAt(x,y))n++;return n})()')===0);
  await p.ev("ALL.weather='snow';save();0");await p.sleep(800);ok('indoors it does not snow into the opening',light(await patch(590,700))<430);await p.ev("ALL.weather='clear';save();0");
+ /* an open walk high up overlooks the open ground below, though nobody has been there; closed rooms stay dark */
+ await p.ev("window.kept=SCENES.map(s=>s.cfg.sky.indoors);ALL.seen.common=false;ALL.seen.backRoom=false;save();0");await p.sleep(900);const roofed=await patch(590,700);
+ await p.ev("for(const s of SCENES)s.cfg.sky.indoors=s.id==='ground'?s.rooms.filter(r=>r.id==='backRoom').flatMap(shapeOf):[];for(const r of CFG.rooms)OUTDOORS.delete(r);SKY.asked=null;onBelow(()=>{SKY.asked=null});BELOW.stale=true;save();0");await p.sleep(1200);const open=await patch(590,700);await p.shot('overlooked');
+ ok('open ground below is in sight from an open walk',light(open)>light(roofed)+40,[roofed,open]);
+ ok('and can be used from there',await at(879,750)!==null);
+ ok('but is not found out by looking, and rooms stay dark',await j('!ALL.seen.common&&!ALL.seen.backRoom')&&await at(1030,700)===null);
+ await p.ev("SCENES.forEach((s,i)=>s.cfg.sky.indoors=kept[i]);for(const r of CFG.rooms)OUTDOORS.delete(r);SKY.asked=null;onBelow(()=>{SKY.asked=null});ALL.seen.common=true;ALL.seen.backRoom=true;save();0");await p.sleep(600);
  /* down again: the same room, as it was left */
  await p.ev("goTo('common');0");await p.until('scene.id==="ground"&&ready',15000);await p.sleep(800);
  ok('downstairs the back room is open, and nothing lies below',await j('!!ALL.seen.backRoom&&BELOW.sc===null&&BELOW.tex===null'));

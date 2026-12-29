@@ -193,12 +193,14 @@ function roomBounds(r){
  for(const[x,y,w,h]of rects){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+w);y1=Math.max(y1,y+h)}
  return[x0,y0,x1,y1];
 }
-function frameRoom(r){
- if(!r)return;
- const b=roomBounds(r);if(!b){fitMap();return}
+function frameRoom(r){if(r)frameBox(roomBounds(r))}
+/* floor.landmarks = [{id,name,x,y,w,h}]: places the DM jumps to in a large floor, a gate or a quarter. x,y is the middle. Nothing is revealed by it */
+const landmarkBox=m=>[m.x-m.w/2,m.y-m.h/2,m.x+m.w/2,m.y+m.h/2];
+function frameBox(b){
+ if(!b){fitMap();return}
  const[x0,y0,x1,y1]=b;
  const rw=Math.max(120,x1-x0),rh=Math.max(120,y1-y0),pad=1.22;
- view.z=Math.max(1,Math.min(4,Math.min(FW/(rw*pad),FH/(rh*pad))));
+ view.z=Math.max(1,Math.min(Math.max(4,FW/1800),Math.min(FW/(rw*pad),FH/(rh*pad))));   // on a large floor a house still fills a good part of the screen
  view.cx=(x0+x1)/2;view.cy=(y0+y1)/2;
  viewChanged();
 }
@@ -1242,6 +1244,9 @@ function openDM(given=null){
     if(SCENES[idx]&&SCENES[idx]!==scene)goTo(SCENES[idx].id,()=>fitMap());
     else fitMap();
     drawDM();
+   }else if(val.startsWith('mark:')){
+    const[,si,mi]=val.split(':'),sc=SCENES[si],m=sc?.cfg.landmarks?.[mi];
+    if(m){dmLocRoom=null;const show=()=>frameBox(landmarkBox(m));if(sc!==scene)goTo(sc.id,show);else show();drawDM()}
    }else if(val.startsWith('room:')){
     const rid=val.slice(5),target=CFG.rooms.find(r=>r.id===rid);
     if(target){
@@ -1586,11 +1591,12 @@ function drawDM(){
    const isFloorSel=sc===scene&&!selectedRoom;
    const head=SCENES.length>1?'<div class="bwb-loc-head">'+dmEscape(fName)+'</div>':'';
    const allOpt='<button type="button" class="bwb-loc-item floor-all" role="option" data-loc="floor:'+si+'" data-loc-search="'+dmEscape(('entire floor '+fName).toLowerCase())+'" aria-selected="'+(isFloorSel?'true':'false')+'"><span>Entire Floor</span>'+(sc.rooms.length>1?'<span class="bwb-loc-tag">'+sc.rooms.length+' rooms</span>':'')+'</button>';
+   const marks=(sc.cfg.landmarks||[]).map((m,mi)=>'<button type="button" class="bwb-loc-item bwb-loc-mark" role="option" data-loc="mark:'+si+':'+mi+'" data-loc-search="'+dmEscape((m.name+' '+fName).toLowerCase())+'" aria-selected="false"><span>'+dmEscape(m.name)+'</span></button>').join('');
    const roomOpts=sc.rooms.map(r=>{
     const rName=r.name||r.id,sel=selectedRoom?.id===r.id,seen=revealed(r);
     return '<button type="button" class="bwb-loc-item" role="option" data-loc="room:'+dmEscape(r.id)+'" data-loc-search="'+dmEscape((rName+' '+fName).toLowerCase())+'" aria-selected="'+(sel?'true':'false')+'"><span class="bwb-loc-dot'+(seen?' seen':'')+'"></span><span>'+dmEscape(rName)+'</span></button>';
    }).join('');
-   return '<div class="bwb-loc-group">'+head+allOpt+roomOpts+'</div>';
+   return '<div class="bwb-loc-group">'+head+allOpt+marks+roomOpts+'</div>';
   }).join('');
   dmUpdate(g('dm-loc-list'),listHtml);
   dmApplyLocFilter(d);
@@ -1846,10 +1852,13 @@ function paintOverview(){
  const place=(r,lines,at,max)=>{const w=Math.max(...lines.map(s=>x.measureText(s).width)),h=lines.length*step,cx=clamp(at[0],w/2+3*d,Math.max(w/2+3*d,cw-w/2-3*d)),top=clamp(at[1],2*d,Math.max(2*d,ch-h-4*d));return{r,lines,cx,top,w,h,fits:w<=max}};
  const clash=(a,b)=>Math.abs(a.cx-b.cx)<(a.w+b.w)/2&&a.top<b.top+b.h&&b.top<a.top+a.h;
  const named=withState=>shown.map(r=>{const[a,b,w]=r.area||shapeOf(r)[0],max=w*k-8*d;return place(r,[...wrap(nameOf(r),max),...(withState?[state(r)]:[])],[(a+w/2-vx)*k,(b-vy)*k+fs*.4],max)});
+ // a city is read by its landmarks: they are named instead of every room under every roof, while the whole floor is in view
+ const marks=vw>=FW&&vh>=FH&&scene.cfg.landmarks?.length?scene.cfg.landmarks.map(m=>({r:{id:'',name:m.name},at:[(m.x-vx)*k,(m.y-vy)*k-step/2]})):null;
  const clean=l=>l.every((a,i)=>a.fits&&l.every((b,j)=>j<=i||!clash(a,b)));
  let labels=fog?named(true):named(false);
- if(!clean(labels)&&fog)labels=named(false);
- if(!clean(labels)){
+ if(marks){labels=[];for(const{r,at}of marks){const l=place(r,wrap(r.name,fs*9),at,cw);if(!labels.some(b=>clash(l,b)))labels.push(l)}}
+ else if(!clean(labels)&&fog)labels=named(false);
+ if(!marks&&!clean(labels)){
   labels=[];const kept=picked?shown.filter(r=>r.id!==picked):shown;
   for(const r of[...kept.filter(number),...kept.filter(r=>!number(r))]){
    const[mx,my]=roomMiddle(r),px=(mx-vx)*k,py=(my-vy)*k;if(px<0||py<0||px>cw||py>ch)continue;

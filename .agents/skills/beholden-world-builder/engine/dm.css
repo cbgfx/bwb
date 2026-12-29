@@ -269,6 +269,7 @@
 .bwb-dm .bwb-loc-item[aria-selected="true"] { background: color-mix(in srgb, var(--bwb-gold) 14%, transparent); outline: 1px solid color-mix(in srgb, var(--bwb-gold) 62%, transparent); outline-offset: -1px; color: var(--bwb-gold); font-weight: 700; }
 .bwb-dm .bwb-loc-item.floor-all { color: var(--bwb-info); }
 .bwb-dm .bwb-loc-item.floor-all[aria-selected="true"] { color: var(--bwb-gold); }
+.bwb-dm .bwb-loc-mark { color: #dfc4ff; }
 .bwb-dm .bwb-loc-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: rgba(160,180,220,.35); }
 .bwb-dm .bwb-loc-dot.seen { background: var(--bwb-good); }
 .bwb-dm .bwb-loc-tag { margin-inline-start: auto; font-size: 10px; color: var(--bwb-muted); font-weight: 600; }

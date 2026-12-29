@@ -29,6 +29,15 @@ Contents: Sizes · Rooms and furniture · Walls, doors and windows · Towns · W
 - Room shapes meet on the grid lines one unit apart, so a door lies in neither. An open arch joins two spaces: make them one room with a `shape` of several rectangles.
 - A building outdoors has ground on all four sides, and a way in.
 
+## Cities
+`city.mjs` makes a whole city from `city.json`; the head of the script lists every key. Never lay out a city by hand.
+- Give the great roads (gate to square to gate, square to harbour), the wall's outline, one or two squares and the quarters. `"lanes":true` draws the rest: a lane inside the wall, winding side streets, two rows of houses back to back in every block.
+- **Size:** 80 x 60 squares hold some 25 houses and 4 buildings to enter, 130 x 100 some 60 and 15. More buildings than that turn into a map nobody reads. A larger city is several maps, one to a district, joined by a `.bwa`: every street with `"to"` and every building with `"exit"` is a way out.
+- A gate stands wherever a great road goes through the wall, 330 units or more from its corners. Leave the wall away along water (`open`) and pave that side (`quay`).
+- **Quarters:** `state` is `intact`, `ruined`, `burned` or `occupied`. It changes what became of the houses and what stands in the streets, never the streets or the houses themselves, so the same plan gives the city before, during and after a siege. Leave the middle of the town intact: ruin shows only beside what still stands.
+- `near` is a wish. The building takes the closest free place on a street, front to the street, and the tool says when there is none. A kind may have several plans there (`plans`), used in turn so that no two houses are twins; `"plan":1` picks one. New kinds of building go into `library/town-buildings.json`.
+- Afterwards it is an ordinary map: change `room.json` by hand, and do not run the tool again, or work in `city.json` alone.
+
 ## Towns
 A town grew; nobody planned it. Only the buildings players enter stand on the grid.
 ```js
@@ -75,7 +84,7 @@ Examples: `dungeons/occupation-gate.bwb`, `dungeons/occupation-city.bwb`.
 
 ## Two floors, inns
 - **Both floors on one grid.** The ground outside, walls, stairs and their numbers stand in `library.js`, and both floors call them. Stairs, chimneys and outer walls have the same coordinates.
-- **`"below":"ground"`** on the upper floor (same `size`) shows the floor below live, with its own fog, doors, fires and snow, wherever the upper floor paints nothing. Paint every surface people walk on or meet up there: boards, wall tops, walls, the roofs of lower wings. **Leave holes unpainted** and rail them with `balustrade` (`tone:'oak'` in a tavern). A room that looks into a hole includes it in its `area`. What anybody sees from the ground is `revealed:true`. Copy `scripts/fixtures/gallery-tavern/`.
+- **`"below":"ground"`** on the upper floor (same `size`) shows the floor below live, with its own fog, doors, fires and snow, wherever the upper floor paints nothing. Paint every surface people walk on or meet up there: boards, wall tops, walls, the roofs of lower wings. **Leave holes unpainted** and rail them with `balustrade` (`tone:'oak'` in a tavern). A room that looks into a hole includes it in its `area`. From an open place high up (`sky`, not `indoors`) everything under the open sky below is in sight, though nobody has been there; closed buildings down there need `roofs`, or they are black holes. What anybody sees from the ground is `revealed:true`. Copy `scripts/fixtures/gallery-tavern/`.
 - `stairRun` between floors, the same call on both. A stair that climbs north ends in the north, with a passage beside it and a rail round the opening. `stairs()` is only a dark way off the map. The room where a stair arrives is `revealed:true`, or the party stands in the dark.
 - **A good inn:** one big common room with the bar along the kitchen wall (bottle shelves, a clear square, the counter, stools); the kitchen with its own back door and pantry; a quieter hall round a great hearth; a private dining room; a low stage; a terrace in the corner of an L; privy, well, garden, stable. Upstairs a corridor with a small lounge, a bunk room, rooms of different sizes, one suite, the innkeeper's room.
 
