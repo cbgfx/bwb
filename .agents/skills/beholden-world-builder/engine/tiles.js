@@ -43,6 +43,12 @@ function paintGround({kind,options},x,y,w,h,q){
  TILES.sc={cfg:{reuse:true,paint:L=>GROUNDS[kind](L,options)},rooms:[]};TILES.plan={i:0,seeds:[],next:[],record:false};
  try{return paintArea(x,y,w,h,q)}finally{TILES.sc=sc;TILES.plan=plan}
 }
+/* where the crowns of painted trees show in one square of the floor, as a mask of one pixel a unit, for the compiler: the square painted twice,
+   with every crown flat black and flat white (drawVariant in engine/reuse.js). What a roof covers of a tree is left out by itself */
+function crownSheet({area,names}){
+ const was=TILES.plan,own=CROWN_FIND,paint=colour=>{CROWN_FIND={names:new Set(names),colour};TILES.plan={i:0,seeds:[],next:[],record:false};return paintArea(...area,1).a};
+ try{TILES.sc=scene;return liquidShown(paint('#000'),paint('#fff'),1.15)}finally{CROWN_FIND=own;TILES.plan=was}
+}
 const stagedTilePaint=sc=>sc.cfg.paint?.constructor.name==='GeneratorFunction';
 function* paintAreaSteps(x,y,w,h,q,P,record,m){
  let L,steps,handedOff=false;
@@ -252,9 +258,9 @@ function overviewPixels(cw,ch,t,v){
  const px=new Uint8Array(cw*ch*4);
  try{CAM=[v[0],v[1],2/v[2],2/v[3]];gl.useProgram(P1.p);if(TILES.on)gl.uniform1f(P1.u.occ,0);   // on a tiled floor the masks cover only the player's view
   if(low)drawBelow(low,v,cw,ch,false);
-  draw(TILES.base||IMG._map,0,0,FW,FH,{glow:FRAMEGLOW,ground:true});
-  for(const[q,ix,iy,tile]of overviewTiles(v)){const U=tileSide(q)/q,a=TILES.A/q,x=ix*U,y=iy*U;draw(tile,x-a,y-a,U+2*a,U+2*a,{glow:FRAMEGLOW,clip:tileClip(x,y,U),ground:true})}
-  paintLayers(t,0,true);
+  const floor=()=>{draw(TILES.base||IMG._map,0,0,FW,FH,{glow:FRAMEGLOW,ground:true});
+  for(const[q,ix,iy,tile]of overviewTiles(v)){const U=tileSide(q)/q,a=TILES.A/q,x=ix*U,y=iy*U;draw(tile,x-a,y-a,U+2*a,U+2*a,{glow:FRAMEGLOW,clip:tileClip(x,y,U),ground:true})}};
+  floor();paintLayers(t,0,true,floor);
   gl.readPixels(0,0,cw,ch,gl.RGBA,gl.UNSIGNED_BYTE,px)}
  finally{CAM=was;gl.useProgram(P1.p);gl.uniform1f(P1.u.occ,lightOcclusionOn()?1:0);if(low)gl.deleteTexture(low);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,gl.canvas.width,gl.canvas.height);if(scissor)gl.enable(gl.SCISSOR_TEST);gl.deleteFramebuffer(fb);gl.deleteRenderbuffer(sb);gl.deleteTexture(tx)}
  if(OVI.width!==cw||OVI.height!==ch){OVI.width=cw;OVI.height=ch}

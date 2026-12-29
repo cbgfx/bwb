@@ -40,9 +40,12 @@ float lu=dot(c,vec3(.3,.59,.11));c=mix(vec3(lu),c,1.18);gl_FragColor=vec4(max(c,
    Available: uv 0..1 in the quad, w world position, size quad size, t seconds,
    c1 c2 c3 colours, k free parameter, and noise: ns() value, fb() fractal, f3() a coarse fractal read from
    a small texture (noiseTex), far cheaper, for soft washes over a large area.
+   SK at w*fsz is the open sky (engine/sky.js): .r is 1 out of doors.
    Add new ones from a dungeon with EFFECTS.name = `...glsl...`. */
 const EFFECTS={
  groundCover:`if(mk<.5)discard;a=1.;`,
+ /* the shade under a spell on lying snow, and a dark edge where the spell ends (shadeSnow in engine/spells.js). p1: radius of a circle, or 0 and half the length and width of a box; softness of the edge. k how dark */
+ snowShade:`vec2 d=abs((uv-.5)*size);float s=p1.x>0.?length(d)-p1.x:max(d.x-p1.y,d.y-p1.z);a=max(k*smoothstep(p1.w,-p1.w,s),.62*smoothstep(4.2,1.4,abs(s)))*texture2D(SK,clamp(w*fsz,.001,.999)).r;c=c1*a;`,
  veil:`float x=abs(uv.x-.5)*2.;vec2 q=vec2(x*1.6,uv.y*9.);float f=fb(q+vec2(t*.12,-t*.35)+fb(q*1.7+t*.2)*1.6);float v=pow(1.-abs(f*2.-1.),5.);float e=smoothstep(1.,.55,x)*smoothstep(0.,.03,uv.y)*smoothstep(1.,.97,uv.y);float core=pow(max(0.,1.-x),3.);c=(c1*(.5+f)+c2*v*1.25+c3*core*(.35+.35*f))*e;a=e*.92;`,
  mist:`float f=fb(w/260.+vec2(t*.03,t*.018))*fb(w/120.-vec2(t*.04,0.));f=smoothstep(.16,.55,f);vec2 d=uv*2.-1.;float e=smoothstep(1.,.72,abs(d.x))*smoothstep(1.,.8,abs(d.y));c=c1*f*e*.5;a=f*e*.2;`,
  water:`vec2 q=w/90.;vec2 o=vec2(fb(q+t*.11),fb(q+7.3-t*.09));float f=fb(q*1.3+o*1.9);float v=pow(1.-abs(fb(q*2.2+o*2.4+t*.06)*2.-1.),9.);float v2=pow(1.-abs(fb(q*1.1-o*1.7-t*.05)*2.-1.),12.);c=c1*(.45+f*.8)+c2*v*.55+c3*v2*.5;a=k;`,
@@ -70,6 +73,18 @@ EFFECTS.liquid=`vec2 fl=p1.xy;float sc=max(p2.z,.25);vec2 q=(w-fl*t)/(95.*sc);ve
 /* Water that is painted into the floor (liquidGround) only needs what moves on it: slow bands of shade and thin bright lines, over a
    picture that is already lit. c3 their light, k their strength, p1 and p2 as in EFFECTS.liquid. A fraction of its cost */
 EFFECTS.ripple=`if(mk<.01)discard;float sc=max(p2.z,.25);float go=length(p1.xy);vec2 al=go>.01?p1.xy/go:vec2(1.,0.);vec2 q=(vec2(dot(w,al),dot(w,vec2(-al.y,al.x)))-vec2(go*t,0.))/(95.*sc);vec2 o=vec2(f3(q*.8+t*.045),f3(q*.8+7.3-t*.04))*(.5+p1.z*1.5);float f=f3(q*.7+o*.5+t*.012);vec2 e=vec2(q.x*.8,q.y*2.1);float n=ns(e*1.5+o*1.9+t*.09)*.62+ns(e*3.1-o*1.3-t*.12)*.38;float m=ns(e*1.1-o*1.6+11.-t*.07)*.6+ns(e*2.4+o+5.+t*.1)*.4;float v=smoothstep(.93,.975,1.-abs(n*2.-1.))*smoothstep(.4,.62,f);float v2=smoothstep(.95,.985,1.-abs(m*2.-1.))*smoothstep(.62,.38,f);c=c3*((v*.27+v2*.18)*p1.w+p2.y*.18*smoothstep(.45,.7,f))*k;a=smoothstep(.58,.36,f)*.2*k;`;
+/* A waterfall seen from above, over its picture: the lip at the top of the box, the curtain that falls ever faster, the foam boiling at its foot and
+   the churned water that calms down in the pool. size: twice the reach to every side, so the box has room below the pool; k: half the height of the fall,
+   p1.x half its width; c1 deep water, c2 bright water, c3 white, all already lit. p3.xy: 1 / size of the floor, when the mask covers the whole floor */
+EFFECTS.cascade=`if(p3.x>0.)mk=texture2D(A,w*p3.xy).a;if(mk<.01)discard;vec2 l=(uv-.5)*size;float W=p1.x,y=(l.y+k)/(1.5*k),x=l.x/W;
+float side=smoothstep(.85,.815,abs(x)),wob=(f3(vec2(l.x/15.,t*.9))-.5)*.16,foot=1.-smoothstep(-.02,.03,y-1.-wob*.4);float g=y*(.45+.55*y);
+float s1=f3(vec2(l.x/5.5,g*k*.026-t*2.3)),s2=f3(vec2(l.x/2.6+9.,g*k*.05-t*4.1)),s3=f3(vec2(l.x/13.+3.,g*k*.018-t*1.5));
+float white=smoothstep(.52,.7,s1)*.62+smoothstep(.57,.76,s2)*.5;vec3 body=mix(c1,c2,clamp(.3+y*.45+(s3-.5)*1.5,0.,1.));body=mix(c1,body,smoothstep(0.,.13,y));
+vec3 fall=mix(body,c3,clamp(white*(.35+.75*y)*smoothstep(.02,.16,y)+smoothstep(.05,.0,abs(y-.06-wob*.35))*.3*smoothstep(.38,.62,s3),0.,1.));float fa=side*step(0.,y)*foot;
+vec2 q=vec2(l.x,l.y-.5*k);float d=length(q/vec2(.93*W,.42*k));float n=f3(l/15.+vec2(t*.35,-t*1.1))*.6+f3(l/7.-vec2(t*.5,t*.9)+5.)*.4;
+float bow=q.y/k+.1*x*x,near=smoothstep(.31,.17,abs(bow-.03)+(n-.5)*.34)*smoothstep(1.02,.86,abs(x)+(n-.5)*.2),lace=smoothstep(.055,.0,abs(f3(vec2(l.x/17.,l.y/17.-t*1.2)+n*.7)-.5))*smoothstep(1.05,.3,d)*step(0.,q.y);
+float foam=clamp(near*(.9+.3*smoothstep(.4,.62,n)),0.,1.);vec3 fc=mix(c2,c3,smoothstep(.36,.58,n)*.65+.35);
+c=fall*fa;a=fa;c=mix(c,c3,lace*.5);a=max(a,lace*.5);c=mix(c,fc,foam);a=max(a,foam);`;
 /* A liquid on the boil, over its picture: bubbles that swell, each in a place of its own, and burst into a ring. c3 their light,
    p1.x the size of the largest in world units. */
 EFFECTS.boil=`if(mk<.01)discard;for(int i=0;i<2;i++){float z=p1.x*(i==0?2.6:1.7);vec2 g=w/z+float(i)*7.37,cl=floor(g);float h=hh(cl+3.7),T=t*(.45+.5*h)+h*9.,n=floor(T),u=fract(T);vec2 s=cl+n*vec2(1.71,2.93);vec2 o=.5+(vec2(hh(s),hh(s+5.3))-.5)*.26;float sz=(.45+.55*hh(s+9.1))*.3*z,d=length(fract(g)-o)*z,on=step(.22,hh(s+2.2));float r=sz*smoothstep(0.,.8,u),live=on*step(u,.88);float body=live*smoothstep(r,r-.7,d),rim=live*smoothstep(1.1,.3,abs(d-r+.5))*step(1.,r);vec2 q=(fract(g)-o)*z+r*.36;float shine=live*step(1.6,r)*smoothstep(r*.3,r*.12,length(q));float pop=on*step(.88,u)*(1.-u)*8.*smoothstep(1.2,.2,abs(d-sz*(1.+(u-.88)*4.)));c=c*(1.-body*.3)+c3*(body*.24+pop*.6);a=max(a,body*.3);c*=1.-rim*.55;a=max(a,rim*.6);c+=vec3(shine*.95);a=max(a,shine*.95);}c*=k;a*=k;`;
@@ -86,7 +101,7 @@ Object.defineProperty(EFFECTS,'silhouette',{enumerable:false,value:`mk=1.;float 
 Object.defineProperties(EFFECTS,{prism:{value:`if(mk<.02)discard;float l=dot(texture2D(A,uv).rgb/mk,vec3(.3,.55,.15));vec2 d=uv*2.-1.;float r=length(d),g=atan(d.y,d.x);float n=f3(w/110.+vec2(t*.11,-t*.08));float h=r*1.3+sin(g*3.+t*.3)*.18+n*1.3-t*.1;vec3 s=mix(.5+.5*cos(6.2832*(h+vec3(0.,.33,.67))),c1,.34);float b=pow(.5+.5*sin(6.2832*(dot(d,vec2(.6,.8))*.9-t*.17+n*.6)),7.);vec2 q=w/44.,e=floor(q);float z=hh(e),st=pow(max(0.,sin(t*(.5+z)+z*40.)),26.)*step(.5,z);vec2 o=abs(fract(q)-.5-(vec2(hh(e+3.1),hh(e+7.7))-.5)*.5);st*=exp(-min(o.x,o.y)*46.)*exp(-max(o.x,o.y)*9.)*smoothstep(.12,.3,l);c=s*(l*1.35+.05)*(1.25*k+b*.95)+vec3(1.,.95,1.)*st*1.3;a=k;`},
 darkSwirl:{value:`vec2 d=uv*2.-1.;float r=length(d);if(r>1.||r<k-.12)discard;float g=atan(d.y,d.x),ga=g-t*.42,gb=g-t*.75;vec2 u=vec2(cos(ga),sin(ga)),v=vec2(cos(gb),sin(gb));float n=f3(u*3.2+vec2(r*7.-t*.35,r*5.));float f=f3(u*(4.+r*3.)+vec2(n*3.4+t*.12,r*6.-n*2.6));float e=f3(v*(9.+r*5.)+vec2(f*3.,t*.3-r*4.));float y=r+(f-.5)*.3;float m=smoothstep(k-.02,k+.13,y)*smoothstep(1.,.74,y)*smoothstep(1.,.93,r);float arm=.5+.5*sin(3.*ga+r*13.+f*8.);float body=m*smoothstep(.2,.72,f*.62+arm*.42+e*.18);float th=pow(1.-abs(sin(2.*ga+r*10.+f*9.+e*1.6)),9.)*m,th2=pow(1.-abs(sin(3.*gb-r*8.+e*7.)),14.)*m;c=c1*body*(.35+e*.9)+c2*(th*(.35+e)+body*pow(e,3.)*.9)+c3*(th2*f*.9+th*pow(e,3.)*1.6);a=body*.86;`}});
 /* mk is read before the body, so a body may sample the mask itself or set mk=1. p1..p3 are optional parameters (unused: zero) */
-const fxShader=b=>`precision highp float;varying vec2 uv,w;uniform sampler2D A,N;uniform float t,amt,k;uniform vec2 size;uniform vec3 c1,c2,c3;uniform vec4 p1,p2,p3;
+const fxShader=b=>`precision highp float;varying vec2 uv,w;uniform sampler2D A,N,SK;uniform float t,amt,k;uniform vec2 size,fsz;uniform vec3 c1,c2,c3;uniform vec4 p1,p2,p3;
 float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*ns(p);p=p*2.03+17.;a*=.5;}return s;}
@@ -209,7 +224,7 @@ function put(s,x,y,o={}){
 /* shader effect. o: amt, c1 c2 c3 ([r,g,b] 0..1), k, rot, mask (IMG name or sprite whose alpha shapes it) */
 function effect(name,x,y,w,h,o={}){
  const e=PX[name]||(PX[name]=prog(PRE[name]||fxShader(EFFECTS[name]))),u=e.u,r=o.rot||0,m=typeof o.mask==='string'?IMG[o.mask]:o.mask;
- gl.useProgram(e.p);if(u.N){bind(4,noiseTex());gl.uniform1i(u.N,4)}bind(0,m?m.a:WHITE);gl.uniform1i(u.A,0);gl.uniform4f(u.r,x,y,w,h);gl.uniform4f(u.cam,...CAM);gl.uniform2f(u.rot,Math.cos(r),Math.sin(r));gl.uniform2f(u.size,w,h);
+ gl.useProgram(e.p);if(u.N){bind(4,noiseTex());gl.uniform1i(u.N,4)}if(u.SK){bind(3,SKY.tex||WHITE);gl.uniform1i(u.SK,3);gl.uniform2f(u.fsz,1/FW,1/FH)}bind(0,m?m.a:WHITE);gl.uniform1i(u.A,0);gl.uniform4f(u.r,x,y,w,h);gl.uniform4f(u.cam,...CAM);gl.uniform2f(u.rot,Math.cos(r),Math.sin(r));gl.uniform2f(u.size,w,h);
  gl.uniform1f(u.t,now);gl.uniform1f(u.amt,o.amt??1);gl.uniform1f(u.k,o.k??.6);const d=[[.2,.07,.42],[.78,.45,1],[.75,.6,1]];['c1','c2','c3'].forEach((n,i)=>gl.uniform3f(u[n],...(o[n]||d[i])));for(const n of['p1','p2','p3'])if(u[n])gl.uniform4fv(u[n],o[n]||[0,0,0,0]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }
 /* Marks on the ground (scorch, ash) stay under what stands on it. A room's cover names a sprite whose alpha, stretched over the
@@ -217,9 +232,25 @@ function effect(name,x,y,w,h,o={}){
 function groundOnly(on){
  if(!on){gl.disable(gl.STENCIL_TEST);return}
  const masks=scene.rooms.map(r=>r.cover&&sceneSprite(r,r.cover)).filter(Boolean);if(!masks.length)return;
+ onlyWhere(()=>{for(const mask of masks)effect('groundCover',0,0,FW,FH,{mask})},0);
+}
+/* from now on draw only where shapes() drew (inside 1), or only where it did not (0), until the stencil test is switched off */
+function onlyWhere(shapes,inside){
  gl.enable(gl.STENCIL_TEST);gl.clearStencil(0);gl.clear(gl.STENCIL_BUFFER_BIT);gl.stencilFunc(gl.ALWAYS,1,1);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE);gl.colorMask(false,false,false,false);
- for(const mask of masks)effect('groundCover',0,0,FW,FH,{mask});
- gl.colorMask(true,true,true,true);gl.stencilFunc(gl.EQUAL,0,1);gl.stencilOp(gl.KEEP,gl.KEEP,gl.KEEP);
+ shapes();
+ gl.colorMask(true,true,true,true);gl.stencilFunc(gl.EQUAL,inside,1);gl.stencilOp(gl.KEEP,gl.KEEP,gl.KEEP);
+}
+/* the outline of a sprite as a 2D picture, read back from the graphics card once */
+function maskPicture(s){
+ if(s.outline)return s.outline;
+ const{w,h}=s,fb=gl.createFramebuffer(),t=floorTexture(w,h),px=new Uint8Array(w*h*4),p=PX.outline||(PX.outline=prog(COVER_FS)),cut=gl.isEnabled(gl.SCISSOR_TEST);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.viewport(0,0,w,h);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);
+ gl.useProgram(p.p);bind(0,s.a);gl.uniform1i(p.u.A,0);gl.uniform4f(p.u.r,0,0,w,h);gl.uniform4f(p.u.cam,0,0,2/w,2/h);gl.uniform2f(p.u.rot,1,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);
+ gl.enable(gl.BLEND);if(cut)gl.enable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,gl.canvas.width,gl.canvas.height);gl.deleteFramebuffer(fb);gl.deleteTexture(t);
+ const c=s.outline=Object.assign(document.createElement('canvas'),{width:w,height:h}),g=c.getContext('2d'),d=g.createImageData(w,h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)d.data[(y*w+x)*4+3]=px[((h-1-y)*w+x)*4];   // the framebuffer has its first row at the bottom
+ g.putImageData(d,0,0);return c;
 }
 /* call light(x, y, height, radius, [r,g,b], strength) from room.lights() every frame */
 let LPa=[],LCa=[],LRa=[],steadySlots=[],overBudget=false,steadyLights=false;   // steadyLights: lights() on a baked floor take no shared pulse

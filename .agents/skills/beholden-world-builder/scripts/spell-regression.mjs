@@ -27,7 +27,7 @@ const rgb=(x,y)=>d.ev(`(()=>{
 const brightness=p=>p[0]+p[1]+p[2];
 const ids=floor=>d.ev('BWB_SPELLS.list('+JSON.stringify(floor)+').map(x=>x.id)');
 try{
- assert.deepEqual(await d.ev('SCENE_LAYERS'),['terrain','architecture','furniture','interactive','overhead','spells','lighting','fog']);
+ assert.deepEqual(await d.ev('SCENE_LAYERS'),['terrain','architecture','furniture','interactive','overhead','spells','canopy','lighting','fog']);
  await d.ev('Object.assign(view,{z:4,cx:550,cy:218});viewChanged()');
  await until("tileLevel()===1.5&&tilesIn(1.5,VIEWR,0).every(([x,y])=>TILES.map.has(tileKey(scene.id,1.5,x,y)))");
  const bare=await rgb(535,170);

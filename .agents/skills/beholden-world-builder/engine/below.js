@@ -144,8 +144,9 @@ function paintBelow(t,dt,w,h,v=null){
  const key=floorLightKey(ambient,colour,glow)+'|'+CAM.join()+'|'+TILES.ver,base=()=>draw(TILES.base||IMG._map,0,0,FW,FH,{glow,ground:true});
  beginLit(ambient,colour,lightOcclusionOn());
  gl.bindFramebuffer(gl.FRAMEBUFFER,FRAME_TO);gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT);
- if(v)base();else drawFloor(TILES.on?TILES:IMG._map,glow,key,false,null,TILES.on?()=>drawTiles(glow):base,[VIEWR[0],VIEWR[1],VIEWR[2]-VIEWR[0],VIEWR[3]-VIEWR[1]]);
- paintLayers(t,dt,!!v);FRAMEGLOW=wasGlow;
+ const whole=TILES.on&&!v?()=>drawTiles(glow):base,lower=()=>drawFloor(TILES.on?TILES:IMG._map,glow,key,false,null,whole,[VIEWR[0],VIEWR[1],VIEWR[2]-VIEWR[0],VIEWR[3]-VIEWR[1]]);
+ if(v)base();else lower();
+ paintLayers(t,dt,!!v,()=>v||!FLOOR_CACHE.tex||FLOOR_CACHE.key!==key?whole():lower());FRAMEGLOW=wasGlow;
 }
 /* a framebuffer with a texture of w x h, and the stencil that marks on the ground need */
 function belowTarget(w,h){

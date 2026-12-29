@@ -276,7 +276,7 @@ export async function compileAdventure(bundle,{quality,bakeTiles,allLevels,clean
    };
    const sprites=f.sprites.filter(sp=>!sp.made).map(async sp=>{   // the runtime makes the others from the whole object
     const id=`sprite/${f.id}/${sp.room}/${sp.id}`;
-    return [id,await cached(id,digest([base,'sprite',f.layout.w,f.layout.h,sp.code,sp.data,sp.constants,...(sp.id.startsWith('liquid:')?[f.parts]:[])]),()=>painted(async d=>{
+    return [id,await cached(id,digest([base,'sprite',f.layout.w,f.layout.h,sp.code,sp.data,sp.constants,...(/^(liquid|crown):/.test(sp.id)?[f.parts]:[])]),()=>painted(async d=>{
      const encoded=await evaluate(d,`(async()=>{
       const {sc,entry}=window.__bwbFloor(${JSON.stringify(f.id)}),r=sc.rooms.find(r=>r.id===${JSON.stringify(sp.room)});
       const L=withSceneArt(sc,entry,false,()=>{setRoom(r);reseed(40);return (r.sprites?.[${JSON.stringify(sp.id)}]||r.lazySprites[${JSON.stringify(sp.id)}])()});

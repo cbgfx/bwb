@@ -74,7 +74,7 @@ try{
  ok('and shows the new map',await until(`/Bar/.test(document.querySelector('#dm-loc-list').textContent)&&!/Quay/.test(document.querySelector('#dm-loc-list').textContent)`,'dmEv'));
  ok('the view opens on the way in',await J('Math.abs(view.cx-960)<330&&view.cy>600&&view.z>1.2'),await J('view'));
  ok('time and weather came along',await J("ALL.night===true&&ALL.weather==='rain'"));
- await d.clickOn('[data-c^="daynight:"]','dm');await until('!ALL.night');await d.dm('weather:snow');ok('and change for the whole adventure',await until("TRIP.state.night===false&&TRIP.state.weather==='snow'"));
+ await d.clickOn('[data-c^="daynight:"]','dm');await until('!ALL.night');await d.dm('weather:clear');await d.dm('weather:snow');ok('and change for the whole adventure',await until("TRIP.state.night===false&&TRIP.state.weather==='snow'"));
  ok('the taken-over window works: one click, one change',await J('!ALL.night'));await d.sleep(600);await shot('03-inn');await shot('04-inn-dm','dm');
  await d.ev("ENV.apply({action:'ignite',ids:['chair-a'],source:'DM'});0");
  ok('a chair set alight burns',await until("ENV.query({}).some(o=>o.id==='chair-a'&&o.burning)"));

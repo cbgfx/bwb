@@ -148,10 +148,16 @@ function stampArt(L,name,x,y,paint,o={}){
  const id='own:'+name;if(!REUSE.kinds[id])ownKind(id,paint,o.n);stamp(L,id,x,y,{rot:o.rot,scale:o.scale});
 }
 /* draw a variant centred on x,y: rot, scale sx/sy (negative sx mirrors), shadow offset sh in world units */
+/* While crownSheet looks for trees, their pictures are one flat colour */
+let CROWN_FIND=null;
+function flatPicture(img,colour){
+ const c=document.createElement('canvas'),g=c.getContext('2d');c.width=img.width;c.height=img.height;
+ g.drawImage(img,0,0);g.globalCompositeOperation='source-in';g.fillStyle=colour;g.fillRect(0,0,c.width,c.height);return c;
+}
 function drawVariant(L,v,x,y,rot,sx,sy,sh){
  if(STAMPS.rec&&v.name!=='boulder'){if(v.s&&sh)STAMPS.rec.push({v,s:1,m:stampAt(L,x+sh[0],y+sh[1],rot,sx,sy)});STAMPS.rec.push({v,m:stampAt(L,x,y,rot,sx,sy)})}   // boulders are ground
  if(v.s&&sh){const c=L.a;c.save();c.translate(x+sh[0],y+sh[1]);if(rot)c.rotate(rot);c.scale(sx,sy);c.drawImage(v.s,...v.sbox);c.restore()}
- for(const[c,img]of[[L.a,v.a],[L.m,v.m]]){c.save();c.translate(x,y);if(rot)c.rotate(rot);c.scale(sx,sy);c.drawImage(img,...v.box);c.restore()}
+ for(const[c,img]of[[L.a,CROWN_FIND?.names.has(v.name)?flatPicture(v.a,CROWN_FIND.colour):v.a],[L.m,v.m]]){c.save();c.translate(x,y);if(rot)c.rotate(rot);c.scale(sx,sy);c.drawImage(img,...v.box);c.restore()}
 }
 /* place one of a kind. Always draws the same four random numbers, so maps stay in step whichever variant is shown.
    o.rot and o.scale work as in place(); o.v picks a variant */

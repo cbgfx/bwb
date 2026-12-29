@@ -12,13 +12,14 @@
      indoors is where the roof is, physically. Lifting a roof to show a room changes nothing here.
      The DM switches day and night for the whole dungeon; ALL.night keeps it.
      lampLit(x,y) is 0..1: ordinary lamps out of doors go out by day.
-   Weather, for the same places: clear, rain, snow or storm (ALL.weather, one DM selector).
+   Weather, for the same places: clear, rain, snow or storm (ALL.weather). Snow lies; with Rain on as well
+     it also falls (snowfall), and nothing gets wet.
      Clouds dim the sun and moon; rain wets what is out of doors (darker, shinier under lamps);
      snow is a stationary cover on exposed upward faces. Rain falls only where the sky is open
      (sky.cover() says how much roof is drawn over the indoors); storms flash lightning,
      a light from the sky that also comes in at the windows.
    ========================================================================== */
-const SKY={tex:null,c:null,key:'',d:1,rain:0,cloud:0,wet:0,cover:0,storm:0,flash:0,flashT:9,next:1.2,prog:null,
+const SKY={tex:null,c:null,key:'',d:1,rain:0,falling:0,cloud:0,wet:0,cover:0,storm:0,flash:0,flashT:9,next:1.2,prog:null,
  WEATHERS:{clear:'Clear',rain:'Rain',snow:'Snow',storm:'Thunderstorm'},
  DAY:{to:[-.62,-.47],elev:.92,col:[1.02,.96,.84],sky:[.36,.42,.52]},      // sun from the north-west, matching painted shadows
  NIGHT:{to:[-.55,.62],elev:.7,col:[.38,.48,.72],sky:[.16,.22,.34]}};     // cool, legible moonlit night from the south-west
@@ -120,7 +121,16 @@ function whiteTexture(t){
  gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);if(cut)gl.disable(gl.SCISSOR_TEST);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT);
  if(cut)gl.enable(gl.SCISSOR_TEST);gl.clearColor(...colour);gl.bindFramebuffer(gl.FRAMEBUFFER,was);gl.deleteFramebuffer(f);
 }
-const weatherMoving=()=>(ALL.weather==='rain'||ALL.weather==='storm')&&skyExposed();
+const weatherMoving=()=>['rain','snowfall','storm'].includes(ALL.weather)&&skyExposed();
+const snowLies=w=>w==='snow'||w==='snowfall';
+/* the weather after a press on the button v. Rain and Snow switch on and off and go together: both make falling snow. The other two replace everything */
+function nextWeather(w,v){
+ if(v!=='rain'&&v!=='snow')return v;
+ const rain=w==='rain'||w==='snowfall',snow=snowLies(w),r=v==='rain'?!rain:rain,s=v==='snow'?!snow:snow;
+ return r?s?'snowfall':'rain':s?'snow':'clear';
+}
+/* is this weather button lit? */
+const weatherOn=k=>ALL.weather===k||ALL.weather==='snowfall'&&(k==='rain'||k==='snow');
 const skyTransitioning=()=>skyOn()&&(Math.abs(SKY.d-(ALL.night?0:1))>.001||ALL.weather==='storm'&&SKY.flashT<.7);
 /* Clear skies and snow render once after the day/night transition finishes. */
 function skyFrame(dt){if(!skyOn())return;
@@ -128,9 +138,9 @@ function skyFrame(dt){if(!skyOn())return;
  SKY.d=reach?approach(SKY.d,goal,1.4,dt):goal;if(Math.abs(SKY.d-goal)<=.001)SKY.d=goal;
  skyMask();
  const w=ALL.weather;
- SKY.rain=w==='storm'?1:w==='rain'?.7:0;SKY.storm=w==='storm'?1:0;
- SKY.cloud={clear:0,rain:.55,snow:.45,storm:.8}[w]??0;
- SKY.wet=SKY.rain>0?1:0;SKY.cover=w==='snow'?1:0;
+ SKY.rain=w==='storm'?1:w==='rain'?.7:0;SKY.falling=w==='snowfall'?1:0;SKY.storm=w==='storm'?1:0;
+ SKY.cloud={clear:0,rain:.55,snow:.45,snowfall:.6,storm:.8}[w]??0;
+ SKY.wet=SKY.rain>0?1:0;SKY.cover=snowLies(w)?1:0;
  // lightning: a bright double flash every few seconds in a storm
  SKY.flashT+=dt;if(w==='storm'&&reach&&(SKY.next-=dt)<=0){SKY.flashT=0;SKY.next=3+Math.random()*7}if(w!=='storm')SKY.next=1.2;
  const f=SKY.flashT;SKY.flash=w==='storm'&&f<.7?Math.exp(-f*10)+(f>.17?.75*Math.exp(-(f-.17)*13):0):0}
@@ -147,9 +157,9 @@ function skyBind(u){
  const[sc,mc,kc]=skyLight();gl.uniform3f(u.SD,...skyDir(SKY.DAY));gl.uniform3f(u.MD,...skyDir(SKY.NIGHT));
  gl.uniform3f(u.SC,...sc);gl.uniform3f(u.MC,...mc);gl.uniform3f(u.KC,...kc);gl.uniform1f(u.wet,SKY.wet);gl.uniform1f(u.snw,SKY.cover);
 }
-const CORE_SKY={daynight(v){ALL.night=v==='night';save()},weather(v){if(v in SKY.WEATHERS){ALL.weather=v;if(v==='storm')SKY.next=.6;save()}}};
-/* Rain is drawn after the rooms, only where the sky is open or over a roof. */
-const WFS=`precision highp float;varying vec2 uv,w;uniform sampler2D SK;uniform float t,rain,cover;uniform vec2 wind,fsz;uniform vec3 lit;
+const CORE_SKY={daynight(v){ALL.night=v==='night';save()},weather(v){if(v in SKY.WEATHERS){ALL.weather=nextWeather(ALL.weather,v);if(v==='storm')SKY.next=.6;save()}}};
+/* Rain and falling snow are drawn after the rooms, only where the sky is open or over a roof. */
+const WFS=`precision highp float;varying vec2 uv,w;uniform sampler2D SK;uniform float t,rain,snow,cover;uniform vec2 wind,fsz;uniform vec3 lit;
 float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 void main(){float o=max(texture2D(SK,clamp(w*fsz,.001,.999)).r,cover);if(o<.02)discard;
 vec3 c=vec3(0.);float a=0.;vec2 wd=normalize(wind),pd=vec2(-wd.y,wd.x);
@@ -158,12 +168,16 @@ if(rain>.01){for(int i=0;i<3;i++){float fi=float(i),sc=24.+fi*14.;vec2 q=(w-wind
    float s=smoothstep(.045,.0,abs(pe))*smoothstep(L,0.,abs(al))*(.35+.65*smoothstep(-L,L,al));c+=lit*s*(.5-fi*.1);a+=s*(.22-fi*.04);}}
  vec2 q=w/30.+vec2(7.,3.);vec2 id=floor(q);float h=hh(id),ph=fract(t*1.4+h*7.);
  if(h<rain*.75){vec2 f=(fract(q)-.5-(vec2(hh(id+1.7),hh(id+5.3))-.5)*.5)*30.;float r=1.+ph*7.;float ring=smoothstep(1.1,0.,abs(length(f*vec2(1.,1.3))-r))*(1.-ph);c+=lit*ring*.4;a+=ring*.12;}}
+// flakes seen from above: three sizes that drift and sway. Each has a cool shade round it, so that it shows over lying snow as well
+if(snow>.01){for(int i=0;i<3;i++){float fi=float(i),sc=30.+fi*13.;vec2 q=w/sc-vec2(.42,.8)*t*(.75+fi*.3)+fi*11.7;q.x+=sin(t*.7+q.y*.8+fi*2.)*.22;vec2 id=floor(q),f=fract(q)-.5;float h=hh(id+fi*3.7);
+  if(h<snow*.62){float r=length(f-(vec2(hh(id+2.3),hh(id+6.1))-.5)*.5)*sc,R=1.3+fi*.75+h*.9,s=smoothstep(R+.7,R-.7,r),e=smoothstep(R*2.4,R*.7,r)*.42*(1.-s);
+   c=c*(1.-s)*(1.-e)+min(lit*1.25,vec3(1.))*s*.96+lit*vec3(.2,.27,.42)*e;a=max(a,max(s*.96,e));}}}
 gl_FragColor=vec4(c*o,min(a,.9)*o);}`;
 function drawWeather(t){
  if(!weatherMoving())return;const P=SKY.prog||(SKY.prog=prog(PRE.WFS||WFS)),u=P.u;
  SKY.coverRoof=roofDrawn();
  const lit=skyLit();
  gl.useProgram(P.p);bind(3,SKY.tex||WHITE);gl.uniform1i(u.SK,3);gl.uniform4f(u.r,0,0,FW,FH);gl.uniform4f(u.cam,...CAM);gl.uniform2f(u.fsz,1/FW,1/FH);gl.uniform2f(u.rot,1,0);gl.uniform1f(u.t,t);
- gl.uniform1f(u.rain,SKY.rain);gl.uniform1f(u.cover,SKY.coverRoof);gl.uniform2f(u.wind,...(SKY.storm>.5?[.78,.62]:[.4,.9]));gl.uniform3f(u.lit,...lit);
+ gl.uniform1f(u.rain,SKY.rain);gl.uniform1f(u.snow,SKY.falling);gl.uniform1f(u.cover,SKY.coverRoof);gl.uniform2f(u.wind,...(SKY.storm>.5?[.78,.62]:[.4,.9]));gl.uniform3f(u.lit,...lit);
  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }

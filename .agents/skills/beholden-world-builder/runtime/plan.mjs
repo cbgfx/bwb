@@ -3,7 +3,7 @@
    Read by the runtime page and by the scripts. Format: references/runtime.md */
 export const BWA_SCHEMA=1;
 const planText=(v,max)=>typeof v==='string'?v.replace(/\r\n/g,'\n').slice(0,max):'';
-const planId=/^[a-zA-Z0-9][\w-]{0,79}$/,isPlanId=v=>typeof v==='string'&&planId.test(v),planWeather=['clear','rain','snow','storm'];
+const planId=/^[a-zA-Z0-9][\w-]{0,79}$/,isPlanId=v=>typeof v==='string'&&planId.test(v),planWeather=['clear','rain','snow','snowfall','storm'];
 /* a readable id that is not taken yet */
 export function freshPlanId(title,taken=()=>false){
  const base=title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'adventure';

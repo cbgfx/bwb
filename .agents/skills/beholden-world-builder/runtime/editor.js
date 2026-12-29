@@ -92,7 +92,7 @@ function drawEditor(){
  const ready=el('div',{className:'ed-row ed-shelf'});
  shelf().then(all=>{const maps=all.filter(e=>e.kind!=='bwa').sort((a,b)=>a.title.localeCompare(b.title));ready.replaceChildren(...maps.map(m=>quiet('+ '+m.title,()=>addToAdventure([m]),`Add ${m.title} to the adventure`)),quiet('Choose files…',chooseFiles))});
  const parts=[el('div',{className:'ed-head'},el('h2',{textContent:draft.id?'Edit adventure':'Create Adventure'}),quiet('Close',askClose)),
-  section('Adventure','',el('div',{className:'ed-grid'},field('Name',title),field('Starts at',choice([['day','Day'],['night','Night']],draft.start.night?'night':'day',v=>{draft.start.night=v==='night'})),field('Weather',choice([['clear','Clear'],['rain','Rain'],['snow','Snow'],['storm','Thunderstorm']],draft.start.weather,v=>{draft.start.weather=v})))),
+  section('Adventure','',el('div',{className:'ed-grid'},field('Name',title),field('Starts at',choice([['day','Day'],['night','Night']],draft.start.night?'night':'day',v=>{draft.start.night=v==='night'})),field('Weather',choice([['clear','Clear'],['rain','Rain'],['snow','Snow'],['snowfall','Falling snow'],['storm','Thunderstorm']],draft.start.weather,v=>{draft.start.weather=v})))),
   section('Maps in order',n?'Drag a map by its handle to reorder. The same map may be used more than once.':'Add maps from this browser, or drop .bwb files anywhere on this page.',stops,ready)];
  if(n)parts.push(connectionsPart(section),encountersPart(section),notesPart(section));
  const state=el('span',{id:'ed-state',role:'status'});

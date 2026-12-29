@@ -626,14 +626,17 @@ const ENV=(()=>{
   }
   const glowOf=ob=>{const o=ob.state();if(ob.kind==='window')return ob.glow??.35;return o.f?1.05+.25*Math.sin((typeof now==='number'?now:0)*7.3+ob.radius):ob.hit&&hoverId===ob.hit?.35:0};
   function item(ob){const pose=ob.pose();return{id:'env-'+ob.id,x:pose.x,y:pose.y,rot:pose.rot,...shown(ob),wet:ob.wet&&ob.state().s==='intact'&&!ob.state().f?ob.wet:undefined,glow:glowOf(ob),occlude:()=>occluders(ob)}}
+  // a standing tree is taller than anything but the roof over it: it is drawn after the spells. Felled, it lies with the furniture
+  const crowned=objects.some(ob=>ob.tree),canopy=ob=>!!ob.tree&&!ob.above&&!ob.state().s.startsWith('wrecked')&&!underRoof(room),layerOf=ob=>ob.above?'overhead':canopy(ob)?'canopy':'furniture';
   const above=objects.some(ob=>ob.above);   // drawn over what the room's own draw() shows, such as a ship on a liquid
   S.layers={
    ...(above?{overhead:()=>objects.filter(ob=>ob.above).map(item)}:{}),
+   ...(crowned?{canopy:()=>objects.filter(canopy).map(ob=>({...item(ob),burns:!!ob.state().f}))}:{}),
    architecture:()=>[
     ...st().d.flatMap(d=>(d.in||[undefined]).map(clip=>({id:'env-decal-'+d.id,mark:true,clip,x:d.x,y:d.y,rot:d.rot,scale:d.sc,sprite:`env:decal:${d.k}:${d.v}`}))),
     ...objects.filter(ob=>['wall','secretDoor','window','door'].includes(ob.kind)).map(item)
    ],
-   furniture:()=>objects.filter(ob=>!ob.above&&!['wall','secretDoor','window','door'].includes(ob.kind)&&!(ob.kind==='structure'&&['floor','bridge'].includes(ob.variant))).map(item),
+   furniture:()=>objects.filter(ob=>layerOf(ob)==='furniture'&&!['wall','secretDoor','window','door'].includes(ob.kind)&&!(ob.kind==='structure'&&['floor','bridge'].includes(ob.variant))).map(item),
    terrain:()=>objects.filter(ob=>ob.kind==='structure'&&['floor','bridge'].includes(ob.variant)).map(item)
   };
   S.doors=()=>objects.filter(ob=>OPENINGS.includes(ob.kind)).map(ob=>{
@@ -680,10 +683,10 @@ const ENV=(()=>{
     if(Math.random()<dt*(partialEmbers?2.5:5)){const[x,y]=ob.centre();spark({x:x+rr(-ob.radius,ob.radius)*.5,y:y+rr(-ob.radius,ob.radius)*.4,vx:Math.random()*20-10,vy:-30-Math.random()*30,d:1.8,r:1.4,c:'#ffb347'})}
    }
   };
-  const smoke=over=>t=>{
+  const smoke=layer=>t=>{
    const a=A();
    for(const ob of objects){
-    if(!!ob.above!==over)continue;
+    if(layerOf(ob)!==layer)continue;
     const o=ob.state(),gone=a.smoke[ob.id];let amt=o.f?1:0;
     if(!o.f&&gone!=null){amt=Math.max(0,1-(t-gone)/7);if(!amt){delete a.smoke[ob.id];continue}}
     if(!amt)continue;
@@ -691,7 +694,7 @@ const ENV=(()=>{
     effect('smoke',x-L/2,y-L/2-40,L,110+ob.radius*.6,{rot:-TAU/4+.22,c1:[.17,.16,.15],k:.42*amt,amt:1});
    }
   };
-  S.draw=smoke(false);if(above)S.drawOverhead=smoke(true);
+  S.draw=smoke('furniture');if(above)S.drawOverhead=smoke('overhead');if(crowned)S.drawCanopy=smoke('canopy');
   S.reset=()=>{const a=A();a.smoke={};a.door={};a.shown={}};
   /* Standardized object rows for the Interactions tab (primary action on row, all environmental actions & Inspect in DM context menu). */
   S.dmObjects=()=>objects.map(ob=>{
@@ -730,7 +733,7 @@ const ENV=(()=>{
   };
   S.room=()=>({state:()=>({env:blank()}),sprites:eager,lazySprites:lazy,layers:S.layers,doors:S.doors,hits:S.hits,
    animating:S.animating,update:S.update,enter:S.enter,reset:S.reset,environmentLights:S.lights,atmosphere:S.atmosphere,
-   draw:S.draw,...(above?{drawOverhead:S.drawOverhead}:{}),dmObjects:S.dmObjects,commands:S.commands});
+   draw:S.draw,...(above?{drawOverhead:S.drawOverhead}:{}),...(crowned?{drawCanopy:S.drawCanopy}:{}),dmObjects:S.dmObjects,commands:S.commands});
   return S;
  }
  function spriteFor(ob,o=ob.state()){

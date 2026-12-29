@@ -102,6 +102,15 @@ ok('a panel in its gap is accepted',!findLayout(map({walls:'walls(L,[[[200,300],
 ok('a chair in the fireplace is named',has(map({room:{assemblies:[{type:'hearth',x:500,y:300,w:150}],objects:[obj('Chair','roundTable',500,350)]}}),/Chair/)===true);
 ok('a desk in a bookcase is named',has(map({room:{objects:[obj('Desk','writingDesk',500,500),{...obj('Case','bookcase',504,500),rot:1.5708}]}}),/stand in each other/)===true);
 ok('a couch on a hung bed is named',has(map({room:{objects:[obj('Canopy','silkCanopy',500,350),obj('Couch','bench',500,350)]}}),/stand in each other/)===true);
+{const T=(id,x,y,rot=0,asset='militaryTent',options={})=>({...obj(id,asset,x,y),rot,options}),n=(l,walls='')=>map({walls,room:{objects:l}}),clean=d=>!findLayout(d).some(l=>/Tent/.test(l));
+ ok('two tents with their ropes in each other are named',has(n([T('TentA',500,500,1.5708),T('TentB',550,660,1.5708)]),/TentA .* and TentB .* pitched too close/)===true);
+ ok('and two without a way between their pegs',has(n([T('TentA',500,500,1.5708),T('TentB',680,500,1.5708)]),/pitched too close/)===true);
+ ok('tents that people can walk round are accepted',clean(n([T('TentA',500,500,1.5708),T('TentB',700,500,1.5708),T('TentC',500,760,1.5708)])));
+ ok('two round tents side by side are named, too',has(n([T('TentA',500,500,0,'hideTent',{r:80}),T('TentB',690,500,0,'hideTent',{r:80})]),/pitched too close/)===true);
+ ok('a fire in the ropes is named',has(n([T('TentA',500,500),obj('Fire','campfirePit',500,585)]),/Fire .* stands in the ropes of TentA/)===true);
+ ok('a crate before the flap is named',has(n([T('TentA',500,500),obj('Load','supplyCrate',635,500)]),/Load .* blocks the way into TentA/)===true);
+ ok('a tent against a wall is named',has(n([T('TentA',500,500)],'walls(L,[[[200,590],[900,590]]]);'),/TentA .* right beside it/)===true);
+ ok('ropes over a cliff are named',has(n([T('TentA',560,500)],'cliffLine(L,[[500,100],[500,900]],{h:120,columns:true});'),/TentA .* over the edge of a cliff/)===true)}
 ok('a bench on a hedge is named',has(map({ground:'dirtPath(L,[[-50,600],[1970,600]],{w:120});',room:{objects:[obj('Hedge','hedge',900,700),obj('Bench','bench',900,690)]}}),/stand in each other/)===true);
 {const wall="walls(L,[[[600,200],[600,800]]]);",table=x=>map({walls:wall,room:{objects:[{...obj('Table','longTable',x,500),rot:1.5708,seats:4}]}}),fire=rot=>map({room:{objects:[obj('Fire','grandFireplace',500,300),{...obj('Armchair','armchair',420,420),rot}]}});
  ok('chairs with the wall at their backs are named',has(table(525),/2 chairs at Table .* cannot be pulled out/)===true);ok('with room behind them they are accepted',!findLayout(table(480)).some(l=>/pulled out/.test(l)));
@@ -144,6 +153,27 @@ ok('one switch for two torches is named',has(map({room:{mechanisms:[{id:'lights'
  const b=await bake(good,path.join(out,'below.bwb')),p=await launch(buildRuntime(path.join(out,'below.html')).out+'?test',{shots:out,pkg:b.out});
  try{await p.rest(1200);const walls=()=>p.ev('SIGHT.walls.length'),down=await walls();await p.ev('goTo("deck")');await p.until('scene.id==="top"&&ready',15000);await p.idle();await p.shot('below');
   ok('the walls below block no sight up there',down>0&&await walls()===0,[down,await walls()]);ok('no errors with a floor below',!p.errors.length,p.errors)}finally{await p.close()}}
+/* ---- a waterfall falls, and its river runs the way it falls */
+{const dir=[[Math.PI/2,-1],[-Math.PI/2,1]],maps=dir.map(([rot],i)=>map({ground:"liquidGround(L,[[-60,500],[1980,500],[1980,680],[-60,680]],{preset:'river'});",walls:`L.a.save();L.a.translate(900,0);place(L,'waterfall',60,590,{w:200,h:200,rot:${rot}});L.a.restore();`},'fall'+i));
+ await Promise.all(maps.map(async(d,i)=>{const b=await bake(d,path.join(out,`fall${i}.bwb`)),p=await launch(buildRuntime(path.join(out,`fall${i}.html`)).out+'?test',{shots:out,pkg:b.out});
+  try{await p.rest(1500);const f=JSON.parse(await p.ev('JSON.stringify(scene.cfg.falls||null)'));ok('the build says where the waterfall is',f?.length===1&&Math.hypot(f[0][0]-960,f[0][1]-590)<1&&f[0][2]===200,f);
+   const c=JSON.parse(await p.ev("JSON.stringify(sceneSprite(scene.rooms[0],'liquid:river').course||null)"));ok('its river runs the way it falls',c&&Math.sign(c[0])===dir[i][1]&&Math.abs(c[1])<8,c);
+   ok('the falling water is drawn',await p.ev('!!PX.cascade&&gl.getError()===0'));ok('no errors at the waterfall',!p.errors.length,p.errors)}finally{await p.close()}}))}
+/* ---- a tree stands above everything beside it: what the map holds, and spells */
+{const d=map({ground:'meadow(L,box(0,0,1920,1080),{x:0,y:0,w:1920,h:1080});',walls:"place(L,'tree',1500,300,{kind:'pine',r:70});",room:{placements:[{asset:'tree',x:500,y:300,options:{kind:'pine',r:70}}],objects:[obj('Own','deadTree',500,800),obj('Load','sack',1000,500),obj('Under','sack',545,300)]}},'crowns');
+ const b=await bake(d,path.join(out,'crowns.bwb')),p=await launch(buildRuntime(path.join(out,'crowns.html')).out+'?test',{shots:out,pkg:b.out});
+ try{
+  await p.rest(1500);const C=JSON.parse(await p.ev('JSON.stringify(scene.cfg.crowns)')),busy=C.cells.filter(c=>c[4]);
+  ok('the build knows the painted trees, of the room and of an art script',[[500,300],[1500,300]].every(([x,y])=>C.cells.some(c=>x>=c[0]&&x<c[0]+c[2]&&y>=c[1]&&y<c[1]+c[3]))&&C.cells.length<10,C);
+  ok('and where a piece of the map reaches under a crown',busy.length>0&&busy.every(c=>c[0]<960),busy);
+  const spot=(x,y)=>p.ev(`(()=>{const raf=requestAnimationFrame;window.requestAnimationFrame=()=>0;try{frame(5000)}finally{window.requestAnimationFrame=raf}const k=gl.canvas.width/(VIEWR[2]-VIEWR[0]),b=new Uint8Array(4*36);gl.readPixels(Math.round((${x}-VIEWR[0])*k)-3,gl.canvas.height-Math.round((${y}-VIEWR[1])*k)-3,6,6,gl.RGBA,gl.UNSIGNED_BYTE,b);let g=0;for(let i=0;i<b.length;i+=4)g+=b[i]+b[i+1]+b[i+2];const f=fx.getImageData(Math.round((${x}-VIEWR[0])*k),Math.round((${y}-VIEWR[1])*k),1,1).data[3];return JSON.stringify([g/36,f])})()`).then(JSON.parse);
+  const at=[[500,300],[1500,300],[500,800]],before=await Promise.all(at.map(a=>spot(...a))),open=await spot(500,480);
+  await p.ev(`for(const[x,y]of ${JSON.stringify(at)})BWB_SPELLS.cast('s_darkness',{origin:[x,y]},{});0`);await p.until("crownMasks().length>=2",8000);await p.sleep(700);
+  const after=await Promise.all(at.map(a=>spot(...a))),dark=await spot(500,420);await p.shot('crowns');
+  ok('Darkness covers the ground',dark[0]<open[0]*.4,[open,dark]);
+  for(const[i,name]of['a tree of the room','a tree of an art script','a tree that is an object'].entries())ok(name+' stands out of it',after[i][0]>before[i][0]*.8&&after[i][1]===0,[before[i],after[i]]);
+  await p.ev(`ENV.object('Own').state().s='wrecked';save();0`);await p.sleep(900);ok('felled, it lies under the spell',(await spot(500,800))[0]<before[2][0]*.5||(await spot(500,800))[1]>200,await spot(500,800));
+  ok('no errors among the trees',!p.errors.length&&await p.ev('gl.getError()===0'),p.errors)}finally{await p.close()}}
 /* ---- exceptions need a reason, and die with the position */
 {const d=map({room:{objects:[door,obj('Load','sack',905,545)]}}),f=findLayout(d)[0],w=v=>put(path.join(d,'layout.json'),v);
  w({accepted:[{finding:f,why:'ok'}]});ok('an exception without a reason does not count',checkLayout(d).wrong.length===2);

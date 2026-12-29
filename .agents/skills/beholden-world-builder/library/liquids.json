@@ -5,7 +5,7 @@
   "bathPool": {"preset": "water"}, "woodenTub": {"preset": "water"}, "copperTub": {"preset": "water"}, "hotStoneBath": {"preset": "water"},
   "rimstonePool": {"preset": "water"}, "elementPedestal": {"preset": "water"}, "holyFont": {"preset": "water"},
   "stirringCauldron": {"preset": "water", "boil": 6}, "cauldronBase": {"preset": "water", "boil": 8}, "cauldronRig": {"preset": "water", "boil": 5},
-  "riverFord": {"preset": "river", "flow": [0, 26]}, "mountainStream": {"preset": "river", "flow": [60, 0]}, "waterfall": {"preset": "river", "flow": [0, 130]}
+  "riverFord": {"preset": "river", "flow": [0, 26]}, "mountainStream": {"preset": "river", "flow": [60, 0]}, "waterfall": {"preset": "river", "flow": [0, 130], "fall": [170, 230]}
  },
  "presets": {
   "water": {

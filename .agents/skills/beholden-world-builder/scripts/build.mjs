@@ -6,7 +6,7 @@
 //   data/ (JSON made by tools such as trace-map.mjs: data/geometry.json becomes DATA.geometry)
 // Both forms are assembled by runtime/compose.mjs. A standalone page never changes; a package gains from runtime updates.
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import{fileURLToPath,pathToFileURL}from'node:url';
-import {adventureContent,readAdventure} from './adventure.mjs';
+import {adventureContent,readAdventure,TREES} from './adventure.mjs';import {crownCells,readSite,waterfalls} from './site.mjs';
 import {artworkModules,artworkScripts,canonicalArtworkId,composePage,composeSources,modularSource} from '../runtime/compose.mjs';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const rd=f=>fs.readFileSync(f,'utf8').replace(/\r\n/g,'\n').replace(/^\uFEFF/,'');
@@ -51,8 +51,22 @@ export function captureBuild(dir,adventure=readAdventure(dir)){
  const requested=[...new Set([...(artwork?JSON.parse(artwork.replace(/^\uFEFF/,'')):[]),...(adventure?.assets||[])])];
  const title=adventure?.cfg.title||(code.match(/title\s*:\s*(['"`])(.*?)\1/)||[])[2]||path.basename(dir);
  const id=adventure?.cfg.id||(code.match(/\bDungeon\(\s*\{\s*id\s*:\s*['"`]([\w-]+)/)||code.match(/\bid\s*:\s*['"`]([\w-]+)/)||[])[1]||path.basename(dir);   // the dungeon's id, not a room's
- return {dir,id,title,adventure,code,framework,library,assets,files,requested,modules:artworkModules(libraryManifest(),requested),
+ const bundle={dir,id,title,adventure,code,framework,library,assets,files,requested,modules:artworkModules(libraryManifest(),requested),
   artworkLib:[...artworkSources(requested),library],dataObject:data,data:data?`const DATA=${JSON.stringify(data)};`:'',css:opt('dungeon.css')};
+ // a waterfall in the artwork: the floor's file says where, so that its water can move. The same for the crowns of trees, which lie over everything
+ const painted=name=>new RegExp(`['"](?:${name})['"]`).test(library)||adventure.floors.some(f=>f.parts.some(p=>new RegExp(`['"](?:${name})['"]`).test(p.code+JSON.stringify(p.data??''))));
+ const falling=adventure&&painted('waterfall'),wooded=adventure&&painted([...TREES].join('|')),site=(falling||wooded)&&readSite(dir,bundle);
+ if(wooded){
+  const sizes=new Map(libraryManifest().assets.filter(a=>TREES.has(a.id)).map(a=>[a.id,a.dimensions])),objects=new Map();
+  for(const{room:r}of adventure.logic)for(const o of r.objects||[])if(Number.isFinite(o.x)&&!TREES.has(o.asset)&&!['wall','door','secretDoor','window'].includes(o.kind))objects.set(r.floor,[...(objects.get(r.floor)||[]),[o.x,o.y,Math.max(...(o.size||[60,60]))/2]]);
+  for(const[floor,cells]of crownCells(site,TREES,sizes,objects))if(cells.length){
+   const room=adventure.logic.find(r=>r.room.floor===floor).room.id;adventure.cfg.floors.find(f=>f.id===floor).crowns={room,cells};
+   adventure.floors.find(f=>f.id===floor).sprites.push(...cells.map((c,i)=>({room,id:'crown:'+i,lazy:true,code:'return crownSheet(data);',data:{area:c.slice(0,4),names:[...TREES]}})));
+  }
+ }
+ if(falling)
+  for(const[floor,falls]of waterfalls(site,json(path.join(ROOT,'library/liquids.json')).assets.waterfall.fall))if(falls.length)adventure.cfg.floors.find(f=>f.id===floor).falls=falls;
+ return bundle;
 }
 export function build(dir,out,{write=true,prepared=null,compiler=false,bundle=captureBuild(dir)}={}){
  const {adventure,framework,artworkLib,data,code,title,id}=bundle;

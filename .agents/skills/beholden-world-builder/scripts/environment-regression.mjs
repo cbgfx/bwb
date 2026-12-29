@@ -39,6 +39,16 @@ try{
  d.check('a drawn roof catches the rain instead',await rain(620,320,680,440)>300);await set('roof',false);
  await set('front',true);d.check('an open front door lets in no rain',await rain(620,320,320,440)===0);await set('front',false);
  await weather('snow');
+
+ // ---- Rain and Snow together: it snows, on ground that stays white ----
+ d.check('Snow pressed while it rains makes falling snow, and both buttons are lit',await d.ev(`ALL.weather==='snowfall'`)&&(await controls()).weather==='Clear,Rain*,Snow*,Thunderstorm',(await controls()).weather);
+ d.check('flakes fall on the yard and not under the roof',await rain(40,200,400,300)>300&&await rain(620,320,680,440)===0&&await d.ev('weatherMoving()'));
+ const falling=await px(...OUT,60);await d.shot('03-snowfall');
+ d.check('the ground stays white and dry',falling.l>wet.out.l*1.1&&await d.ev('SKY.cover===1&&SKY.wet===0&&SKY.rain===0'),JSON.stringify([falling.l,wet.out.l]));
+ await weather('snow');d.check('Snow off again leaves the rain',await d.ev(`ALL.weather==='rain'`));
+ await weather('rain');d.check('Rain off leaves a clear sky',await d.ev(`ALL.weather==='clear'`));
+ await weather('snow');await weather('rain');d.check('the other way round it snows as well',await d.ev(`ALL.weather==='snowfall'`));
+ await weather('rain');d.check('Rain off leaves the snow lying',await d.ev(`ALL.weather==='snow'`));
  const snow={out:await px(...OUT,60),in:await px(...IN),bush:await px(...BUSH,60)};await d.shot('03-snow');
  d.check('snow brightens the yard and leaves the indoor floor alone',snow.out.l>wet.out.l*1.2&&near(snow.in,clear.in),JSON.stringify(snow));
  d.check('snow stays off a bush: it keeps its ink, its shape and its own green',snow.bush.spread/snow.bush.l>clear.bush.spread/clear.bush.l*.9&&snow.bush.c[1]>snow.bush.c[0]*1.04&&snow.bush.l<snow.out.l*.95,JSON.stringify([clear.bush,snow.bush,snow.out.l]));

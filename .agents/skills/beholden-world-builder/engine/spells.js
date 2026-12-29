@@ -1104,6 +1104,22 @@ function drawMoonbeamGL(e){
  const r=96;
  effect('moonbeam',pos[0]-r,pos[1]-r,r*2,r*2,{c1:[.38,.58,.92],c2:[.76,.88,1.0],c3:[.98,.99,1.0],amt:1,k:1});
 }
+/* Lying snow is as pale as fog, webs, wind and light. Under a spell that would be lost on it the snow is shaded, darker the paler the spell, with a dark edge.
+   Spells with strong colours of their own are not in the list. Drawn on the ground, under whatever stands there */
+const SNOW_SHADE={fogCloud:.45,stinkingCloud:.3,cloudkill:.3,web:.55,silence:.3,sleetStorm:.58,gustOfWind:.5,windWall:.55,spikeGrowth:.3,spiritGuardians:.5,moonbeam:.45,wallOfForce:.5,forcecage:.45,wallOfIce:.5};
+function shadeSnow(entire=false){
+ if(!SKY.cover||!skyOn())return;
+ for(const{record:e,bounds:[x,y,r,b],points}of activeSpells){
+  const k=!e.covered&&SNOW_SHADE[e.visual];if(!k||!entire&&(r<VIEWR[0]||b<VIEWR[1]||x>VIEWR[2]||y>VIEWR[3]))continue;
+  const o={k,c1:[.07,.1,.21].map(v=>v*(.4+.6*SKY.d))},put=(cx,cy,l,w,rot)=>effect('snowShade',cx-l/2-16,cy-w/2-16,l+32,w+32,{...o,rot,p1:[0,l/2,w/2,5]});
+  if(e.shape.kind==='circle'){
+   const[cx,cy]=e.shape.center,q=e.shape.radius+16;effect('snowShade',cx-q,cy-q,2*q,2*q,{...o,p1:[e.shape.radius,0,0,5]});
+  }else if(points.length===4){
+   const[p,q,s]=points,l=Math.hypot(q[0]-p[0],q[1]-p[1]),w=Math.hypot(s[0]-q[0],s[1]-q[1]);
+   put((p[0]+s[0])/2,(p[1]+s[1])/2,l,Math.max(w,14),Math.atan2(q[1]-p[1],q[0]-p[0]));   // a thin wall gets a border to stand out from
+  }
+ }
+}
 function drawSpells(entireMap=false){
  if(!activeSpells.length)return;
  const inView=e=>{const [x,y,r,b]=e.bounds;return entireMap||r>=VIEWR[0]&&b>=VIEWR[1]&&x<=VIEWR[2]&&y<=VIEWR[3]};
@@ -1474,6 +1490,7 @@ function drawDarknessObscure(t){
   }else if(!isHadar){
    spellPath(fx,e.points);fx.fillStyle='rgba(7,4,15,0.95)';fx.fill();
   }
+  if(e.record.visual!=='tinyHut')clearCrowns(()=>spellPath(fx,e.points));   // the dark lies under the trees too
  }
  fx.restore();
 }

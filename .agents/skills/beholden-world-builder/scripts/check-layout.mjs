@@ -42,7 +42,7 @@ function clash(a,b){
 const WALL=15,FIRE=/^(brazier|fireBowl|standingTorch)$/,wetIn=(p,[x,y])=>{let s=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[c,d]=p[j];if(b>y!==d>y&&x<(c-a)*(y-b)/(d-b)+a)s=!s}return s};
 export const inside=([x,y],p)=>{let s=0;for(let i=0;i<p.length;i++){const[a,b]=p[i],[c,d]=p[(i+1)%p.length],k=(c-a)*(y-b)-(d-b)*(x-a);if(k*s<0)return false;if(k)s=k}return true};
 /* the older props list their size with the shadow; this is the piece itself. One number: it is round */
-const BODY={brazier:74,waterButt:52,sack:40,stool:38,lantern:18,crate:[50,50],chest:[64,42],woodpile:[150,44],toolRack:[112,24],dresser:[130,35]};
+const BODY={militaryTent:[210,154],brazier:74,waterButt:52,sack:40,stool:38,lantern:18,crate:[50,50],chest:[64,42],woodpile:[150,44],toolRack:[112,24],dresser:[130,35]};
 export function sizeOf(a,o,part){if(a.id==='shipMast')return[34,34];   // its yard and sail hang overhead
  let[w,h]=BODY[a.id]&&!part?[BODY[a.id],BODY[a.id]].flat().slice(0,2):part?a.components?.find(c=>c.id===part)?.dimensions||a.dimensions:a.footprint||a.dimensions.map(v=>v*.9);   // a piece without a footprint has a margin for its shadow round it
  if(o.r)w=h=o.r*2;else if(typeof o.size==='number')w=h=o.size;else{if(o.w)w=o.w;if(o.l&&!o.w)w=o.l;if(o.d||o.h)h=o.d||o.h}if(/^(chair|stool)$/.test(a.id))w=h=40;const k=o.scale||1;return[w*k,h*k]}
@@ -68,6 +68,8 @@ function shutIn(f,walls,things,spots){
 const WILD=/log|stump|rock|stone|boulder|branch|root|mushroom|cairn|nest|lantern|swing|ladder|grave|fern|ivy|hedge/i;
 // what a flame above it would set on fire
 const BURNS=/table|desk|bed$|bedroll|couch|sofa|chair|bench|stool|tent|crate|barrel|basket|sack|hay|straw|book|shelf|wardrobe|cabinet|dresser|rack|loom|curtain|canopy|stall|cart|wagon|firewood|woodpile/i;
+/* tents, and the way left free between the pegs of two of them */
+const TENT=/^(militaryTent|hideTent|hideLongTent)$/,TENT_WALK=40;
 /* notes: what may be meant, but is worth a second look. They are printed and fail nothing */
 export function findLayout(dir,notes=[]){
  const site=fs.existsSync(path.join(dir,'adventure.json'))?readSite(dir):null;if(!site)return[];
@@ -121,7 +123,7 @@ export function findLayout(dir,notes=[]){
    else if(n.kind==='paving'){laid.push(turned(n.x+n.w/2,n.y+n.h/2,n.w,n.h,0,n.m));paved+=Math.max(0,Math.min(f.w,n.x+n.w)-Math.max(0,n.x))*Math.max(0,Math.min(f.h,n.y+n.h)-Math.max(0,n.y))}
   }
   // engine/light.js, snowOn(): earth shows through lying snow by its red. Under a difference of 8 to green it is buried like a meadow, from 23 on it stays open
-  for(const n of f.notes)if(n.kind==='road'){const red=n.tone&&Math.min(...n.tone.map(c=>c[0]-c[1]));if(f.open&&f.weather==='snow'&&red<15)out.push(`${F}the ${n.name} at (${R(at(n.m,n.pts[0])[0])}, ${R(at(n.m,n.pts[0])[1])}) disappears under the snow this map starts with: its colour is too grey. Leave out "tone", or make its red at least 20 higher than its green`);}
+  for(const n of f.notes)if(n.kind==='road'){const red=n.tone&&Math.min(...n.tone.map(c=>c[0]-c[1]));if(f.open&&/^snow/.test(f.weather)&&red<15)out.push(`${F}the ${n.name} at (${R(at(n.m,n.pts[0])[0])}, ${R(at(n.m,n.pts[0])[1])}) disappears under the snow this map starts with: its colour is too grey. Leave out "tone", or make its red at least 20 higher than its green`);}
   // upstairs the floor below stays in sight
   const down=site.floors.find(g=>g.level===f.level-1&&g.level>=0&&g.open&&g.w===f.w&&g.h===f.h);
   if(down&&f.open&&!f.below)out.push(`${F}the floor below disappears. Add "below":"${down.id}" to this floor in adventure.json: it then shows live wherever this floor paints nothing. Paint only what is solid up here`);
@@ -212,6 +214,14 @@ export function findLayout(dir,notes=[]){
   for(const a of things)if(a.plant&&CROWN.test(a.id)&&!/bush|shrub/i.test(a.id)){const r=(a.span[0]+a.span[1])/4;for(const b of things)if(!b.plant&&!WILD.test(b.id)&&Math.hypot(a.at[0]-b.at[0],a.at[1]-b.at[1])<r*.85)out.push(`${F}${b.label} lies in the crown of ${a.label}. Move it out from under the tree`)}
   // a torch burns 20 units in front of its wall
   for(const t of torches)for(const b of things)if(BURNS.test(b.id)&&inside([t.at[0]-Math.sin(t.rot)*20,t.at[1]+Math.cos(t.rot)*20],b.poly))out.push(`${F}${t.label} burns right over ${b.label}. Move it along the wall`);
+  // a tent takes its pitch, ropes and pegs included; people walk round it on every side, and nothing stands before its flap
+  const tents=things.filter(t=>TENT.test(t.id)).map(t=>{const[w,h]=t.span,c=Math.cos(t.rot),s=Math.sin(t.rot),k=t.id==='hideTent'?0:1;   // the flap: right of a long tent, at the bottom of a round one
+   return{...t,pitch:v=>k?turned(t.at[0],t.at[1],w+2*v,h+2*v,t.rot):round(t.at[0],t.at[1],w/2*1.08+v),door:k?turned(t.at[0]+c*(w/2+25),t.at[1]+s*(w/2+25),50,60,t.rot):turned(t.at[0]-s*(h/2+30),t.at[1]+c*(h/2+30),60,50,t.rot)}});
+  tents.forEach((a,i)=>{const p=a.pitch(0);
+   for(const b of tents.slice(i+1))if(depth(a.pitch(TENT_WALK/2),b.pitch(TENT_WALK/2))>1)out.push(`${F}${a.label} and ${b.label} are pitched too close. Leave ${TENT_WALK} units free between their pegs on every side, so that people can walk round each`);
+   for(const b of things)if(!TENT.test(b.id)&&!b.hollow&&!(b.plant&&/grass|flower|fern/i.test(b.id))){if(depth(p,b.poly)>4)out.push(`${F}${b.label} stands in the ropes of ${a.label}. A tent needs its whole pitch, pegs included`);else if(depth(a.door,b.poly)>4)out.push(`${F}${b.label} blocks the way into ${a.label}`)}
+   for(const[what,l]of[['a wall',[...bodies,...walls.map(w=>w.poly)]],['a wall',masses.map(m=>m.poly)],['a house',roofs.map(r=>r.poly)],['water',water]])if(l.some(q=>q&&(what==='water'?p.some(v=>wetIn(q,v)):depth(a.pitch(TENT_WALK),q)>1))){out.push(`${F}${a.label} is pitched into ${what}${what==='water'?'':' or right beside it. Leave '+TENT_WALK+' units between it and the pegs'}. Its ropes and pegs need open ground`);break}
+  });
   // a wood is full to its edges, and a town is more than a few roofs
   // the broken face of a cliff: nothing stands on it and no road runs over it. The face falls to the right of the line, h wide, less where it fades out
   for(const n of f.notes)if(n.kind==='cliff'){
@@ -219,6 +229,7 @@ export function findLayout(dir,notes=[]){
    const onFace=([x,y])=>p.some((b,i)=>{if(!i)return false;const a=p[i-1],l=run[i]-run[i-1];if(l<.01)return false;const u=((x-a[0])*(b[0]-a[0])+(y-a[1])*(b[1]-a[1]))/l;if(u<0||u>l)return false;
     const down=((y-a[1])*(b[0]-a[0])-(x-a[0])*(b[1]-a[1]))/l,d=run[i-1]+u,[s,e]=n.fade,k=Math.min(1,s?d/s:1,e?(run.at(-1)-d)/e:1);return k>.4&&down>8&&down<n.h*k*.95});
    for(const b of things)if(!WILD.test(b.id)&&!/scree|step|track|bridge|fall|ramp|rail|fence|vine/i.test(b.id)&&[[0,0],[-.25,-.25],[.25,-.25],[.25,.25],[-.25,.25]].some(([k,l])=>onFace([b.at[0]+k*(b.span?.[0]||0),b.at[1]+l*(b.span?.[1]||0)])))out.push(`${F}${b.label} stands on the face of a cliff. Move it to the high or the low ground`);
+   for(const a of tents){const p=a.pitch(0),at=(i,u)=>[p[i][0]+(p[(i+1)%p.length][0]-p[i][0])*u,p[i][1]+(p[(i+1)%p.length][1]-p[i][1])*u];if(p.some((_,i)=>[0,.25,.5,.75].some(u=>onFace(at(i,u)))))out.push(`${F}${a.label} has its ropes over the edge of a cliff. Move it to open ground`)}
    const ramps=f.notes.filter(m=>m.name==='cliffRamp'||/cutSteps|goatTrack/.test(m.name));
    for(const m of f.notes)if(m.kind==='road'){const way=m.pts.map(q=>at(m.m,q)).flatMap((q,i,l)=>{const z=l[i+1];if(!z)return[q];const k=Math.ceil(Math.hypot(z[0]-q[0],z[1]-q[1])/30)||1;return Array.from({length:k},(_,j)=>[q[0]+(z[0]-q[0])*j/k,q[1]+(z[1]-q[1])*j/k])}),hit=way.find(q=>q[0]>0&&q[1]>0&&q[0]<f.w&&q[1]<f.h&&onFace(q)&&!ramps.some(z=>{const c=at(z.m,[z.x||0,z.y||0]);return Math.hypot(c[0]-q[0],c[1]-q[1])<500}));
     if(hit)out.push(`${F}the ${m.name} runs over the face of a cliff at (${R(hit[0])}, ${R(hit[1])}). Leave a gap in the cliff, or lay a cliffRamp`)}

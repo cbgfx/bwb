@@ -72,8 +72,8 @@ streetBridges=(L,roads,o)=>{for(const s of bridgeSites(roads,o))__note(L,'bridge
 occludeRun=(pts,closed)=>{if(!__quiet)__notes.push({kind:'wall',name:'wall',m:[1,0,0,1,0,0],pts:__straight(pts),closed:!!closed})};
 street=(L,roads,o)=>{for(const r of roads)__note(L,'road',r.surface==='none'?'square edge':'street',{pts:chaikin(r.pts,4),w:r.w||120,...(r.surface==='none'?{}:{tone:__straight(o?.tone||TONE.earth)})})};
 `;
-export function readSite(dir){
- const bundle=captureBuild(dir),{adventure,framework,artworkLib}=bundle;if(!adventure)return null;
+export function readSite(dir,bundle=captureBuild(dir)){
+ const {adventure,framework,artworkLib}=bundle;if(!adventure)return null;
  const page={document:{createElement:()=>canvas(),getElementById:()=>canvas(),addEventListener:nothing,querySelector:()=>null,documentElement:{style:{}}},Path2D:Path,DOMMatrix:Matrix,OffscreenCanvas:function(w,h){return canvas(w,h)},
   performance:{now:()=>0},navigator:{},localStorage:{getItem:()=>null,setItem:nothing},console:{log:nothing,warn:nothing,error:nothing,info:nothing},setTimeout:nothing,clearTimeout:nothing,requestAnimationFrame:nothing,cancelAnimationFrame:nothing,addEventListener:nothing,nothing,crypto:{},URL,TextEncoder,TextDecoder,Image:function(){},structuredClone};
  page.window=page.self=page;const scope=vm.createContext(page),problems=[];
@@ -95,6 +95,21 @@ export function readSite(dir){
  /* how much larger a piece is drawn with these options than without: a bench for two, a pew for four */
  const grow=(id,o)=>{scope.__ask={id,o};try{return JSON.parse(vm.runInContext('(()=>{const b=REUSE.kinds[__ask.id]?.box;if(typeof b!=="function")return"[0,0]";const p=__ask.o,d=__ask.o.__plain||{},q=v=>b(v).slice(-2),A=q({...d,...p}),B=q(d);return JSON.stringify([A[0]-B[0],A[1]-B[1]])})()',scope)).map(v=>Number.isFinite(v)?v:0)}catch{return[0,0]}};
  return{grow,floors,rooms:adventure.logic.map(r=>r.room),links:adventure.logic.flatMap(r=>Object.values(r.links)),problems};
+}
+/* the waterfalls painted into each floor: [x, y, w, h, angle], the middle and size on the floor. The runtime moves their water, and the river follows them */
+export function waterfalls(site,size){
+ return new Map(site.floors.map(f=>[f.id,f.notes.filter(n=>n.kind==='prop'&&n.name==='waterfall').map(({m,x,y,o})=>{
+  const k=Math.hypot(m[0],m[1])*(o.scale||1);return[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5],(o.w||size[0])*k,(o.h||size[1])*k,Math.atan2(m[1],m[0])+(o.rot||0)].map(v=>Math.round(v*1000)/1000)})]));
+}
+/* the squares of each floor in which a painted tree has its crown: [x, y, w, h, 1 if an object of the map stands under one]. names: the assets that are trees */
+export function crownCells(site,names,sizes,objects){
+ const S=480;return new Map(site.floors.map(f=>{
+  const trees=f.notes.filter(n=>n.kind==='prop'&&names.has(n.name)).map(({name,m,x,y,o})=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5],Math.max(...sizes.get(name),2.2*(o.r||0),o.w||0,o.h||0)*.62*(o.scale||1)*Math.hypot(m[0],m[1])]);
+  const near=(objects.get(f.id)||[]).flatMap(([x,y,r])=>trees.filter(t=>Math.hypot(t[0]-x,t[1]-y)<t[2]*.85+r).map(()=>[x,y,r])),cells=[];
+  const meets=([x,y,r],X,Y)=>x+r>X&&x-r<X+S&&y+r>Y&&y-r<Y+S;
+  for(let y=0;y<f.h;y+=S)for(let x=0;x<f.w;x+=S)if(trees.some(t=>meets(t,x,y)))cells.push([x,y,Math.min(S,f.w-x),Math.min(S,f.h-y),near.some(o=>meets(o,x,y))?1:0]);
+  return[f.id,cells];
+ }));
 }
 /* the engine files a painter can need: light, sight and sky for constants, and the library */
 const artLike=(s,all)=>{const i=all.indexOf(s);return i>3&&!/^\s*const CANONICAL_SPELLS/.test(s)&&!/function (?:loadRoom|drawSpells|drawDM|sceneLevel|mapNotes|tripTools|exportSave|tileLevel|releaseDecodedImage|hasPreparedArtwork)\b/.test(s)&&!/TRIP_TOOLS\s*=/.test(s)};

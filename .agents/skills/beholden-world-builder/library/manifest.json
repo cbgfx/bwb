@@ -9946,7 +9946,7 @@
    },
    "estimatedBytes": 2020352,
    "dependencies": [],
-   "placement": "Use the fixed tentPitch generator with the liftable canopy, or place militaryTent as a closed static assembly. Entry faces east.",
+   "placement": "Use the fixed tentPitch generator with the liftable canopy, or place militaryTent as a closed static assembly. Entry faces east. Its pitch with ropes and pegs is 210 x 154: keep it off everything, leave 40 units between the pegs of two tents, and the way into the flap free.",
    "scale": {
     "unitsPerSquare": 60,
     "feetPerSquare": 5
@@ -29519,7 +29519,7 @@
     "scenic-brushes",
     "magic"
    ],
-   "placement": "Camps; the flap (bottom) away from the wind. 4 squares; blocks movement and sight. open: the flap is tied back.",
+   "placement": "Camps; the flap (bottom) away from the wind, 40 units free all round. 4 squares; blocks movement and sight. open: the flap is tied back.",
    "scale": {
     "unitsPerSquare": 60,
     "feetPerSquare": 5
@@ -29574,7 +29574,7 @@
     "scenic-brushes",
     "magic"
    ],
-   "placement": "Sleeps a family; the open end (right) to the fire. 6 by 3 squares; blocks movement and sight.",
+   "placement": "Sleeps a family; the open end (right) to the fire, 40 units free all round. 6 by 3 squares; blocks movement and sight.",
    "scale": {
     "unitsPerSquare": 60,
     "feetPerSquare": 5

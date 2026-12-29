@@ -280,8 +280,16 @@ function drawFloorLiquids(){
  for(const{preset,room:id}of c.liquids){
   // the mask is among the pictures of that room, whichever room is played now
   const r=scene.rooms.find(r=>r.id===id),mask=r&&inRoom(r,()=>sceneSprite(r,'liquid:'+preset)),P=MECH_LIQUIDS[preset];if(!mask||mask.w<2)continue;
-  if(P.surface||P.emission>=.99)liquidSurface(preset,0,0,FW,FH,{mask});else rippleOver(preset,mask,0,0,FW,FH,day??=waterLight(),P.interactions?.current?riverCourse(mask,P.flow):undefined);
+  if(P.surface||P.emission>=.99)liquidSurface(preset,0,0,FW,FH,{mask});else rippleOver(preset,mask,0,0,FW,FH,day??=waterLight(),P.interactions?.current?riverCourse(mask,downstream(c.falls)||P.flow):undefined);
+  if(preset==='river')for(const[x,y,w,h,rot]of c.falls||[])cascadeOver(preset,mask,x,y,w,h,rot,day,true);
  }
+}
+/* the way a river runs whose waterfalls are known: the way they fall. A fall has its lip at the top and is turned by its angle */
+const downstream=falls=>{if(!falls?.length)return null;const v=Math.hypot(...MECH_LIQUIDS.river.flow),x=falls.reduce((n,f)=>n-Math.sin(f[4]),0),y=falls.reduce((n,f)=>n+Math.cos(f[4]),0),l=Math.hypot(x,y);return l<.1?null:[x/l*v,y/l*v]};
+/* the falling water of a waterfall w wide and h high round x, y, over its picture. whole: the mask covers the floor, not only this fall */
+function cascadeOver(preset,mask,x,y,w,h,rot,day,whole){
+ const P=MECH_LIQUIDS[preset],lit=c=>c.map((v,i)=>Math.min(1,v*day[i])),W=whole?w*1.2:mask.w/Q,H=whole?h*1.4:mask.h/Q;
+ effect('cascade',x-W/2,y-H/2,W,H,{mask,rot,k:h/2,c1:lit(P.shallow.map((v,i)=>(v+P.deep[i])/2)),c2:lit(P.shallow.map(v=>v*1.25)),c3:lit([.95,1,1]),p1:[w/2,0,0,0],p3:whole?[1/FW,1/FH,0,0]:[0,0,0,0]});
 }
 /* A river runs along its course. The long axis of its mask gives the direction, read once from some fifty lines of the picture; a pond keeps the flow of its preset */
 function riverCourse(mask,flow){
@@ -306,6 +314,7 @@ function drawWet(r,item,x,y,rot){
  const mask=sceneSprite(r,item.wet.sprite);if(!mask||mask.w<2)return;
  const w=mask.w/Q,h=mask.h/Q,f=item.wet.flow,c=Math.cos(rot),s=Math.sin(rot);
  rippleOver(item.wet.preset,mask,x-w/2,y-h/2,w,h,waterLight(),f&&[f[0]*c-f[1]*s,f[0]*s+f[1]*c],rot,Math.max(.4,Math.min(1,Math.min(w,h)/420)));
+ if(item.wet.fall)cascadeOver(item.wet.preset,mask,x,y,...item.wet.fall,rot,waterLight());
  if(item.wet.boil)effect('boil',x-w/2,y-h/2,w,h,{mask,rot,k:1,c3:[1,1,1],p1:[item.wet.boil,0,0,0]});
 }
 /* where a floor's liquid lies, on a grid of 160 x 120, read once from its mask */

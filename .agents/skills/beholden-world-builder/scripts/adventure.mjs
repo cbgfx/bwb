@@ -11,7 +11,9 @@ const validId = /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/;
 const boundsOK = box => Array.isArray(box) && box.length === 4 && box.every(Number.isFinite) && box[2] > 0 && box[3] > 0;
 const fail = message => { throw Error('adventure.json: '+message) };
 const read = file => fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'').replace(/\r\n/g,'\n');
-const passes = ['terrain','architecture','furniture'];
+const passes = ['terrain','architecture','furniture','canopy'];   // canopy: trees, painted over everything else
+/* What is taller than anything but a roof. Its crown lies over all that stands or happens beside it (the crowns of trees in engine/core.js) */
+export const TREES=new Set(['tree','birch','deadTree','burntTree','willow','palmTree','broadleafTree','orchardTree','shadowTree','mangrove','cypress','bananaPlant']);
 
 function index(items, label) {
  if (!Array.isArray(items)) fail(label+' must be an array');
@@ -151,7 +153,7 @@ function declared(r,known,rooms){
   const part=p.part&&a.components.find(c=>c.id===p.part);if(p.part&&!part)fail(`${p.asset} has no part ${p.part}`);
   const [w,h]=part?.dimensions||a.dimensions,o={...p.options,...(p.rot!==undefined?{rot:p.rot}:{}),...(p.scale!==undefined?{scale:p.scale}:{})};
   const reach=Math.hypot(Math.max(w,o.w||0,2*(o.r||0)),Math.max(h,o.h||0,o.d||0,2*(o.r||0)))/2*(p.scale||1)+60;
-  parts.push({id:'placement-'+i,pass:p.pass||'furniture',bounds:[p.x-reach,p.y-reach,2*reach,2*reach],data:{...p,options:o},
+  parts.push({id:'placement-'+i,pass:p.pass||(TREES.has(p.asset)?'canopy':'furniture'),bounds:[p.x-reach,p.y-reach,2*reach,2*reach],data:{...p,options:o},
    code:'data.part?paintAssetPart(L,data.asset,data.part,data.x,data.y,data.options):place(L,data.asset,data.x,data.y,data.options);'});
  }
  for(const a of listed('assemblies')){
@@ -167,8 +169,8 @@ function declared(r,known,rooms){
   if(!o.line)point(o,'object '+o.id);
   for(const state of s.states)sprites.push({id:`env:${o.id}:${state}`,lazy:state!=='intact',...(s.made(state)?{made:true}:{}),code:DECLARED_SPRITE,data:{object:recipe,state}});
   const wet=!o.part&&WET()[o.asset];
-  if(wet){const sprite='wet:'+digest(recipe).slice(0,12);o={...o,wet:{...wet,sprite}};if(!sprites.some(s=>s.id===sprite))sprites.push({id:sprite,lazy:false,code:'return wetSprite(data);',data:{object:recipe,preset:wet.preset}})}
-  return {name:catalog.get(o.asset).name,...o,kind:recipe.kind,size:recipe.size};
+  if(wet){const sprite='wet:'+digest(recipe).slice(0,12);o={...o,wet:{...wet,sprite,...(wet.fall?{fall:[o.options?.w??wet.fall[0],o.options?.h??wet.fall[1]]}:{})}};if(!sprites.some(s=>s.id===sprite))sprites.push({id:sprite,lazy:false,code:'return wetSprite(data);',data:{object:recipe,preset:wet.preset}})}
+  return {name:catalog.get(o.asset).name,...o,...(TREES.has(o.asset)?{tree:true}:{}),kind:recipe.kind,size:recipe.size};
  });
  if(burns)for(let v=0;v<4;v++)sprites.push({id:`env:decal:scorch:${v}`,lazy:true,code:DECLARED_SPRITE,data:{decal:`env:decal:scorch:${v}`}});
  // mechanisms: the artwork a transform or a lights fixture names, the links of its chains, and the mask of a liquid or aura region, prepared once like any sprite

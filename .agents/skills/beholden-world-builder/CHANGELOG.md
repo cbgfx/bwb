@@ -17,6 +17,11 @@ Version numbers were corrected on 2026-12-14: pages built earlier say 1.0.0 (mea
 - **Woods in one step:** `woods.mjs` fills a room with trees round its roads, right to the edges.
 - **Upper floors look down.** Where an upper floor is open (a wall walk, a gallery, a balcony) the floor below shows live, darker and in the shadow of the floor above, with its own fog, doors, fires and snow. What can be seen down there can be used from above. Going up or down keeps the view and fades. An upper floor now paints everything that is solid up there, wall tops too, and leaves its holes unpainted.
 - **An oak `balustrade`** for taverns.
+- **Trees stand above everything** but a roof: tents, carts, moving things and spells pass under their crowns. Felled, a tree lies on the ground.
+- **Rain and Snow together make falling snow,** and the ground stays white. Each button switches its own part off again.
+- **Spells show on snow:** pale ones (fog, web, wind, sleet, light) get a shade and a clear edge on the white ground.
+- **Tents get room:** the layout check knows a tent's ropes and pegs. It names tents pitched without a way between them, anything in the ropes or before the flap, and pegs over a cliff.
+- **Waterfalls fall:** the water streams over the lip, the foam boils, and the river runs the way the fall drops, at any angle.
 - **Every floor is stored for the table,** at 1.5 pixels per unit: large ones are sharper (1 before), all others take well over a third less graphics memory (2 before).
 - **Two heights on one floor:** cliffs of tall rock pillars (`cliffLine` with `columns`) and a stone road that runs down them (`cliffRamp`).
 - **Cliffs run out into the slope** (`fade`), and the layout check finds what stands on a cliff face and roads that cross one.

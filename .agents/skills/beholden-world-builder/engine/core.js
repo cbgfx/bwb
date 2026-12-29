@@ -209,7 +209,7 @@ function resetAll(){if(!checkpoint()){drawDM();return}dmCloseContextMenu(documen
 /* ---- frame ----------------------------------------------------------------- */
 /* Canonical eight-layer logical scene architecture. Immutable static layers may be composited
    at build time, while independently addressable objects keep their own prepared sprites & state. */
-const SCENE_LAYERS=Object.freeze(['terrain','architecture','furniture','interactive','overhead','spells','lighting','fog']);
+const SCENE_LAYERS=Object.freeze(['terrain','architecture','furniture','interactive','overhead','spells','canopy','lighting','fog']);
 function layerItems(r,kind){
  const list=r.layers?.[kind];
  return typeof list==='function'?list():(list||[]);
@@ -273,16 +273,45 @@ function renderingVisibilityChanged(){
 document.addEventListener('visibilitychange',renderingVisibilityChanged);
 // back from the DM tab, the keys work at once: in the runtime the map is a frame, which does not get the focus back by itself
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.focus()});
+/* ---- the crowns of trees ---------------------------------------------------
+   Nothing but a roof is taller than a tree: its crown lies over tents, carts, moving things and spells.
+   A tree painted into the floor is shown again on top: the build kept the outline of every painted crown (crownSheet in
+   engine/tiles.js) in squares of the floor, scene.cfg.crowns={room,cells:[[x,y,w,h,busy],...]}, busy = a piece of the map
+   reaches under a crown there. Without one, a square costs nothing until a spell touches it.
+   A tree that is an object of its own draws itself in the layer canopy, after the spells (see engine/env.js). */
+function crownMasks(entire=false){
+ const C=scene.cfg.crowns,r=C&&scene.rooms.find(r=>r.id===C.room);if(!r)return[];
+ const out=[];C.cells.forEach(([x,y,w,h,busy],i)=>{
+  if(!entire&&(x>VIEWR[2]||x+w<VIEWR[0]||y>VIEWR[3]||y+h<VIEWR[1]))return;
+  if(!busy&&!activeSpells.some(({record,bounds:b})=>!record.covered&&b[0]<x+w&&b[2]>x&&b[1]<y+h&&b[3]>y))return;
+  const s=inRoom(r,()=>sceneSprite(r,'crown:'+i));if(s&&s.w>1)out.push([s,x,y,w,h]);   // else still on its way
+ });return out;
+}
+/* floor paints the lit floor once more */
+function drawCrowns(rs,t,dt,entire,floor){
+ const masks=floor?crownMasks(entire):[];
+ if(masks.length){onlyWhere(()=>{for(const[mask,...at]of masks)effect('groundCover',...at,{mask})},1);floor();gl.disable(gl.STENCIL_TEST)}
+ drawSceneLayer(rs,'canopy');for(const r of rs)inRoom(r,()=>r.drawCanopy?.(t,dt));
+}
+/* the same for the 2D canvas above, on which some spells paint: it is cleared where a crown is. within: only there. A tree on fire keeps its flames */
+function clearCrowns(within){
+ const cut=()=>{
+  for(const[s,...at]of crownMasks())fx.drawImage(maskPicture(s),...at);
+  for(const r of scene.rooms)inRoom(r,()=>{for(const o of layerItems(r,'canopy')){const s=!o.burns&&sceneSprite(r,o.sprite);if(!s)continue;fx.save();fx.translate(o.x,o.y);fx.rotate(o.rot||0);fx.drawImage(maskPicture(s),-s.w/Q/2,-s.h/Q/2,s.w/Q,s.h/Q);fx.restore()}});
+ };
+ fx.save();if(within){within();fx.clip()}fx.globalAlpha=1;fx.globalCompositeOperation='destination-out';cut();fx.restore();
+}
 /* everything that stands on a painted floor, in order. entire: for the DM's picture, with nothing hidden and no roofs */
-function paintLayers(t,dt,entire=false){
+function paintLayers(t,dt,entire=false,floor=null){
  const rs=scene.rooms,each=f=>{for(const r of rs)inRoom(r,()=>f(r))};
  // layer 0 above the baked floor: liquids (drawTerrain), then terrain items such as scene overlays and collapsed floors
- drawFloorLiquids();each(r=>r.drawTerrain?.(t,dt));drawSceneLayer(rs,'terrain');drawSceneLayer(rs,'architecture');
+ drawFloorLiquids();each(r=>r.drawTerrain?.(t,dt));drawSceneLayer(rs,'terrain');shadeSnow(entire);drawSceneLayer(rs,'architecture');
  drawSceneLayer(!entire&&fogOn()&&SIGHT.secret?.size?rs.filter(r=>!SIGHT.secret.has(r)):rs,'furniture');   // nothing of a secret room reaches over its wall
  each(r=>r.draw?.(t,dt));
  drawSceneLayer(rs,'overhead');
  each(r=>r.drawOverhead?.(t,dt));if(!entire)drawRoofs();
  drawSpells(entire);
+ drawCrowns(rs,t,dt,entire,floor);
 }
 function frame(ms,clipToPlayer=false){
  const t=ms/1000,dt=Math.max(0,Math.min(.05,t-last));last=now=t;const rs=scene.rooms,c=scene.cfg,each=f=>{for(const r of rs)inRoom(r,()=>f(r))};
@@ -325,15 +354,16 @@ function frame(ms,clipToPlayer=false){
  const bake=sample&&flash===0&&!cue?{sample,pulse,activeColours}:null;
  const paintMap=TILES.on?()=>drawTiles(glow):()=>draw(IMG._map,0,0,FW,FH,{glow,ground:true});
  if(BELOW.sc&&openIn(...VIEWR))drawBelow(BELOW.tex,[VIEWR[0],VIEWR[1],VIEWR[2]-VIEWR[0],VIEWR[3]-VIEWR[1]],gl.canvas.width,gl.canvas.height);
+ const floorKey=bake?key+'|'+sample.steady:key,floorPass=()=>drawFloor(TILES.on?TILES:IMG._map,glow,floorKey,clipped,bake,paintMap,[VIEWR[0],VIEWR[1],VIEWR[2]-VIEWR[0],VIEWR[3]-VIEWR[1]]);
  if(sample&&!bake)paintMap();
- else drawFloor(TILES.on?TILES:IMG._map,glow,bake?key+'|'+sample.steady:key,clipped,bake,paintMap,[VIEWR[0],VIEWR[1],VIEWR[2]-VIEWR[0],VIEWR[3]-VIEWR[1]]);
- SCENE_ART.drawSeq++;paintLayers(t,dt,picture);
+ else floorPass();
+ SCENE_ART.drawSeq++;paintLayers(t,dt,picture,()=>FLOOR_CACHE.tex&&FLOOR_CACHE.key===floorKey&&!(sample&&!bake)?floorPass():paintMap());
  drawWeather(t);
  if(clipped)gl.disable(gl.SCISSOR_TEST);
  const paintFx=parts.length||rings.length||spellFxNeeded()||rs.some(r=>r.fx||atmospheric(r))||belowAmbient();
  if(paintFx||fxPainted){
   const k=fx.canvas.width/(VIEWR[2]-VIEWR[0]);fx.setTransform(k,0,0,k,-VIEWR[0]*k,-VIEWR[1]*k);fx.globalAlpha=1;fx.globalCompositeOperation='source-over';fx.clearRect(VIEWR[0],VIEWR[1],VIEWR[2]-VIEWR[0],VIEWR[3]-VIEWR[1]);
-  belowFx(t,dt);drawSpellFx(t,dt);
+  belowFx(t,dt);if(activeSpells.length||spellBursts.length){drawSpellFx(t,dt);clearCrowns()}
   fx.globalCompositeOperation='lighter';
   each(r=>r.fx?.(t,dt));
   ambientFx=true;try{each(r=>{if(atmospheric(r))r.atmosphere(t,dt)})}finally{ambientFx=false}
@@ -1646,7 +1676,7 @@ function drawDM(){
  const advSel=selectedRoom?selectedRoom.id:(advRooms.some(x=>x.r.id===room.id)?room.id:(advRooms[0]?.r.id??room.id));
 
  // Environment Tab: weather for the whole dungeon, then room/floor overhead controls. Never hidden
- const skyHtml='<div class="bwb-group"><div class="bwb-env-row"><span class="bwb-env-label">Weather</span>'+Object.entries(SKY.WEATHERS).map(([k,n])=>btn('weather:'+k,dmGlyphs[k]||n,ALL.weather===k,'',n)).join('')+'</div>'+
+ const skyHtml='<div class="bwb-group"><div class="bwb-env-row"><span class="bwb-env-label">Weather</span>'+Object.entries(SKY.WEATHERS).map(([k,n])=>btn('weather:'+k,dmGlyphs[k]||n,weatherOn(k),'',n)).join('')+'</div>'+
   (skyOn()?'':'<div class="bwb-env-note">'+(anySky()?'This floor has no open sky. Weather and time of day show on the floors that do.':'No floor here has open sky, so weather and time of day change nothing on the map.')+'</div>')+'</div>';
  const envRooms=[...dmRows.byRoom.values()].filter(x=>x.env);
  const envItems=envRooms.map(x=>{
@@ -1877,7 +1907,7 @@ function registerLayerSprites(){
     setRoom(r);
     // Inventory is evaluated in authored initial state, independently of a saved session.
     S=r.state();
-    for(const kind of ['architecture','furniture','overhead']){
+    for(const kind of ['architecture','furniture','overhead','canopy']){
      for(const item of layerItems(r,kind)){
       if(item.make&&!item.sprite){
        if(r.modular)throw Error("Room "+r.id+" must declare layer sprites separately from its logic");
