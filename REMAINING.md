@@ -3,26 +3,30 @@
 ## At the table
 
 - [x] Open the DM screen as a browser tab instead of a window, reachable on Linux and macOS. Shift+D goes from the map to the DM screen and back; with two screens, drag the tab to your own.
-- [ ] Try the DM tab on the table machine (Firefox on Linux).
+- [x] DM tab confirmed working by the user.
+- [x] Large tiled floors look a little soft at the table. The table shows about 25 squares across (perhaps 20 at the closest), which needs 1.3 to 1.6 pixels per unit; floors of more than 256 detail tiles, such as the city, are stored at 1. Store them at about 1.6 and weigh file size and loading.
+- [x] Camp: the rock is cut off along a hard line where it meets the snow. Give it whole boulders and scree along that edge.
+- [x] Wall of Fire ignites eligible flammable objects (and burns overlapping Webs) that its wall or ring crosses.
 
 ## Faster checks
 
 - [x] Do not play a map again when nothing about it changed, for example after only signing off its pictures.
-- [ ] When part of a map changed, repeat the checks of its changed floors only. A change to the engine still repeats everything.
+- [x] When part of a map changed, repeat the checks of its changed floors only. A change to the engine still repeats everything.
 - [x] A test run that is cut off must not leave an opened map folder in `dungeons/`.
+- [x] Build large floors faster. A full build of the city took 12 minutes: every tile worked out the whole town again.
 
 ## Authoring quality
 
-- [ ] Apply the implementation plan in [BWB Authoring Gaps](BWB-AUTHORING-GAPS.md).
+- [x] Apply the implementation plan in [BWB Authoring Gaps](BWB-AUTHORING-GAPS.md).
   - [x] Update `SKILL.md` to require reviewing supplied references before building, choosing a canvas that fits the scene, and inspecting the full-map overview alongside every close-up before marking the map reviewed. Use bespoke art and logic for signature features and seeded scatter for dense terrain.
-  - [ ] Add recipes to `references/places.md` for dense forests and snow-readable roads, carved cliff masses and concealed camps, and roofed gatehouses and occupied towns. *(Held until Claude finishes active edits to `places.md`.)*
+  - [x] Add recipes to `references/places.md` for dense forests and snow-readable roads, carved cliff masses and concealed camps, and roofed gatehouses and occupied towns.
   - [x] Add visual review gates to `references/visual-quality.md` for composition, reference fidelity, believable placement, outdoor concealment, roofs, and terrain readability in the starting weather.
-  - [ ] Extend `scripts/check-layout.mjs` with checks for props in tree canopies and flames intersecting furniture, plus warnings for snow-buried roads and sparse forests or towns. *(Held until Claude finishes active map tests.)*
+  - [x] Extend `scripts/check-layout.mjs` with checks for props in tree canopies and flames intersecting furniture, plus warnings for snow-buried roads and sparse forests or towns.
 
 ## Terrain elevation
 
-- [ ] Support height changes within a map. Use [the hilltop inn in 6.jpg](compendium/6.jpg) as the reference. Give the inn a visibly higher shelf, with substantial cliff faces showing the drop to lower ground and a clear route up.
-- [ ] Test a hilltop inn map where the raised ground, cliff edges, and route between elevations read clearly at tabletop zoom.
+- [x] Support height changes within a map. Use [the hilltop inn in 6.jpg](compendium/6.jpg) as the reference. Give the inn a visibly higher shelf, with substantial cliff faces showing the drop to lower ground and a clear route up.
+- [x] Test a hilltop inn map where the raised ground, cliff edges, and route between elevations read clearly at tabletop zoom.
 
 ## 0.8.5
 

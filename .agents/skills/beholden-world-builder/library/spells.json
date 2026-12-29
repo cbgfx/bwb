@@ -490,8 +490,10 @@
       "radiusFt": 10,
       "persistent": true,
       "visual": "wallOfFire",
+      "ignitesFlammables": true,
+      "env": { "action": "ignite", "decal": "scorch", "label": "Ignite crossed flammable objects" },
       "blocks": { "light": false, "sight": true, "movement": false },
-      "notes": "Up to 60-ft straight wall (1–6 panels) or 20-ft diameter ring. Opaque and passable; does not auto-ignite props."
+      "notes": "Up to 60-ft straight wall (1–6 panels) or 20-ft diameter ring. Opaque and passable; ignites eligible flammable objects and burns overlapping Webs it crosses."
     },
     {
       "id": "s_wall_of_force",

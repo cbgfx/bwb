@@ -473,3 +473,7 @@ export function finalizeLossless(item) {
  }
  return { url: 'data:image/png;base64,' + pngBuf.toString('base64'), bytes: pngBuf.length, format: 'png-opt-9', exact: true };
 }
+
+/* Pixels per unit at which every floor is stored. What moves or stands on it (doors, furniture, roofs) keeps 2. A table screen shows 20 to 25 squares across, which is 1.3 to 1.6
+   pixels per unit on 1920 pixels, and at 1.6 a tile still covers a whole number of units (320). */
+export const TABLE_DETAIL=1.6;

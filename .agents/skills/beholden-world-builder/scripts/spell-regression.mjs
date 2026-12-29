@@ -29,7 +29,7 @@ const ids=floor=>d.ev('BWB_SPELLS.list('+JSON.stringify(floor)+').map(x=>x.id)')
 try{
  assert.deepEqual(await d.ev('SCENE_LAYERS'),['terrain','architecture','furniture','interactive','overhead','spells','lighting','fog']);
  await d.ev('Object.assign(view,{z:4,cx:550,cy:218});viewChanged()');
- await until("tileLevel()===2&&tilesIn(2,VIEWR,0).every(([x,y])=>TILES.map.has(tileKey(scene.id,2,x,y)))");
+ await until("tileLevel()===1.6&&tilesIn(1.6,VIEWR,0).every(([x,y])=>TILES.map.has(tileKey(scene.id,1.6,x,y)))");
  const bare=await rgb(535,170);
  await d.ev("window.originalSurfaces=[gl.canvas,fx.canvas,$('fog'),TILES.base.a]");
  assert.ok(await d.ev('spellProgram===null'), 'no shader or buffer is allocated before an effect is shown');
@@ -156,6 +156,28 @@ try{
  await d.ev("BWB_SPELLS.list('cellar').filter(e=>e.spellId).forEach(e=>BWB_SPELLS.remove(e.id));BWB_SPELLS.cast('s_gust_of_wind',{origin:[60,180],angle:0},{});BWB_SPELLS.cast('s_fog_cloud',{origin:[300,180]},{})");
  assert.equal(await clouds(),'s_gust_of_wind','fog cast into the wind does not last');
  await d.ev("BWB_SPELLS.list('cellar').filter(e=>e.spellId).forEach(e=>BWB_SPELLS.remove(e.id))");
+
+ // Wall of Fire burns overlapping Webs and ignites eligible flammables it crosses (straight wall & ring perimeter only), reversible in one undo
+ await d.ev("BWB_SPELLS.cast('s_web',{origin:[300,180]},{});BWB_SPELLS.cast('s_wall_of_fire',{origin:[240,180],angle:0},{segments:2})");
+ assert.equal(await clouds(),'s_wall_of_fire','Wall of Fire burns overlapping Web');
+ await d.ev('BWB_UNDO.undo()');
+ assert.equal(await clouds(),'s_web','undoing Wall of Fire restores the burned Web');
+ await d.ev("BWB_SPELLS.list('cellar').filter(e=>e.spellId).forEach(e=>BWB_SPELLS.remove(e.id))");
+ const ringCheck=await d.ev(`(()=>{
+  const host=scene.rooms[0].id;
+  const set=ENV.set({host,objects:[
+   {id:'wof-center',name:'Center crate',kind:'furniture',materials:'wood',x:300,y:180,size:[36,36],paint:()=>{}},
+   {id:'wof-rim',name:'Rim crate',kind:'furniture',materials:'wood',x:420,y:180,size:[36,36],paint:()=>{}},
+   {id:'wof-stone',name:'Rim stone',kind:'furniture',materials:'stone',x:180,y:180,size:[36,36],paint:()=>{}}
+  ]});
+  BWB_SPELLS.cast('s_wall_of_fire',{origin:[300,180]},{variant:'ring'});
+  const after=ENV.query({floor:'cellar'}).filter(o=>o.id.startsWith('wof-')).reduce((m,o)=>(m[o.id]=o.burning,m),{});
+  BWB_UNDO.undo();
+  const undone=ENV.query({floor:'cellar'}).filter(o=>o.id.startsWith('wof-')).reduce((m,o)=>(m[o.id]=o.burning,m),{});
+  return {after,undone};
+ })()`);
+ assert.deepEqual(ringCheck.after,{'wof-center':false,'wof-rim':true,'wof-stone':false},'Wall of Fire ring ignites flammable objects on its rim only');
+ assert.deepEqual(ringCheck.undone,{'wof-center':false,'wof-rim':false,'wof-stone':false},'undoing Wall of Fire extinguishes ignited objects');
 
  // Simulate a timed persistent effect that elapsed while the browser was closed.
  await d.ev(`ALL.spells.push(

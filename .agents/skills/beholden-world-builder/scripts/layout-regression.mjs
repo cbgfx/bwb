@@ -1,12 +1,12 @@
 // The checks that keep a careless author from delivering a bad map: check-layout.mjs, street(), look.mjs, and lamps the DM switches one by one.
 import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
-import {findLayout,checkLayout} from './check-layout.mjs';import {readAdventure} from './adventure.mjs';import {checkLooked,lookSheets,mustLook,writeLooked,lookPrints,keepLooks,offer,hasPrints} from './look.mjs';import {bake} from './bake.mjs';import {launch} from './browser.mjs';import {buildRuntime} from './runtime.mjs';import {testArtifacts} from './test-artifacts.mjs';
+import {findLayout,checkLayout} from './check-layout.mjs';import {readAdventure} from './adventure.mjs';import {checkLooked,lookSheets,mustLook,writeLooked,lookPrints,keepLooks,offer,hasPrints} from './look.mjs';import {plantWood} from './woods.mjs';import {bake} from './bake.mjs';import {launch} from './browser.mjs';import {buildRuntime} from './runtime.mjs';import {testArtifacts} from './test-artifacts.mjs';
 const out=testArtifacts('layout');let n=0;const ok=(name,v,info='')=>{n++;assert.ok(v,name+(info?': '+(typeof info==='string'?info:JSON.stringify(info)):''));console.log('PASS  '+name)};
 /* a one-room map from its art and its room.json */
 let count=0;const put=(f,v)=>{fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,typeof v==='string'?v:JSON.stringify(v,null,1))};
 function map({ground='',walls='',room={},library=''},id='m'+ ++count){const d=path.join(out,id);
  put(path.join(d,'adventure.json'),{id,title:'Test '+id,floors:[{id:'ground',name:'Ground',size:[1920,1080],sky:{},art:[{id:'ground',file:'ground.js',pass:'terrain',bounds:[0,0,1920,1080]},{id:'walls',file:'walls.js',pass:'architecture',bounds:[0,0,1920,1080]}]}],rooms:[{id:'yard',floor:'ground'}]});
- put(path.join(d,'artwork.json'),['hippedRoof','marketStall','swingDoor','sack','roundTable','wallTorch','weaponRack','brazier','noticeBoard','oilLamp','window','elvenWindow','doubleBed','bookcase','bench','hedge','townFountain','rock','silkCanopy','towerWall','curvedShelf','stirringCauldron','timberWalls','cauldronBase','longTable','chair','stool','elvenTable','teaTable','privySeat','washstand','snowdrift','snowPath','dirtPath','greatWalls']);put(path.join(d,'library.js'),library||'const NOTHING=0;\n');put(path.join(d,'floors/ground/ground.js'),ground||';');put(path.join(d,'floors/ground/walls.js'),walls||';');
+ put(path.join(d,'artwork.json'),['hippedRoof','marketStall','swingDoor','sack','roundTable','wallTorch','weaponRack','brazier','noticeBoard','oilLamp','window','elvenWindow','doubleBed','bookcase','bench','hedge','townFountain','rock','silkCanopy','towerWall','curvedShelf','stirringCauldron','timberWalls','cauldronBase','longTable','chair','stool','elvenTable','teaTable','privySeat','washstand','snowdrift','snowPath','dirtPath','greatWalls','cliffLine']);put(path.join(d,'library.js'),library||'const NOTHING=0;\n');put(path.join(d,'floors/ground/ground.js'),ground||';');put(path.join(d,'floors/ground/walls.js'),walls||';');
  put(path.join(d,'rooms/yard/room.json'),{name:'Yard',area:[0,0,1920,1080],revealed:true,...room});return d}
 const has=(d,re)=>{const l=findLayout(d);return l.some(s=>re.test(s))||l},obj=(id,asset,x,y,o={})=>({id,name:id,asset,x,y,...o}),door=obj('gateDoor','swingDoor',900,500,{kind:'door'});
 const roofs=(l,road="dirtPath(L,[[-50,600],[1970,600]],{w:120});")=>({ground:road,walls:l.map(([x,y,o])=>`place(L,'hippedRoof',${x},${y},{w:340,h:250${o||''}});`).join('\n')}),row=[[200,390],[580,390],[960,390],[1340,390]];
@@ -23,6 +23,26 @@ ok('an angle outside the options is named with the right form',has(stray,/\{rot:
 await assert.rejects(bake(stray,path.join(out,'stray.bwb'),{}),/\{rot:0\.04\}/);ok('and it stops the build',true);
 const T="const TOWN=[{pts:[[-60,560],[600,520],[1200,580],[1980,520]],w:130},{pts:[[900,560],[930,300],[880,-60]],w:90}],PLAN={seed:5,keep:[[1300,700,300,200]]};\n";
 for(const seed of[1,2,3,4,5]){const d=map({library:T.replace('seed:5','seed:'+seed),ground:'street(L,TOWN,PLAN);',walls:'streetHouses(L,TOWN,PLAN);'}),l=findLayout(d);ok(`street() lays out town ${seed} without one fault`,!l.length,l)}
+/* ---- woods and snow, and what an agent once got wrong there */
+{const pine=(x,y)=>({asset:'tree',x,y,options:{kind:'pine',r:70}}),ROAD="dirtPath(L,[[-60,560],[900,500],[1980,600]],{w:120",snow=d=>{const j=path.join(d,'adventure.json'),a=JSON.parse(fs.readFileSync(j,'utf8'));a.floors[0].sky={weather:'snow'};put(j,a);return d};
+ ok('a sack in the top of a pine is named',has(map({room:{placements:[pine(620,760)],objects:[obj('Sack','sack',605,715)]}}),/Sack \(605, 715\) lies in the crown of tree/)===true);
+ ok('one beside it is not',!findLayout(map({room:{placements:[pine(620,760)],objects:[obj('Sack','sack',720,760)]}})).length);
+ const torch=y=>map({room:{objects:[obj('Table','longTable',400,y)],placements:[{asset:'wallTorch',x:400,y:300}],lamps:[{x:400,y:320,flame:true}]}});
+ ok('a torch over a table is named',has(torch(330),/wallTorch \(400, 300\) burns right over Table/)===true);ok('one with room before it is not',!findLayout(torch(420)).length,findLayout(torch(420)));
+ const grey=",tone:[[86,82,78],[78,74,70],[96,92,88]]});";ok('a grey road under snow is named',has(snow(map({ground:ROAD+grey})),/dirtPath at \(-60, 560\) disappears under the snow/)===true);
+ ok('an earthen one is not, nor a grey one without snow',!findLayout(snow(map({ground:ROAD+'});'}))).length&&!findLayout(map({ground:ROAD+grey})).length);
+ const thin=map({ground:ROAD+'});',room:{placements:[[200,200],[900,200],[1700,200],[300,900],[1000,900],[1600,950]].map(p=>pine(...p))}}),notes=d=>checkLayout(d).notes;
+ ok('six trees are no wood: a note, not a fault',notes(thin).length===1&&/6 trees, and only \d+% of the open ground/.test(notes(thin)[0])&&!checkLayout(thin).wrong.length,checkLayout(thin));
+ const wood=map({ground:ROAD+'});',room:{objects:[obj('Sack','sack',900,800)]}}),k=plantWood(wood,'yard'),r=()=>JSON.parse(fs.readFileSync(path.join(wood,'rooms/yard/room.json'),'utf8')),first=JSON.stringify(r());
+ ok('woods.mjs fills the map to its edges without one fault or note',k>35&&!findLayout(wood).length&&!notes(wood).length,[k,checkLayout(wood)]);
+ ok('run again it plants the same wood, not a second one',plantWood(wood,'yard')===k&&JSON.stringify(r())===first);
+ plantWood(wood,'yard',{clear:[[300,250,250]]});ok('a clearing stays clear',r().placements.length<k&&r().placements.every(p=>Math.hypot(p.x-300,p.y-250)>=250))}
+/* ---- the face of a cliff: high ground on the left of the line, 140 of broken rock on its right */
+{const cliff=fade=>`cliffLine(L,[[900,0],[900,400],[900,1080]],{h:140,columns:true${fade?',fade:['+fade+']':''}});`,sack=(x,y=500)=>({objects:[obj('Sack','sack',x,y)]}),on=/Sack .* stands on the face of a cliff/;
+ ok('a sack on the face of a cliff is named',has(map({walls:cliff(),room:sack(830)}),on)===true);
+ ok('a sack above or below the cliff is not',has(map({walls:cliff(),room:sack(960)}),on)!==true&&has(map({walls:cliff(),room:sack(700)}),on)!==true);
+ const road="dirtRoads(L,[{pts:[[-60,950],[1980,950]],w:84}]);";ok('a road over a cliff is named',has(map({ground:road,walls:cliff()}),/dirtPath runs over the face of a cliff/)===true);
+ ok('a road past the end of a cliff is not',has(map({ground:road,walls:cliff().replace('[900,1080]','[900,700]').replace('}',',fade:[0,190]}')}),/face of a cliff/)!==true)}
 /* ---- doors, stairs, roads, walls, furniture */
 ok('a piece before a door is named',has(map({room:{objects:[door,obj('Load','sack',905,545)]}}),/Load .* in the way of gateDoor/)===true);
 {/* a corridor (y 480 to 600) with rooms above and below it, and one room that opens to the yard */

@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {ENCODE_HELPER,readLargeString,finalizeLossless,roundWalls,chooseBackdrops,sharedStamps,artRecord} from './artwork-codec.mjs';
+import {ENCODE_HELPER,readLargeString,finalizeLossless,roundWalls,chooseBackdrops,sharedStamps,artRecord,TABLE_DETAIL} from './artwork-codec.mjs';
 import { build, captureBuild, DEFAULT_COLOUR_QUALITY, validateColourQuality } from './build.mjs';
 import { launch } from './browser.mjs';
 
@@ -138,15 +138,13 @@ async function compileLegacy(bundle, { quality, bakeTiles, allLevels, quiet }) {
     if (spM) count(spM);
    }
 
-   // Detail-chunk baking for tiled large floors: single optimal detail level (q=2 if <=256 tiles, else q=1)
+   // Detail-chunk baking for tiled large floors: one level, TABLE_DETAIL
    if (mapInfo.tiled && bakeTiles !== false) {
     let levels = [];
     if (allLevels) {
      for (let q = mapInfo.q * 2; q <= 2 + 1e-9; q *= 2) levels.push(q);
     } else {
-     const q2Count = Math.ceil(mapInfo.fw / 256) * Math.ceil(mapInfo.fh / 256);
-     const targetQ = q2Count <= 256 ? 2 : Math.max(mapInfo.q * 2, 1);
-     levels = [targetQ];
+     levels = [TABLE_DETAIL];
     }
     tileLevels[floorId] = levels;
     for (const q of levels) {

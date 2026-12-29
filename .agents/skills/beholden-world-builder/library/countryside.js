@@ -94,8 +94,10 @@ function dirtRoads(L,list,o={}){
   const out=(c,s)=>{if(!E)return s;const g=c.createLinearGradient(end[0],end[1],E[0],E[1]),v=(s[0]==='#'?[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)):s.match(/[\d.]+/g).slice(0,3)).join(),k=s[0]!=='#'&&s.startsWith('rgba')?+s.match(/[\d.]+/g)[3]:1;g.addColorStop(0,`rgba(${v},0)`);g.addColorStop(.3,`rgba(${v},${.12*k})`);g.addColorStop(1,`rgba(${v},${k})`);return g};
   const wob=[rr(0,9),rr(0,9),rr(0,9),rr(0,9)],side=(k,e,s)=>along(p,9).map(([x,y,d],i)=>{const n=(Math.sin(i*.9+wob[s>0?0:1])+Math.sin(i*2.3+wob[s>0?2:3])*.7)*e,q=s*(w/2*k+n);return[x-Math.sin(d)*q,y+Math.cos(d)*q]});
   const body=(k,e)=>line(...side(k,e,1),...side(k,e,-1).reverse());
-  return{...r,w,p,P,tone:r.tone||TONE.earth,out,body,near:(x,y,k)=>E&&Math.hypot(x-end[0],y-end[1])<r.fade*k}});
- const sq=o.square&&smooth(o.square),T0=roads[0]?.tone||TONE.earth,onOther=(me,x,y,m)=>roads.some(r=>r!==me&&r.p.some(([a,b],i)=>i&&segGap(r.p[i-1],[a,b],x,y)<r.w/2+m))||sq&&inWater(waterEdge(o.square),x,y);
+  return{...r,w,p,P,tone:r.tone||TONE.earth,out,body,near:(x,y,k)=>E&&Math.hypot(x-end[0],y-end[1])<r.fade*k,
+   box:[Math.min(...p.map(q=>q[0])),Math.min(...p.map(q=>q[1])),Math.max(...p.map(q=>q[0])),Math.max(...p.map(q=>q[1]))]}});   // box: most roads of a town are nowhere near a point, and the box says so at once
+ const sq=o.square&&smooth(o.square),T0=roads[0]?.tone||TONE.earth,rim=sq&&waterEdge(o.square),
+  beside=({box:[a,b,c,d],w},x,y,m)=>x>a-w/2-m&&x<c+w/2+m&&y>b-w/2-m&&y<d+w/2+m,onOther=(me,x,y,m)=>roads.some(r=>r!==me&&beside(r,x,y,m)&&r.p.some(([a,b],i)=>i&&segGap(r.p[i-1],[a,b],x,y)<r.w/2+m))||sq&&inWater(rim,x,y);
  // the ground turns to earth little by little
  L.a.save();for(const[g,b,k]of[[30,14,.42],[12,6,.6]]){L.a.filter=`blur(${b*Q}px)`;if(sq)fill({a:L.a,m:{fill(){}}},sq,tint(T0[1],k,.8)),ink({a:L.a,m:{stroke(){},save(){},restore(){}}},sq,g*1.6,tint(T0[1],k,.8));for(const r of roads){L.a.lineCap='butt';ink(L,r.P,r.w+g,r.out(L.a,tint(r.tone[1],k,.8)))}}L.a.restore();
  const flat=(P,c,h)=>{L.a.fillStyle=c;L.a.fill(P);L.m.fillStyle=h;L.m.fill(P)};
@@ -166,7 +168,13 @@ function timberBridge(L,l,w){
  for(let x=-l/2;x<l/2-2;){const k=Math.min(rr(17,24),l/2-x),j=rr(-3,3),q=[x+.6,-h+j,k-1.2,w-j+rr(-3,3)];wood(L,box(...q,1.5),...q,pick(oak),{top:142,ink:1.8,knots:.25});for(const y of[-h+16,h-16])fill(L,circle(x+k/2,y,1.6),'#3a2a22',mat(170,120));x+=k}
  for(const s of[-1,1]){const q=[-l/2+4,s*(h+3)-6,l-8,12];dropShadow(L,box(...q,3),8);wood(L,box(...q,3),...q,[118,82,52],{top:218,ink:2.2,knots:0});for(const x of posts){const p=[x-10,s*(h+3)-10,20,20];wood(L,slab(...p,.6,3),...p,[128,90,58],{top:240,ink:2.3,knots:0});ink(L,circle(x,s*(h+3),4.5),1,'#2a180c88')}}
 }
+/* Where the houses stand is worked out once for a town and remembered: every tile of a large floor asks for it again. The caller gets copies, as it marks them */
+const TOWN_SITES=new Map();
 function houseSites(roads,o={}){
+ const key=JSON.stringify([roads,o]);let sites=TOWN_SITES.get(key);if(!sites)TOWN_SITES.set(key,sites=findHouseSites(roads,o));
+ return sites.map(s=>({...s}));
+}
+function findHouseSites(roads,o){
  let q=(o.seed||1)*48271%2147483647;for(let i=0;i<4;i++)q=q*48271%2147483647;const rnd=()=>(q=q*48271%2147483647)/2147483647,out=[];
  const lines=roads.map(r=>({r,w:r.w||120,p:chaikin(r.pts,4)})),corners=s=>{const c=Math.cos(s.rot),n=Math.sin(s.rot);return[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[s.x+(a*c*s.w-b*n*s.h)/2,s.y+(a*n*s.w+b*c*s.h)/2])};
  const apart=(a,b,gap)=>{for(const[p,k]of[[a,b],[b,a]])for(let i=0;i<4;i++){const[x,y]=p[i],[X,Y]=p[(i+1)%4],l=Math.hypot(X-x,Y-y),nx=(Y-y)/l,ny=(x-X)/l,s=v=>v.map(e=>e[0]*nx+e[1]*ny),A=s(p),B=s(k);if(Math.max(...A)+gap<Math.min(...B)||Math.max(...B)+gap<Math.min(...A))return true}return false};

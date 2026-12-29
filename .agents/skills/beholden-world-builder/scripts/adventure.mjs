@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {takeIdentity} from './identity.mjs';
+import {TABLE_DETAIL} from './artwork-codec.mjs';
 
 export const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const validId = /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/;
@@ -35,8 +36,8 @@ function providedData(owner,folder){
 }
 function layout([w,h]) {
  const tiled = w*h > 1920*1080 || Math.max(w,h)>1920;
- let q=2;
- if (tiled) while (Math.max(w,h)*q>2048) q/=2;
+ let q=tiled?2:TABLE_DETAIL;
+ if (tiled) while (Math.max(w,h)*q>2048) q/=2;   // the small picture of the whole floor; its close view is made of tiles
  return {w,h,q,tiled};
 }
 const without = (obj,keys) => Object.fromEntries(Object.entries(obj).filter(([key])=>!keys.includes(key)));

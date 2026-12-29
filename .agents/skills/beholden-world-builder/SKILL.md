@@ -11,7 +11,7 @@ This page is all you need to begin. Read a reference only when its row fits the 
 
 | Job | Read |
 |---|---|
-| A house, inn, shop, town, prison, castle or harbour | `references/places.md` |
+| A house, inn, shop, town, wood, camp, prison, castle or harbour | `references/places.md` |
 | Several floors, linked puzzles, a place that changes for good | `references/adventure-patterns.md` |
 | Puzzles and traps | `references/mechanics.md` |
 | Who built it, where, in what state | `references/identity.md` |
@@ -48,10 +48,11 @@ A finished map is only `dungeons/<slug>.bwb`. It holds what the table plays and 
 **3. Find the artwork.** `node <this skill>/scripts/find-asset.mjs <words>` for every object. It prints the exact call. Give it a place (`prison`, `throne room`) for all that suits it, with `--culture`, `--geography`, `--context` for a brief; `--fn <name>` shows a painter's options. `library/gallery.html` shows everything. Paint something new only when the library lacks it, and for the centrepiece.
 
 **4. Build** in `dungeons/<slug>/`: `adventure.json` plus one folder per room under `rooms/`. Copy the shape of `scripts/fixtures/modular-halls/` (and `scripts/fixtures/declared-hall/` for rooms without code).
-- **Data before code.** Furniture, doors, lamps, hearths and mechanisms are declared in `room.json`; `logic.js` holds what that cannot say — including bespoke centerpiece sprites (`drawOverhead` + `atmosphere`) for signature spells/illusions (never use a black fog box for an outdoor illusion). What a script paints cannot burn, move or be switched; use seeded scatter in floor art for dense edge-to-edge forests and boulder headlands, and floor `roofs` on closed exterior buildings.
+- **Data before code.** Furniture, doors, lamps, hearths and mechanisms are declared in `room.json`; `logic.js` holds what that cannot say — including bespoke centerpiece sprites (`drawOverhead` + `atmosphere`) for signature spells/illusions (never use a black fog box for an outdoor illusion). What a script paints cannot burn, move or be switched; closed buildings outdoors have `roofs`.
 - **Every flame is its own lamp:** the fixture in `placements` or `objects`, and `{x,y,flame:true}` in `lamps`.
 - **A round tower:** `node <this skill>/scripts/tower.mjs dungeons/<slug>` makes the whole map from a short plan, `tower.json`. Copy `scripts/fixtures/watchtower/tower.json` and change it. Never work out round walls by hand.
 - **A room of a bastion:** `node <this skill>/scripts/bastion.mjs` lists every room of the book at its sizes; `bastion.mjs add dungeons/<slug> <room> <size> <x> <y>` furnishes it. Never furnish these by hand.
+- **A wood:** `node <this skill>/scripts/woods.mjs dungeons/<slug> <room>` fills a room with trees round its roads. Never place them one by one.
 - **Streets first:** `street()`, `streetHouses()`, `streetBridges()` set the houses and bridges. Never place outside houses by hand.
 - **Ground from the library** (`meadow`, `caveGround`, `flagstones`, `cobbles`, `planks`, `liquidGround`): it repeats and costs nothing.
 - **Outdoors needs `sky`** on the floor, with `indoors` and `windows`. Underground leaves it out. Rock (`boulders`) surrounds only what is cut into rock; elsewhere paint what is really outside, or plain black.
@@ -67,6 +68,8 @@ A finished map is only `dungeons/<slug>.bwb`. It holds what the table plays and 
 **8. Look.** When all checks pass, the test still says `NOT FINISHED` and lists `SHEET` pictures. Open `01-start.png` (full-map overview) alongside every `look-*.png` close-up sheet, repair what is wrong, and then give the code from each picture with a few words on what is there: `node <this skill>/scripts/look.mjs dungeons/<slug> --seen shop=HVH:"counter by the wall, door clear"`. After a later change only rooms that look different come back, and the codes alone are enough. Judge beauty with `references/visual-quality.md`.
 
 **Never tell the user a map is done while the test says `FAILED` or `NOT FINISHED`.**
+
+**Several maps:** finish and look at one before starting the next; its faults are then not repeated in the others.
 
 **9. Close and deliver.** `node <this skill>/scripts/map.mjs close dungeons/<slug>`, so that one file is left. Then **five short lines or less**: the file, the solution if there is one, rules you invented, `layout.json` entries, anything unfinished. Never list rooms, furniture, checks or what went well; the user opens the map and sees it.
 

@@ -592,12 +592,26 @@ function castCanonicalSpell(spellId,placement,opts={}){
   cells
  };
  const undoLabel=moveId?`Move ${def.name}`:`Place ${def.name}`;
- let placedEntry=null,dispelled=[];
+ let placedEntry=null,dispelled=[],envRes=null,burned=[];
  const runPlace=()=>{
   const entry=spellEntry(spec);
   spellCommit(id,entry,'place');
   placedEntry=entry;
   dispelled=resolveLightDarknessInteractions(def,entry,{existing:!!moveId});
+  if(def.ignitesFlammables){
+   const webIds=orderedSpells().filter(e=>e.record.id!==id&&e.record.floor===floor&&e.record.flammable&&spellShapesOverlap(e,entry)).map(e=>e.record.id);
+   for(const wid of webIds){
+    const e=SPELL_EFFECTS.get(wid);if(!e)continue;
+    const [x0,y0,x1,y1]=e.bounds;
+    spawnSpellBurst('webBurn',floor,{origin:[(x0+x1)/2,(y0+y1)/2],radius:Math.hypot(x1-x0,y1-y0)/2,duration:.95,points:e.points});
+    spellCommit(wid,null,'remove');
+    burned.push(e.record.label);
+   }
+   if(def.env&&typeof ENV==='object'){
+    const igniteShape=variant==='ring'&&shape.kind==='circle'?{...shape,ring:true,thickness:(def.thicknessFt||1.5)*SPELL_UPF/2}:shape;
+    envRes=ENV.applySpell({id,floor,label:def.name,shape:igniteShape,interaction:def.env.action,env:def.env,respectCover:def.respectCover},{mark:null});
+   }
+  }
  };
  if(typeof BWB_UNDO==='object'&&typeof BWB_UNDO.group==='function')BWB_UNDO.group(undoLabel,runPlace);
  else runPlace();
@@ -630,7 +644,9 @@ function castCanonicalSpell(spellId,placement,opts={}){
   }
  };
  if(def.dousesFlames&&placedEntry){if(typeof BWB_UNDO?.untracked==='function')BWB_UNDO.untracked(runDouse);else runDouse()}
- if(typeof dmLog==='function'&&room)dmLog(`${moveId?'Moved':'Placed'} <b>${dmEscape(def.name)}</b>`+(dispelled.length?` · dispelled ${dispelled.map(dmEscape).join(', ')}`:''));
+ const envCount=envRes?.changed?.length||0;
+ const ignSummary=envCount||burned.length?` · ignited ${[envCount?`${envCount} object${envCount===1?'':'s'}`:'',burned.length?`${burned.length} Web`:''].filter(Boolean).join(' & ')}`:'';
+ if(typeof dmLog==='function'&&room)dmLog(`${moveId?'Moved':'Placed'} <b>${dmEscape(def.name)}</b>`+(dispelled.length?` · dispelled ${dispelled.map(dmEscape).join(', ')}`:'')+ignSummary);
  if(typeof drawDM==='function')drawDM();
  return {id,spell:placedEntry&&SPELL_EFFECTS.has(id)?spellSnapshot(placedEntry):null,cells,dispelled};
 }

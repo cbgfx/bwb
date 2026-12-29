@@ -37012,7 +37012,7 @@
     "scenic-brushes",
     "magic"
    ],
-   "placement": "cliffLine(L,[[x,y],...],{h,tone,columns}): high ground on the left hand as you walk the points; h how much of the face shows; tone grey, sand or basalt; columns:true for tall rock pillars that fall to the sea or into a gorge. cliffRamp(L,x,y,{w,l}) in the same pack is a stone road down it.",
+   "placement": "cliffLine(L,[[x,y],...],{h,tone,columns,fade}): high ground on the left hand as you walk the points; h how much of the face shows; tone grey, sand or basalt; columns:true for tall rock pillars that fall to the sea or into a gorge; fade:[a,b] lengths at the start and end over which it sinks into the slope. cliffRamp(L,x,y,{w,l}) in the same pack is a stone road down it.",
    "scale": {
     "unitsPerSquare": 60,
     "feetPerSquare": 5

@@ -7,7 +7,7 @@ export const PLAYED='played.json';
 /* notes beside a map: none of them reaches the page that is played. layout.json only speaks to the layout check, which always runs */
 const NOTES=new Set([PLAYED,'looked.json','looked.bin','layout.json']);
 /* scripts that read or pack files and never touch the page or the way it is tested. Everything not named here counts as engine */
-const BESIDE=/-regression\.mjs$|^(all|map|look|check-layout|identity|plan|release|asset-gallery|find-asset|played)\.mjs$/;
+const BESIDE=/-regression\.mjs$|^(all|map|look|check-layout|identity|plan|release|asset-gallery|find-asset|played|woods)\.mjs$/;
 /* every file below a folder, sorted, with forward slashes */
 function filesIn(root,at=''){
  const out=[];

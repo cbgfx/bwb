@@ -122,8 +122,8 @@ try{
 
  edit('rooms/west/furniture.js','w:98','w:104');
  const furniture=await measure('Furniture modification');
- unchanged(warm,furniture,['stamps/hall','map/hall','overview/hall/0.5/0/0','tile/hall/2/0/0']);
- assert.notDeepEqual(record(warm.prepared,'tile/hall/2/0/0'),record(furniture.prepared,'tile/hall/2/0/0'));
+ unchanged(warm,furniture,['stamps/hall','map/hall','overview/hall/0.5/0/0','tile/hall/1.6/0/0']);
+ assert.notDeepEqual(record(warm.prepared,'tile/hall/1.6/0/0'),record(furniture.prepared,'tile/hall/1.6/0/0'));
  assert.deepEqual(warm.prepared.records['map/hall'].meta.walls,furniture.prepared.records['map/hall'].meta.walls);
 
  const boundaryFile=path.join(dir,'connections/arch/geometry.json');
@@ -131,7 +131,7 @@ try{
  arch.runs[0][1][1]=114;arch.door[0][1]=114;
  fs.writeFileSync(boundaryFile,JSON.stringify(arch,null,2));
  const wall=await measure('Shared wall modification');
- unchanged(furniture,wall,['stamps/hall','map/hall','overview/hall/0.5/0/0','tile/hall/2/1/0','tile/hall/2/1/1','tile/hall/2/2/0','tile/hall/2/2/1']);
+ unchanged(furniture,wall,['stamps/hall','map/hall','overview/hall/0.5/0/0','tile/hall/1.6/1/0','tile/hall/1.6/1/1']);
  assert.notDeepEqual(wall.prepared.records['map/hall'].meta.walls,furniture.prepared.records['map/hall'].meta.walls);
  assert.equal(wall.prepared.records['map/hall'].meta.walls.length,2);
 
@@ -159,7 +159,7 @@ try{
  edit('rooms/east/logic.js',"{id:'westArch'", "...(links.annexPassage?[{id:'annexDoor',x:929,y:160,r:20,click:()=>goTo(links.annexPassage.to)}]:[]),\n  {id:'westArch'");
  const added=await measure('Add connected room');
  unchanged(notes,added,['stamps/hall','map/hall','overview/hall/0.5/0/0','overview/hall/0.5/1/0',
-  'tile/hall/2/3/0','tile/hall/2/3/1','tile/hall/2/4/0','tile/hall/2/4/1']);
+  'tile/hall/1.6/2/0','tile/hall/1.6/2/1','tile/hall/1.6/3/0','tile/hall/1.6/3/1']);
 
  await d.reload();
  assert.equal(await d.ev('room.id'),'vault');
@@ -177,9 +177,9 @@ try{
  assert.ok(await d.openDM());
  assert.ok((await d.dmEv("document.getElementById('notes').textContent")).includes('unlocks the stair hatch'));
  await d.ev('DM.close();Object.assign(view,{z:4,cx:450,cy:168});viewChanged()');
- await until("tileLevel()===2&&tilesIn(2,VIEWR,0).every(([x,y])=>TILES.map.has(tileKey(scene.id,2,x,y)))");
+ await until("tileLevel()===1.6&&tilesIn(1.6,VIEWR,0).every(([x,y])=>TILES.map.has(tileKey(scene.id,1.6,x,y)))");
  const seam=await d.ev(`(async()=>{
-  const tiles=await Promise.all([0,1].map(x=>readArtwork(artworkKey('tile','hall',2,x,0))));
+  const tiles=await Promise.all([0,1].map(x=>readArtwork(artworkKey('tile','hall',1.6,x,0))));
   const m0=tiles.map(({m})=>m.width);
   const sides=tiles.map(({a,m},i)=>{
    const canvas=Object.assign(document.createElement('canvas'),{width:m.width,height:m.height});

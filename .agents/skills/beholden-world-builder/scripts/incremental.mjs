@@ -9,7 +9,7 @@ import {build} from './build.mjs';
 import {digest} from './adventure.mjs';
 import {paintCode,usedStart,USED_HELPER} from './paint-trace.mjs';
 import {launch,findBrowser} from './browser.mjs';
-import {ENCODE_HELPER,readLargeString,finalizeLossless,roundWalls,chooseBackdrops,sharedStamps,stampsNear,artRecord} from './artwork-codec.mjs';
+import {ENCODE_HELPER,readLargeString,finalizeLossless,roundWalls,chooseBackdrops,sharedStamps,stampsNear,artRecord,TABLE_DETAIL} from './artwork-codec.mjs';
 
 const TILE=512, PAD=16, MAX_DETAIL=2;
 const pngOrWebp = item => finalizeLossless(item).url;
@@ -121,8 +121,8 @@ function chunks(f,q,detail,scope){
  return items;
 }
 function levels(f,all){
- const {q,w,h}=f.layout;
- if(!all)return [Math.ceil(w/256)*Math.ceil(h/256)<=256?MAX_DETAIL:Math.max(q*2,1)];
+ const {q}=f.layout;
+ if(!all)return [TABLE_DETAIL];
  const result=[];
  for(let level=q*2;level<=MAX_DETAIL;level*=2)result.push(level);
  return result;
@@ -163,16 +163,22 @@ function compilerPages(bundle){
  };
 }
 const BROWSER_HELPER=`
+// what a floor's parts skip outside a chunk is learnt once per page; ran: the code that ran while it was learnt
+const __bwbPlans={};
 window.__bwbFloor=id=>{
- const sc=sceneOf(id),entry={...sceneArtLayout(sc),walls:[],plan:{i:0,seeds:[],next:[],record:false}};
+ const known=__bwbPlans[id]??={parts:[],ran:[]};
+ const sc=sceneOf(id),entry={...sceneArtLayout(sc),walls:[],plan:{i:0,seeds:[],next:[],record:false,parts:known.parts,touched:[]}};
  return {sc,entry};
 };
 window.__bwbRaw=async data=>window.__bwbToB64(new Uint8Array(await new Response(
  new Blob([data]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()));
 window.__bwbPixels=(floor,[x,y,w,h],q,record)=>{
- const {sc,entry}=window.__bwbFloor(floor);
+ const {sc,entry}=window.__bwbFloor(floor),{ran}=__bwbPlans[floor],{touched}=entry.plan;
  REUSE.grounds=[];
  const pixels=withSceneArt(sc,entry,record,()=>paintArea(x/q,y/q,w/q,h/q,q,false,TILES.M));
+ // a skipped piece still decides the random numbers after it, so its code counts for this chunk as well
+ const now=__used.slice();
+ for(const n of touched)(ran[n]??=now).forEach((v,i)=>{__used[i]|=v});
  return {...pixels,w,h,walls:entry.walls,grounds:REUSE.grounds};
 };
 window.__bwbStartMap=(w,h)=>{

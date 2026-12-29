@@ -1,5 +1,5 @@
 # Places people live and work in
-Contents: Sizes · Rooms and furniture · Walls, doors and windows · Towns · Two floors, inns · Shops · Prisons · Throne rooms and castles · The Astral Sea
+Contents: Sizes · Rooms and furniture · Walls, doors and windows · Towns · Woods and wild roads · Camps in the rock · Gates and occupied towns · Two floors, inns · Shops · Prisons · Throne rooms and castles · The Astral Sea
 
 `check-layout.mjs` finds what stands wrong. This page is about what stands right.
 
@@ -47,10 +47,29 @@ const TOWN={seed:3,keep:[[1200,760,400,300]],grass:LAWN,water:RIVER};      // ke
 - Roads stay clear from end to end. Bushes keep to corners, trees to the turf with open ground under the whole crown (a tree with `r` 70 is 2.3 squares wide), flowers to edges. A seat stands at a wall, path, table, fire or tree.
 - Roads that meet are laid in one call: `street()` or `dirtRoads(L,[...])`, never one `dirtPath` over another. A path that stops in the open needs `fade`.
 - **A city under snow or an army:** `trodden:true` keeps the streets free of lying snow, or they vanish under it; `ruins:.4` loses that share of the houses to war (`ruinedHouse` in `artwork.json`), also on one street; `plots:[[330,240],...]` gives narrower houses, never under 330 x 240. Fill it with side lanes, not with scattered crates: every block between two streets needs a lane of its own. Put the buildings players enter in different quarters, each under one roof (`roofs`, in Floors of `engine-api.md`).
-- **Two heights on one floor** (a town over its harbour, an inn on a hill): `cliffLine` with `columns:true` along the edge of the high ground, `h` 200 to 250 for a real drop, 60 for a quay; a gap in the line where the way goes down and `cliffRamp` in it, at least 100 longer than `h`. Nothing stands within `h` of the edge on the low side. Streets stop at the head of the ramp and begin again at its foot. Paint cliff and ramp in `before`, ahead of walls and houses; water goes in `ground`.
+- **Two heights on one floor** (a town over its harbour, an inn on a hill): `cliffLine` with `columns:true` along the edge of the high ground, `h` 200 to 250 for a real drop, 60 for a quay, 100 to 140 on a hillside. The way up goes through a gap in the line: a road where the slope is gentle, with `fade:[0,190]` so that the cliff sinks into the ground beside it (`dungeons/hilltop-inn.bwb`), or a `cliffRamp` at least 100 longer than `h`. A river drops with `waterfall`, turned to its course, between two cliffs. Nothing stands within `h` of the edge on the low side. Streets stop at the head of the ramp and begin again at its foot. Paint cliff and ramp in `before`, ahead of walls and houses; water goes in `ground`.
 - Bare rock in snow: after `boulders`, lift its height, or it turns white like the ground: `L.m` with `globalCompositeOperation='lighter'` and `fillStyle='rgb(42,0,0)'`.
 - A paved square: `square:[[x,y],...]` in the options of `street()`; the streets run into it.
 - Harbours: `astralVessel` is 100 x 25 ft at scale 1; size piers to it. A pier is a road.
+
+## Woods and wild roads
+Example: `dungeons/occupation-road.bwb`.
+- A wood is a mass with a road cut through it, not trees on a lawn. Lay the road, place the few things that matter (a fallen log, a cairn, a stump), then `node scripts/woods.mjs dungeons/<slug> <room> --tree=pine` fills the rest to the edges. Run it again after moving anything; `--clear=x,y,r` keeps a glade. Never type trees one by one.
+- Shape the floor like the journey: a road through a pass is a strip, not 1920 x 1080.
+- A road under Snow keeps the warm colour of `dirtRoads`. Snow buries grey `tone`s: red must exceed green by 15, better 23.
+- Add only what was asked for. A road is not a camp.
+
+## Camps in the rock
+Example: `dungeons/occupation-camp.bwb`.
+- Rock is a mass as well: `boulders` over the whole floor, lifted for snow (see Towns), then the open ground (`meadow`) and the hollow (`caveGround`) on top, with one way in.
+- Boulders cut off by open ground look like cut paper. Cover that edge with `cliffLine` (`columns:true`, `h` about 60), open where the path goes in, and `loosescree` at its foot. Inside the hollow a `cliffLine` of `h` 46 along the back.
+- **A spell that hides a place outdoors** is a picture of what outsiders see, never a black box: a sprite shown by `drawOverhead`, painted by the same function as the ground, and a DM button for each view. `boulders` with `repeat:true` puts every rock in the same spot in both, so no seam shows. It must also cover the cliff lines round the hollow and close the way in. Look at that view too.
+
+## Gates and occupied towns
+Examples: `dungeons/occupation-gate.bwb`, `dungeons/occupation-city.bwb`.
+- A gatehouse has a roof (`roofs`) that lifts when somebody enters; its rooms and the town behind a closed gate start hidden.
+- Behind the gate the town goes on: `street()` and `streetHouses()`, with `ruins` where there was fighting. Never two roofs on bare snow.
+- An occupation leaves traces in an order: what broke the gate (a ram, scorched ground), who holds it now (tents, a fire, a weapon rack), how they guard it (barricades staggered so nobody walks straight through). Not pairs of props left and right.
 
 ## Two floors, inns
 - **Both floors on one grid.** The ground outside, walls, stairs and their numbers stand in `library.js`, and both floors call them. Stairs, chimneys and outer walls have the same coordinates.

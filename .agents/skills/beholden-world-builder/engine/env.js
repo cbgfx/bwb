@@ -531,6 +531,7 @@ const ENV=(()=>{
    return P.some((a,i)=>{const b=P[(i+1)%P.length];return segDist(c,[a[0],a[1],b[0],b[1]])<=ob.radius});
   }
   const[x,y,r]=area.kind==='circle'?[...area.center,area.radius]:[area.x,area.y,area.r];
+  if(area.kind==='circle'&&area.ring)return Math.abs(Math.hypot(c[0]-x,c[1]-y)-r)<=(area.thickness??9)+ob.radius;
   return Math.hypot(c[0]-x,c[1]-y)<=r+ob.radius;
  }
  const areaCentre=a=>a.kind==='circle'?a.center:a.kind==='polygon'?a.points.reduce((s,p)=>[s[0]+p[0]/a.points.length,s[1]+p[1]/a.points.length],[0,0]):[a.x,a.y];

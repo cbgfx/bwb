@@ -120,7 +120,7 @@ function* buildSceneArtwork(sc,entry,cached){
    yield* uploadSceneMap(sc,entry,L.a.canvas,L.m.canvas);
    if(disk){yield;snapshotArtwork(key,L,{q,walls:entry.walls,plan:entry.plan})}
   }
-  Object.assign(entry.map,{floor:true,...(tiled?{q}:{})});
+  Object.assign(entry.map,{floor:true,q});
   if(!tiled)entry.shared._map=entry.map;
   entry.baseMs=performance.now()-start;
   yield;

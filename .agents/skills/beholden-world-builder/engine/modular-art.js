@@ -2,15 +2,21 @@
 function modularPainter(parts){
  return function* (L){
   const view=L.artBounds||viewOf(L);
-  for(const [bounds,seed,paint,data] of parts){
+  for(const [n,[bounds,seed,paint,data]] of parts.entries()){
    if(view&&(bounds[0]+bounds[2]<=view[0]||bounds[1]+bounds[3]<=view[1]||bounds[0]>=view[2]||bounds[1]>=view[3]))continue;
    const clip=box(...bounds);
    for(const c of [L.a,L.m]){c.save();c.clip(clip)}
    const firstWall=SIGHT.walls.length,plan=L.plan;
-   // A modular chunk may skip earlier painters. Their legacy region indices cannot be shared.
-   L.plan=null;
+   // A chunk may skip earlier parts, so every part keeps a plan of its own. The first chunk that touches a part paints all of it and
+   // notes where each region() leaves the random numbers; the chunks after it skip what lies outside them.
+   if(plan){
+    plan.touched?.push(n);
+    const own=(plan.parts??=[])[n],full=!own||SIGHT.rec;
+    L.plan=full?{i:0,seeds:[],next:[],record:true}:Object.assign(own,{i:0,record:false});
+   }
    try{
     reseed(seed);paint(L,data);
+    if(plan)plan.parts[n]=L.plan;
     if(SIGHT.rec){
      const [x,y,w,h]=bounds;
      const inside=(a,b)=>a>=x-.001&&a<=x+w+.001&&b>=y-.001&&b<=y+h+.001;

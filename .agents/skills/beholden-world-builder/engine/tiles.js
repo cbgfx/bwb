@@ -187,6 +187,7 @@ function loadDiskTile(k,diskKey,q,keep,visible){
 }
 /* hold a tile's textures, then free what the budget no longer allows, never anything in keep */
 function addTile(k,t,keep,visible){
+ t.q=JSON.parse(k)[1];   // its pixels per unit, for the relief
  t.bytes=tileSpriteBytes(t);TILES.map.set(k,t);TILES.bytes+=t.bytes;
  while(TILES.bytes>TILES.budget){let old=null;for(const[k2,v]of TILES.map)if(!keep.has(k2)&&(!old||v.seen<old[1].seen))old=[k2,v];if(!old)break;freeSprite(old[1]);TILES.map.delete(old[0]);TILES.bytes-=old[1].bytes}
  if(visible){TILES.ver++;requestFrame()}

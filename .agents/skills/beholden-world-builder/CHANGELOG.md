@@ -13,7 +13,12 @@ Version numbers were corrected on 2026-12-14: pages built earlier say 1.0.0 (mea
 - **The DM screen is a tab,** not a window, so it is easy to reach on Linux and macOS as well. Shift+D goes from the map to the DM screen and back. With two screens, drag the tab to your own.
 - **The map test plays only what changed.** Nothing changed: it says so within seconds. A changed floor: that floor. A changed engine: everything. A map's own test names the floors of its parts with `d.on`.
 - **The layout check finds wall torches that hang in a doorway.**
+- **The layout check finds more:** props standing in a tree, wall torches burning over furniture and roads that vanish under snow. It also remarks on a wood with too few trees and a town with too few houses.
+- **Woods in one step:** `woods.mjs` fills a room with trees round its roads, right to the edges.
+- **Every floor is stored for the table,** at 1.6 pixels per unit: large ones are sharper (1 before), all others take a third less graphics memory (2 before).
 - **Two heights on one floor:** cliffs of tall rock pillars (`cliffLine` with `columns`) and a stone road that runs down them (`cliffRamp`).
+- **Cliffs run out into the slope** (`fade`), and the layout check finds what stands on a cliff face and roads that cross one.
+- **Large floors build four times as fast:** the city took 12 minutes, now 3. The town is worked out once, and a tile paints only what lies in it.
 - **Two maps built at the same time** no longer trip over each other's pictures.
 - **The stairs to a large floor no longer stop the picture:** the next floor is made ready piece by piece while the old one stays on the screen, .3 seconds became .1.
 

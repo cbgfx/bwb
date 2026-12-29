@@ -111,10 +111,7 @@ export function findLayout(dir,notes=[]){
    else if(n.kind==='part')add(n.name,n.name,n.x,n.y,n.o.rot,n.o,n.m,n.source,n.part);
    else if(n.kind==='stair'){const q=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(p=>at(n.m,p)),top=n.y-n.h,body=n.name==='stairs'?q(n.x,top+24,n.w,n.h):q(n.x-9,top,n.w+18,n.h);
     const low=n.name==='stairs'?n.y+24:n.y;stairs.push({label:`${n.name} (${R(middle(body)[0])}, ${R(middle(body)[1])})`,poly:body,foot:n.down?q(n.x+6,top-60,n.w-12,58):q(n.x+6,low+2,n.w-12,58),end:n.down?'top':'foot'})}
-   else if(n.kind==='road'&&n.pts.length>1){
-    // engine/light.js, snowOn(): earth shows through lying snow by its red. Under a difference of 8 to green it is buried like a meadow, from 23 on it stays open
-    const red=n.tone&&Math.min(...n.tone.map(c=>c[0]-c[1]));if(f.open&&f.weather==='snow'&&red<15)out.push(`${F}the ${n.name} at (${R(at(n.m,n.pts[0])[0])}, ${R(at(n.m,n.pts[0])[1])}) disappears under the snow this map starts with: its colour is too grey. Leave out "tone", or make its red at least 20 higher than its green`);
-    const pts=n.pts.map(p=>at(n.m,p)),out=([x,y])=>x<30||y<30||x>f.w-30||y>f.h-30;roads.push({label:n.name,w:n.w,through:out(pts[0])||out(pts.at(-1)),parts:pieces(pts,n.w)})}
+   else if(n.kind==='road'&&n.pts.length>1){const pts=n.pts.map(p=>at(n.m,p)),out=([x,y])=>x<30||y<30||x>f.w-30||y>f.h-30;roads.push({label:n.name,w:n.w,through:out(pts[0])||out(pts.at(-1)),parts:pieces(pts,n.w)})}
    else if(n.kind==='house'){const q=at(n.m,[n.x,n.y]),k=Math.hypot(n.m[0],n.m[1]),turn=Math.atan2(n.m[1],n.m[0]);roofs.push({label:`${n.name} (${R(q[0])}, ${R(q[1])})`,poly:turned(q[0],q[1],n.w*k,n.h*k,turn),turn,round:false,at:q})}
    else if(n.kind==='mass'){const poly=n.name==='castleWall'?pieces([n.a,n.b].map(p=>at(n.m,p)),n.w)[0]?.poly:n.r?round(n.x,n.y,n.r,n.m):turned(n.x,n.y,n.w,n.h,0,n.m);if(poly)masses.push({label:n.name,poly})}   // a wall without length is no wall
    else if(n.kind==='wall')walls.push(...pieces(n.closed?[...n.pts,n.pts[0]]:n.pts,24));
@@ -123,6 +120,8 @@ export function findLayout(dir,notes=[]){
    else if(n.kind==='body'){const[a,b]=[at(n.m,n.a),at(n.m,n.b)],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>1){if(n.v0===0)laidWalls.push({a,b,u:[(b[0]-a[0])/l,(b[1]-a[1])/l]});const x=(b[1]-a[1])/l,y=(a[0]-b[0])/l,g=v=>[a,b].map(p=>[p[0]+x*v,p[1]+y*v]),[p,q]=g(n.v0),[r,s]=g(n.v1);bodies.push([p,q,s,r])}}
    else if(n.kind==='paving'){laid.push(turned(n.x+n.w/2,n.y+n.h/2,n.w,n.h,0,n.m));paved+=Math.max(0,Math.min(f.w,n.x+n.w)-Math.max(0,n.x))*Math.max(0,Math.min(f.h,n.y+n.h)-Math.max(0,n.y))}
   }
+  // engine/light.js, snowOn(): earth shows through lying snow by its red. Under a difference of 8 to green it is buried like a meadow, from 23 on it stays open
+  for(const n of f.notes)if(n.kind==='road'){const red=n.tone&&Math.min(...n.tone.map(c=>c[0]-c[1]));if(f.open&&f.weather==='snow'&&red<15)out.push(`${F}the ${n.name} at (${R(at(n.m,n.pts[0])[0])}, ${R(at(n.m,n.pts[0])[1])}) disappears under the snow this map starts with: its colour is too grey. Leave out "tone", or make its red at least 20 higher than its green`);}
   // upstairs the floor below stays in sight
   const down=site.floors.find(g=>g.level===f.level-1&&g.level>=0&&g.open&&g.w===f.w&&g.h===f.h);
   if(down&&f.open&&!f.below)out.push(`${F}the floor below disappears. Add "below":"${down.id}" to this floor in adventure.json: the build then paints everything down there by itself. Paint only what is new up here`);
@@ -214,9 +213,20 @@ export function findLayout(dir,notes=[]){
   // a torch burns 20 units in front of its wall
   for(const t of torches)for(const b of things)if(BURNS.test(b.id)&&inside([t.at[0]-Math.sin(t.rot)*20,t.at[1]+Math.cos(t.rot)*20],b.poly))out.push(`${F}${t.label} burns right over ${b.label}. Move it along the wall`);
   // a wood is full to its edges, and a town is more than a few roofs
-  if(f.open&&!f.below&&!bodies.length&&!roofs.length&&!masses.length&&!f.notes.some(n=>n.kind==='rock')){const trees=things.filter(t=>t.plant&&CROWN.test(t.id));let empty=0,all=0;
-   if(trees.length>5)for(let y=120;y<f.h;y+=240)for(let x=120;x<f.w;x+=240){if(roads.some(r=>r.parts.some(p=>toLine([x,y],p)<r.w/2+120))||water.some(p=>wetIn(p,[x,y])))continue;all++;if(!things.some(t=>Math.hypot(t.at[0]-x,t.at[1]-y)<190+(t.span?.[0]||0)/2))empty++}
-   if(all>5&&empty>all*.5)notes.push(`${F}${trees.length} trees, and ${R(100*empty/all)}% of the ground away from the road is bare. If this is a wood, fill it to the edges of the map: see Woods in references/places.md`)}
+  // the broken face of a cliff: nothing stands on it and no road runs over it. The face falls to the right of the line, h wide, less where it fades out
+  for(const n of f.notes)if(n.kind==='cliff'){
+   const p=n.pts.map(q=>at(n.m,q)),run=[0];p.slice(1).forEach((b,i)=>run.push(run[i]+Math.hypot(b[0]-p[i][0],b[1]-p[i][1])));
+   const onFace=([x,y])=>p.some((b,i)=>{if(!i)return false;const a=p[i-1],l=run[i]-run[i-1];if(l<.01)return false;const u=((x-a[0])*(b[0]-a[0])+(y-a[1])*(b[1]-a[1]))/l;if(u<0||u>l)return false;
+    const down=((y-a[1])*(b[0]-a[0])-(x-a[0])*(b[1]-a[1]))/l,d=run[i-1]+u,[s,e]=n.fade,k=Math.min(1,s?d/s:1,e?(run.at(-1)-d)/e:1);return k>.4&&down>8&&down<n.h*k*.95});
+   for(const b of things)if(!WILD.test(b.id)&&!/scree|step|track|bridge|fall|ramp|rail|fence|vine/i.test(b.id)&&[[0,0],[-.25,-.25],[.25,-.25],[.25,.25],[-.25,.25]].some(([k,l])=>onFace([b.at[0]+k*(b.span?.[0]||0),b.at[1]+l*(b.span?.[1]||0)])))out.push(`${F}${b.label} stands on the face of a cliff. Move it to the high or the low ground`);
+   const ramps=f.notes.filter(m=>m.name==='cliffRamp'||/cutSteps|goatTrack/.test(m.name));
+   for(const m of f.notes)if(m.kind==='road'){const way=m.pts.map(q=>at(m.m,q)).flatMap((q,i,l)=>{const z=l[i+1];if(!z)return[q];const k=Math.ceil(Math.hypot(z[0]-q[0],z[1]-q[1])/30)||1;return Array.from({length:k},(_,j)=>[q[0]+(z[0]-q[0])*j/k,q[1]+(z[1]-q[1])*j/k])}),hit=way.find(q=>q[0]>0&&q[1]>0&&q[0]<f.w&&q[1]<f.h&&onFace(q)&&!ramps.some(z=>{const c=at(z.m,[z.x||0,z.y||0]);return Math.hypot(c[0]-q[0],c[1]-q[1])<500}));
+    if(hit)out.push(`${F}the ${m.name} runs over the face of a cliff at (${R(hit[0])}, ${R(hit[1])}). Leave a gap in the cliff, or lay a cliffRamp`)}
+  }
+  if(f.open&&!f.below&&!bodies.length&&!roofs.length&&!masses.length&&!f.notes.some(n=>n.kind==='rock')){const trees=things.filter(t=>t.plant&&CROWN.test(t.id));let free=0;
+   for(let y=30;y<f.h;y+=60)for(let x=30;x<f.w;x+=60)if(!roads.some(r=>r.parts.some(p=>toLine([x,y],p)<r.w/2+60))&&!water.some(p=>wetIn(p,[x,y])))free+=3600;
+   const share=trees.reduce((s,t)=>s+Math.PI*(t.span[0]+t.span[1])**2/16,0)/free;   // of the ground away from roads and water, what lies under crowns
+   if(trees.length>5&&free>1e6&&share<.25)notes.push(`${F}${trees.length} trees, and only ${R(100*share)}% of the open ground lies under them. If this is a wood, fill it to the edges: node scripts/woods.mjs <dungeon-folder> <room>`)}
   if(f.open&&f.w*f.h>4e6&&roads.filter(r=>r.label==='street').length>1&&roofs.length<6)notes.push(`${F}${roofs.length} houses along ${roads.filter(r=>r.label==='street').length} streets. If this is a town, give it more streets and smaller "keep" boxes`);
   // a road needs a bridge
   for(const r of roads){const first=r.parts.flatMap(p=>[.25,.75].map(u=>[p.a[0]+(p.b[0]-p.a[0])*u,p.a[1]+(p.b[1]-p.a[1])*u])).find(q=>q[0]>0&&q[1]>0&&q[0]<f.w&&q[1]<f.h&&wet(q)&&!bridges.some(b=>inside(q,b)));
