@@ -308,7 +308,26 @@ function drawWet(r,item,x,y,rot){
  rippleOver(item.wet.preset,mask,x-w/2,y-h/2,w,h,waterLight(),f&&[f[0]*c-f[1]*s,f[0]*s+f[1]*c],rot,Math.max(.4,Math.min(1,Math.min(w,h)/420)));
  if(item.wet.boil)effect('boil',x-w/2,y-h/2,w,h,{mask,rot,k:1,c3:[1,1,1],p1:[item.wet.boil,0,0,0]});
 }
-const floorLiquidsInView=()=>!!scene.cfg.liquids?.length&&(!fogOn()||scene.rooms.some(r=>playerRoomInView(r,0)))||!!scene.cfg.wetRooms?.length&&scene.rooms.some(r=>scene.cfg.wetRooms.includes(r.id)&&playerRoomInView(r,0));
+/* where a floor's liquid lies, on a grid of 160 x 120, read once from its mask */
+function liquidCells(mask){
+ if(mask.cells)return mask.cells;
+ const w=160,h=120,px=new Uint8Array(w*h*4),fb=gl.createFramebuffer(),t=floorTexture(w,h),was=gl.getParameter(gl.FRAMEBUFFER_BINDING),p=BELOW.cover||(BELOW.cover=prog(COVER_FS));
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.viewport(0,0,w,h);gl.disable(gl.BLEND);
+ gl.useProgram(p.p);bind(0,mask.a);gl.uniform1i(p.u.A,0);gl.uniform4f(p.u.r,0,0,1,1);gl.uniform4f(p.u.cam,0,0,2,2);gl.uniform2f(p.u.rot,1,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);
+ gl.enable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,was);gl.viewport(0,0,gl.canvas.width,gl.canvas.height);gl.deleteFramebuffer(fb);gl.deleteTexture(t);
+ const cells=mask.cells=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)cells[y*w+x]=px[((h-1-y)*w+x)*4]>8?1:0;
+ return cells;
+}
+/* does any of the liquid show in the window? On a floor below: through an opening */
+function liquidShows({preset,room:id}){
+ const r=scene.rooms.find(r=>r.id===id),mask=r&&inRoom(r,()=>sceneSprite(r,'liquid:'+preset));if(!mask||mask.w<2)return true;   // still on its way
+ const cells=liquidCells(mask),u=FW/160,v=FH/120,dx=innerWidth/2/scale,dy=innerHeight/2/scale,c=(n,most)=>clamp(Math.floor(n),0,most);
+ for(let y=c((view.cy-dy)/v-1,119);y<=c((view.cy+dy)/v+1,119);y++)for(let x=c((view.cx-dx)/u-1,159);x<=c((view.cx+dx)/u+1,159);x++)
+  if(cells[y*160+x]&&(!BELOW.on||openIn(x*u,y*v,(x+1)*u,(y+1)*v)))return true;
+ return false;
+}
+const floorLiquidsInView=()=>!!scene.cfg.liquids?.length&&(!fogOn()||scene.rooms.some(r=>playerRoomInView(r,0)))&&scene.cfg.liquids.some(liquidShows)||!!scene.cfg.wetRooms?.length&&scene.rooms.some(r=>scene.cfg.wetRooms.includes(r.id)&&playerRoomInView(r,0));
 const MECH_ATMOSPHERES=typeof CANONICAL_ATMOSPHERES==='object'?CANONICAL_ATMOSPHERES.presets:{};
 const MECH_TINTS=typeof CANONICAL_ATMOSPHERES==='object'?CANONICAL_ATMOSPHERES.tints||{}:{};
 /* the artwork a declared transform names: a canonical asset part, or a whole prop. The compiler prepares it under mech:<id> */

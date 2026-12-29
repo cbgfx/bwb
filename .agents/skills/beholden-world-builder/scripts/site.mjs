@@ -83,7 +83,6 @@ export function readSite(dir){
   const meta=adventure.cfg.floors.find(x=>x.id===f.id),[w,h]=meta.size;let notes=[];
   scope.__run={w,h};vm.runInContext('FW=__run.w;FH=__run.h;__notes.length=0;SIGHT.rec=true',scope);
   for(const p of f.parts){
-   if(p.id.startsWith('below/'))continue;   // judged on its own floor
    const from=vm.runInContext('__notes.length',scope);scope.__data=structuredClone(p.data);scope.__seed=p.seed;
    try{vm.runInContext(`(()=>{const L=layer(1,1);L.reuse=true;reseed(__seed);const g=(function*(L,data){const CFG=undefined,room=undefined,scene=undefined,S=undefined,ALL=undefined,DATA=undefined,anim=undefined,IMG=undefined;\n${p.code}\n})(L,__data);for(const x of g);})()`,scope,{timeout:20000,filename:p.id})}
    catch(e){problems.push(`${p.id}: the layout check cannot run this art script (${String(e.message).split('\n')[0]})`)}

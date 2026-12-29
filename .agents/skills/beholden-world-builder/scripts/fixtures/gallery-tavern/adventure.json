@@ -1,0 +1,141 @@
+{
+ "id": "gallery-tavern",
+ "title": "The Gallery Tavern",
+ "subtitle": "A common room under a wooden gallery",
+ "stateVersion": 1,
+ "floors": [
+  {
+   "id": "ground",
+   "name": "Common room",
+   "level": 0,
+   "size": [
+    1440,
+    1080
+   ],
+   "ambient": [
+    0.56,
+    0.52,
+    0.5
+   ],
+   "fog": true,
+   "occlusion": true,
+   "sky": {
+    "indoors": [
+     [
+      159,
+      159,
+      1122,
+      702
+     ]
+    ],
+    "windows": []
+   },
+   "art": [
+    {
+     "id": "ground",
+     "file": "ground.js",
+     "pass": "terrain",
+     "bounds": [
+      0,
+      0,
+      1440,
+      1080
+     ]
+    },
+    {
+     "id": "walls",
+     "file": "walls.js",
+     "pass": "architecture",
+     "bounds": [
+      0,
+      0,
+      1440,
+      1080
+     ]
+    }
+   ]
+  },
+  {
+   "id": "upper",
+   "name": "Gallery",
+   "level": 1,
+   "below": "ground",
+   "size": [
+    1440,
+    1080
+   ],
+   "ambient": [
+    0.56,
+    0.52,
+    0.5
+   ],
+   "fog": true,
+   "occlusion": true,
+   "sky": {
+    "indoors": [
+     [
+      159,
+      159,
+      1122,
+      702
+     ]
+    ],
+    "windows": []
+   },
+   "art": [
+    {
+     "id": "ground",
+     "file": "ground.js",
+     "pass": "terrain",
+     "bounds": [
+      0,
+      0,
+      1440,
+      1080
+     ]
+    },
+    {
+     "id": "walls",
+     "file": "walls.js",
+     "pass": "architecture",
+     "bounds": [
+      0,
+      0,
+      1440,
+      1080
+     ]
+    }
+   ]
+  }
+ ],
+ "rooms": [
+  {
+   "id": "yard",
+   "floor": "ground"
+  },
+  {
+   "id": "common",
+   "floor": "ground"
+  },
+  {
+   "id": "backRoom",
+   "floor": "ground"
+  },
+  {
+   "id": "gallery",
+   "floor": "upper"
+  },
+  {
+   "id": "guestA",
+   "floor": "upper"
+  },
+  {
+   "id": "guestB",
+   "floor": "upper"
+  },
+  {
+   "id": "guestC",
+   "floor": "upper"
+  }
+ ]
+}

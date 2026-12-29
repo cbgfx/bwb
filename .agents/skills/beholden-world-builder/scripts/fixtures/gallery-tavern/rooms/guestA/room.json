@@ -1,0 +1,34 @@
+{
+ "name": "Guest room",
+ "area": [
+  180,
+  180,
+  339,
+  219
+ ],
+ "revealed": false,
+ "objects": [
+  {
+   "id": "guestA-bed",
+   "name": "Bed",
+   "asset": "narrowBed",
+   "x": 240,
+   "y": 250
+  },
+  {
+   "id": "guestA-chest",
+   "name": "Chest",
+   "asset": "chest",
+   "x": 469,
+   "y": 215
+  }
+ ],
+ "placements": [
+  {
+   "asset": "rug",
+   "x": 369.5,
+   "y": 310,
+   "options": {}
+  }
+ ]
+}

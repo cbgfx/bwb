@@ -139,11 +139,11 @@ ok('one switch for two torches is named',has(map({room:{mechanisms:[{id:'lights'
  ok('an upper floor that forgets the floor below is named',has(make(null,deck),/^top: the floor below disappears/)===true);
  const good=make('ground',deck);ok('with "below" it is accepted',!findLayout(good).length,findLayout(good));
  ok('painting the ground again over it is named',has(make('ground','meadow(L,box(0,0,1920,1080),{x:0,y:0,w:1920,h:1080});'),/meadow is painted over the floor below/)===true);
- const [g,t]=readAdventure(good).floors,ids=t.parts.map(p=>p.id);ok('the build paints everything of the floor below first, its furniture too',g.parts.every((p,i)=>ids[i]==='below/'+p.id)&&ids.some(i=>/object-Stand/.test(i))&&ids.at(-1)==='floor/top/deck',ids);
+ {const t=readAdventure(good).floors[1];ok('the build leaves the floor below to the runtime',!t.parts.some(p=>/^below\//.test(p.id)),t.parts.map(p=>p.id))}
  assert.throws(()=>readAdventure(make('top',deck)),/not below it/);ok('a floor cannot lie below itself',true);
  const b=await bake(good,path.join(out,'below.bwb')),p=await launch(buildRuntime(path.join(out,'below.html')).out+'?test',{shots:out,pkg:b.out});
  try{await p.rest(1200);const walls=()=>p.ev('SIGHT.walls.length'),down=await walls();await p.ev('goTo("deck")');await p.until('scene.id==="top"&&ready',15000);await p.idle();await p.shot('below');
-  ok('its walls block no sight up there',down>0&&await walls()===0,[down,await walls()]);ok('no errors with a floor below',!p.errors.length,p.errors)}finally{await p.close()}}
+  ok('the walls below block no sight up there',down>0&&await walls()===0,[down,await walls()]);ok('no errors with a floor below',!p.errors.length,p.errors)}finally{await p.close()}}
 /* ---- exceptions need a reason, and die with the position */
 {const d=map({room:{objects:[door,obj('Load','sack',905,545)]}}),f=findLayout(d)[0],w=v=>put(path.join(d,'layout.json'),v);
  w({accepted:[{finding:f,why:'ok'}]});ok('an exception without a reason does not count',checkLayout(d).wrong.length===2);

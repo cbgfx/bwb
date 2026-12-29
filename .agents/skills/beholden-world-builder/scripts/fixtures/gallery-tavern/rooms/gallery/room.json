@@ -1,0 +1,77 @@
+{
+ "name": "Gallery",
+ "area": [
+  180,
+  441,
+  1080,
+  399
+ ],
+ "revealed": true,
+ "objects": [
+  {
+   "id": "doorA",
+   "name": "Guest room door",
+   "kind": "door",
+   "asset": "swingDoor",
+   "x": 360,
+   "y": 420,
+   "rot": 0,
+   "swing": 1,
+   "options": {
+    "variant": "braced oak"
+   }
+  },
+  {
+   "id": "doorB",
+   "name": "Guest room door",
+   "kind": "door",
+   "asset": "swingDoor",
+   "x": 720,
+   "y": 420,
+   "rot": 0,
+   "swing": 1,
+   "options": {
+    "variant": "braced oak"
+   }
+  },
+  {
+   "id": "doorC",
+   "name": "Guest room door",
+   "kind": "door",
+   "asset": "swingDoor",
+   "x": 1080,
+   "y": 420,
+   "rot": 0,
+   "swing": 1,
+   "options": {
+    "variant": "braced oak"
+   }
+  }
+ ],
+ "placements": [
+  {
+   "asset": "wallTorch",
+   "x": 540,
+   "y": 463
+  },
+  {
+   "asset": "wallTorch",
+   "x": 900,
+   "y": 463
+  }
+ ],
+ "lamps": [
+  {
+   "x": 540,
+   "y": 483,
+   "flame": true,
+   "radius": 320
+  },
+  {
+   "x": 900,
+   "y": 483,
+   "flame": true,
+   "radius": 320
+  }
+ ]
+}

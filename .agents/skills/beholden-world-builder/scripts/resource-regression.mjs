@@ -129,7 +129,7 @@ await fixture('tiled-scale',scaleFixture(35,output),async d=>{
  const key=await d.ev(`[...TILES.map.keys()][0]`);
  const tile=JSON.parse(key).slice(1);
  const same=await d.ev(`(async()=>{
-  const [q,ix,iy]=${JSON.stringify(tile)},U=TILES.T/q,a=TILES.A/q;
+  const [q,ix,iy]=${JSON.stringify(tile)},U=tileSide(q)/q,a=TILES.A/q;
   const key=artworkKey('tile',scene.id,q,ix,iy);
   await ARTWORK_DISK.pending.get(key);
   const saved=await readArtwork(key);

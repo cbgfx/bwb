@@ -57,7 +57,7 @@ A finished map is only `dungeons/<slug>.bwb`. It holds what the table plays and 
 - **Ground from the library** (`meadow`, `caveGround`, `flagstones`, `cobbles`, `planks`, `liquidGround`): it repeats and costs nothing.
 - **Outdoors needs `sky`** on the floor, with `indoors` and `windows`. Underground leaves it out. Rock (`boulders`) surrounds only what is cut into rock; elsewhere paint what is really outside, or plain black.
 - **All walls of a floor in one call,** after the floors of the rooms on both sides.
-- An upper floor sets `"below"` and paints only what is new up there.
+- An upper floor sets `"below"`, paints what is solid up there and leaves holes open: the floor below shows through them live.
 
 **5. Make it really work.** If the beam bends, trace the beam. Keep rules in small plain functions, apart from drawing, and test them first. Every action shows its consequence at once: movement, light, a shake. Failure is dramatic; success changes the room. Facts go in `S`, then `save()`; moving values in `anim`; delays through `later()`, never `setTimeout`.
 

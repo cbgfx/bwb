@@ -156,8 +156,8 @@ function dropSceneArtwork(id){
 }
 function trimSceneArtwork(keep,reserve=0,count=0){
  for(const id of SCENE_ART.entries.keys()){
-  if(SCENE_ART.bytes+reserve<=SCENE_ART.budget&&SCENE_ART.entries.size+count<=SCENE_ART.limit)break;
-  if(id!==scene?.id&&id!==keep.id)dropSceneArtwork(id);
+  if(SCENE_ART.bytes+reserve<=SCENE_ART.budget&&SCENE_ART.entries.size+count<=SCENE_ART.limit+(floorUnder(scene)?1:0))break;
+  if(![scene?.id,keep.id,scene?.cfg.below,keep.cfg.below].includes(id))dropSceneArtwork(id);
  }
 }
 function cancelScenePreparation(){

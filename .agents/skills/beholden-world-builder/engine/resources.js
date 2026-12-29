@@ -135,8 +135,8 @@ async function putTogether(id,rec,a,m){
  const own=n=>built?!has(built,n):!bits.some(b=>has(b,n)),area={w:rec.w,h:rec.h,at:rec.at||[0,0,1],grounds,shade,ops};
  const out=[['a',a],['m',m]].map(([ch,img])=>{
   const c=new OffscreenCanvas(img.width,img.height),x=c.getContext('2d'),k=img.width/rec.w;
-  layArea(x,ch,area,k);x.scale(k,img.height/rec.h);clipBlocks(x,rec.w,rec.h,own);x.drawImage(img,0,0,rec.w,rec.h);
-  releaseDecodedImage(img);return c.transferToImageBitmap()});
+  layArea(x,ch,area,k);x.scale(k,img.height/rec.h);clipBlocks(x,rec.w,rec.h,own);x.clearRect(0,0,rec.w,rec.h);x.drawImage(img,0,0,rec.w,rec.h);
+  releaseDecodedImage(img);return c.transferToImageBitmap()});   // its own pixels replace what lies there: an upper floor may be open in them
  releaseDecodedImage(shade);return out;
 }
 async function readPreparedArtwork(key,{yieldBetween=false}={}){

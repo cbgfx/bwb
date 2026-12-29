@@ -43,7 +43,9 @@ function store(){
 }
 function save(){
  environmentalSample=null;
- store();drawDM();
+ store();
+ if(BELOW.on){BELOW.redraw=true;OVT=-1;requestFrame();return}   // something on the floor below: the DM screen belongs to the floor above it
+ drawDM();
  if(OV&&DM&&!DM.closed&&overviewState()!==OVState){OVT=-1;paintOverview()}
  requestFrame();
 }
@@ -94,7 +96,7 @@ function dmLog(html){ALL.log.unshift({room:room.id,html,at:new Date().toTimeStri
 
 /* ---- timers that a reset or room change always cancels -------------------- */
 const timers=new Map();
-function later(ms,fn){const r=room,id=setTimeout(()=>{timers.delete(id);inRoom(r,fn)},ms);timers.set(id,r);return id}
+function later(ms,fn){const r=room,id=setTimeout(()=>{timers.delete(id);atFloorOf(r,()=>inRoom(r,fn))},ms);timers.set(id,r);return id}
 const cancel=id=>{clearTimeout(id);timers.delete(id)};
 const cancelAll=owner=>{for(const [id,r] of timers)if(!owner||r===owner)cancel(id)};
 
@@ -146,7 +148,7 @@ function loadRoom(id,cached){
  SCENE_ART.queued=null;
  const prepared=takeSceneArtwork(sc,cached);
  const previous=scene;
- releaseFloorCache();releaseTiles();
+ closeBelow();releaseFloorCache();releaseTiles();
  for(const k in IMGS)delete IMGS[k];
  scene=sc;[FW,FH]=sc.cfg.size||[W,H];spellActivate(sc.id);if(!lightOcclusionOn())releaseOcc();if(!skyOn())releaseSkyMask();
  ALL.room=first.id;SIGHT.walls=SIGHT.baseSegs=SIGHT.segs=prepared.walls;SIGHT.key=null;SIGHT.fogKey=null;SIGHT.open=null;OCC.keys=[];OCC.polys.clear();SKY.key='';SKY.d=ALL.night?0:1;if(skyOn()){skyFrame(60);SKY.flashT=9;SKY.next=1.2}
@@ -159,7 +161,7 @@ function loadRoom(id,cached){
  environmentalSample=null;
  sampledFloor=!skyOn()&&typeof sc.cfg.ambient!=='function'&&sc.rooms.some(r=>r.environmentLights)&&sc.rooms.every(r=>!r.lights||r.animating);
  animated=typeof sc.cfg.ambient==='function'||sc.rooms.some(r=>!r.animating&&(r.update||r.lights||r.draw||r.fx||r.doors));
- resize(true);save();queueAdjacentArtwork(previous);
+ resize(true);openBelow();save();queueAdjacentArtwork(previous);
 }
 /* the room the DM window and the tests treat as current */
 function focusRoom(r){setRoom(r);ALL.room=r.id;drawDM();save()}
@@ -167,21 +169,24 @@ function focusRoom(r){setRoom(r);ALL.room=r.id;drawDM();save()}
 let goSeq=0,goReading=0;   // the last floor asked for, and the one whose stored artwork is still being read
 function goTo(id,onReady){
  const sc=sceneOf(id),r=CFG.rooms.find(x=>x.id===id);if(!sc)return;
+ if(BELOW.on){if(sc!==scene)BELOW.after.push(()=>goTo(id,onReady));return}   // a way taken on the floor below, seen from up here
  goReading=0;
  if(sc===scene){goSeq++;if(r)focusRoom(r);onReady?.();return}   // the last request wins: a floor still loading no longer appears
  MAP_TOOLS.cancel();
  const seq=++goSeq,diagStart=DIAG?performance.now():0,diagFrom=scene?.id||null;
+ // floors that stand on each other keep the view; any other is shown whole
+ const enter=()=>{const keep=sameGrid(scene,sc);fadeFloor();loadRoom(id);if(!keep)Object.assign(view,{z:1,cx:FW/2,cy:FH/2});viewChanged();onReady?.();finishDiag()};
  const readyEntry=SCENE_ART.entries.has(sc.id)||(SCENE_ART.pending?.sc===sc&&SCENE_ART.pending.steps);
  const finishDiag=()=>{if(DIAG)requestAnimationFrame(()=>{DIAG.transitions.push({from:diagFrom,to:sc.id,prepared:!!readyEntry,ms:Math.round((performance.now()-diagStart)*10)/10});if(DIAG.transitions.length>64)DIAG.transitions.shift()})};
  if(!readyEntry&&sc.cfg.cacheArtwork!==false&&hasPreparedArtwork(sceneMapKey(sc))){
   cancelScenePreparation();goReading=seq;
   warmArtworkRead(sc).then(async cached=>{
    if(seq!==goSeq||!await buildSceneInSteps(sc,cached,()=>seq===goSeq))return;
-   goReading=0;loadRoom(id);Object.assign(view,{z:1,cx:FW/2,cy:FH/2});viewChanged();onReady?.();finishDiag();
+   goReading=0;enter();
   });
   return;
  }
- loadRoom(id);Object.assign(view,{z:1,cx:FW/2,cy:FH/2});viewChanged();onReady?.();finishDiag()}
+ enter()}
 function roomBounds(r){
  const rects=shapeOf(r);if(!rects?.length)return null;
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
@@ -243,16 +248,16 @@ const atmospheric=r=>!!r.atmosphere&&playerRoomInView(r,160);
 const inMotion=()=>skyTransitioning()||spellAnimating()||rings.some(q=>!q.ambient)||parts.some(p=>!p.ambient)||
  scene.rooms.some(r=>r.animating&&inRoom(r,()=>r.animating()));
 function requestFrame(dirty=true){
- dirtyFrame||=dirty;
+ dirtyFrame||=dirty;if(dirty)BELOW.stale=true;
  if(!ready||frameId)return;
  const target=!document.hidden?window:OV&&ovOn()&&OVT<0&&DM&&!DM.closed&&!DM.document.hidden?DM:null;
  if(!target)return;
  frameWindow=target;frameId=target.requestAnimationFrame(()=>{
   frameId=0;frameWindow=null;
-  const ms=performance.now(),full=animated||inMotion();
+  const ms=performance.now(),full=animated||inMotion()||belowMoving();
   if(DIAG){if(DIAG.lastMs>0){const gap=ms-DIAG.lastMs;DIAG.gaps.push(gap);if(DIAG.gaps.length>600)DIAG.gaps.shift()}DIAG.lastMs=ms}
   if(dirtyFrame||full||ms-lastPaint>=1000/30-1){dirtyFrame=false;lastPaint=ms;frame(ms,true)}
-  const ambient=floorLiquidsInView()||weatherMoving()||spellAmbient()||parts.length||rings.length||scene.rooms.some(atmospheric)||
+  const ambient=floorLiquidsInView()||weatherMoving()||spellAmbient()||parts.length||rings.length||scene.rooms.some(atmospheric)||belowAmbient()||
    (environmentalSample?.steady.some(steady=>!steady)&&(!fogOn()||scene.rooms.some(r=>playerRoomInView(r,80))))||
    (sampledFloor&&!environmentalSample);   // bake the settled lights once a mechanism stops
   if((full||ambient||dirtyFrame)&&!document.hidden||OVT<0&&overviewVisible())requestFrame(false);   // the second part: until the DM's picture is taken
@@ -268,9 +273,20 @@ function renderingVisibilityChanged(){
 document.addEventListener('visibilitychange',renderingVisibilityChanged);
 // back from the DM tab, the keys work at once: in the runtime the map is a frame, which does not get the focus back by itself
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.focus()});
+/* everything that stands on a painted floor, in order. entire: for the DM's picture, with nothing hidden and no roofs */
+function paintLayers(t,dt,entire=false){
+ const rs=scene.rooms,each=f=>{for(const r of rs)inRoom(r,()=>f(r))};
+ // layer 0 above the baked floor: liquids (drawTerrain), then terrain items such as scene overlays and collapsed floors
+ drawFloorLiquids();each(r=>r.drawTerrain?.(t,dt));drawSceneLayer(rs,'terrain');drawSceneLayer(rs,'architecture');
+ drawSceneLayer(!entire&&fogOn()&&SIGHT.secret?.size?rs.filter(r=>!SIGHT.secret.has(r)):rs,'furniture');   // nothing of a secret room reaches over its wall
+ each(r=>r.draw?.(t,dt));
+ drawSceneLayer(rs,'overhead');
+ each(r=>r.drawOverhead?.(t,dt));if(!entire)drawRoofs();
+ drawSpells(entire);
+}
 function frame(ms,clipToPlayer=false){
  const t=ms/1000,dt=Math.max(0,Math.min(.05,t-last));last=now=t;const rs=scene.rooms,c=scene.cfg,each=f=>{for(const r of rs)inRoom(r,()=>f(r))};
- camera();TILES.frame++;const camKey=closeUp()?CAM.join():'';
+ belowFrame(t,dt);camera();TILES.frame++;const camKey=closeUp()?CAM.join():'';
  // a baked floor's lights() and a changing assembly follow a moving mechanism live, then join the bake, unpulsed, once it settles
  const cue=sampledFloor&&clipToPlayer&&(spellAnimating()||rs.some(r=>r.lights&&inRoom(r,()=>r.animating())||r.assemblies?.some(a=>inRoom(r,()=>a.animating()))));
  each(r=>{if(!r.animating||r.animating())r.update?.(t,dt);if((!sampledFloor||!clipToPlayer)&&!underRoof(r)){r.environmentLights?.(t);r.lights?.(t)}});
@@ -289,7 +305,7 @@ function frame(ms,clipToPlayer=false){
   }
  }
  if(fogOn())fogMask();
- gl.viewport(0,0,gl.canvas.width,gl.canvas.height);if(closeUp())gl.clear(gl.COLOR_BUFFER_BIT);
+ gl.viewport(0,0,gl.canvas.width,gl.canvas.height);if(closeUp()||c.below)gl.clear(gl.COLOR_BUFFER_BIT);
  // the DM's Flames slider (torch) sets fires and lamps; the light of the place itself never follows it
  const flash=Math.max(...rs.map(r=>ANIMS[r.id]?.flash||0));
  const ambient=1+flash*1.2,colour=typeof c.ambient==='function'?inRoom(room,()=>c.ambient(t)):c.ambient||[.43,.4,.52];
@@ -308,21 +324,16 @@ function frame(ms,clipToPlayer=false){
  const picture=overviewDue(t),clipped=clipToPlayer&&!picture&&clipPlayerPass();
  const bake=sample&&flash===0&&!cue?{sample,pulse,activeColours}:null;
  const paintMap=TILES.on?()=>drawTiles(glow):()=>draw(IMG._map,0,0,FW,FH,{glow,ground:true});
+ if(BELOW.sc&&openIn(...VIEWR))drawBelow(BELOW.tex,[VIEWR[0],VIEWR[1],VIEWR[2]-VIEWR[0],VIEWR[3]-VIEWR[1]],gl.canvas.width,gl.canvas.height);
  if(sample&&!bake)paintMap();
  else drawFloor(TILES.on?TILES:IMG._map,glow,bake?key+'|'+sample.steady:key,clipped,bake,paintMap,[VIEWR[0],VIEWR[1],VIEWR[2]-VIEWR[0],VIEWR[3]-VIEWR[1]]);
- // layer 0 above the baked floor: liquids (drawTerrain), then terrain items such as scene overlays and collapsed floors
- SCENE_ART.drawSeq++;drawFloorLiquids();each(r=>r.drawTerrain?.(t,dt));drawSceneLayer(rs,'terrain');drawSceneLayer(rs,'architecture');
- drawSceneLayer(!picture&&fogOn()&&SIGHT.secret?.size?rs.filter(r=>!SIGHT.secret.has(r)):rs,'furniture');   // nothing of a secret room reaches over its wall
- each(r=>r.draw?.(t,dt));
- drawSceneLayer(rs,'overhead');
- each(r=>r.drawOverhead?.(t,dt));if(!picture)drawRoofs();
- drawSpells();
+ SCENE_ART.drawSeq++;paintLayers(t,dt,picture);
  drawWeather(t);
  if(clipped)gl.disable(gl.SCISSOR_TEST);
- const paintFx=parts.length||rings.length||spellFxNeeded()||rs.some(r=>r.fx||atmospheric(r));
+ const paintFx=parts.length||rings.length||spellFxNeeded()||rs.some(r=>r.fx||atmospheric(r))||belowAmbient();
  if(paintFx||fxPainted){
   const k=fx.canvas.width/(VIEWR[2]-VIEWR[0]);fx.setTransform(k,0,0,k,-VIEWR[0]*k,-VIEWR[1]*k);fx.globalAlpha=1;fx.globalCompositeOperation='source-over';fx.clearRect(VIEWR[0],VIEWR[1],VIEWR[2]-VIEWR[0],VIEWR[3]-VIEWR[1]);
-  drawSpellFx(t,dt);
+  belowFx(t,dt);drawSpellFx(t,dt);
   fx.globalCompositeOperation='lighter';
   each(r=>r.fx?.(t,dt));
   ambientFx=true;try{each(r=>{if(atmospheric(r))r.atmosphere(t,dt)})}finally{ambientFx=false}
@@ -338,7 +349,7 @@ function frame(ms,clipToPlayer=false){
 function clipPlayerPass(){
  const dx=innerWidth/2/scale,dy=innerHeight/2/scale;
  let left=view.cx-dx,top=view.cy-dy,right=view.cx+dx,bottom=view.cy+dy;
- if(fogOn()){
+ if(fogOn()&&!BELOW.sc){   // a floor below shows outside the rooms of this one
   const [x0,y0,x1,y1]=SIGHT.fogBounds;
   left=Math.max(left,x0);top=Math.max(top,y0);right=Math.min(right,x1);bottom=Math.min(bottom,y1);
  }
@@ -356,7 +367,7 @@ function clipPlayerPass(){
    by the page; a tiled floor's canvases are the size of the window and draw the part of the floor in view. */
 let scale=1,fit=1;const view={z:1,cx:W/2,cy:H/2};
 const closeUp=()=>TILES.on||view.z>1.001;   // the canvases show the window, not the whole floor
-const zoomMax=()=>2*Math.max(1,FW/W,FH/H);   // 16 squares across: artwork has 2 pixels a unit, so closer in there is nothing more to see
+const zoomMax=()=>2*Math.max(1,FW/W,FH/H);   // 16 squares across: floors are stored at 1.5 pixels a unit for a table showing 20, so closer in there is nothing more to see
 function resize(force){
  fit=Math.min(innerWidth/FW,innerHeight/FH);view.z=clamp(view.z,1,zoomMax());scale=fit*view.z;
  const half=(n,size)=>n*scale<=size?n/2:null,keep=(v,n,size)=>half(n,size)??clamp(v,size/2/scale,n-size/2/scale);
@@ -375,7 +386,7 @@ const pan=(dx,dy)=>{view.cx+=dx/scale;view.cy+=dy/scale;viewChanged()};         
 function fitMap(){Object.assign(view,{z:1,cx:FW/2,cy:FH/2});viewChanged()}
 function drawGrid(){const c=$('grid').getContext('2d'),[vx,vy,vx1,vy1]=closeUp()?VIEWR:[0,0,FW,FH],k=c.canvas.width/(vx1-vx);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,c.canvas.width,c.canvas.height);c.setTransform(k,0,0,k,-vx*k,-vy*k);
  /* a floor's grid: the floor's own; else, once any room authors one, each room's grid (or its area); else the whole floor */
- const grids=scene.solo?[room.grid||{}]:scene.cfg.grid?[scene.cfg.grid]:scene.rooms.some(r=>r.grid)?scene.rooms.map(r=>r.grid||(r.area?{area:()=>box(...r.area)}:{})):[{size:60}];
+ const grids=BELOW.solid?[scene.cfg.grid||{}]:scene.solo?[room.grid||{}]:scene.cfg.grid?[scene.cfg.grid]:scene.rooms.some(r=>r.grid)?scene.rooms.map(r=>r.grid||(r.area?{area:()=>box(...r.area)}:{})):[{size:60}];
  if(gridOn)for(const g of grids){const s=g.size||60,ox=(g.x||0)%s,oy=(g.y||0)%s;for(const path of[].concat(g.area?g.area():box(0,0,FW,FH))){c.save();c.clip(path);c.beginPath();const y0=Math.max(0,vy),y1=Math.min(FH,vy1),x0=Math.max(0,vx),x1=Math.min(FW,vx1);for(let x=ox+Math.max(0,Math.floor((vx-ox)/s))*s;x<=x1;x+=s){c.moveTo(x,y0);c.lineTo(x,y1)}for(let y=oy+Math.max(0,Math.floor((vy-oy)/s))*s;y<=y1;y+=s){c.moveTo(x0,y);c.lineTo(x1,y)}c.strokeStyle=g.color||'#0000007a';c.lineWidth=1.6;c.stroke();c.restore()}}
  if(!scene.solo){c.save();scene.cfg.labels?.(c);c.restore()}for(const r of scene.rooms)inRoom(r,()=>{c.save();r.labels?.(c);c.restore()});MAP_TOOLS.draw(c,false,scale);TRIP_TOOLS.draw(c,false,scale)}
 /* engraved map lettering, for room.labels(c) */
@@ -395,8 +406,9 @@ const pt=e=>{if(TILES.on)return[view.cx+(e.clientX-innerWidth/2)/scale,view.cy+(
 const hitSide=o=>!fogOn()||revealed(o.room)?o.room:o.door&&scene.rooms.find(r=>revealed(r)&&inRects(shapeOf(r),o.x,o.y,26));
 // a spell never stands in the way, however dark: only the DM clicks, and knows what is under it
 const hitVisible=o=>{const side=hitSide(o);return!!side&&visibleAt(o.x,o.y,side)};
-const allHits=()=>scene.rooms.flatMap(r=>inRoom(r,()=>(r.hits?.()||[]).filter(Boolean).map(o=>(o.room=r,o)).filter(hitVisible))).concat(TRIP?TRIP_TOOLS.hits():[]);
-function find(x,y){
+const allHits=()=>scene.rooms.flatMap(r=>inRoom(r,()=>(r.hits?.()||[]).filter(Boolean).map(o=>(o.room=r,o)).filter(hitVisible))).concat(TRIP&&!BELOW.on?TRIP_TOOLS.hits():[]);
+function find(x,y){return findHere(x,y)||throughOpening(x,y,()=>findHere(x,y))}
+function findHere(x,y){
  const hits=allHits();
  for(let i=hits.length-1;i>=0;i--){
   const o=hits[i];
@@ -405,7 +417,7 @@ function find(x,y){
  }
  return null;
 }
-const runHit=(o,f,...a)=>{if(f){requestFrame();return inRoom(o.room,()=>f.apply(o.drag&&f!==o.click?o.drag:o,a))}};
+const runHit=(o,f,...a)=>{if(f){requestFrame();return atFloorOf(o.room,()=>inRoom(o.room,()=>f.apply(o.drag&&f!==o.click?o.drag:o,a)))}};
 const hit=$('hit'),cur=o=>hit.style.cursor=!o?'default':o.cursor||(o.drag?'grab':o.click?'pointer':'default');
 /* The left button drags the view, unless it took hold of something that is itself dragged; a press that moves is never a click. The middle button drags it too.
    The right button only opens the DM's object menu, when it is released and never on the contextmenu event of that press: Firefox on Linux
@@ -438,10 +450,10 @@ function mapMenu(e){
  const[x,y]=pt(e);dmOpenWorldContextMenu(document,x,y,e.clientX,e.clientY);
 }
 hit.onpointerdown=e=>{if(dmCtx?.doc===document)dmCloseContextMenu(document,false);if(!ready||dragging||e.button)return;rightPress=false;const[x,y]=pt(e);if(MAP_TOOLS.commit(x,y,document))return;if(spellTarget){spellCommitTargetClick(x,y);return}const o=find(x,y);if(!o)return;if(o.drag)enterHit(o);dragging={id:o.id,o,x,y,moved:false,ptr:e.pointerId};hit.setPointerCapture(e.pointerId);if(o.drag)hit.style.cursor='grabbing'};
-hit.onpointermove=e=>{if(panning||!ready)return;const[x,y]=pt(e),d=dragging;if(spellTarget&&!d){spellUpdateTargetPreview(x,y);hit.style.cursor='crosshair';return}if(!d){const o=find(x,y);if(HOVER?.id!==o?.id||HOVER?.room!==o?.room.id){environmentalSample=null;requestFrame()}HOVER=o?{room:o.room.id,id:o.id}:null;hoverId=HOVER&&HOVER.room===room.id?HOVER.id:null;cur(o);return}if(e.pointerId!==d.ptr)return;if(!hitVisible(d.o)){hit.onpointercancel();cur(null);return}const dx=x-d.x,dy=y-d.y;if(!d.moved&&Math.hypot(dx,dy)>14){d.moved=true;runHit(d.o,d.o.drag?.start)}if(d.moved)runHit(d.o,d.o.drag?.move,dx,dy,x,y)};
-const enterHit=o=>{if(o.room!==room&&!scene.solo){setRoom(o.room);ALL.room=o.room.id;drawDM()}};
+hit.onpointermove=e=>{if(panning||!ready)return;const[x,y]=pt(e),d=dragging;if(spellTarget&&!d){spellUpdateTargetPreview(x,y);hit.style.cursor='crosshair';return}if(!d){const o=find(x,y);if(HOVER?.id!==o?.id||HOVER?.room!==o?.room.id){environmentalSample=null;requestFrame()}HOVER=o?{room:o.room.id,id:o.id}:null;hoverId=HOVER&&HOVER.room===room.id?HOVER.id:null;cur(o);return}if(e.pointerId!==d.ptr)return;if(!atFloorOf(d.o.room,()=>hitVisible(d.o))){hit.onpointercancel();cur(null);return}const dx=x-d.x,dy=y-d.y;if(!d.moved&&Math.hypot(dx,dy)>14){d.moved=true;runHit(d.o,d.o.drag?.start)}if(d.moved)runHit(d.o,d.o.drag?.move,dx,dy,x,y)};
+const enterHit=o=>{if(o.room!==room&&!scene.solo&&scene.rooms.includes(o.room)){setRoom(o.room);ALL.room=o.room.id;drawDM()}};
 hit.onpointerup=e=>{if(dragging&&e.pointerId===dragging.ptr)release(e)};
-function release(e){const d=dragging;dragging=null;const[x,y]=pt(e),o=find(x,y);if(d.moved&&d.o.drag){const end=hitVisible(d.o)&&visibleAt(x,y,d.o.room);runHit(d.o,end?d.o.drag.end:d.o.drag.cancel,x-d.x,y-d.y,x,y)}else if(o?.id===d.id&&o.room===d.o.room){enterHit(d.o);runHit(d.o,d.o.click,x,y)}cur(find(x,y))};
+function release(e){const d=dragging;dragging=null;const[x,y]=pt(e),o=find(x,y);if(d.moved&&d.o.drag){const end=atFloorOf(d.o.room,()=>hitVisible(d.o)&&visibleAt(x,y,d.o.room));runHit(d.o,end?d.o.drag.end:d.o.drag.cancel,x-d.x,y-d.y,x,y)}else if(o?.id===d.id&&o.room===d.o.room){enterHit(d.o);runHit(d.o,d.o.click,x,y)}cur(find(x,y))};
 hit.oncontextmenu=e=>{e.preventDefault();if(rightPress)rightPress=false;else mapMenu(e)};   // without a right press: a long touch
 document.addEventListener('pointerdown',e=>{if(dmCtx?.doc===document&&!e.target.closest?.('#dm-ctx-menu'))dmCloseContextMenu(document,false)});
 addEventListener('wheel',e=>{if(!started)return;if(dmCtx?.doc===document)dmCloseContextMenu(document,false);e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
@@ -671,13 +683,13 @@ function dmCloseContextMenu(d,restoreFocus=false){
 function dmRunMenuItem(d,item,target){
  dmCloseContextMenu(d,false);
  if(!item||item.disabled)return;
- if(typeof item.run==='function'){item.run(target);drawDM();return}
+ if(typeof item.run==='function'){if(target?.room)atFloorOf(target.room,()=>item.run(target));else item.run(target);drawDM();return}
  if(item.hit){
   const r=scene.rooms.find(x=>x.id===item.room)||target?.room;
-  if(r){
+  if(r)atFloorOf(r,()=>{
    const o=inRoom(r,()=>(r.hits?.()||[]).find(x=>x&&String(x.id)===String(item.hit)));
    if(o?.click&&hitVisible({...o,room:r}))runHit({...o,room:r},o.click,o.x,o.y);
-  }
+  });
   drawDM();return;
  }
  if(item.cmd)command(item.cmd);
@@ -686,7 +698,7 @@ function dmOpenContextMenu(d,title,status,target,baseItems,x,y,opener=null){
  dmCloseContextMenu(dmCtx?.doc||d,false);
  if(dmLocOpen&&DM&&!DM.closed)dmSetLocOpen(DM.document,false);
  if(target&&typeof target==='object')target.doc=d;
- const extra=DM_ACTIONS.resolve(target);
+ const extra=target?.room?atFloorOf(target.room,()=>DM_ACTIONS.resolve(target)):DM_ACTIONS.resolve(target);
  const seenLabels=new Set();
  const items=[...baseItems,...extra].filter(it=>{if(!it)return false;const k=(it.label||'').toLowerCase();if(k&&seenLabels.has(k))return false;if(k)seenLabels.add(k);return true});
  if(!items.length)return;
@@ -763,13 +775,13 @@ function dmOpenWorldContextMenu(d,wx,wy,cx,cy){
  const trip=TRIP_TOOLS.at(d,wx,wy);if(trip)return TRIP_TOOLS.menu(d,trip,cx,cy);
  const point=[wx,wy],mark=MAP_TOOLS.at(d,wx,wy);
  if(mark){dmOpenContextMenu(d,mark.kind==='note'?'DM note':mark.text||'Marker','',{kind:'map-item'},[...MAP_TOOLS.itemActions(mark,d),...MAP_TOOLS.worldActions(d,wx,wy)],cx,cy);return true}
- const found=dmFindObjectAt(wx,wy);
+ const found=dmFindObjectAt(wx,wy)||throughOpening(wx,wy,()=>{const o=dmFindObjectAt(wx,wy);return o&&hitVisible({room:o.r,x:wx,y:wy,door:o.o?.door})?o:null});   // what the fog down there hides stays hidden
  if(found){
   if(found.kind==='dm'){dmOpenObjectMenu(d,found.r.id,found.id,cx,cy,null,point);return true}
   const rec=dmObjIndex.get(found.r.id+':'+found.o.id)||[...dmObjIndex.values()].find(v=>v.item.envId&&v.item.hitId===found.o.id);   // or the destructible object this is a click on
   if(rec&&!rec.row){dmOpenObjectMenu(d,rec.r.id,String(rec.item.id??found.o.id),cx,cy,null,point);return true}
   const item=dmHitToObject(found.r,found.o);
-  const target={kind:'object',id:String(found.o.id),room:found.r,scene,point,object:item,state:ALL.rooms[found.r.id]};
+  const target={kind:'object',id:String(found.o.id),room:found.r,scene:sceneOf(found.r.id),point,object:item,state:ALL.rooms[found.r.id]};
   dmOpenContextMenu(d,item.name,item.status||'',target,dmObjectActions(found.r,item),cx,cy);
   return true;
  }
@@ -787,7 +799,7 @@ function dmOpenWorldContextMenu(d,wx,wy,cx,cy){
 }
 function dmObjectActions(r,item){
  const cmdRoomId=item?.cmdRoom||r.id;
- const prefix=scene.rooms.length>1?cmdRoomId+'>':'';
+ const prefix=scene.rooms.length>1||!scene.rooms.includes(r)?cmdRoomId+'>':'';
  return (item.actions||[]).filter(Boolean).map(a=>({
   ...a,
   room:cmdRoomId,
@@ -860,7 +872,7 @@ function dmOpenObjectMenu(d,roomId,objId,x,y,opener=null,point=null){
  if((item.inspect||item.material)&&DM&&!DM.closed&&d===DM.document){
   actions.push({label:'Inspect',group:'Details',run:()=>dmShowInspect(item.inspect||{name:item.name,room:r.name||r.id,layer:dmLayerOf(item),status:item.status,protection:item.protection,material:item.material})});
  }
- const target={kind:'object',id:String(item.id||objId),room:r,scene,point,object:item,state:ALL.rooms[item.cmdRoom||r.id]};
+ const target={kind:'object',id:String(item.id||objId),room:r,scene:sceneOf(r.id),point,object:item,state:ALL.rooms[item.cmdRoom||r.id]};
  const statusLabel=item.status&&!/^intact$/i.test(String(item.status).trim())?item.status:'';
  dmOpenContextMenu(d,item.name,statusLabel,target,actions,x,y,opener);
 }
@@ -1308,7 +1320,7 @@ BWB_UNDO.handle('fog',{live:d=>Object.hasOwn(ALL.seen,d.room)&&!!ALL.seen[d.room
 BWB_UNDO.handle('spell',SPELL_UNDO);
 BWB_UNDO.handle('map-tools',MAP_TOOLS.undo);
 const CORE={...CORE_SKY,overview(){OV=!(OV&&ovOn());OVUser=OV&&scene.rooms.length===1;OVT=-1;if(OV&&DM&&!DM.closed)dmSelectTab(DM.document,'map');requestFrame()},fog(){const rid=room.id,was=!!ALL.seen[rid],name=room.name||rid;ALL.seen[rid]=!was;BWB_UNDO.push({kind:'fog',id:rid,label:(was?'Conceal ':'Reveal ')+name,data:{room:rid,was}});save()},undo(){BWB_UNDO.undo()},floor:i=>{dmLocRoom=null;goTo(SCENES[i].id)},resetfloor:resetFloor,fit:fitMap,grid:()=>setGrid(!gridOn),hideclue:hideClue,reset:resetRoom,resetall(a){CONFIRM=a===undefined;if(a==='yes')resetAll()},resettrip(a){CONFIRM=a===undefined&&'trip';if(a==='yes'&&TRIP){if(checkpoint())applyTripSave(TRIP.emptySave());else drawDM()}},checkpoint(){chooseCheckpoint()},exportsave(){exportSave(DM&&!DM.closed?DM.document:document)},importsave(a){if(a===undefined)chooseSave(DM&&!DM.closed?DM.document:document);else{const save=importing?.save;importing=null;if(a==='yes'&&save)applySave(save)}},adventures(){HOST?.leave()},room:i=>{const r=CFG.rooms[i];if(r){dmLocRoom=r.id;goTo(r.id,()=>frameRoom(r))}}};
-function command(s){const i=s.indexOf('>'),r=i<0?room:CFG.rooms.find(x=>x.id===s.slice(0,i)),[c,...a]=s.slice(i+1).split(':');inRoom(r,()=>{const f=Object.hasOwn(CORE_SKY,c)?CORE_SKY[c]:r.commands?.[c]||CORE[c];if(!f)throw Error('Unknown DM command: '+c);f(...a.map(v=>/^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(v)?+v:v))});drawDM()}
+function command(s){const i=s.indexOf('>'),r=i<0?room:CFG.rooms.find(x=>x.id===s.slice(0,i)),[c,...a]=s.slice(i+1).split(':');atFloorOf(r,()=>inRoom(r,()=>{const f=Object.hasOwn(CORE_SKY,c)?CORE_SKY[c]:r.commands?.[c]||CORE[c];if(!f)throw Error('Unknown DM command: '+c);f(...a.map(v=>/^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(v)?+v:v))}));drawDM()}
 const dmRendered=new WeakMap();
 function dmUpdate(node,html){
  if(!node||dmRendered.get(node)===html)return;
@@ -1523,6 +1535,7 @@ function dmRenderSpellsTab(d,extraHtml){
  dmUpdate(d.getElementById('spells-active'),activeHtml);
 }
 function drawDM(){
+ if(BELOW.on){BELOW.redraw=true;return}
  if(!DM||DM.closed||!room)return;
  const d=DM.document,g=id=>d.getElementById(id);if(!g('panel-map'))return;
  const main=d.getElementById('dm-main'),scroll=main.scrollTop,pane=dmScroller(d,'map'),paneScroll=pane.scrollTop,visScroll=g('room-visibility')?.scrollTop||0,logScroll=g('l')?.querySelector('ol')?.scrollTop||0;

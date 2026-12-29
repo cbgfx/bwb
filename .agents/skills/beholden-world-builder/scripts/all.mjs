@@ -55,6 +55,7 @@ suite('identity-regression',10,/identity|plan\.mjs|search\.json|manifest|scripts
 suite('regression',9,LOOK,'shadow-temple');   // compiles examples/shadow-temple/v1.1, as reuse-regression and its own example test do
 suite('reuse-regression',19,/engine\/(reuse|paint|scene-art)|library\/|artwork-codec/,'shadow-temple');
 suite('corrections-regression',26,/engine\/(core|light|sky|paint)|scripts\/(build|bake|release|all|test-artifacts)|library\//);
+suite('below-regression',25,/engine\/(below|core|light|sight|tiles|scene-art|resources|mechanisms)|artwork-codec|gallery-tavern/);
 suite('tiles-regression',40,/engine\/(tiles|scene-art|resources|core)|fixtures\/scale/);
 suite('asset-regression',68,/library\/|asset-|gallery/);
 suite('resource-regression',28,/engine\/(resources|scene-art|tiles)/);

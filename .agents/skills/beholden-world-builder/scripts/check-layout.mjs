@@ -124,7 +124,7 @@ export function findLayout(dir,notes=[]){
   for(const n of f.notes)if(n.kind==='road'){const red=n.tone&&Math.min(...n.tone.map(c=>c[0]-c[1]));if(f.open&&f.weather==='snow'&&red<15)out.push(`${F}the ${n.name} at (${R(at(n.m,n.pts[0])[0])}, ${R(at(n.m,n.pts[0])[1])}) disappears under the snow this map starts with: its colour is too grey. Leave out "tone", or make its red at least 20 higher than its green`);}
   // upstairs the floor below stays in sight
   const down=site.floors.find(g=>g.level===f.level-1&&g.level>=0&&g.open&&g.w===f.w&&g.h===f.h);
-  if(down&&f.open&&!f.below)out.push(`${F}the floor below disappears. Add "below":"${down.id}" to this floor in adventure.json: the build then paints everything down there by itself. Paint only what is new up here`);
+  if(down&&f.open&&!f.below)out.push(`${F}the floor below disappears. Add "below":"${down.id}" to this floor in adventure.json: it then shows live wherever this floor paints nothing. Paint only what is solid up here`);
   if(f.below){for(const n of new Set(f.notes.filter(n=>n.kind==='ground'||n.kind==='road').map(n=>n.name)))out.push(`${F}${n} is painted over the floor below. "below" already shows it; remove it from this floor`);
    if(paved>f.w*f.h*.7)out.push(`${F}paving hides the floor below`);
    for(const n of f.notes)if(n.kind==='prop'&&ROOF.test(n.name)&&down?.notes.some(q=>q.name===n.name&&Math.hypot(q.x-n.x,q.y-n.y)<60))out.push(`${F}${n.name} (${R(n.x)}, ${R(n.y)}) is painted again. "below" already shows it; remove it from this floor`)}

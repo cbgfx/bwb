@@ -1,0 +1,35 @@
+{
+ "name": "Back room",
+ "area": [
+  900,
+  660,
+  180,
+  180
+ ],
+ "revealed": false,
+ "objects": [
+  {
+   "id": "strongbox",
+   "name": "Strongbox",
+   "asset": "chest",
+   "x": 1030,
+   "y": 700
+  }
+ ],
+ "lamps": [
+  {
+   "x": 990,
+   "y": 790,
+   "flame": 0.45,
+   "radius": 240,
+   "power": 0.8
+  }
+ ],
+ "placements": [
+  {
+   "asset": "stool",
+   "x": 990,
+   "y": 790
+  }
+ ]
+}

@@ -141,7 +141,9 @@ function drawFog(){
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.fillStyle='#060509';c.fillRect(0,0,w,h);
  // the mask covers the whole floor; the fog canvas shows the part of it in view
  const[x0,y0,x1,y1]=VIEWR,kx=w/(x1-x0),ky=h/(y1-y0);
- c.globalCompositeOperation='destination-out';c.drawImage(SIGHT.mask,-x0*kx,-y0*ky,FW*kx,FH*ky);c.globalCompositeOperation='source-over';
+ c.globalCompositeOperation='destination-out';c.drawImage(SIGHT.mask,-x0*kx,-y0*ky,FW*kx,FH*ky);
+ if(BELOW.open)c.drawImage(BELOW.open,-x0*kx,-y0*ky,FW*kx,FH*ky);   // over an opening the fog of the floor below decides
+ c.globalCompositeOperation='source-over';
 }
 /* ---- light masks: one channel of a 4 x 2 atlas per light slot, redrawn only when a light moves or a door changes */
 /* OCC.region [x,y,w,h] = the world area the masks cover: the whole floor, or on a large floor the part in view */
@@ -153,7 +155,7 @@ function releaseOcc(){
 function setupOcc(){
  const t=OCC.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,OCC.TW*4,OCC.TH*2,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
  for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v);
- OCC.fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,OCC.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ OCC.fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,OCC.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindFramebuffer(gl.FRAMEBUFFER,FRAME_TO);
  if(OCC.prog)return;
  const p=gl.createProgram();for(const[ty,s]of[[gl.VERTEX_SHADER,'attribute vec2 p;uniform vec4 o;void main(){gl_Position=vec4((p.x-o.x)*o.z-1.,1.-(p.y-o.y)*o.w,0.,1.);}'],[gl.FRAGMENT_SHADER,'precision mediump float;void main(){gl_FragColor=vec4(1.);}']]){const o=gl.createShader(ty);gl.shaderSource(o,s);gl.compileShader(o);gl.attachShader(p,o)}
  gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);OCC.prog=p;OCC.o=gl.getUniformLocation(p,'o');OCC.buf=gl.createBuffer();OCC.keys=[];
@@ -176,5 +178,5 @@ function occUpdate(LP,LR){
   if(!bound){bound=true;gl.bindFramebuffer(gl.FRAMEBUFFER,OCC.fb);gl.disable(gl.BLEND);gl.enable(gl.SCISSOR_TEST);gl.useProgram(OCC.prog);gl.uniform4f(OCC.o,g[0],g[1],2/g[2],2/g[3]);gl.bindBuffer(gl.ARRAY_BUFFER,OCC.buf);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)}
   const ch=i%4,tile=i>>2,tx=tile%4,ty=tile>>2;gl.viewport(tx*OCC.TW,ty*OCC.TH,OCC.TW,OCC.TH);gl.scissor(tx*OCC.TW,ty*OCC.TH,OCC.TW,OCC.TH);gl.colorMask(ch===0,ch===1,ch===2,ch===3);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
   if(used){const p=lightPoly(x,y,r),v=new Float32Array([x,y,...p.flat(),...p[0]]);gl.bufferData(gl.ARRAY_BUFFER,v,gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLE_FAN,0,v.length/2)}}
- if(bound){gl.colorMask(true,true,true,true);gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.enable(gl.BLEND);gl.viewport(0,0,gl.canvas.width,gl.canvas.height);gl.bindBuffer(gl.ARRAY_BUFFER,QB);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)}
+ if(bound){gl.colorMask(true,true,true,true);gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,FRAME_TO);gl.enable(gl.BLEND);gl.viewport(0,0,gl.canvas.width,gl.canvas.height);gl.bindBuffer(gl.ARRAY_BUFFER,QB);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)}
 }

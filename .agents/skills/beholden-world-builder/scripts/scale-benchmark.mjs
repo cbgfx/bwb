@@ -47,7 +47,7 @@ try{
   mem.start=memory(d.profile);return{readyMs:ms,...e}});
  if(!d)throw Error('the page did not open');
  await d.ev('begin()');await d.ev(`(()=>{for(const r of CFG.rooms)ALL.seen[r.id]=true;save()})()`);
- await test('tiles',async()=>JSON.parse(await d.ev(`(()=>{const o={};for(const q of[2,1]){const U=TILES.T/q,a=TILES.A/q,paint=[],upload=[];
+ await test('tiles',async()=>JSON.parse(await d.ev(`(()=>{const o={};for(const q of[2,1]){const U=tileSide(q)/q,a=TILES.A/q,paint=[],upload=[];
    for(const[fx,fy]of[[.1,.1],[.5,.1],[.9,.1],[.3,.5],[.7,.5],[.1,.9],[.5,.9],[.9,.9]]){const ix=Math.floor(FW*fx/U),iy=Math.floor(FH*fy/U);
     let t=performance.now();const L=paintArea(ix*U-a,iy*U-a,U+2*a,U+2*a,q);paint.push(performance.now()-t);
     t=performance.now();const s=tileSprite(L);gl.finish();upload.push(performance.now()-t);freeSprite(s)}

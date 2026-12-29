@@ -29,7 +29,7 @@ const ids=floor=>d.ev('BWB_SPELLS.list('+JSON.stringify(floor)+').map(x=>x.id)')
 try{
  assert.deepEqual(await d.ev('SCENE_LAYERS'),['terrain','architecture','furniture','interactive','overhead','spells','lighting','fog']);
  await d.ev('Object.assign(view,{z:4,cx:550,cy:218});viewChanged()');
- await until("tileLevel()===1.6&&tilesIn(1.6,VIEWR,0).every(([x,y])=>TILES.map.has(tileKey(scene.id,1.6,x,y)))");
+ await until("tileLevel()===1.5&&tilesIn(1.5,VIEWR,0).every(([x,y])=>TILES.map.has(tileKey(scene.id,1.5,x,y)))");
  const bare=await rgb(535,170);
  await d.ev("window.originalSurfaces=[gl.canvas,fx.canvas,$('fog'),TILES.base.a]");
  assert.ok(await d.ev('spellProgram===null'), 'no shader or buffer is allocated before an effect is shown');
@@ -65,7 +65,7 @@ try{
  assert.ok(await d.ev("[gl.canvas,fx.canvas,$('fog'),TILES.base.a].every((s,i)=>s===originalSurfaces[i])&&TILES.bytes<=TILES.budget&&SCENE_ART.bytes<=SCENE_ART.budget"),'the spell layer reuses render surfaces within the tile and scene budgets');
 
  const litBefore=await rgb(660,95);
- await place({id:'emitter',floor:'hall',shape:circle(660,95,28),light:{position:[660,95],height:90,radius:168,colour:[.68,.78,1],strength:1.6}});
+ await place({id:'emitter',floor:'hall',shape:circle(660,95,28),light:{position:[660,95],height:90,radius:168,colour:[.68,.78,1],strength:1.5}});
  assert.ok(brightness(await rgb(660,95))>brightness(litBefore),'spell lights feed the material-aware pass');
  await d.ev('BWB_SPELLS.remove("emitter")');
  await d.ev(`(()=>{

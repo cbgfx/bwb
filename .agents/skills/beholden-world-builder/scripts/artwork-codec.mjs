@@ -245,10 +245,10 @@ window.__bwbEncodeArea = async ({ a, m }, x, y, q, quality, whole, floor) => {
  const out = await window.__bwbPair(a, m, quality), w = a.width, h = a.height, mod = (v, n) => (v % n + n) % n, found = [], stamps = window.__bwbStamps[floor], laid = [];
  for (const { at, ...ground } of REUSE.grounds) {
   // a floor of up to 512 units is one picture, wherever it is laid from; a larger ground is stored as the parts tiles show
-  const size = GROUNDS[ground.kind].size, P = size || GROUND_REPEAT, pad = whole ? 0 : TILES.A / q, phase = v => mod(v + pad, P) - pad;
-  const plate = whole || size ? { ground, x: 0, y: 0, w: P, h: P, q } : { ground, x: phase(x), y: phase(y), w: w / q, h: h / q, q };
-  const offset = whole || size ? [x, y].map((v, i) => mod((v - (at ? at[i] : 0)) * q, P * q)) : [0, 0];
-  if (plate.w * q % 16 || plate.h * q % 16 || offset.some(v => !Number.isInteger(v))) continue;
+  const size = GROUNDS[ground.kind].size, P = size || GROUND_REPEAT, pad = whole ? 0 : TILES.A / q, phase = v => tidy(mod(tidy(v + pad), P) - pad);
+  const plate = whole || size ? { ground, x: 0, y: 0, w: P, h: P, q } : { ground, x: phase(x), y: phase(y), w: tidy(w / q), h: tidy(h / q), q };
+  const offset = whole || size ? [x, y].map((v, i) => mod(tidy((v - (at ? at[i] : 0)) * q), P * q)) : [0, 0];
+  if (tidy(plate.w * q) % 16 || tidy(plate.h * q) % 16 || offset.some(v => !Number.isInteger(v))) continue;
   if (stamps && (!whole || plate.w * plate.h * q * q < w * h * .9)) laid.push({ plate, offset });
   const same = window.__bwbSameBlocks(a, m, window.__bwbPlate(plate), offset);
   // a whole map uses a picture alone, so it must show more of the ground than the picture holds
@@ -350,10 +350,11 @@ window.__bwbStampWays = async ({ a, m }, x, y, q, quality, laid, stamps) => {
  const area = { w, h, at: [x, y, q], shade: shadeArt, ops, grounds: grounds.map((g, i) => ({ ...g, on: n => pick[n] === i })) };
  const shown = (ch, k) => { const c = new OffscreenCanvas(Math.round(w * k), Math.round(h * k)).getContext('2d', cpu); layArea(c, ch, area, k); return c.getImageData(0, 0, c.canvas.width, c.canvas.height); };
  const got = shown('a', 1), gotM = shown('m', .5), halfM = window.__bwbHalf(window.__bwbCanvas(m)), wantM = halfM.getContext('2d').getImageData(0, 0, halfM.width, halfM.height);
- // a block is rebuilt if it is as close to the painting as ordinary encoding: overall, in every 4 x 4 pixels, and in its relief
+ // a block is rebuilt if it is as close to the painting as ordinary encoding: overall, in every 4 x 4 pixels, and in its relief.
+ // Never where the painting is open: an upper floor shows the one below there
  const close = (P, G, x0, y0, side, rms, cell) => {
   const x1 = Math.min(P.width, x0 + side), y1 = Math.min(P.height, y0 + side), sums = new Float32Array(48), count = new Uint8Array(16); let e = 0, n = 0;
-  for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { const k = (j * P.width + i) * 4, z = (j - y0 >> 2) * 4 + (i - x0 >> 2); if (G.data[k + 3] < 250) return false; n++; count[z]++; for (let c = 0; c < 3; c++) { const d = P.data[k + c] - G.data[k + c]; e += d * d; sums[z * 3 + c] += d; } }
+  for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { const k = (j * P.width + i) * 4, z = (j - y0 >> 2) * 4 + (i - x0 >> 2); if (G.data[k + 3] < 250 || Math.abs(P.data[k + 3] - G.data[k + 3]) > 5) return false; n++; count[z]++; for (let c = 0; c < 3; c++) { const d = P.data[k + c] - G.data[k + c]; e += d * d; sums[z * 3 + c] += d; } }
   return e <= rms * rms * 3 * n && (!cell || sums.every((s, i) => Math.abs(s) <= cell * count[i / 3 | 0]));
  };
  const built = [];
@@ -475,5 +476,7 @@ export function finalizeLossless(item) {
 }
 
 /* Pixels per unit at which every floor is stored. What moves or stands on it (doors, furniture, roofs) keeps 2. A table screen shows 20 to 25 squares across, which is 1.3 to 1.6
-   pixels per unit on 1920 pixels, and at 1.6 a tile still covers a whole number of units (320). */
-export const TABLE_DETAIL=1.6;
+   pixels per unit on 1920 pixels. 1.5 and not 1.6: a repeating ground (1536 units, or 480 and 512) must come out at a whole number of pixels, or no tile can share it. */
+export const TABLE_DETAIL=1.5;
+/* a tile's side in pixels, as in engine/tiles.js */
+export const tileSide=q=>q===TABLE_DETAIL?576:512;

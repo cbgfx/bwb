@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {ENCODE_HELPER,readLargeString,finalizeLossless,roundWalls,chooseBackdrops,sharedStamps,artRecord,TABLE_DETAIL} from './artwork-codec.mjs';
+import {ENCODE_HELPER,readLargeString,finalizeLossless,roundWalls,chooseBackdrops,sharedStamps,artRecord,TABLE_DETAIL,tileSide} from './artwork-codec.mjs';
 import { build, captureBuild, DEFAULT_COLOUR_QUALITY, validateColourQuality } from './build.mjs';
 import { launch } from './browser.mjs';
 
@@ -149,13 +149,13 @@ async function compileLegacy(bundle, { quality, bakeTiles, allLevels, quiet }) {
     tileLevels[floorId] = levels;
     for (const q of levels) {
      const tq = Date.now();
-     const U = 512 / q;
+     const U = tileSide(q) / q;
      const nx = Math.ceil(mapInfo.fw / U), ny = Math.ceil(mapInfo.fh / U);
      let levelTiles = 0;
      for (let iy = 0; iy < ny; iy++) {
       await d.ev(`(async () => {
        const sc = sceneOf(${JSON.stringify(floorId)}), entry = window.__bwbEntry;
-       const q = ${q}, U = TILES.T / q, aPad = TILES.A / q;
+       const q = ${q}, U = tileSide(q) / q, aPad = TILES.A / q;
        const row = [];
        for (let ix = 0; ix < ${nx}; ix++) {
         REUSE.grounds = [];

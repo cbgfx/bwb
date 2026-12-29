@@ -6,8 +6,8 @@ import{scaleFixture}from'./fixtures/scale.mjs';import{wildFixture}from'./fixture
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),root=fs.mkdtempSync(path.join(os.tmpdir(),'bwb-build-reuse-'));let bad=0;
 const check=(n,ok,i='')=>{if(!ok)bad++;console.log((ok?'PASS  ':'FAIL  ')+n+(ok?'':'   '+i))};
 // average paint time of a few full-detail tiles; and the worst difference between a tile and the same ground painted as one larger piece
-const TILE=`const q=2,U=TILES.T/q,a=TILES.A/q,tileMs=spots=>{let t=0;for(const[fx,fy]of spots){const ix=Math.floor(FW*fx/U),iy=Math.floor(FH*fy/U),s=performance.now();paintArea(ix*U-a,iy*U-a,U+2*a,U+2*a,q);t+=performance.now()-s}return t/spots.length};
- const seam=(ix,iy)=>{const x=ix*U,y=iy*U,A=paintArea(x-a,y-a,U+2*a,U+2*a,q),B=paintArea(x-U,y-U,U*3,U*3,q),n=TILES.T+2*TILES.A,s=U*q-TILES.A;let m=0;
+const TILE=`const q=2,U=tileSide(q)/q,a=TILES.A/q,tileMs=spots=>{let t=0;for(const[fx,fy]of spots){const ix=Math.floor(FW*fx/U),iy=Math.floor(FH*fy/U),s=performance.now();paintArea(ix*U-a,iy*U-a,U+2*a,U+2*a,q);t+=performance.now()-s}return t/spots.length};
+ const seam=(ix,iy)=>{const x=ix*U,y=iy*U,A=paintArea(x-a,y-a,U+2*a,U+2*a,q),B=paintArea(x-U,y-U,U*3,U*3,q),n=tileSide(q)+2*TILES.A,s=U*q-TILES.A;let m=0;
   for(const k of['a','m'])for(let yy=TILES.A;yy<n-TILES.A;yy++)for(let xx=TILES.A;xx<n-TILES.A;xx++)for(let c=0;c<4;c++)m=Math.max(m,Math.abs(A[k].data[(yy*n+xx)*4+c]-B[k].data[((s+yy)*B[k].width+s+xx)*4+c]));return m};`;
 try{
  // a floor painted whole, as every dungeon was before: nothing reusable is made

@@ -73,21 +73,10 @@ function lampHooks(lamps){
    commands:{lamp(id){const l=own.find(l=>l.id===String(id));if(l)toggle(l)}}}:{})
  };
 }
-/* the lamps of the floor below, seen from above ("below" in adventure.json): they burn up here as they burn down there */
-function lampsBelowHooks(lamps){
- const lit=l=>{const s=ALL.rooms[l.room],o=l.object&&s?.env?.o?.[l.object]?.s;return(!o||o==='intact')&&!!(l.id?s?.lampsLit?.[l.id]??l.lit??true:true)};
- let shown='';
- return{animating:()=>false,
-  update(){const now=lamps.map(l=>+lit(l)).join('');if(now!==shown){shown=now;environmentalSample=null}},
-  draw(){for(const l of lamps)if(l.heat&&lit(l))drawHeat(l,lampPower(l)*.85)},
-  environmentLights(){for(const l of lamps)if(lit(l)){const k=lampPower(l);if(k>0)light(l.x,l.y,l.z??74,l.radius??420,l.color??[1,.6,.28],(l.power??1.3)*.74*torch*k)}},
-  atmosphere(t,dt){lamps.forEach((l,i)=>{if(!lit(l))return;if(l.flame)flame(l.x,l.y,i*3.1,t,dt,(l.flame===true?1:l.flame)*.85);if(l.glow)blob(l.x,l.y,34,l.glow,.2*torch*lampPower(l))})}};
-}
 function declaredHooks(meta){
  const list=[];
  if(meta.objects?.length)list.push(ENV.set({host:meta.id,objects:meta.objects.map(declaredObject),...(meta.spreadRadius?{spreadRadius:meta.spreadRadius}:{})}).room());
  if(meta.lamps?.length)list.push(lampHooks(meta.lamps));
- if(meta.lampsBelow?.length)list.push(lampsBelowHooks(meta.lampsBelow));
  // mechanisms and scene-state overlays: their artwork and masks are prepared by the compiler under mech:<id>
  if(meta.mechanisms?.length||meta.overlays?.length)list.push(BWB_MECH.hooks(meta.id,meta.mechanisms||[],{overlays:meta.overlays||[]}));
  return list;

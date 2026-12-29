@@ -183,12 +183,15 @@ function repeatingFloor(kind,size,base,detail){
  const texture=look=>groundTexture(kind+canonicalArtworkOptions(look),size,(T,S)=>detail(T,S,look));
  GROUNDS[kind]=Object.assign((L,look)=>{const v=viewOf(L),b=box(v[0]-9,v[1]-9,v[2]-v[0]+18,v[3]-v[1]+18);fill(L,b,...base(look));fillTexture(L,b,texture(look))},{size,base,texture});
 }
+/* without the last digits that division leaves behind */
+const tidy=v=>Math.round(v*1e6)/1e6;
 /* does this layer take repeating floors? Yes, unless the floor, the adventure or the call says repeat:false. One room without floors keeps its hand-laid slabs */
 const floorRepeats=(L,o)=>o.repeat??L.repeat??!!L.reuse;
 /* fill path with a repeating floor. at: the corner it is laid from. area: [x,y,w,h] around it, so tiles it misses need not look for it */
 function layFloor(L,path,kind,look,at,area){
+ at=at.map(v=>2*Math.round(v/2));   // even units are whole pixels at every level, so tiles can share the stored square
  const G=GROUNDS[kind],T=L.a.getTransform(),flat=!T.b&&!T.c&&Math.abs(T.a-Q)<1e-6&&Math.abs(T.d-Q)<1e-6;
- if(flat&&inView(viewOf(L),...area,150))repeats(kind,look,[(T.e-(L.ox||0))/Q+at[0],(T.f-(L.oy||0))/Q+at[1]].map(v=>(v%G.size+G.size)%G.size));
+ if(flat&&inView(viewOf(L),...area,150))repeats(kind,look,[(T.e-(L.ox||0))/Q+at[0],(T.f-(L.oy||0))/Q+at[1]].map(v=>(tidy(v)%G.size+G.size)%G.size));
  fill(L,path,...G.base(look));fillTexture(L,path,G.texture(look),{at});
 }
 /* where the repeats of a point fall in view v, allowing for what it reaches */

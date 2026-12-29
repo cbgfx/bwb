@@ -25413,8 +25413,8 @@
    "id": "balustrade",
    "name": "Balustrade",
    "category": "Royal chambers and gardens",
-   "description": "A railing of turned stone balusters between square piers.",
-   "words": "railing balcony gallery terrace",
+   "description": "A railing of turned balusters between square piers, in stone or in oak.",
+   "words": "railing balcony gallery terrace tavern inn",
    "module": "courtly",
    "generator": "PROPS.balustrade",
    "type": "prop",
@@ -25432,9 +25432,10 @@
      "default": "marble",
      "values": [
       "marble",
-      "stone"
+      "stone",
+      "oak"
      ],
-     "description": "stone",
+     "description": "stone, or oak for a tavern",
      "kind": "enum"
     }
    },

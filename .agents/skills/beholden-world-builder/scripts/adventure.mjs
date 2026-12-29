@@ -281,24 +281,12 @@ export function readAdventure(dir) {
   if (![...rooms.values()].some(r=>r.floor===f.id)) fail('floor '+f.id+' has no rooms');
   f.parts.sort((a,b)=>a.pass-b.pass);
  }
- // "below":"ground": the floor below, painted first and a little darker, exactly as it is painted there
- const under=new Map(),lower=id=>{
-  if(under.has(id))return under.get(id);const f=floors.get(id),own=work.get(id),b=f.below;under.set(id,own.parts);
-  if(b===undefined)return own.parts;
-  const g=floors.get(b);if(!g||b===id||(g.level??0)>=(f.level??0))fail('floor '+id+' names a floor below that is not below it: '+b);
-  if(g.size.join()!==f.size.join())fail('floors '+id+' and '+b+' must have the same size, so that they lie on one grid');
-  const things=[...rooms.values()].filter(r=>r.floor===b).flatMap(r=>(r.objects||[]).filter(o=>!['window','wall','secretDoor'].includes(o.kind)&&Number.isFinite(o.x)).map(o=>{
-   const part=o.part||(o.kind==='door'?'leaf':undefined),reach=Math.hypot(...o.size)/2*(o.scale||1)+90;assets.add(o.asset);
-   return{id:'room/'+r.id+'/object-'+o.id,bounds:[o.x-reach,o.y-reach,2*reach,2*reach],data:{asset:o.asset,part,x:o.x,y:o.y,options:{...o.options,...(o.rot!==undefined?{rot:o.rot}:{}),...(o.scale!==undefined?{scale:o.scale}:{})}},
-    code:'data.part?paintAssetPart(L,data.asset,data.part,data.x,data.y,data.options):place(L,data.asset,data.x,data.y,{...data.options,unique:true});'}}));   // unique: objects stand exactly as turned, not as one of the reused, slightly turned pictures
-  const seen=[...lower(b),...things.map(p=>({...p,seed:parseInt(digest(p.id).slice(0,8),16)|0}))].map(p=>({...p,id:'below/'+p.id,pass:-1,code:`const __walls=SIGHT.walls.length;try{\n${p.code}\n}finally{SIGHT.walls.length=__walls}`}));   // walls down there block no sight up here
-  own.parts=[...seen,{id:'below/shade',pass:-1,seed:1,data:null,bounds:[0,0,...f.size],code:"L.a.fillStyle='rgba(14,12,20,.24)';L.a.fillRect(0,0,FW,FH);"},...own.parts];
-  // and its lamps burn up here as they burn down there, unless this floor or a roof down there lies over them
-  const inside=[...(f.sky?.indoors||[]),...(g.sky?.indoors||[])].filter(boundsOK),host=[...rooms.values()].find(r=>r.floor===id),burning=f.sky===false||!host?[]:[...rooms.values()].filter(r=>r.floor===b).flatMap(r=>(r.lamps||[]).map(l=>({...l,room:r.id}))).filter(l=>!inside.some(([x,y,w,h])=>l.x>=x&&l.x<=x+w&&l.y>=y&&l.y<=y+h));
-  if(burning.length){host.lampsBelow=burning;for(const sprite of new Set(burning.map(l=>l.heat?.sprite).filter(Boolean)))if(!own.sprites.some(s=>s.id===sprite&&s.room===host.id))own.sprites.push({...work.get(b).sprites.find(s=>s.id===sprite),room:host.id})}
-  under.set(id,own.parts);return own.parts;
- };
- for(const id of floors.keys())lower(id);
+ // "below":"ground": the floor that shows, live, wherever this one's artwork is open (engine/below.js)
+ for(const f of floors.values()){
+  if(f.below===undefined)continue;
+  const g=floors.get(f.below);if(!g||g===f||(g.level??0)>=(f.level??0))fail('floor '+f.id+' names a floor below that is not below it: '+f.below);
+  if(g.size.join()!==f.size.join())fail('floors '+f.id+' and '+g.id+' must have the same size, so that they lie on one grid');
+ }
  // roofs over buildings nobody has entered: one picture each, open above the doors in the outer walls
  for(const f of floors.values())for(const u of index(f.roofs??[],'roof').values()){
   const a=canonical().catalog.get(u.asset??='hippedRoof');if(!a)fail('roof '+u.id+' names an unknown asset '+u.asset);assets.add(u.asset);
@@ -354,6 +342,6 @@ export function readAdventure(dir) {
 /* what runtime/compose.mjs turns into a Dungeon() call */
 export function adventureContent({cfg,floors,logic}){
  return {config:without(cfg,['floors','rooms','connections']),
-  floors:floors.map(f=>({meta:without(cfg.floors.find(({id})=>id===f.id),['art','below']),reuse:f.reuse,layout:f.layout,parts:f.parts})),
+  floors:floors.map(f=>({meta:without(cfg.floors.find(({id})=>id===f.id),['art']),reuse:f.reuse,layout:f.layout,parts:f.parts})),
   rooms:logic.map(r=>({...r,sprites:floors.find(f=>f.id===r.room.floor).sprites.filter(sp=>sp.room===r.room.id)}))};
 }

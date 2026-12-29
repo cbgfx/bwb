@@ -1,0 +1,172 @@
+{
+ "name": "Common room",
+ "area": [
+  180,
+  180,
+  1080,
+  660
+ ],
+ "shape": [
+  [
+   180,
+   180,
+   1080,
+   438
+  ],
+  [
+   180,
+   618,
+   678,
+   222
+  ],
+  [
+   1122,
+   618,
+   138,
+   222
+  ]
+ ],
+ "revealed": false,
+ "placements": [
+  {
+   "asset": "tavernCounter",
+   "x": 420,
+   "y": 310,
+   "options": {
+    "w": 270
+   }
+  }
+ ],
+ "assemblies": [
+  {
+   "type": "hearth",
+   "x": 560,
+   "y": 812,
+   "rot": 3.1416
+  }
+ ],
+ "objects": [
+  {
+   "id": "table-0",
+   "name": "Round table",
+   "asset": "roundTable",
+   "x": 430,
+   "y": 640
+  },
+  {
+   "id": "table-1",
+   "name": "Round table",
+   "asset": "roundTable",
+   "x": 690,
+   "y": 650
+  },
+  {
+   "id": "chair-00",
+   "name": "Chair",
+   "asset": "chair",
+   "x": 430,
+   "y": 566,
+   "rot": 0
+  },
+  {
+   "id": "chair-01",
+   "name": "Chair",
+   "asset": "chair",
+   "x": 504,
+   "y": 640,
+   "rot": 1.5708
+  },
+  {
+   "id": "chair-02",
+   "name": "Chair",
+   "asset": "chair",
+   "x": 430,
+   "y": 714,
+   "rot": 3.1416
+  },
+  {
+   "id": "chair-03",
+   "name": "Chair",
+   "asset": "chair",
+   "x": 356,
+   "y": 640,
+   "rot": -1.5708
+  },
+  {
+   "id": "chair-10",
+   "name": "Chair",
+   "asset": "chair",
+   "x": 690,
+   "y": 576,
+   "rot": 0
+  },
+  {
+   "id": "chair-11",
+   "name": "Chair",
+   "asset": "chair",
+   "x": 764,
+   "y": 650,
+   "rot": 1.5708
+  },
+  {
+   "id": "chair-12",
+   "name": "Chair",
+   "asset": "chair",
+   "x": 690,
+   "y": 724,
+   "rot": 3.1416
+  },
+  {
+   "id": "chair-13",
+   "name": "Chair",
+   "asset": "chair",
+   "x": 616,
+   "y": 650,
+   "rot": -1.5708
+  },
+  {
+   "id": "cask",
+   "name": "Beer cask",
+   "asset": "largeBeerCask",
+   "x": 1190,
+   "y": 250
+  },
+  {
+   "id": "frontDoor",
+   "name": "Front door",
+   "kind": "door",
+   "asset": "swingDoor",
+   "x": 720,
+   "y": 861,
+   "rot": 0,
+   "swing": 1,
+   "options": {
+    "variant": "braced oak"
+   }
+  },
+  {
+   "id": "backDoor",
+   "name": "Back room door",
+   "kind": "door",
+   "asset": "swingDoor",
+   "x": 879,
+   "y": 750,
+   "rot": 1.5708,
+   "swing": 1,
+   "options": {
+    "variant": "braced oak"
+   }
+  }
+ ],
+ "lamps": [
+  {
+   "id": "tableLamp",
+   "name": "Table candle",
+   "x": 690,
+   "y": 650,
+   "flame": 0.45,
+   "radius": 300,
+   "power": 0.9
+  }
+ ]
+}

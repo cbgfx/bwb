@@ -11,7 +11,7 @@ fs.writeFileSync(path.join(cave,'dungeon.js'),`const HALLS=[box(900,700,700,500)
 Dungeon({id:'bwb-cave',title:'Cave',floors:[{id:'w',name:'Cave',level:-1,size:[3840,3072],ambient:[.6,.6,.6],paint:L=>{boulders(L,{wash:'rgba(10,8,14,.3)'});for(const p of HALLS)caveGround(L,p)}}],
  rooms:[{id:'hall',name:'Hall',floor:'w',area:[900,700,700,500],revealed:true,state:()=>({}),paint(){}}]});`);
 // A lake that is nearly all water, and a shore that is half rock.
-const [lake,shore]=[['lake',500],['shore',1880]].map(([name,x])=>{const dir=path.join(shots,name);fs.mkdirSync(dir,{recursive:true});
+const [lake,shore]=[['lake',500],['shore',1700]].map(([name,x])=>{const dir=path.join(shots,name);fs.mkdirSync(dir,{recursive:true});
 fs.writeFileSync(path.join(dir,'dungeon.js'),`Dungeon({id:'bwb-${name}',title:'Lake',floors:[{id:'w',name:'Lake',level:0,size:[3840,3072],ambient:[.6,.6,.6],paint:L=>{boulders(L);
  liquidGround(L,box(${x},-200,${4180-x},3500),{preset:'water'});liquidGround(L,box(-100,1300,420,420),{preset:'lava',x:-100,y:1300,w:420,h:420})}}],
  rooms:[{id:'shore',name:'Shore',floor:'w',area:[0,0,600,600],revealed:true,state:()=>({}),paint(){}}]});`);return dir});
@@ -31,15 +31,15 @@ async function floor(name,dir,least){
  const d=await launch(out,{shots});
  try{
   const plain=JSON.parse(await d.ev(`(async()=>{
-   const sc=SCENES[0],entry=makeSceneEntry(sc),q=PREPARED_ART.tileLevels.w[0],U=512/q,A=16/q,worst={a:99,m:99};
+   const sc=SCENES[0],entry=makeSceneEntry(sc),q=PREPARED_ART.tileLevels.w[0],T=tileSide(q),U=T/q,A=16/q,worst={a:99,m:99};
    const pixels=(img,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);return x.getImageData(0,0,w,h).data};
    const ids=Object.keys(PREPARED_ART.records).filter(id=>id.startsWith('tile/')&&PREPARED_ART.records[id].u);
    for(const id of ids.filter((_,i)=>i%Math.ceil(ids.length/8)===0)){
     const [,,,ix,iy]=id.split('/'),px=withSceneArt(sc,entry,false,()=>paintArea(ix*U-A,iy*U-A,U+2*A,U+2*A,q,false,TILES.M));
     const got=await readPreparedArtwork(artworkKey(...id.split('/')));
     for(const c of 'am'){
-     const s=document.createElement('canvas');s.width=s.height=544;s.getContext('2d').putImageData(px[c],0,0);
-     const g=pixels(got[c],272,272),p=pixels(s,272,272);let e=0,n=0;for(let i=0;i<p.length;i++)if(i%4!==3){e+=(p[i]-g[i])**2;n++}
+     const s=document.createElement('canvas');s.width=s.height=T+32;s.getContext('2d').putImageData(px[c],0,0);
+     const half=T/2+16,g=pixels(got[c],half,half),p=pixels(s,half,half);let e=0,n=0;for(let i=0;i<p.length;i++)if(i%4!==3){e+=(p[i]-g[i])**2;n++}
      worst[c]=Math.min(worst[c],10*Math.log10(65025*n/e));
     }
    }

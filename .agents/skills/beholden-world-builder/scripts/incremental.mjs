@@ -9,9 +9,9 @@ import {build} from './build.mjs';
 import {digest} from './adventure.mjs';
 import {paintCode,usedStart,USED_HELPER} from './paint-trace.mjs';
 import {launch,findBrowser} from './browser.mjs';
-import {ENCODE_HELPER,readLargeString,finalizeLossless,roundWalls,chooseBackdrops,sharedStamps,stampsNear,artRecord,TABLE_DETAIL} from './artwork-codec.mjs';
+import {ENCODE_HELPER,readLargeString,finalizeLossless,roundWalls,chooseBackdrops,sharedStamps,stampsNear,artRecord,TABLE_DETAIL,tileSide} from './artwork-codec.mjs';
 
-const TILE=512, PAD=16, MAX_DETAIL=2;
+const PAD=16, MAX_DETAIL=2;
 const pngOrWebp = item => finalizeLossless(item).url;
 function readCacheFile(file){
  const gz=file+'.gz';
@@ -109,7 +109,7 @@ function cache(bundle,clean,summary,code){
 }
 function chunks(f,q,detail,scope){
  const width=Math.floor(f.layout.w*q),height=Math.floor(f.layout.h*q),halo=Math.ceil(3*.8*q)+2;
- const pad=detail?PAD:0,items=[];
+ const pad=detail?PAD:0,TILE=detail?tileSide(q):512,items=[];
  for(let y=0;y<height;y+=TILE)for(let x=0;x<width;x+=TILE){
   const area=[x-pad,y-pad,(detail?TILE:Math.min(TILE,width-x))+2*pad,(detail?TILE:Math.min(TILE,height-y))+2*pad];
   const [left,top,w,h]=area;
