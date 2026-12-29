@@ -10,7 +10,7 @@ export default async d => {
  const settle = () => d.rest(1900);
 
  // 0. Initial state & seven-layer model
- d.check('legacy authored layers load in the eight-layer scene', await d.ev(`SCENES.length===3&&SCENE_LAYERS.length===8&&SCENE_LAYERS[5]==="spells"&&fogOn()&&occOn()&&skyOn()`));
+ d.check('legacy authored layers load in the nine-layer scene', await d.ev(`SCENES.length===3&&SCENE_LAYERS.length===9&&SCENE_LAYERS[5]==="spells"&&SCENE_LAYERS[6]==="canopy"&&fogOn()&&occOn()&&skyOn()`));
  d.check('starts on Courtyard with manor rooms concealed by fog', await vis(300, 540) && !(await vis(930, 690)) && !(await vis(930, 210)));
  await d.shot('01-courtyard-day');
 
@@ -31,7 +31,8 @@ export default async d => {
  await d.dm('weather:rain'); await d.sleep(300);
  d.check('Day / Rain active', await d.ev(`ALL.weather==='rain'`));
  await d.shot('02b-day-rain');
- await d.dm('weather:snow'); await d.sleep(300);
+ // Snow pressed while it rains is snowfall; from a clear sky it is the snow that lies
+ await d.dm('weather:clear'); await d.dm('weather:snow'); await d.sleep(300);
  const yardDaySnow = await lum(300, 900, 16), hallDaySnow = await lum(930, 690, 16);
  d.check('Day / Snow covers exposed courtyard without snow accumulating indoors', yardDaySnow > yardDayClear * 1.04 && Math.abs(hallDaySnow - hallDayClear) < 5, `yard ${yardDayClear.toFixed(1)}->${yardDaySnow.toFixed(1)}, hall ${hallDayClear.toFixed(1)}->${hallDaySnow.toFixed(1)}`);
  await d.shot('02c-day-snow');
@@ -44,7 +45,7 @@ export default async d => {
  await d.shot('02d-night-clear');
  await d.dm('weather:rain'); await d.sleep(300);
  d.check('Night / Rain active', await d.ev(`ALL.weather==='rain'&&ALL.night`));
- await d.dm('weather:snow'); await d.sleep(300);
+ await d.dm('weather:clear'); await d.dm('weather:snow'); await d.sleep(300);
  d.check('Night / Snow active with dry interior', (await d.ev(`ALL.weather==='snow'&&ALL.night`)) && Math.abs((await lum(930, 690, 16)) - hallNightClear) < 5);
  await d.shot('02e-night-snow');
  await d.dm('weather:storm'); await d.sleep(300);
