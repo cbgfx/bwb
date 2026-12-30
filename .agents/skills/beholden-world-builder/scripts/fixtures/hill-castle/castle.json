@@ -1,0 +1,13 @@
+{
+ "title": "Hill castle",
+ "subtitle": "Walls, ward and keep",
+ "seed": 4,
+ "road": "The valley road",
+ "keep": {"name": "The keep"},
+ "buildings": [
+  {"kind": "barracks"},
+  {"kind": "smithy"},
+  {"kind": "chapel"},
+  {"kind": "warehouse", "name": "Stores"}
+ ]
+}

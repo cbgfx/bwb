@@ -4,6 +4,8 @@
      node scripts/find-asset.mjs masonryArch          one asset: how to call it, options, parts
      node scripts/find-asset.mjs smithy --culture dwarf --geography mountain --context abandoned,wealthy
                                                       the brief for a place: materials, must-haves, what suits it, what is missing
+     node scripts/find-asset.mjs statue --culture dwarf
+                                                      only the statues that suit the place
      node scripts/find-asset.mjs --fn stone meadow    a painter's signature and the options its source reads
    Flags: --all (no limit), --json (raw manifest entries).
    Reads the live library/manifest.json and the engine and library source every time. Synonyms and settings: library/search.json. */
@@ -11,11 +13,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {searchAssets} from './asset-search.mjs';
-import {brief,printBrief,checkIdentityFields,resolveIdentity} from './identity.mjs';
+import {brief,printBrief,checkIdentityFields,resolveIdentity,misfit,placeOf} from './identity.mjs';
 
 const ROOT=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
 const manifest=JSON.parse(fs.readFileSync(path.join(ROOT,'library','manifest.json'),'utf8'));
-const raw=process.argv.slice(2),asked={};
+const raw=process.argv.slice(2),asked={};let who=null;
 for(const k of['culture','geography','context']){const i=raw.findIndex(a=>a==='--'+k||a.startsWith('--'+k+'='));if(i<0)continue;const inline=raw[i].includes('=');asked[k]=(inline?raw[i].slice(k.length+3):raw[i+1]??'').split(',').filter(Boolean);raw.splice(i,inline?1:2)}
 const args=raw,flags=new Set(args.filter(a=>a.startsWith('--'))),words=args.filter(a=>!a.startsWith('--'));
 if(!words.length&&!flags.has('--settings')){console.log(fs.readFileSync(fileURLToPath(import.meta.url),'utf8').match(/\/\*([\s\S]*?)\*\//)[1].replace(/^ {0,3}/gm,'').trim());process.exit(0)}
@@ -24,8 +26,10 @@ if(!words.length&&!flags.has('--settings')){console.log(fs.readFileSync(fileURLT
 if(Object.keys(asked).length){
  if(!words.length){console.error('Name the place too: find-asset.mjs smithy --culture dwarf');process.exit(1)}
  const map={...asked,...(asked.geography?{geography:asked.geography[0]}:{})};
- try{checkIdentityFields(map,'map','asked for');const b=brief(words.join(' '),resolveIdentity({map}));if(flags.has('--json'))console.log(JSON.stringify(b,null,1));else printBrief(b)}catch(e){console.error(e.message);process.exit(1)}
- process.exit(0);
+ // no place but a thing: search for it, and leave out what would not suit
+ if(!placeOf(words.join(' '))){try{checkIdentityFields(map,'map','asked for');who=resolveIdentity({map})}catch(e){console.error(e.message);process.exit(1)}}
+ else{try{checkIdentityFields(map,'map','asked for');const b=brief(words.join(' '),resolveIdentity({map}));if(flags.has('--json'))console.log(JSON.stringify(b,null,1));else printBrief(b)}catch(e){console.error(e.message);process.exit(1)}
+ process.exit(0)}
 }
 
 /* ---- source lookup (engine/*.js, library/*.js, library/assets/*.js) ---- */
@@ -80,7 +84,7 @@ if(flags.has('--fn')){
 const data=JSON.parse(fs.readFileSync(path.join(ROOT,'library','search.json'),'utf8')),total=manifest.assets.length;
 if(flags.has('--settings')){for(const [name,s] of Object.entries(data.settings))console.log(`${name}${s.also.length?' ('+s.also.join(', ')+')':''}: ${s.assets}`);process.exit(0)}
 const found=searchAssets(manifest.assets,data,words.join(' ')),exact=manifest.assets.filter(a=>words.some(w=>a.id.toLowerCase()===w.toLowerCase()));
-const ranked=[...exact,...found.hits.map(h=>h.a).filter(a=>!exact.includes(a))],limit=flags.has('--all')?Infinity:exact.length+(exact.length?4:12),hits=ranked.slice(0,limit);
+const ranked=[...exact,...found.hits.map(h=>h.a).filter(a=>!exact.includes(a))].filter(a=>!who||!misfit(a.id,who)),limit=flags.has('--all')?Infinity:exact.length+(exact.length?4:12),hits=ranked.slice(0,limit);
 if(flags.has('--json')){console.log(JSON.stringify(hits,null,1));process.exit(0)}
 if(!hits.length){
  console.log(`Nothing in the manifest (${total} assets) matches: ${words.join(' ')}`);

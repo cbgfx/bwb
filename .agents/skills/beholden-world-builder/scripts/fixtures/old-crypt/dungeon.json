@@ -1,0 +1,30 @@
+{
+ "title": "The Old Crypt",
+ "subtitle": "Tombs above, caves below",
+ "seed": 3,
+ "entrance": "entry",
+ "context": ["abandoned"],
+ "levels": [
+  {"id": "tombs", "name": "The tombs", "kind": "halls", "tone": "grey",
+   "rooms": [
+    {"id": "entry", "is": "entry", "name": "Entrance"},
+    {"id": "nave", "is": "hall", "name": "Pillared nave", "size": [10, 8], "trap": "pit"},
+    {"id": "tomb", "is": "tomb", "name": "Knight's tomb"},
+    {"id": "crypt", "is": "crypt", "name": "Crypt"},
+    {"id": "guard", "is": "guardroom", "name": "Guardroom"},
+    {"id": "vault", "is": "treasury", "name": "Vault"},
+    {"id": "broken", "is": "empty", "name": "Broken hall", "size": [9, 8], "over": "glitter"}
+   ],
+   "ways": [["entry", "nave", "door"], ["nave", "tomb", "stone"], ["nave", "crypt", "door", "darts"], ["crypt", "guard", "door"], ["guard", "nave", "iron"], ["tomb", "vault", "secret beside"], ["crypt", "broken", "open"]]},
+  {"id": "caves", "name": "The caves", "kind": "cave", "tone": "grey",
+   "rooms": [
+    {"id": "landing", "is": "cavern", "name": "Stalagmite cave", "size": [8, 7]},
+    {"id": "lake", "is": "pool", "name": "Black pool", "size": [12, 10]},
+    {"id": "lair", "is": "lair", "name": "Lair"},
+    {"id": "fungus", "is": "fungus", "name": "Fungus cave"},
+    {"id": "glitter", "is": "crystals", "name": "Crystal cave", "size": [10, 8], "add": {"middle": [["crystalCluster", 0, 0, 0, {"glow": 1}]]}}
+   ],
+   "ways": [["landing", "lake"], ["lake", "lair"], ["landing", "fungus"], ["fungus", "lair"], ["lair", "glitter", "rubble"]]}
+ ],
+ "stairs": [["guard", "landing"]]
+}

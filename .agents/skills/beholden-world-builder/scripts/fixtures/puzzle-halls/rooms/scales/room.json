@@ -1,0 +1,92 @@
+{
+ "name": "Weights and scales",
+ "area": [
+  51,
+  51,
+  558,
+  438
+ ],
+ "placements": [
+  {
+   "asset": "wallTorch",
+   "x": 150,
+   "y": 54
+  },
+  {
+   "asset": "wallTorch",
+   "x": 510,
+   "y": 54
+  }
+ ],
+ "lamps": [
+  {
+   "x": 150,
+   "y": 74,
+   "radius": 360,
+   "power": 1,
+   "flame": true
+  },
+  {
+   "x": 510,
+   "y": 74,
+   "radius": 360,
+   "power": 1,
+   "flame": true
+  }
+ ],
+ "sprites": [
+  {
+   "id": "slab",
+   "file": "pieces.js",
+   "data": [
+    "slab"
+   ]
+  },
+  {
+   "id": "pan",
+   "file": "pieces.js",
+   "data": [
+    "pan"
+   ]
+  },
+  {
+   "id": "needle",
+   "file": "pieces.js",
+   "data": [
+    "needle"
+   ]
+  },
+  {
+   "id": "weight0",
+   "file": "pieces.js",
+   "data": [
+    "weight",
+    1
+   ]
+  },
+  {
+   "id": "weight1",
+   "file": "pieces.js",
+   "data": [
+    "weight",
+    2
+   ]
+  },
+  {
+   "id": "weight2",
+   "file": "pieces.js",
+   "data": [
+    "weight",
+    3
+   ]
+  },
+  {
+   "id": "weight3",
+   "file": "pieces.js",
+   "data": [
+    "weight",
+    4
+   ]
+  }
+ ]
+}

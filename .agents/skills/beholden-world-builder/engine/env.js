@@ -320,9 +320,10 @@ const ENV_ART=(()=>{
  function wallSection(spec){
   const {id,len}=spec,s0=artSeed(spec),tone=spec.tone,gap=spec.breach||Math.min(110,len*.55),bh=42+170;
   // timber: the same beams and daub as timberWalls, with a post over each end, so that an unfound door is one more bay of the wall
-  const timber=spec.wall==='timber',wide=len+(timber?22:8);if(spec.wall&&!timber&&spec.wall!=='stone')throw Error(id+": wall is 'stone' or 'timber', not "+spec.wall);
+  const timber=spec.wall==='timber',wide=len+(timber?22:8),great=spec.wall==='great';if(spec.wall&&!timber&&!great&&spec.wall!=='stone')throw Error(id+": wall is 'stone', 'great' or 'timber', not "+spec.wall);
   const paint=L=>{
    fill(L,box(-len/2,-21,len,42),INK,mat(150));
+   if(great){greatPanel(L,len,tone);return}
    if(!timber){at(L,-len/2,21,()=>wallSlab(L,len,{tone}));return}
    for(const v of[-21,14])wood(L,box(-len/2,v,len,7),-len/2,v,len,7,pick(TONE.darkwood),{top:232,ink:1.6,knots:.5});
    const z=seed,k=rr(.8,1.16);seed=z;stone(L,box(-len/2-3,-14,len+6,28),-400,-400,800,800,(tone||TONE.daub[0]).map(v=>v/k),{top:222,ink:3,hatch:60,shine:10});   // blotched as widely as a whole house, or the panel is greyer than its wall

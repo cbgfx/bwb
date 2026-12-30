@@ -54,6 +54,8 @@ A finished map is only `dungeons/<slug>.bwb`. It holds what the table plays and 
 - **A room of a bastion:** `node <this skill>/scripts/bastion.mjs` lists every room of the book at its sizes; `bastion.mjs add dungeons/<slug> <room> <size> <x> <y>` furnishes it. Never furnish these by hand.
 - **A wood:** `node <this skill>/scripts/woods.mjs dungeons/<slug> <room>` fills a room with trees round its roads. Never place them one by one.
 - **A walled city:** `node <this skill>/scripts/city.mjs dungeons/<slug>` lays out all of it from a short plan, `city.json`: lanes, packed blocks, wall and gates, squares, waterfront, ruined, burned or occupied quarters, furnished buildings under their roofs. Copy `scripts/fixtures/walled-city/city.json` and change it.
+- **A castle:** `node <this skill>/scripts/castle.mjs dungeons/<slug>` makes walls with a walk that looks down into the ward, towers, gate and portcullis, furnished buildings and a keep from a short plan, `castle.json`. Copy `scripts/fixtures/hill-castle/castle.json` and change it.
+- **A dungeon, cave, mine or sewer:** design it first, from the brief: what the place was for, how each level differs from the others, and the one thing on it that players will remember. Then write that as `dungeon.json` and let `node <this skill>/scripts/dungeon.mjs dungeons/<slug>` dig it: rooms, passages, doors, secrets, traps, stairs, track, water and plain furniture. Every key stands at the head of `scripts/dungeon.mjs`; `scripts/fixtures/old-crypt/dungeon.json` shows the form. **Never keep the rooms of the sample:** the tool refuses that. What it makes is the shell. The memorable room of every level is then composed by hand, with its own artwork and light. When the brief needs a shape the tool cannot dig, build that level by hand.
 - **Streets first:** `street()`, `streetHouses()`, `streetBridges()` set the houses and bridges. Never place outside houses by hand.
 - **Ground from the library** (`meadow`, `caveGround`, `flagstones`, `cobbles`, `planks`, `liquidGround`): it repeats and costs nothing.
 - **Outdoors needs `sky`** on the floor, with `indoors` and `windows`. Underground leaves it out. Rock (`boulders`) surrounds only what is cut into rock; elsewhere paint what is really outside, or plain black.
@@ -66,7 +68,7 @@ A finished map is only `dungeons/<slug>.bwb`. It holds what the table plays and 
 
 **7. Build and test.** `node <this skill>/scripts/build.mjs dungeons/<slug>` writes the `.bwb`. Write `dungeons/<slug>/test.mjs` (the solution, each wrong answer, shortcuts, reset in the middle, overrides, refresh), then `node <this skill>/scripts/test.mjs dungeons/<slug>`. Build again after every change, or the test says the file is outdated.
 
-**8. Look.** When all checks pass, the test still says `NOT FINISHED` and lists `SHEET` pictures. Open `01-start.png` (full-map overview) alongside every `look-*.png` close-up sheet, repair what is wrong, and then give the code from each picture with a few words on what is there: `node <this skill>/scripts/look.mjs dungeons/<slug> --seen shop=HVH:"counter by the wall, door clear"`. After a later change only rooms that look different come back, and the codes alone are enough. Judge beauty with `references/visual-quality.md`.
+**8. Look.** When all checks pass, the test still says `NOT FINISHED` and lists `SHEET` pictures. Open `01-start.png` (full-map overview) alongside every `look-*.png` close-up sheet, repair what is wrong, and then give the code from each picture with a few words on what is there: `node <this skill>/scripts/look.mjs dungeons/<slug> --seen "shop=HVH:counter by the wall, door clear"` (quotes round the whole, so that it works in every shell; after any change to the map test again first, the old codes are dead). After a later change only rooms that look different come back, and the codes alone are enough. Judge beauty with `references/visual-quality.md`.
 
 **Never tell the user a map is done while the test says `FAILED` or `NOT FINISHED`.**
 
@@ -77,7 +79,7 @@ A finished map is only `dungeons/<slug>.bwb`. It holds what the table plays and 
 **10. Leave the skill better.** A mistake the next agent could repeat becomes a check in `scripts/`, or else one line where they will look for it. Change text rather than adding to it. Offer reusable art to the library.
 
 ## Traps no check catches
-- **Flat stickers.** Art without its material pass gets no relief. Use `stone`, `wood`, `cloth`, `metal`, or give `fill` and `ink` a `mat()`.
+- **Flat stickers.** Art without its material pass gets no relief. Use `stone`, `wood`, `cloth` (`L,path,x,y,w,h,colour`), or give `fill` and `ink` a `mat()`. `metal(L,path,width,height,tone)` is a stroke, for bars and rings, not a filled shape.
 - **Painted movers.** What moves, glows on demand or disappears is a sprite in `draw()`, not paint on the map.
 - **Never at rest.** A room with `update`, `lights`, `draw`, `fx` or `doors` declares `animating()`, true only while a value still moves. Steady lights go in `environmentLights()`, without a time term; puzzle lights in `lights()`; flames, motes and glows in `atmosphere()`; `fx()` only while a mechanism moves.
 - **Dead hearths.** `place(L,'hearth')` is masonry. A hearth that works is an `assembly`.

@@ -106,7 +106,7 @@ export function findLayout(dir,notes=[]){
    for(const l of r.lamps||[])lights.push({lamp:!!(l.flame||l.name),steady:!(l.flame||l.name),at:[l.x,l.y]});
    for(const a of r.assemblies||[])things.push({id:'hearth',label:`${a.name||'Hearth'} (${a.x}, ${a.y})`,poly:turned(a.x-13*Math.sin(a.rot||0),a.y+13*Math.cos(a.rot||0),a.w||150,a.d||104,a.rot),at:[a.x,a.y],where:r.id});
    for(const m of r.mechanisms||[])if(m.type==='lights'){for(const l of m.lights||[])lights.push({lamp:true,at:[l.x,l.y]});const n=(m.lights||[]).filter(l=>l.flame).length;if(n>1)out.push(`${F}${r.id}: "${m.name||m.id}" switches ${n} flames with one click. Give the room lamps:[{x,y,flame:true}] instead: each can then be put out by itself`)}
-   if(zone.length)for(const o of raw.objects||[])if(o.kind!=='door'&&o.kind!=='window'&&o.kind!=='wall'&&Number.isFinite(o.x)&&!zone.some(q=>o.x>=q[0]-1&&o.x<=q[0]+q[2]+1&&o.y>=q[1]-1&&o.y<=q[1]+q[3]+1))out.push(`${F}${r.id}: ${o.name||o.asset} (${o.x}, ${o.y}) lies outside its room`);
+   if(zone.length)for(const o of raw.objects||[])if(o.kind!=='door'&&o.kind!=='secretDoor'&&o.kind!=='window'&&o.kind!=='wall'&&Number.isFinite(o.x)&&!zone.some(q=>o.x>=q[0]-1&&o.x<=q[0]+q[2]+1&&o.y>=q[1]-1&&o.y<=q[1]+q[3]+1))out.push(`${F}${r.id}: ${o.name||o.asset} (${o.x}, ${o.y}) lies outside its room`);
   }
   for(const n of f.notes){
    if(n.kind==='prop')add(n.name,n.name,n.x,n.y,n.o.rot,n.o,n.m,n.source);
@@ -127,7 +127,7 @@ export function findLayout(dir,notes=[]){
   // upstairs the floor below stays in sight
   const down=site.floors.find(g=>g.level===f.level-1&&g.level>=0&&g.open&&g.w===f.w&&g.h===f.h);
   if(down&&f.open&&!f.below)out.push(`${F}the floor below disappears. Add "below":"${down.id}" to this floor in adventure.json: it then shows live wherever this floor paints nothing. Paint only what is solid up here`);
-  if(f.below){for(const n of new Set(f.notes.filter(n=>n.kind==='ground'||n.kind==='road').map(n=>n.name)))out.push(`${F}${n} is painted over the floor below. "below" already shows it; remove it from this floor`);
+  if(f.below&&f.level>0){for(const n of new Set(f.notes.filter(n=>n.kind==='ground'||n.kind==='road').map(n=>n.name)))out.push(`${F}${n} is painted over the floor below. "below" already shows it; remove it from this floor`);
    if(paved>f.w*f.h*.7)out.push(`${F}paving hides the floor below`);
    for(const n of f.notes)if(n.kind==='prop'&&ROOF.test(n.name)&&down?.notes.some(q=>q.name===n.name&&Math.hypot(q.x-n.x,q.y-n.y)<60))out.push(`${F}${n.name} (${R(n.x)}, ${R(n.y)}) is painted again. "below" already shows it; remove it from this floor`)}
   // roofs
@@ -147,12 +147,12 @@ export function findLayout(dir,notes=[]){
    if(paved>f.w*f.h*.45)out.push(`${F}paving covers ${R(100*paved/f.w/f.h)}% of the floor. A town stands on trodden earth and grass; pave what someone would have paid for`);
   }
   // furniture
-  things.forEach((a,i)=>things.slice(i+1).forEach(b=>{const green=t=>t.plant&&t.id!=='hedge';if(a.hollow||b.hollow||green(a)||green(b)||a.plant&&b.plant)return;if(clash(a,b))out.push(`${F}${a.label} and ${b.label} stand in each other`)}));
+  things.forEach((a,i)=>things.slice(i+1).forEach(b=>{const green=t=>t.plant&&t.id!=='hedge';if(a.hollow||b.hollow||green(a)||green(b)||a.plant&&b.plant||a.id==='balustrade'&&b.id==='balustrade')return;if(clash(a,b))out.push(`${F}${a.label} and ${b.label} stand in each other`)}));
   const solid=things.filter(t=>!t.hollow);
   /* every door of a floor opens out of its room, or every door opens into it. Out is outdoors (a porch counts as outdoors), else the side with more doors: a corridor or hall.
      A door between two rooms with equally many doors has no out; double doors and secret doors are not judged */
   {const leaves=doors.filter(d=>d.leaf&&Number.isFinite(d.x)&&Number.isFinite(d.y)),on=(d,s)=>[d.x-Math.sin(d.rot)*45*s,d.y+Math.cos(d.rot)*45*s],within=(q,[x,y,w,h])=>q[0]>=x&&q[0]<=x+w&&q[1]>=y&&q[1]<=y+h;
-   const roomAt=q=>f.open&&f.indoors.length&&!f.indoors.some(z=>within(q,z))?null:rooms.find(r=>(r.shape||(r.area?[r.area]:[])).some(z=>within(q,z)))||null,porch=r=>!r||/porch|vestibule/i.test(r.id+' '+(r.name||''));
+   const roomAt=q=>f.open&&f.indoors.length&&!f.indoors.some(z=>within(q,z))?null:rooms.find(r=>(r.shape||(r.area?[r.area]:[])).some(z=>within(q,z)))||null,porch=r=>!r||r.id==='outside'||/porch|vestibule/i.test(r.id+' '+(r.name||''));
    const count=new Map();for(const d of doors)for(const s of[-1,1]){const r=roomAt(on(d,s));if(r)count.set(r,(count.get(r)||0)+1)}
    const ways=[];for(const d of leaves){const a=roomAt(on(d,-1)),b=roomAt(on(d,1)),A=porch(a)?a?98:99:count.get(a),B=porch(b)?b?98:99:count.get(b);if(a!==b&&A!==B)ways.push({d,out:Math.sign(d.swing)===(B>A?1:-1)})}
    const outward=ways.filter(w=>w.out),inward=ways.filter(w=>!w.out),odd=inward.length>outward.length?outward:inward,most=odd===inward?'out of':'into';

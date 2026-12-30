@@ -412,3 +412,36 @@ function greatWalls(L,runs,o={}){
  for(const[x,y]of nodes)rooted(x,y,()=>{const p=slab(x-25,y-25,50,50,.6,7);dropShadow(L,p,10);block(x-25,y-25,50,50,1.1,240);const r=poly([[x,y-9],[x+9,y],[x,y+9],[x-9,y]]);Inked.body(L,r,iron,246,{d:1,ink:1.4,drop:0,shine:160})})
 }
 const GREAT_STONE=[[118,120,130],[106,108,120],[130,130,138],[98,102,114]];
+/* a stretch of great wall by itself, len long round 0,0: the face of a secret panel. Its clamps sit on the joints to the wall on both sides */
+function greatPanel(L,len,tone=GREAT_STONE,iron=[74,78,90]){
+ if(typeof tone[0]==='number')tone=[tone];const n=Math.max(1,Math.round(len/74)),w=len/n;
+ for(let k=0;k<n;k++){const x=-len/2+k*w+.6,c=pick(tone),p=slab(x,-20,w-1.2,40,.6,5);stone(L,p,x,-20,w-1.2,40,c.map(v=>v*.74),{top:206,ink:2.4,hatch:0,shine:40});
+  Inked.body(L,slab(x+5,-15,w-11.2,30,.5,3),c,226,{d:1.8,ink:1.1,drop:0,shine:58,light:.26,shade:.26});for(let i=0;i<3;i++){const X=x+rr(9,w-16),Y=-20+rr(9,28);ink(L,line([X,Y],[X+rr(3,8),Y+rr(-1.5,1.5)]),.8,'#0d0a1450')}}
+ for(let k=0;k<=n;k++)at(L,-len/2+k*w,0,()=>Inked.body(L,poly([[-8,-4.4],[-3,-1.7],[3,-1.7],[8,-4.4],[8,4.4],[3,1.7],[-3,1.7],[-8,4.4]]),iron,240,{d:.8,ink:1.4,drop:0,shine:170}))
+}
+/* The rock round a natural cave, after its floor. loops: closed outlines with the floor on their right (clockwise), pillars of rock left standing the other
+   way round. A dark foot, a rim of broken stones on the outline and a shadow over the edge of the floor; light and sight end there.
+   o.hole: true for the edge of a chasm, which hides nothing: no stones and no blocking */
+function caveWalls(L,loops,o={}){
+ const tones=o.tones||TONE.rock,path=new Path2D();for(const l of loops)path.addPath(poly(l));
+ if(o.occlude!==false&&!o.hole)for(const l of loops)occludeRun(l,true);
+ const flat={a:L.a,m:{stroke(){},fill(){}}};
+ L.a.save();L.a.clip(path,'evenodd');for(const[w,al]of[[84,.16],[52,.24],[26,.42]])ink(flat,path,w,`rgba(8,4,12,${al})`);L.a.restore();
+ ink(L,path,15,'#0a070c',mat(60));
+ for(const l of loops){const q=along([...l,l[0]],1);let d=0;while(d<q.length-8){const r=rr(17,34),[x,y,t]=q[Math.min(q.length-1,Math.round(d+r*.6))],out=r*.62+rr(1,7);
+  const X=x+Math.sin(t)*out,Y=y-Math.cos(t)*out;L.reuse?stamp(L,'boulder',X,Y,{tones,big:false,scale:r/36}):boulder(L,X,Y,r,tones);d+=r*1.15}}
+}/* metal in the face of the rock along these points: a bright broken seam with side threads. Paint it after caveWalls */
+function oreVein(L,pts,o={}){
+ const c={gold:[240,192,84],silver:[206,216,232],copper:[222,126,74],iron:[176,104,78],mithral:[150,220,240]}[o.ore||'gold'],q=along(pts,9),seam=(p,w)=>{ink(L,line(...p),w+3,'#120d12',mat(150));ink(L,line(...p),w,rgb(c,.72),mat(196,150));ink(L,line(...p.map(([x,y])=>[x-.7,y-.9])),w*.42,rgb(c,1.16),mat(214,230))};
+ const way=q.map(([x,y,t],i)=>{const d=rr(-6,6);return[x-Math.sin(t)*d,y+Math.cos(t)*d,t]});
+ for(let i=0;i<way.length-2;){const n=Math.min(way.length-i,3+(R()*4|0));if(n>1)seam(way.slice(i,i+n).map(([x,y])=>[x,y]),rr(3.4,6.4));if(R()<.7){const[x,y,t]=way[Math.min(way.length-1,i+1)],a=t+(R()<.5?1:-1)*rr(.7,1.3),l=rr(12,25);seam([[x,y],[x+Math.cos(a)*l*.5+rr(-3,3),y+Math.sin(a)*l*.5+rr(-3,3)],[x+Math.cos(a)*l,y+Math.sin(a)*l]],rr(1.6,2.8))}i+=n+(R()<.4?1:0)}
+ for(const[x,y]of way)if(R()<.3){const k=rr(1.4,2.8);fill(L,poly([[x,y-k*2],[x+k*.5,y],[x,y+k*2],[x-k*.5,y]]),'#fffdf0',mat(230,255))}
+}
+/* mine track along these points: sleepers across, two iron rails that follow every bend. Paint it with the ground */
+function railTrack(L,pts,o={}){
+ const r=o.r??54,q=[pts[0]];for(let i=1;i<pts.length-1;i++){const[x,y]=pts[i],to=p=>{const l=Math.hypot(p[0]-x,p[1]-y)||1,k=Math.min(r,l/2)/l;return[x+(p[0]-x)*k,y+(p[1]-y)*k]},a=to(pts[i-1]),b=to(pts[i+1]);for(let n=0;n<=8;n++){const t=n/8;q.push([(1-t)**2*a[0]+2*t*(1-t)*x+t*t*b[0],(1-t)**2*a[1]+2*t*(1-t)*y+t*t*b[1]])}}q.push(pts.at(-1));
+ const way=along(q,6),side=d=>way.map(([x,y,t])=>[x-Math.sin(t)*d,y+Math.cos(t)*d]);
+ for(let i=2;i<way.length;i+=4){const[x,y,t]=way[i];at(L,x,y,()=>wood(L,box(-5.5,-26,11,52,1),-5.5,-26,11,52,[96,64,44],{top:150,ink:1.5}),t+rr(-.04,.04))}
+ for(const d of[-16,16]){const p=line(...side(d));ink(L,p,6,INK,mat(140));ink(L,p,3.8,rgb(TONE.iron||[122,126,140]),mat(166,190));ink(L,line(...side(d-1)),1,'#e8eef8a0')}
+}
+

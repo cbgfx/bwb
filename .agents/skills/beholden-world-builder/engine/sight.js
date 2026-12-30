@@ -90,8 +90,8 @@ function outdoors(r,sc){
  OUTDOORS.set(r,v);return v;
 }
 /* From an open place high up (a wall walk, a terrace) everything under the sky below is in sight, though nobody has been there.
-   It is only seen: nothing is found out by it, and rooms stay dark */
-const overlooked=r=>BELOW.on&&!!BELOW.sc&&outdoors(r,scene)&&BELOW.kept.scene.rooms.some(u=>ALL.seen?.[u.id]&&outdoors(u,BELOW.kept.scene));
+   It is only seen: nothing is found out by it, and rooms stay dark. A room with overlooks:['cavern'] looks into that one, over the edge of a chasm */
+const overlooked=r=>BELOW.on&&!!BELOW.sc&&BELOW.kept.scene.rooms.some(u=>ALL.seen?.[u.id]&&(u.overlooks?.includes(r.id)||outdoors(r,scene)&&outdoors(u,BELOW.kept.scene)));
 /* Rooms behind a panel nobody has opened. The wall before them keeps its whole thickness, and the light beyond the walls ends at the
    walls on the whole floor: what lies behind must look like solid ground, or the dark gives the room away */
 function secretRooms(){

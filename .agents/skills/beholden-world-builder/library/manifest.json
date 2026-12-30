@@ -28260,6 +28260,7 @@
      "default": "gold",
      "values": [
       "gold",
+      "silver",
       "copper",
       "iron",
       "mithral"

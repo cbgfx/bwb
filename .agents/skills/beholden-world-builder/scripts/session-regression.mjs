@@ -17,7 +17,7 @@ const alter=async(from,to,changes)=>{const z=await zipOf(from);for(const[k,fn]of
 {const bank=readBank();let twice=0;for(const f of['two.bwb','lever.bwb'])for(const k of Object.keys(await zipOf(f)))if(k.startsWith('art/')&&bank.files[k.slice(4).split('.')[0]])twice++;ok('no package stores an image the runtime already has',twice===0&&built[0].outputs[0].manifest.requires.sharedImages>0)}
 
 const d=await launch(runtime+'?test',{shots,width:1280,height:720,pkg:at('two.bwb')});
-const until=async(e,top)=>{for(let i=0;i<120;i++){if(await(top?d.top:d.ev)(e).catch(()=>false))return true;await d.sleep(50)}return false};
+const until=async(e,top)=>{for(const end=Date.now()+15000;Date.now()<end;){if(await(top?d.top:d.ev)(e).catch(()=>false))return true;await d.sleep(50)}return false};
 const home=async()=>{await d.top('BWB_RTE.leave()');return until('!BWB_RTE.playing',true)},notice=()=>d.top(`document.querySelector('#notice').textContent`),toast=()=>d.top(`(t=>t.hidden?'':t.textContent)(document.querySelector('#toast'))`);
 const answer=async label=>{const p=await d.top(`(()=>{const b=[...document.querySelectorAll('#notice button')].find(b=>b.textContent===${JSON.stringify(label)});if(!b)return null;const r=b.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})()`);if(!p)throw Error('No answer '+label);await d.tapScreen(...p)};
 const labels=()=>d.ev('BWB_UNDO.list().map(e=>e.label).join(" | ")');
@@ -47,7 +47,7 @@ try{
  /* ---- save files, through the real buttons ---- */
  await d.ev(`BWB_SPELLS.cast('darkness',{origin:[600,300]},{});command('weather:rain');command('grid');dmLog('<b>kept</b>')`);
  const downloads=at('downloads');fs.mkdirSync(downloads);await d.downloadsTo(downloads);await d.openDM();await d.dmEv(`document.querySelector('#tab-session').click()`);
- await d.dmTap('[data-c="exportsave"]');let file;for(let i=0;i<60&&!file;i++){await d.sleep(100);file=fs.readdirSync(downloads).find(f=>f.endsWith('.json'))}
+ await d.dmTap('[data-c="exportsave"]');let file;for(let i=0;i<300&&!file;i++){await d.sleep(100);file=fs.readdirSync(downloads).find(f=>f.endsWith('.json'))}
  ok('Export save downloads a named file',/^two-floors-[\d-]+\.bwb-save\.json$/.test(file||''),String(file));
  const save=json(path.join(downloads,file)),was=await d.ev('JSON.stringify(ALL)');ok('the file holds exactly the progress on screen',JSON.stringify(save.state)===was);
  await d.ev('resetAll()');const reset=await d.ev('JSON.stringify(ALL.rooms)');

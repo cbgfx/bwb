@@ -1,0 +1,298 @@
+{
+ "name": "Hidden traps",
+ "area": [
+  1251,
+  591,
+  558,
+  438
+ ],
+ "placements": [
+  {
+   "asset": "wallTorch",
+   "x": 1350,
+   "y": 534
+  },
+  {
+   "asset": "wallTorch",
+   "x": 1710,
+   "y": 534
+  }
+ ],
+ "lamps": [
+  {
+   "x": 1350,
+   "y": 554,
+   "radius": 360,
+   "power": 1,
+   "flame": true
+  },
+  {
+   "x": 1710,
+   "y": 554,
+   "radius": 360,
+   "power": 1,
+   "flame": true
+  }
+ ],
+ "mechanisms": [
+  {
+   "id": "pit",
+   "name": "Pit trap",
+   "type": "transform",
+   "asset": "concealedPit",
+   "part": "openPit",
+   "options": {
+    "variant": "limestone"
+   },
+   "x": 1380,
+   "y": 840,
+   "shadow": false,
+   "easing": "snap",
+   "stops": [
+    {
+     "id": "hidden",
+     "label": "Hidden",
+     "verb": "Hide",
+     "alpha": 0
+    },
+    {
+     "id": "found",
+     "label": "Found",
+     "verb": "Find",
+     "alpha": 0
+    },
+    {
+     "id": "sprung",
+     "label": "Sprung",
+     "verb": "Spring",
+     "alpha": 1
+    }
+   ],
+   "on": {
+    "reach:found": {
+     "mech": "pit-seen",
+     "stop": "seen"
+    },
+    "reach:hidden": {
+     "mech": "pit-seen",
+     "stop": "unseen"
+    },
+    "reach:sprung": [
+     {
+      "mech": "pit-seen",
+      "stop": "unseen"
+     },
+     {
+      "shake": true
+     },
+     {
+      "log": "Pit trap sprung."
+     }
+    ]
+   }
+  },
+  {
+   "id": "pit-seen",
+   "name": "Pit trap (its outline)",
+   "type": "transform",
+   "asset": "concealedPit",
+   "part": "seams",
+   "options": {
+    "variant": "limestone"
+   },
+   "x": 1380,
+   "y": 840,
+   "shadow": false,
+   "easing": "snap",
+   "stops": [
+    {
+     "id": "unseen",
+     "alpha": 0
+    },
+    {
+     "id": "seen",
+     "alpha": 0.9
+    }
+   ],
+   "dm": false
+  },
+  {
+   "id": "rune",
+   "name": "Glyph",
+   "type": "transform",
+   "asset": "floorRune",
+   "part": "active",
+   "options": {
+    "variant": "eldritch violet"
+   },
+   "x": 1530,
+   "y": 780,
+   "shadow": false,
+   "easing": "snap",
+   "stops": [
+    {
+     "id": "hidden",
+     "label": "Hidden",
+     "verb": "Hide",
+     "alpha": 0
+    },
+    {
+     "id": "found",
+     "label": "Found",
+     "verb": "Find",
+     "alpha": 0
+    },
+    {
+     "id": "sprung",
+     "label": "Sprung",
+     "verb": "Spring",
+     "alpha": 1
+    }
+   ],
+   "on": {
+    "reach:found": {
+     "mech": "rune-seen",
+     "stop": "seen"
+    },
+    "reach:hidden": {
+     "mech": "rune-seen",
+     "stop": "unseen"
+    },
+    "reach:sprung": [
+     {
+      "mech": "rune-seen",
+      "stop": "unseen"
+     },
+     {
+      "shake": true
+     },
+     {
+      "log": "Glyph sprung."
+     }
+    ]
+   },
+   "light": {
+    "dx": 0,
+    "dy": 0,
+    "colour": [
+     0.7,
+     0.4,
+     1
+    ],
+    "radius": 240,
+    "strength": 1,
+    "stops": {
+     "hidden": 0,
+     "found": 0,
+     "sprung": 1
+    }
+   }
+  },
+  {
+   "id": "rune-seen",
+   "name": "Glyph (its outline)",
+   "type": "transform",
+   "asset": "floorRune",
+   "part": "dormant",
+   "options": {
+    "variant": "eldritch violet"
+   },
+   "x": 1530,
+   "y": 780,
+   "shadow": false,
+   "easing": "snap",
+   "stops": [
+    {
+     "id": "unseen",
+     "alpha": 0
+    },
+    {
+     "id": "seen",
+     "alpha": 0.9
+    }
+   ],
+   "dm": false
+  },
+  {
+   "id": "plate",
+   "name": "Pressure plate",
+   "type": "transform",
+   "asset": "trapPlate",
+   "part": "plate",
+   "options": {
+    "variant": "limestone"
+   },
+   "x": 1680,
+   "y": 840,
+   "shadow": false,
+   "easing": "snap",
+   "stops": [
+    {
+     "id": "hidden",
+     "label": "Hidden",
+     "verb": "Hide",
+     "alpha": 0
+    },
+    {
+     "id": "found",
+     "label": "Found",
+     "verb": "Find",
+     "alpha": 0
+    },
+    {
+     "id": "sprung",
+     "label": "Sprung",
+     "verb": "Spring",
+     "alpha": 1
+    }
+   ],
+   "on": {
+    "reach:found": {
+     "mech": "plate-seen",
+     "stop": "seen"
+    },
+    "reach:hidden": {
+     "mech": "plate-seen",
+     "stop": "unseen"
+    },
+    "reach:sprung": [
+     {
+      "mech": "plate-seen",
+      "stop": "unseen"
+     },
+     {
+      "shake": true
+     },
+     {
+      "log": "Pressure plate sprung."
+     }
+    ]
+   }
+  },
+  {
+   "id": "plate-seen",
+   "name": "Pressure plate (its outline)",
+   "type": "transform",
+   "asset": "trapPlate",
+   "part": "plate",
+   "options": {
+    "variant": "limestone"
+   },
+   "x": 1680,
+   "y": 840,
+   "shadow": false,
+   "easing": "snap",
+   "stops": [
+    {
+     "id": "unseen",
+     "alpha": 0
+    },
+    {
+     "id": "seen",
+     "alpha": 0.9
+    }
+   ],
+   "dm": false
+  }
+ ]
+}

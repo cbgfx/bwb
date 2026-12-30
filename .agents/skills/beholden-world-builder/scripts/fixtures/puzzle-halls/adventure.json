@@ -1,0 +1,84 @@
+{
+ "id": "puzzle-halls",
+ "title": "Puzzle halls",
+ "subtitle": "Six puzzles to copy",
+ "stateVersion": 1,
+ "identity": {
+  "culture": [
+   "human"
+  ],
+  "geography": "temperate",
+  "context": [
+   "abandoned"
+  ]
+ },
+ "floors": [
+  {
+   "id": "halls",
+   "name": "Puzzle halls",
+   "size": [
+    1920,
+    1080
+   ],
+   "level": -1,
+   "ambient": [
+    0.6,
+    0.58,
+    0.62
+   ],
+   "fog": false,
+   "occlusion": true,
+   "sky": false,
+   "art": [
+    {
+     "id": "ground",
+     "file": "ground.js",
+     "pass": "terrain",
+     "bounds": [
+      0,
+      0,
+      1920,
+      1080
+     ]
+    },
+    {
+     "id": "walls",
+     "file": "walls.js",
+     "pass": "architecture",
+     "bounds": [
+      0,
+      0,
+      1920,
+      1080
+     ]
+    }
+   ]
+  }
+ ],
+ "rooms": [
+  {
+   "id": "scales",
+   "floor": "halls"
+  },
+  {
+   "id": "chimes",
+   "floor": "halls"
+  },
+  {
+   "id": "statues",
+   "floor": "halls"
+  },
+  {
+   "id": "pipes",
+   "floor": "halls"
+  },
+  {
+   "id": "flood",
+   "floor": "halls"
+  },
+  {
+   "id": "traps",
+   "floor": "halls"
+  }
+ ]
+}

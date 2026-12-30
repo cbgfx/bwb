@@ -1,0 +1,60 @@
+{
+ "name": "Statues on plates",
+ "area": [
+  1251,
+  51,
+  558,
+  438
+ ],
+ "placements": [
+  {
+   "asset": "wallTorch",
+   "x": 1350,
+   "y": 54
+  },
+  {
+   "asset": "wallTorch",
+   "x": 1710,
+   "y": 54
+  }
+ ],
+ "lamps": [
+  {
+   "x": 1350,
+   "y": 74,
+   "radius": 360,
+   "power": 1,
+   "flame": true
+  },
+  {
+   "x": 1710,
+   "y": 74,
+   "radius": 360,
+   "power": 1,
+   "flame": true
+  }
+ ],
+ "sprites": [
+  {
+   "id": "slab",
+   "file": "pieces.js",
+   "data": [
+    "slab"
+   ]
+  },
+  {
+   "id": "statue",
+   "file": "pieces.js",
+   "data": [
+    "statue"
+   ]
+  },
+  {
+   "id": "plate",
+   "file": "pieces.js",
+   "data": [
+    "plate"
+   ]
+  }
+ ]
+}

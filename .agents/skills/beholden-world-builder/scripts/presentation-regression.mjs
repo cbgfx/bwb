@@ -16,18 +16,17 @@ let [pkg,existing]=process.argv.slice(2).filter(a=>a!=='--show');
 if(!pkg){pkg=path.join(evidence,'tabletop-presentation.bwb');await bake(fileURLToPath(new URL('./fixtures/tabletop-presentation',import.meta.url)),pkg,{quiet:true})}
 if(!existing){existing=path.join(evidence,'declared-hall.bwb');await bake(fileURLToPath(new URL('./fixtures/declared-hall',import.meta.url)),existing,{quiet:true})}
 const d=await launchFirefox(buildRuntime(path.join(evidence,'runtime.html')).out+'?test',{pkg,width:1450,height:950,show:process.argv.includes('--show')});
-const check=async(label,expression)=>{
- assert.ok(await d.ev(expression),label);console.log('PASS',label);
-};
-const until=async(label,expression)=>{
- for(let i=0;i<70;i++){if(await d.ev(expression).catch(()=>false)){console.log('PASS',label);return}await d.sleep(80)}
- throw Error(label+' timed out: '+JSON.stringify({errors:d.errors}));
-};
-const dm=s=>d.clickOn(s,'dm');
+// A click is answered a moment later, on a busy machine a long moment. So nothing here looks once: every check waits for what it names, up to 15 s
+const holds=async(fn,what)=>{let last;for(const end=Date.now()+15000;Date.now()<end;){try{const v=await fn();if(v)return v}catch(e){last=e}await d.sleep(60)}throw Error(what+' did not come'+(last?': '+last.message:'')+' '+JSON.stringify({errors:d.errors}))};
+const check=async(label,expression)=>{await holds(()=>d.ev(expression),label);console.log('PASS',label)};
+// what must not be there is true at once as well, before anything was drawn: let two pictures go by first
+const absent=async(label,expression)=>{await d.ev("new Promise(r=>{setTimeout(r,1500);requestAnimationFrame(()=>requestAnimationFrame(r))})");await d.sleep(100);assert.ok(await d.ev(expression),label);console.log('PASS',label)};
+// clickOn throws before it clicks when the element is missing or covered, so asking again is safe
+const press=async(s,where)=>{let at;await holds(async()=>{try{await d.clickOn(s,where);return true}catch(e){if(/^(No element|Element is covered)/.test(e.message)){at=e;return false}throw e}},'click on '+s+(at?' '+at.message:''))};
+const dm=s=>press(s,'dm');
 const textButton=async(text,where='dm',scope='#dm-ctx-menu')=>{
  const ev=where==='dm'?d.dmEv:d.ev;
- const p=await ev(`(()=>{const b=[...document.querySelectorAll(${JSON.stringify(scope+' button')})].find(b=>b.textContent.trim()===${JSON.stringify(text)});if(!b)return null;b.scrollIntoView({block:'nearest'});const r=b.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`);
- assert.ok(p,'Missing button '+text);
+ const p=await holds(()=>ev(`(()=>{const b=[...document.querySelectorAll(${JSON.stringify(scope+' button')})].find(b=>b.textContent.trim()===${JSON.stringify(text)});if(!b)return null;b.scrollIntoView({block:'nearest'});const r=b.getBoundingClientRect();return r.width?[r.x+r.width/2,r.y+r.height/2]:null})()`),'button '+text);
  await d.click(...p,where);
 };
 const point=async(x,y,where='dm',right=true)=>{
@@ -36,10 +35,12 @@ const point=async(x,y,where='dm',right=true)=>{
  await (right?d.rightClick:d.click)(...p,where);
 };
 const fill=async(selector,text,where='dm')=>{
- await d.clickOn(selector,where);
+ await press(selector,where);
  for(const key of text)await d.key(key,where);
 };
-const save=(where='dm')=>d.clickOn('#map-tool-editor [type=submit]',where);
+const editor=where=>`(()=>{const e=${where==='dm'?'DM.':''}document.querySelector('#map-tool-editor');return !!e&&!e.hidden&&e.getClientRects().length>0})()`;
+// saved when the editor has gone
+const save=async(where='dm')=>{await press('#map-tool-editor [type=submit]',where);await holds(()=>d.ev('!'+editor(where)),'the editor closing')};
 const menuAt=async(x,y,label,where='dm')=>{await point(x,y,where);await textButton(label,where)};
 const location=async id=>{await dm('#dm-loc-trigger');await dm('[data-loc="'+id+'"]')};
 const pixel=(x,y)=>`(()=>{const c=$('grid'),[a,b,r,z]=closeUp()?VIEWR:[0,0,FW,FH];return [...c.getContext('2d').getImageData(Math.round((${x}-a)/(r-a)*c.width),Math.round((${y}-b)/(z-b)*c.height),1,1).data]})()`;
@@ -56,7 +57,7 @@ try{
  await menuAt(sx,sy,'Move marker');
  await point(1455,307,'dm',false);
  await check('marker moves into its new room without revealing it',"ALL.mapNotes[0]?.x===1470&&ALL.mapNotes[0].y===330&&ALL.mapNotes[0].room==='gate'&&!ALL.seen.gate");
- await check('concealed marker is absent from the player render pass',pixel(1470,330)+'[3]===0');
+ await absent('concealed marker is absent from the player render pass',pixel(1470,330)+'[3]===0');
  await point(1270,180,'dm',false);
  await check('revealing a room draws the already-anchored square', 'ALL.seen.gate&&'+pixel(1470,330)+'[3]>0');
  await menuAt(1470,330,'Edit marker');
@@ -114,28 +115,28 @@ try{
  const rowMenu=async when=>{
   const at=await d.dmEv(`(()=>{const b=document.querySelector('.bwb-kebab[data-kebab-obj=stairs]');if(!b)return null;b.closest('details').open=true;b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`);
   assert.ok(at,'the stairs have a row');await d.click(...at,'dm');
-  await until('the row menu opens '+when,"(()=>{const m=DM.document.querySelector('#dm-ctx-menu');return !!m&&!m.hidden&&m.querySelector('.bwb-ctx-title').textContent==='Stairs'})()");
+  await check('the row menu opens '+when,"(()=>{const m=DM.document.querySelector('#dm-ctx-menu');return !!m&&!m.hidden&&m.querySelector('.bwb-ctx-title').textContent==='Stairs'})()");
   await d.key('\uE00C','dm');
  };
  await rowMenu('at first');
  await point(...await d.ev('[view.cx,view.cy]'),'player');
- await until('right-click on the map opens a menu there',"(()=>{const m=document.querySelector('#dm-ctx-menu');return !!m&&!m.hidden})()");
+ await check('right-click on the map opens a menu there',"(()=>{const m=document.querySelector('#dm-ctx-menu');return !!m&&!m.hidden})()");
  await d.key('\uE00C');
  await rowMenu('after a right-click on the map');
  await dm('[data-c="gate>gate"]');
- await until('the DM row raises the gate',"ALL.rooms.gate.open&&ANIMS.gate.gate===1");
+ await check('the DM row raises the gate',"ALL.rooms.gate.open&&ANIMS.gate.gate===1");
  await location('room:vault');
- await until('a location on another floor changes floor',"scene.id==='cistern'");
- await check('gallery markers stay off the cistern render pass',pixel(450,330)+'[3]===0');
+ await check('a location on another floor changes floor',"scene.id==='cistern'");
+ await absent('gallery markers stay off the cistern render pass',pixel(450,330)+'[3]===0');
  await d.reload();
  await check('save survives a real Firefox reload',"scene.id==='cistern'&&ALL.mapNotes.length===5");
  assert.ok(await d.openDM());
  await dm('#tab-session');await dm('[data-c="importsave"]');await d.setFile('#bwb-save-input',exported,'dm');
  await d.top('window.beforeImport=BWB_RTE.playing.frame');
  await dm('[data-c="importsave:yes"]');
- for(let i=0;i<100&&await d.top('beforeImport.isConnected');i++)await d.sleep(60);
+ await holds(()=>d.top('!beforeImport.isConnected'),'the map with the imported save');
  await d.enter();
- await until('import restores annotations and the exported gallery state',"scene.id==='gallery'&&ALL.mapNotes.some(m=>m.text==='Secret < 8')&&ALL.mapNotes.length===5");
+ await check('import restores annotations and the exported gallery state',"scene.id==='gallery'&&ALL.mapNotes.some(m=>m.text==='Secret < 8')&&ALL.mapNotes.length===5");
  assert.ok(await d.openDM());await d.dmMap();
  await dm('[data-map-clear="floor"]');
  await check('floor clear preserves all DM annotations',"ALL.mapNotes.length===3&&ALL.mapNotes.every(m=>m.kind==='note')");
@@ -150,9 +151,9 @@ try{
  {   // a second map opened over the first
   await d.top('window.oldFrame=BWB_RTE.playing.frame');
   await d.enter(existing,true);
-  for(let i=0;i<120&&await d.top('oldFrame.isConnected');i++)await d.sleep(80);
+  await holds(()=>d.top('!oldFrame.isConnected'),'the second map');
   await d.enter();
-  await until('a second map opens in place of the first',"CFG.id!=='tabletop-presentation'&&ready&&ALL.mapNotes.length===0");
+  await check('a second map opens in place of the first',"CFG.id!=='tabletop-presentation'&&ready&&ALL.mapNotes.length===0");
   assert.ok(await d.top('!oldFrame.isConnected'),'the first map is gone');
  }
  console.log('Firefox console:',d.errors);

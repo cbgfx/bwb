@@ -2,6 +2,18 @@
 
 Version numbers were corrected on 2026-12-14: pages built earlier say 1.0.0 (meaning 0.1.0) or 1.1.0 (meaning 0.1.1). Frozen releases keep their original text.
 
+## 0.9.0 (in progress) · dungeons and castles
+
+- **Whole dungeons from a short plan:** `dungeon.mjs` lays out halls, crypts, sewers, caves and mines on several levels, joins them with passages, stairs and chasms, and furnishes 29 kinds of rooms by what they are for. Secret doors and traps show nothing until the DM finds or springs them. It writes the test that walks through all of it.
+- **Mines that look like mines:** wide uneven caves, tunnels that wander, and headings with carts and ore at their ends. One track runs through all of it and out to the hillside. The ore a level names (silver is new) shows in the rock, and flooded caves stand under water up to their walls. A mine or cave can hold rooms of dressed stone with doors, begin on a hillside under trees or snow, and burn lanterns along its tunnels. A gallery with a railing runs round the upper part of a hall below.
+- **Lanterns look like lanterns:** their flame no longer hides them.
+- **A plan copied from the sample is refused,** and `find-asset.mjs statue --culture dwarf` shows only the statues that suit the place.
+- **Whole castles from a short plan:** `castle.mjs` makes the walls with towers and a walk on top, the gate with a portcullis that is wound up from the walk, a ward with furnished buildings under their roofs, and a keep. From the walk one looks down into the ward. New buildings, for cities too: a barracks and a keep.
+- **Natural rock walls** (`caveWalls`) that stop light and sight, **mine track that bends** (`railTrack`), and **secret doors in great stone walls** (`"wall":"great"`).
+- **Six small puzzles to copy** (`puzzle-halls`): scales, chimes with doubling damage, statues on plates, turning pipes, water that rises by the round, and hidden traps.
+- **A room can look down into another** (`overlooks`): over the edge of a chasm the cave below shows, and nothing is found out by looking.
+- **Steadier tests:** three suites that failed on a busy PC now wait for what they check instead of for time.
+
 ## 0.8.5 (2026-12-29) · cities and upper floors
 
 - **The start page keeps adventures and maps apart:** adventures on the left in violet, maps on the right. The maps of an adventure lie folded in its card and no longer fill the list.

@@ -103,6 +103,7 @@ export function checkIdentity(dir){
   for(const id of L.ornaments)if(count[id]>4)out.push(`${r.id}: ${count[id]} times ${id}; repeated ornament stops meaning anything`);
   const own=[...Object.keys(count),...named(js(path.join(dir,'rooms',r.id)))],key=r.identity?.place?'room '+r.id:r.building?'building '+r.building:'map';
   const place=r.identity?.place??building?.place??(r.building?undefined:cfg.identity?.place);if(!place)continue;
+  if(!placeOf(place,L)){out.push(`${key}: unknown place ${place}. find-asset.mjs --settings lists them`);continue}
   const g=groups.get(key)??groups.set(key,{place,who,have:new Set()}).get(key);for(const id of [...own,...(floorArt[r.floor]??[])])g.have.add(id);
  }
  // a building has what stands in any of its rooms, also in one that says for itself what it is

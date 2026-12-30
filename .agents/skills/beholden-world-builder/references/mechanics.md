@@ -23,15 +23,19 @@ Building blocks to combine. Avoid repeating a whole puzzle.
 | Collapsing floor, bridge or pillar | an ENV `structure` object; the DM or an `{object, action:'collapse'}` output decides | same |
 | Permanent change of a place | a second floor painted in advance, a saved flag, a redirect in the old floor's `enter` | `adventure-patterns.md` |
 
-## Sketches for others (not yet built)
-- **Weights and scales:** each weight's owner is null, left or right. Totals are sums; tilt eases towards `clamp((l-r)/40,-1,1)`. Drop on the nearest pan within about 90 units, otherwise return home.
-- **Sequence (chimes, plates):** the pressed list grows; on the first mismatch, punish and clear. Light each correct step, unless mystery is the point.
-- **Pressure plates and statues:** a plate is down when a statue lies within 40 units. Derive this; do not store it.
-- **Pipes and gears:** rotate pieces; search outward from the source through matching openings after each change. Animate only connected pieces.
-- **Timed danger:** count rounds, advanced by a DM button. Real-time countdowns punish table talk, so use them only if asked.
-- **Hidden trap:** nothing on the player side may hint at it, including the cursor. Leave it out of `hits()` and give the DM a Trigger button.
-- **Combat terrain:** collapsing floor, lava or darkness that the DM switches: a `structure` object, a `liquid` or an `aura`, with the rules text in DM notes.
-- **Doubling damage:** compute the dice from the failure count. Confirm any cap with the user, and show the DM what the next failure will cost.
+## Small puzzles, ready to copy
+All six stand in `scripts/fixtures/puzzle-halls`, one to a room, each solved, failed and overridden by its `test.mjs`. The rules are plain functions in its `library.js`; the rooms only show them.
+| Puzzle | Rule | Room |
+|---|---|---|
+| Weights and scales | `loadOf`, `tilt`, `balanced`: every weight lies left, right or nowhere. Dropped within a square and a half of a pan it stays, otherwise it goes home. All weights must be used | `scales` |
+| Sequence (chimes, plates) | `heard` compares what was struck with the order. Right notes stay lit; the first wrong one punishes and clears | `chimes` |
+| Doubling damage | `dice(fails)`: 1, 2, 4, 8 dice and no more. The DM sees what the next mistake costs. Confirm the cap with the user | `chimes` |
+| Plates and statues | `pressed`: a plate is down while something stands within 40 units. Asked for, never stored | `statues` |
+| Pipes and gears | `flow` searches from the spring through openings that meet. Only the turns are stored | `pipes` |
+| Danger by rounds | a `liquid` whose stops are rounds; the DM presses its button once a round, a lever empties it. No code. Real clocks punish table talk: only if asked | `flood` |
+| Hidden traps | three stops, Hidden, Found and Sprung, without a `hit`: nothing on the table hints at it. A second mechanism draws the outline once found. No code | `traps` |
+
+**Combat terrain** (collapsing floor, lava, darkness that the DM switches): a `structure` object, a `liquid` or an `aura`, with the rules text in DM notes.
 
 ## Rules of thumb
 - The DM window holds only what a click on the map cannot do (lifting a roof, revealing, overriding a puzzle). Doors, hearths and levers that can be clicked need no DM button; a room with many of them gets unruly.

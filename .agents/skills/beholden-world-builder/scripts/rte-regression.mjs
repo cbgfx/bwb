@@ -54,8 +54,9 @@ await refused('a file name that climbs out',await writeZip([['../x',Buffer.from(
  ok('a map starts with a small JPEG',now[0]===255&&now[1]===216&&now[at2-2]===255&&now[at2-1]===217&&at2>2000&&at2<120000,String(at2));
  ok('and holds the same files as without it',z.names.join()===names.join()&&(await Promise.all(before.map(async([f,b])=>Buffer.from(await z.bytes(f)).equals(Buffer.from(b))))).every(Boolean));
  await addPicture(at('hall.bwb'));ok('adding it again changes nothing',bytes('hall.bwb').equals(now)&&now.length>was.length)}
-const d=await launch(runtime+'?test',{shots,width:1280,height:720,pkg:at('hall.bwb')}),until=async(e,top)=>{for(let i=0;i<120;i++){if(await (top?d.top:d.ev)(e).catch(()=>false))return true;await d.sleep(50)}return false};
-const leave=async()=>{await d.tapScreen(640,300);const b=await d.ev(`(()=>{const r=$('bAdventures').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})()`);await d.tapScreen(...b);return until('!BWB_RTE.playing',true)};
+const d=await launch(runtime+'?test',{shots,width:1280,height:720,pkg:at('hall.bwb')}),until=async(e,top)=>{for(const end=Date.now()+15000;Date.now()<end;){if(await (top?d.top:d.ev)(e).catch(()=>false))return true;await d.sleep(50)}return false};
+// the button slides in at a touch of the map: it is pressed once it is there
+const leave=async()=>{await d.tapScreen(640,300);await until(`$('bAdventures').getBoundingClientRect().width>0`);const b=await d.ev(`(()=>{const r=$('bAdventures').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})()`);await d.tapScreen(...b);return until('!BWB_RTE.playing',true)};
 const open=async f=>{await d.enter(at(f),true);return until('ready')};
 try{
  ok('an adventure without scripts opens without a question, straight onto the map',await d.ev('started')&&!await d.top(`document.querySelector('#notice').textContent`));
@@ -66,13 +67,13 @@ try{
   finish(new TextEncoder().encode('invalid package').buffer);await old;
  })()`);
  ok('an older file finishing late cannot override the newer request',await d.top(`document.querySelector('#toast').textContent.includes('To use a save file')`));
- await d.sleep(1200);await d.shot('01-declared');
+ await until(`Object.keys(SCENE_ART.entries.get('ground')?.images.hall||{}).filter(k=>/^env:chair-/.test(k)).length===12`);await d.shot('01-declared');
  const gpu=await d.ev(`(()=>{const e=SCENE_ART.entries.get('ground').images.hall,k=Object.keys(e).filter(k=>/^env:chair-/.test(k));return[k.length,new Set(k.map(x=>e[x].a)).size,PREPARED_STATE.paintCalls+PREPARED_STATE.spritePaintCalls,PREPARED_STATE.errors.length]})()`);
  ok('the twelve chairs share one texture on the graphics card, and nothing is painted at run time',gpu.join()==='12,1,0,0',gpu.join());
  const pixels=`(()=>{frame(5000);const w=gl.canvas.width,h=gl.canvas.height,b=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,b);let x=2166136261;for(let i=0;i<b.length;i++)x=Math.imul(x^b[i],16777619);return w+'x'+h+':'+(x>>>0)})()`,still=`(()=>{scene.rooms.forEach(r=>r.animating=()=>false);resetAll();resize(true);Object.keys(ANIMS).forEach(k=>{if('hearthFire'in ANIMS[k])ANIMS[k].hearthFire=1});parts=[];return ${pixels}})()`;
  const inRuntime=await d.ev(still);
  await d.tap('fireplace');ok('a hearth named in JSON goes out at a click',await until(`ALL.rooms.hall.hearthOn===false`));
- await d.openDM();await d.ev(`command('hall>env:ignite:chair-3'),command('hall>env:burn:chair-3')`);
+ ok('the DM window opens',await d.openDM());await d.ev(`command('hall>env:ignite:chair-3'),command('hall>env:burn:chair-3')`);
  ok('a chair named in JSON burns, and its siblings do not',await until(`ALL.rooms.hall.env.o['chair-3'].s==='charred'&&ALL.rooms.hall.env.o['chair-4'].s==='intact'`));
  ok('its charred picture is made once from the shared whole one',await until(`PREPARED_STATE.made>0&&PREPARED_STATE.madeMax<1000&&!!SCENE_ART.entries.get('ground').images.hall['env:chair-3:charred']&&PREPARED_STATE.errors.length===0`));
  ok('a shared texture counts once toward the memory budget, and the count is exact',await d.ev(`(()=>{const e=SCENE_ART.entries.get('ground'),all=new Set(Object.values(e.images).flatMap(Object.values));return e.bytes===[...all].reduce((n,s)=>n+spriteBytes(s),0)+spriteBytes(e.map)})()`));
@@ -95,7 +96,7 @@ try{
  await open('lever.bwb');await d.tap('lever');ok('a scripted adventure runs in the same runtime',await until('S.pulls===1'));
  ok('an asset with spaces and BOM-prefixed JSON survive the build and open',await d.ev(`!!ART['floor plan']&&DATA.notes.text==='Plan'`));
  ok('its state is its own',await d.ev(`Object.keys(localStorage).filter(k=>/^bwb:(lever-room|declared-hall):v1$/.test(k)).length`)===2&&!await d.ev(`'env' in S`));
- await d.openDM();await d.sleep(300);await leave();
+ assert.ok(await d.openDM(),'the DM window opens over the scripted adventure');await leave();
  const ticks=await d.top(`localStorage.getItem('probe-ticks')`);await d.sleep(500);
  ok('leaving stops the adventure\'s own timers and closes its DM window',ticks===await d.top(`localStorage.getItem('probe-ticks')`)&&!await d.top('!!document.querySelector("iframe")')&&await d.windows()===1);
  for(let i=0;i<9;i++){await open(['halls.bwb','hall.bwb','lever.bwb'][i%3]);if(i%3===2)ok(`round ${i/3+1|0} of switching: one frame, one graphics context, progress intact`,await d.top('document.querySelectorAll("iframe").length')===1&&d.frames()===2&&await d.ev('S.pulls')===1&&!await d.ev('gl.isContextLost()'));await leave()}
@@ -106,7 +107,7 @@ try{
  ok('a script that does not parse is named',/scripts\/adventure\.js/.test(await broken('const = 3')));
  ok('a script that fails at the start returns to the start page with the reason',/could not start.*no such thing/.test(await broken(`throw Error('no such thing')`)));
  await open('lever.bwb');
- await d.openDM();await d.sleep(300);
+ assert.ok(await d.openDM(),'the DM window opens before the replacement');
  const played=await d.ev('performance.timeOrigin');
  await d.drop(at('broken.bwb'));
  ok('a replacement that fails to start leaves the first map and DM window running',
@@ -127,7 +128,7 @@ try{
  /* a file that changes after it was opened */
  await leave();
  const shown=e=>d.top(`(()=>{const li=[...document.querySelectorAll('#list li')].find(l=>l.innerText.includes('Lever Room'));return ${e}})()`),recompile=async(title,version,to='lever.bwb')=>{const src=path.join(sources.lever,'dungeon.js'),was=fs.readFileSync(src,'utf8');fs.writeFileSync(src,was.replace("title:'Lever Room'",`title:'${title}'`+(version?`,stateVersion:${version}`:'')));await bake(sources.lever,at(to),opts);fs.writeFileSync(src,was)};
- const listed=()=>until(`!BWB_RTE.playing&&[...document.querySelectorAll('#list li')].some(l=>l.innerText.includes('Lever Room'))`,true),press=async words=>{const at=await d.top(`(()=>{const b=[...document.querySelectorAll('#home button')].find(b=>b.getClientRects().length&&(b.closest('li')?.innerText.includes('Lever Room')||b.closest('#notice'))&&b.textContent===${JSON.stringify(words)});b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})()`);await d.tapScreen(...at)};
+ const listed=()=>until(`!BWB_RTE.playing&&[...document.querySelectorAll('#list li')].some(l=>l.innerText.includes('Lever Room'))`,true),press=async words=>{const find=`[...document.querySelectorAll('#home button')].find(b=>b.getClientRects().length&&(b.closest('li')?.innerText.includes('Lever Room')||b.closest('#notice'))&&b.textContent===${JSON.stringify(words)})`;assert.ok(await until('!!'+find,true),'the button '+words+' is there');const at=await d.top(`(()=>{const b=[...document.querySelectorAll('#home button')].find(b=>b.getClientRects().length&&(b.closest('li')?.innerText.includes('Lever Room')||b.closest('#notice'))&&b.textContent===${JSON.stringify(words)});b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})()`);await d.tapScreen(...at)};
  await listed();ok('a map opened without its place offers Update, and says when its copy was added',await shown(`[...li.querySelectorAll('button')].some(b=>b.textContent==='Update')&&/copy added/.test(li.querySelector(".who span").title)`));
  await d.shot('05-update');
  await recompile('Lever Room Two');
@@ -140,7 +141,7 @@ try{
  await press('Update');await give('lever.bwb');await until(`/up to date/.test(document.querySelector('#notice').textContent)`,true);
  await press('Resume');await until('ready');ok('after Update, Resume opens the newer map with its progress',await d.ev('CFG.title+S.pulls')==='Lever Room Two1',await d.ev('CFG.title+S.pulls'));
  await leave();await recompile('Lever Room Two',7,'seven.bwb');await listed();await d.drop(at('seven.bwb'));ok('a file that cannot use the progress asks too, however it is opened',await until(`/cannot use your saved progress/.test(document.querySelector('#notice').textContent)`,true));
- await press('Cancel');await d.sleep(200);await press('Resume');await until('ready');ok('and Cancel leaves the map and its progress',await d.ev('CFG.title+S.pulls')==='Lever Room Two1');
+ await press('Cancel');await until(`!/cannot use your saved progress/.test(document.querySelector('#notice').textContent)`,true);await press('Resume');await until('ready');ok('and Cancel leaves the map and its progress',await d.ev('CFG.title+S.pulls')==='Lever Room Two1');
  const born=await d.ev('performance.timeOrigin');await d.ev(`(()=>{const x=gl.getExtension('WEBGL_lose_context');x.loseContext();setTimeout(()=>x.restoreContext(),300)})()`);
  let back=false;for(let i=0;i<100&&!back;i++){await d.sleep(100);back=await d.ev(`ready&&!gl.isContextLost()&&performance.timeOrigin!==${born}&&CFG.title+S.pulls==='Lever Room Two1'`).catch(()=>false)}ok('after the graphics driver restarts the map comes back as it was',back);
  await leave();await recompile('Lever Room Three');await d.drop(at('lever.bwb'));await until(`/same identity/.test(document.querySelector('#notice').textContent)`,true);await press('Continue');await until('ready');await leave();await listed();

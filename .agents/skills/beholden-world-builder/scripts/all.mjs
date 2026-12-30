@@ -52,6 +52,13 @@ suite('tower-regression',14,/tower|check-layout|library\/|scripts\/(adventure|bu
 // two halves, because the pictures of a city take as long as all its plans
 suite('city-regression plan',30,/city|town-buildings|check-layout|furnish|tower\.mjs|library\/countryside|scripts\/(adventure|build)/);
 suite('city-regression play',120,/city|town-buildings|check-layout|furnish|tower\.mjs|library\/countryside|scripts\/(adventure|build)/);
+// the castle tool, in two halves like the city tool; the pictures wait for a map with two whole floors
+suite('castle-regression plan',8,/castle|city\.mjs|town-buildings|check-layout|furnish|tower\.mjs|library\/|scripts\/(adventure|build)/);
+suite('castle-regression play',60,/castle|city\.mjs|town-buildings|check-layout|furnish|tower\.mjs|library\/(architecture|countryside)|engine\/(below|env|mechanisms)|scripts\/(adventure|build)/);
+// the dungeon tool, in three parts
+suite('dungeon-regression mine',55,/dungeon|check-layout|furnish|tower\.mjs|library\/(architecture|assets\/(cavern|dwarven|courtly))|engine\/(sight|sky|below|env|mechanisms)|scripts\/(adventure|build)/);
+suite('dungeon-regression plan',12,/dungeon|check-layout|furnish|tower\.mjs|library\/|scripts\/(adventure|build)/);
+suite('dungeon-regression play',50,/dungeon|check-layout|furnish|tower\.mjs|library\/(architecture|assets\/cavern)|engine\/(sight|below|env|mechanisms)|scripts\/(adventure|build)/);
 suite('bastion-regression',20,/bastion|furnish|check-layout|library\/|scripts\/(adventure|build)/);
 suite('map-regression',12,/scripts\/(map|pack|test|build|read-adventure)\.mjs|runtime\/package/);
 suite('layout-regression',20,/check-layout|site\.mjs|look\.mjs|engine\/(paint|reuse|modular-art)|library\/|scripts\/(adventure|build)/);
@@ -82,6 +89,8 @@ const fixture=(name,s,covers,...args)=>run('fixture-'+name,[path.join(D,'test.mj
 fixture('seven-layer-gauntlet',50,/engine\/(scene-art|sight|light|sky)|seven-layer/,'--baked');
 // mechanisms, liquids, auras, structures and scene states, played in the runtime with real input
 fixture('mechanism-works',72,/engine\/mechanisms|library\/liquids|mechanism-works/);
+// the small puzzles of references/mechanics.md
+fixture('puzzle-halls',45,/engine\/(mechanisms|core)|puzzle-halls/);
 // fire, breaking, damage states and undo on every kind of object
 fixture('destructible-tavern',75,/engine\/(env|scene-art|map-notes)|materials|destructible-tavern/);
 // map notes, presentation and switching adventures, with real Firefox input on fixtures they build themselves

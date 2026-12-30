@@ -1,0 +1,53 @@
+{
+ "name": "Chimes in order",
+ "area": [
+  651,
+  51,
+  558,
+  438
+ ],
+ "placements": [
+  {
+   "asset": "wallTorch",
+   "x": 750,
+   "y": 54
+  },
+  {
+   "asset": "wallTorch",
+   "x": 1110,
+   "y": 54
+  }
+ ],
+ "lamps": [
+  {
+   "x": 750,
+   "y": 74,
+   "radius": 360,
+   "power": 1,
+   "flame": true
+  },
+  {
+   "x": 1110,
+   "y": 74,
+   "radius": 360,
+   "power": 1,
+   "flame": true
+  }
+ ],
+ "sprites": [
+  {
+   "id": "slab",
+   "file": "pieces.js",
+   "data": [
+    "slab"
+   ]
+  },
+  {
+   "id": "bowl",
+   "file": "pieces.js",
+   "data": [
+    "bowl"
+   ]
+  }
+ ]
+}

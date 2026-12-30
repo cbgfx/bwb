@@ -76,6 +76,7 @@ function nameLamps(lamps,things,catalog,heats){
   const near=fixtureAt(l,things,catalog);
   l.id??=`${Math.round(l.x)}-${Math.round(l.y)}`;if(!validId.test(l.id)||seen.has(l.id))fail('invalid or duplicate lamp '+l.id);seen.add(l.id);
   giveHeat(l,near,catalog,heats);
+  if(near?.asset==='lantern'&&l.flame===true)l.flame=.4;   // a full torch flame would hide the lantern and seem to hang in the air
   l.name??=near?.name||(near?catalog.get(near.asset).name:'Torch');if(near?.id)l.object=near.id;
  }
  for(const name of new Set(own.map(l=>l.name))){const same=own.filter(l=>l.name===name);if(same.length>1)same.forEach((l,i)=>{l.name=`${name} ${i+1}`})}

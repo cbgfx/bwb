@@ -25,8 +25,9 @@ for(const seed of[5,9]){const l=stands(make('seed'+seed,{...sample,seed}));ok(`s
  for(const{kind,plan}of every)for(const turn of[0,1,2,3]){const b=raise(kind,'b',600,600,turn,man,{plan}),K=planOf(kind,plan),[w,h]=K.size.map(v=>v*60);
   if(b.box[2]!==(turn%2?h:w)||!b.frontDoor||b.doors.length!==K.rooms.length||[b.front[1]===b.box[1]+b.box[3],b.front[0]===b.box[0],b.front[1]===b.box[1],b.front[0]===b.box[0]+b.box[2]][turn]!==true)ok(`${kind} turned ${turn} has its door in front`,false,b.front)}
  ok('every building can stand on all four sides of a street, its door in front',true);
- const wide={title:'T',size:[7800,2400],streets:[{pts:[[-60,1200],[7860,1200]],w:120}],buildings:every.map((b,i)=>({...b,near:[600+(i>>1)*1080,i%2?700:1700]}))},l=stands(make('kinds',wide));ok('one of each along one street, all furnished right',!l.length,l);
- const up=stands(make('kinds-turned',{...wide,size:[2400,7800],streets:[{pts:[[1200,-60],[1200,7860]],w:120}],buildings:wide.buildings.map(b=>({...b,near:[b.near[1],b.near[0]]}))}));ok('and along one that runs the other way',!up.length,up)}
+ // as long as all of them need, however many there are
+ const long=1200*Math.ceil(every.length/2)+600,wide={title:'T',size:[long,2400],streets:[{pts:[[-60,1200],[long+60,1200]],w:120}],buildings:every.map((b,i)=>({...b,near:[900+(i>>1)*1200,i%2?700:1700]}))},l=stands(make('kinds',wide));ok('one of each along one street, all furnished right',!l.length,l);
+ const up=stands(make('kinds-turned',{...wide,size:[2400,long],streets:[{pts:[[1200,-60],[1200,long+60]],w:120}],buildings:wide.buildings.map(b=>({...b,near:[b.near[1],b.near[0]]}))}));ok('and along one that runs the other way',!up.length,up)}
 /* ---- what cannot be is said, not drawn */
 const refuses=(name,plan,re)=>{let m='';try{planCity({...sample,...plan},'t')}catch(e){m=e.message}ok(name,re.test(m),m||'nothing was refused')};
 refuses('an unknown building is refused',{buildings:[{kind:'castle',near:[1,1]}]},/no building of the kind castle/);refuses('an unknown state is refused',{quarters:[{id:'a',state:'flooded',area:[[0,0],[9,0],[9,9]]}]},/not flooded/);refuses('lanes without a wall are refused',{wall:undefined},/needs a wall/);refuses('a city without streets is refused',{streets:[]},/no streets/);

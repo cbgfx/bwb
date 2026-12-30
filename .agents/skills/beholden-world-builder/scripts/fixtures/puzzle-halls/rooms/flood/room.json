@@ -1,0 +1,146 @@
+{
+ "name": "Rising water",
+ "area": [
+  651,
+  591,
+  558,
+  438
+ ],
+ "placements": [
+  {
+   "asset": "wallTorch",
+   "x": 750,
+   "y": 534
+  },
+  {
+   "asset": "wallTorch",
+   "x": 1110,
+   "y": 534
+  },
+  {
+   "asset": "leverBase",
+   "x": 1110,
+   "y": 930
+  }
+ ],
+ "lamps": [
+  {
+   "x": 750,
+   "y": 554,
+   "radius": 360,
+   "power": 1,
+   "flame": true
+  },
+  {
+   "x": 1110,
+   "y": 554,
+   "radius": 360,
+   "power": 1,
+   "flame": true
+  }
+ ],
+ "mechanisms": [
+  {
+   "id": "water",
+   "name": "Water in the room",
+   "type": "liquid",
+   "region": [
+    [
+     651,
+     531,
+     558,
+     498
+    ]
+   ],
+   "preset": "darkWater",
+   "source": [
+    930,
+    620
+   ],
+   "speed": 0.35,
+   "stops": [
+    {
+     "id": "dry",
+     "label": "Dry",
+     "verb": "Drain",
+     "level": 0
+    },
+    {
+     "id": "ankles",
+     "label": "Round 1: ankles",
+     "level": 0.25
+    },
+    {
+     "id": "knees",
+     "label": "Round 2: knees",
+     "level": 0.45
+    },
+    {
+     "id": "chest",
+     "label": "Round 3: chest",
+     "level": 0.7
+    },
+    {
+     "id": "over",
+     "label": "Round 4: over their heads",
+     "level": 1
+    }
+   ],
+   "on": {
+    "reach:chest": [
+     {
+      "log": "The water stands chest high: difficult ground, and small creatures swim."
+     }
+    ],
+    "reach:over": [
+     {
+      "shake": true
+     },
+     {
+      "log": "The room is full. Whoever has no air holds their breath."
+     }
+    ]
+   }
+  },
+  {
+   "id": "drain",
+   "name": "Drain lever",
+   "type": "transform",
+   "asset": "leverArm",
+   "size": [
+    100,
+    100
+   ],
+   "x": 1110,
+   "y": 930,
+   "stops": [
+    {
+     "id": "up",
+     "label": "Up",
+     "verb": "Push up",
+     "rot": -0.5
+    },
+    {
+     "id": "down",
+     "label": "Down",
+     "verb": "Pull down",
+     "rot": 0.5
+    }
+   ],
+   "hit": {
+    "r": 40
+   },
+   "on": {
+    "reach:down": [
+     {
+      "mech": "water",
+      "stop": "dry"
+     },
+     {
+      "log": "The lever opens the drain."
+     }
+    ]
+   }
+  }
+ ]
+}

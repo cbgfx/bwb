@@ -4,13 +4,13 @@
 //   {"rooms":{"taproom":{"code":"K7Q","saw":"Four round tables, all chairs tucked in; the bar runs along the kitchen wall; nothing in front of either door"}}}
 // A change to the map changes the codes of every room, but only a room that looks different, or whose own files changed, is looked at again:
 // looked.bin keeps a small picture of every floor as it was last looked at (see "what was seen" below).
-//   node look.mjs <dungeon-folder> --seen hall=3HK:"hearth on the wall, table clear" yard=UFT
+//   node look.mjs <dungeon-folder> --seen "hall=3HK:hearth on the wall, table clear" yard=UFT
 //                                       writes looked.json: room=code, and once a few words on what is there. After a change the codes alone are enough
 //   node look.mjs <dungeon-folder>      makes only the sheets (from the .bwb in the folder) and says what looked.json still needs
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import zlib from 'node:zlib';import {fileURLToPath,pathToFileURL} from 'node:url';import {playedKey} from './played.mjs';
 const SKILL=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
 export const PRINTS='looked.bin',FRESH='.bwb-seen';
-const SKIP=new Set(['looked.json','played.json',PRINTS,FRESH,'layout.json','test.mjs','.bwb-tested','.bwb-cache','.tower','.city','.bwb-open','.bwb-finished']);
+const SKIP=new Set(['looked.json','played.json',PRINTS,FRESH,'layout.json','test.mjs','.bwb-tested','.bwb-cache','.tower','.city','.dungeon','.bwb-open','.bwb-finished']);
 function digest(dir){const h=crypto.createHash('sha256'),walk=d=>{for(const f of fs.readdirSync(d,{withFileTypes:true}).sort((a,b)=>a.name<b.name?-1:1)){if(SKIP.has(f.name)||/\.(bwb|html|md)$/.test(f.name))continue;const p=path.join(d,f.name);if(f.isDirectory())walk(p);else h.update(path.relative(dir,p).replace(/\\/g,'/')+'\0').update(fs.readFileSync(p))}};walk(dir);return h.digest('hex')}
 const codeOf=(sum,room)=>{const b=crypto.createHash('sha256').update(sum+room).digest(),A='ACDEFHJKLMNPRTUVWXY347';return[0,1,2].map(i=>A[b[i]%A.length]).join('')};
 /* maps of the skill itself are judged by its own tests */
@@ -106,16 +106,18 @@ export const hasPrints=dir=>{const p=unpack(path.join(dir,PRINTS));return!!p&&[.
 /* every room has been looked at, but by an older version of this tool */
 export const adopt=(dir,now)=>remember(dir,now,idsOf(dir));
 export const ASK=`Open every sheet and look at each room as a player would. Is a door, stair or road blocked? Does anything float, overlap, face the wrong way, or stand where nobody would put it? Do houses follow their street? Does it look like the place it is meant to be? Repair what is wrong and test again. When nothing is left to repair, give the code from each picture, and the first time a few words on what is there:
-  node look.mjs <dungeon-folder> --seen hall=3HK:"hearth on the wall, table clear" yard=UFT:"..."`;
+  node look.mjs <dungeon-folder> --seen "hall=3HK:hearth on the wall, table clear" "yard=UFT:..."`;
 /* room=code or room=code:words; the words of an earlier look stay. A code that is not the one in the picture is not written */
 export function writeLooked(dir,list){
- const file=path.join(dir,'looked.json'),ids=new Set(JSON.parse(fs.readFileSync(path.join(dir,'adventure.json'),'utf8').replace(/^\uFEFF/,'')).rooms.map(r=>r.id)),sum=digest(dir),wrong=[];let rooms={};
+ const file=path.join(dir,'looked.json'),ids=new Set(JSON.parse(fs.readFileSync(path.join(dir,'adventure.json'),'utf8').replace(/^\uFEFF/,'')).rooms.map(r=>r.id)),sum=digest(dir),wrong=[],now=unpack(path.join(dir,FRESH));let rooms={};
+ // the pictures are older than the map: no code of theirs counts any more
+ if(now&&now.sum!==sum)return['the map has changed since these pictures were made, so all their codes are old. Run test.mjs again and give the codes of its new pictures'];
  if(fs.existsSync(file))try{rooms=JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'')).rooms||{}}catch{}
  for(const s of list){const m=s.match(/^([\w-]+)=(\w{3})(?::([\s\S]*))?$/);
   if(!m||!ids.has(m[1]))wrong.push(s+': write room=code or room=code:"words"');else if(m[2].toUpperCase()!==codeOf(sum,m[1]))wrong.push(m[1]+': '+m[2]+' is not the code in its picture');
   else rooms[m[1]]={code:m[2].toUpperCase(),saw:m[3]?.trim()||rooms[m[1]]?.saw||''}}
  fs.writeFileSync(file,JSON.stringify({rooms},null,1)+'\n');
- const now=unpack(path.join(dir,FRESH));if(now?.sum===sum){const l=[...ids].filter(id=>rooms[id]?.code===codeOf(sum,id)&&list.some(s=>s.startsWith(id+'=')));if(l.length)remember(dir,now,l)}
+ if(now?.sum===sum){const l=[...ids].filter(id=>rooms[id]?.code===codeOf(sum,id)&&list.some(s=>s.startsWith(id+'=')));if(l.length)remember(dir,now,l)}
  return wrong;
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){

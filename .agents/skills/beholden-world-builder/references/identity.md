@@ -54,13 +54,13 @@ Do not make a place rich with gold or poor with dirt. Draw the rooms first, then
 | wealthy | four rooms or more; the bedroom apart from kitchen and work, never behind the front door; at most 45 % of a room is furniture |
 | royal | five rooms or more, at most 40 % furniture, two doors on the way to the throne |
 | military | one or two ways in |
-| abandoned | no flame burns (`"lit":false`) |
+| abandoned | no flame burns (`"lit":false`), unless the user asks for light: the user's words come before this table |
 | ruined | `past.broke` names the side, and the damage lies there |
 | occupied | `past.was`, a second culture, and somewhere they sleep or cook |
 
 Nobody walks through a bedroom to reach another room, except in a poor house. No two homes of a map are the same.
 
-`past` goes in the identity of a map or building: `"past":{"was":"temple","broke":{"from":"northeast","how":"the choir roof fell in"}}`.
+`past` goes in the identity of a map or building: `"past":{"was":"temple","broke":{"from":"northeast","how":"the choir roof fell in"}}`. It holds `was` and `broke`, nothing else; either may be left out.
 
 - **Wealthy:** more space round fewer, better things; separate rooms for separate uses. **Impoverished:** one room does everything, things are mended, the good piece is the tool of the trade.
 - **The same piece in four makes:** `chair`, `longTable`, `roundTable`, `sideTable`, `chest`, `wardrobe`, `cabinet`, `bookcase` and `writingDesk` take `"quality":"poor"`, `"wealthy"` or `"royal"`; left out, they are common. Same size, so one can take the place of another. Chairs set by `seats` follow their table.

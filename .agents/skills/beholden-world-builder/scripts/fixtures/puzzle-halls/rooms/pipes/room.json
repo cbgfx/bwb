@@ -1,0 +1,100 @@
+{
+ "name": "Turning pipes",
+ "area": [
+  51,
+  591,
+  558,
+  438
+ ],
+ "placements": [
+  {
+   "asset": "wallTorch",
+   "x": 150,
+   "y": 534
+  },
+  {
+   "asset": "wallTorch",
+   "x": 510,
+   "y": 534
+  }
+ ],
+ "lamps": [
+  {
+   "x": 150,
+   "y": 554,
+   "radius": 360,
+   "power": 1,
+   "flame": true
+  },
+  {
+   "x": 510,
+   "y": 554,
+   "radius": 360,
+   "power": 1,
+   "flame": true
+  }
+ ],
+ "sprites": [
+  {
+   "id": "slab",
+   "file": "pieces.js",
+   "data": [
+    "slab"
+   ]
+  },
+  {
+   "id": "straight",
+   "file": "pieces.js",
+   "data": [
+    "tile",
+    "straight",
+    false
+   ]
+  },
+  {
+   "id": "bend",
+   "file": "pieces.js",
+   "data": [
+    "tile",
+    "bend",
+    false
+   ]
+  },
+  {
+   "id": "cross",
+   "file": "pieces.js",
+   "data": [
+    "tile",
+    "cross",
+    false
+   ]
+  },
+  {
+   "id": "straightWet",
+   "file": "pieces.js",
+   "data": [
+    "tile",
+    "straight",
+    true
+   ]
+  },
+  {
+   "id": "bendWet",
+   "file": "pieces.js",
+   "data": [
+    "tile",
+    "bend",
+    true
+   ]
+  },
+  {
+   "id": "crossWet",
+   "file": "pieces.js",
+   "data": [
+    "tile",
+    "cross",
+    true
+   ]
+  }
+ ]
+}

@@ -51,6 +51,7 @@ const room=json(`${told}/rooms/${first}/room.json`);room.building='annex';room.i
 assert.deepEqual(adventureContent(readAdventure(told)),adventureContent(readAdventure(bare)));ok('identity never reaches what is packed',true);
 const[x,y]=await Promise.all([bare,told].map(d=>bake(d,d+'.bwb',{quiet:true})));void x;void y;ok('the package is the same, byte for byte',fs.readFileSync(bare+'.bwb').equals(fs.readFileSync(told+'.bwb')));
 const look=checkIdentity(told);ok('the map test names a bakery without its oven',look.some(s=>/a bakery without stoneOven/.test(s)),look);ok('a map without identity is left in peace',!checkIdentity(bare).length);
+room.identity.place='treasury';save(`${told}/rooms/${first}/room.json`,room);{const l=checkIdentity(told);ok('a place nobody knows is named, not stumbled over',l.some(s=>/unknown place treasury/.test(s)),l)}room.identity.place='bakery';save(`${told}/rooms/${first}/room.json`,room);
 cfg.buildings={};save(told+'/adventure.json',cfg);assert.throws(()=>readAdventure(told),/unknown building/);ok('refused: a room in an unknown building',true);
 /* ---- the plan of a building, measured */
 const door=(x,y,rot=0)=>({id:'d'+x+y,kind:'door',x,y,rot}),bit=(asset,x,y,options)=>({id:asset+x+y,asset,x,y,options});
