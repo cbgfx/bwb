@@ -5,7 +5,7 @@
 // Folder: adventure.json (modular) or dungeon.js (legacy), dungeon.css, library.js, assets/ (images),
 //   data/ (JSON made by tools such as trace-map.mjs: data/geometry.json becomes DATA.geometry)
 // Both forms are assembled by runtime/compose.mjs. A standalone page never changes; a package gains from runtime updates.
-import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import{fileURLToPath,pathToFileURL}from'node:url';
+import vm from 'node:vm';import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import{fileURLToPath,pathToFileURL}from'node:url';
 import {adventureContent,readAdventure,TREES} from './adventure.mjs';import {crownCells,readSite,waterfalls} from './site.mjs';
 import {artworkModules,artworkScripts,canonicalArtworkId,composePage,composeSources,modularSource} from '../runtime/compose.mjs';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -36,6 +36,12 @@ export function captureLibrary(){
  return {manifest:{modules:manifest.modules,assets:manifest.assets.map(({id,type,module,parameters})=>({id,type,module,parameters}))},
   bindings:rd(path.join(ROOT,'library','assets','bindings.js')),modules:Object.fromEntries(Object.keys(manifest.modules).map(id=>[id,libraryModule(id)]))};
 }
+/* library.js shares one scope with the engine. A name taken twice stops the page in a standalone build, and in a package hides the engine's own from the map */
+function ownNames(dir,{framework,artworkLib,library,data}){
+ const before=composeSources({framework,modular:true,data,artwork:artworkLib.slice(0,-1),source:''}).join('\n')+'\n';
+ try{new vm.Script(before+library,{filename:'library.js'})}
+ catch(e){const line=+e.stack.match(/:(\d+)\n/)?.[1]-before.split(/\r\n|[\n\r\u2028\u2029]/).length+1;throw Error(`${path.join(dir,'library.js')}, line ${line}: ${e.message}${/already been declared/.test(e.message)?'. The engine uses that name; choose another':''}`)}
+}
 // Only the files in data/ are included; nothing in the folder is shown to players unless dungeon.js draws it.
 const readData=dir=>{const d=path.join(dir,'data');if(!fs.existsSync(d))return null;const o={};for(const f of fs.readdirSync(d))if(f.endsWith('.json'))o[path.basename(f,'.json')]=json(path.join(d,f));return o};
 export function captureBuild(dir,adventure=readAdventure(dir)){
@@ -53,6 +59,7 @@ export function captureBuild(dir,adventure=readAdventure(dir)){
  const id=adventure?.cfg.id||(code.match(/\bDungeon\(\s*\{\s*id\s*:\s*['"`]([\w-]+)/)||code.match(/\bid\s*:\s*['"`]([\w-]+)/)||[])[1]||path.basename(dir);   // the dungeon's id, not a room's
  const bundle={dir,id,title,adventure,code,framework,library,assets,files,requested,modules:artworkModules(libraryManifest(),requested),
   artworkLib:[...artworkSources(requested),library],dataObject:data,data:data?`const DATA=${JSON.stringify(data)};`:'',css:opt('dungeon.css')};
+ if(adventure&&library)ownNames(dir,bundle);
  // a waterfall in the artwork: the floor's file says where, so that its water can move. The same for the crowns of trees, which lie over everything
  const painted=name=>new RegExp(`['"](?:${name})['"]`).test(library)||adventure.floors.some(f=>f.parts.some(p=>new RegExp(`['"](?:${name})['"]`).test(p.code+JSON.stringify(p.data??''))));
  const falling=adventure&&painted('waterfall'),wooded=adventure&&painted([...TREES].join('|')),site=(falling||wooded)&&readSite(dir,bundle);

@@ -12,6 +12,14 @@ Version numbers were corrected on 2026-12-14: pages built earlier say 1.0.0 (mea
 - **Natural rock walls** (`caveWalls`) that stop light and sight, **mine track that bends** (`railTrack`), and **secret doors in great stone walls** (`"wall":"great"`).
 - **Six small puzzles to copy** (`puzzle-halls`): scales, chimes with doubling damage, statues on plates, turning pipes, water that rises by the round, and hidden traps.
 - **A room can look down into another** (`overlooks`): over the edge of a chasm the cave below shows, and nothing is found out by looking.
+- **A colour filter in the Environment tab:** six colours or any other, as strong as you like. It works on every floor, keeps the map as readable as before, and flames keep their own colour.
+- **Water, flames and weather move evenly:** a tiny delay no longer makes them skip a refresh, which showed as stutter.
+- **No stutter after a map opens:** the effects of spells no longer compile while water or flames move. A spell's effect is made ready when it is picked.
+- **A stream runs into a pool without a bank between them:** `liquidGround` takes several outlines, and the layout check names a bank that crosses other water.
+- **Mistakes in a map's scripts are named at once,** with file and line, instead of after a minute in the browser. Artwork may call something `S` or `room` itself. `lights()` that returns a list instead of calling `light()` fails the test.
+- **A mechanism that closes a passage** (a sliding tomb door, a portcullis) can be worked from either side, like any door.
+- **The layout check finds a stream that runs under the rock** and out again.
+- **Quarters** in caves, for a chieftain or a hermit: a lair is a den of beasts. A camp needs a fire and somewhere to sleep.
 - **Steadier tests:** three suites that failed on a busy PC now wait for what they check instead of for time.
 
 ## 0.8.5 (2026-12-29) · cities and upper floors

@@ -1,6 +1,6 @@
 // The checks that keep a careless author from delivering a bad map: check-layout.mjs, street(), look.mjs, and lamps the DM switches one by one.
 import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
-import {findLayout,checkLayout} from './check-layout.mjs';import {readAdventure} from './adventure.mjs';import {checkLooked,lookSheets,mustLook,writeLooked,lookPrints,keepLooks,offer,hasPrints} from './look.mjs';import {plantWood} from './woods.mjs';import {bake} from './bake.mjs';import {launch} from './browser.mjs';import {buildRuntime} from './runtime.mjs';import {testArtifacts} from './test-artifacts.mjs';
+import {findLayout,checkLayout} from './check-layout.mjs';import {readAdventure} from './adventure.mjs';import {captureBuild} from './build.mjs';import {checkLooked,lookSheets,mustLook,writeLooked,lookPrints,keepLooks,offer,hasPrints} from './look.mjs';import {plantWood} from './woods.mjs';import {bake} from './bake.mjs';import {launch} from './browser.mjs';import {buildRuntime} from './runtime.mjs';import {testArtifacts} from './test-artifacts.mjs';
 const out=testArtifacts('layout');let n=0;const ok=(name,v,info='')=>{n++;assert.ok(v,name+(info?': '+(typeof info==='string'?info:JSON.stringify(info)):''));console.log('PASS  '+name)};
 /* a one-room map from its art and its room.json */
 let count=0;const put=(f,v)=>{fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,typeof v==='string'?v:JSON.stringify(v,null,1))};
@@ -123,6 +123,20 @@ ok('a tree in a roof is named',has(map({ground:"place(L,'tree',300,300,{r:70});"
 ok('a tree in a large roof is named, too',has(map({ground:"place(L,'tree',300,300,{r:70});",walls:'buildingRoof(L,330,170,400,300,{});'}),/tree .* grows into a roof/)===true);
 ok('a bush in a wall is named',has(map({walls:'walls(L,[[[200,300],[900,300]]]);',ground:"place(L,'bush',500,300,{r:30});"}),/bush .* grows into a wall/)===true);
 ok('a bush in the river is named',has(map({ground:"liquidGround(L,poly([[800,-20],[1100,-20],[1100,1100],[800,1100]]),{type:'water'});place(L,'bush',800,500,{r:30});"}),/bush .* grows into water/)===true);
+/* ---- a stream in a cave, and names the engine uses itself */
+{const cave=stream=>map({ground:`liquidGround(L,${JSON.stringify(stream)},{preset:'river'});`,walls:'caveWalls(L,[[[100,200],[900,200],[960,330],[1020,200],[1800,200],[1800,900],[100,900]]]);'}),under=/stream runs under the rock/;
+ ok('a stream that grazes a nose of the rock is named',has(cave([[300,280],[1500,280],[1500,330],[300,330]]),under)===true);
+ ok('one beside it is not, nor one that rises from the rock',!findLayout(cave([[20,400],[1500,400],[1500,450],[20,450]])).some(s=>under.test(s)));
+ ok('nor one that runs close along the rock',!findLayout(cave([[300,196],[1500,196],[1500,240],[300,240]])).some(s=>under.test(s)&&!/\(9[0-9]{2}|\(10/.test(s)));
+ ok('nor a pool against the wall',!findLayout(cave([[300,150],[1500,150],[1500,600],[300,600]])).some(s=>under.test(s)))}
+{const pool="[[800,300],[1200,300],[1200,700],[800,700]]",stream="[[200,460],[1000,460],[1000,540],[200,540]]",bank=/bank of one water runs through another/;
+ ok('a stream with a bank of its own in a pool is named',has(map({ground:`liquidGround(L,${pool},{preset:'river'});liquidGround(L,${stream},{preset:'river'});`}),bank)===true);
+ ok('given together they are one water',!findLayout(map({ground:`liquidGround(L,[${pool},${stream}],{preset:'river'});`})).some(s=>bank.test(s)))}
+{const why=f=>{try{f();return''}catch(e){return e.message}},t0=Date.now(),lib=why(()=>captureBuild(map({library:'const fine=1;\nconst S=60;'})));
+ ok('a name of the engine in library.js is refused with its line',/library\.js, line 2: .*'S'.*engine uses that name/.test(lib),lib);
+ const typo=why(()=>readAdventure(map({ground:'const a=1;\nconst a=2;'})));ok('a script that does not parse says its file and line',/ground\.js, line 2: .*'a'/.test(typo),typo);
+ ok('and all that takes no browser',Date.now()-t0<5000);const own=map({ground:'const S=60,room=2;fill(L,box(0,0,S*room,S),"#444",mat(90));'});
+ await bake(own,path.join(out,'own.bwb'),{quiet:true});ok('artwork may use the name S for itself',true)}
 ok('plants on open ground are accepted',!findLayout(map({ground:"liquidGround(L,poly([[800,-20],[1100,-20],[1100,1100],[800,1100]]),{type:'water'});place(L,'bush',740,500,{r:30});place(L,'tree',200,300,{r:70});",walls:"place(L,'hippedRoof',500,300,{w:340,h:250});"})).length);
 /* ---- lamps */
 ok('a torch without a lamp is named',has(map({walls:"place(L,'wallTorch',400,300,{});"}),/nobody can put out/)===true);

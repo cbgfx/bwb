@@ -11,7 +11,7 @@ const cmp=(n,a,b,max)=>{a.forEach((s,k)=>{const x=new Float32Array(Uint8Array.fr
 const A=await launch(gold,{ready:'!!IMG'}),B=await launch(build(path.join(ROOT,'examples/shadow-temple/v1.1'),path.join(testArtifacts('golden'),'dungeon.html')).out);
 try{
  await A.ev(H);await B.ev(H);
- cmp('map',await A.ev('seed=7,__L(paintMap())'),await B.ev('__L(buildMap(room))'),.05);
+ cmp('map',await A.ev('seed=7,__L(paintMap())'),await B.ev('(()=>{reseed(room.seed??7);const L=layer(FW,FH);L.reuse=room.reuse??CFG.reuse??false;room.paint(L);return __L(finishMap(L))})()'),.05);
  for(let i=0;i<4;i++)cmp('pillar '+i,await A.ev(`__L(paintPillar(${i}))`),await B.ev(`__L(room.sprites.pillar${i}())`),.05);
  cmp('door',await A.ev('__L(paintDoor())'),await B.ev('__L(room.sprites.door())'),.05);
  // The engine is judged on the golden page's own light rig: the example now bakes its torches (static-first),

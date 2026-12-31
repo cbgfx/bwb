@@ -46,7 +46,8 @@ export function composePage(framework,{title,css='',revision,sources}){
 const painter=(code,args)=>`((${args})=>{\n${code}\n})`;
 // Common painter helpers stay in scope. Mutable adventure bindings do not form part of an art recipe.
 const artPainter=(code,args)=>painter(
- 'const CFG=undefined, room=undefined, scene=undefined, S=undefined, ALL=undefined, DATA=undefined, anim=undefined, IMG=undefined;\n'+code,args);
+ // the recipe has a block of its own, so that it may call something S or room itself
+ 'const CFG=undefined, room=undefined, scene=undefined, S=undefined, ALL=undefined, DATA=undefined, anim=undefined, IMG=undefined;{\n'+code+'\n}',args);
 /* A modular adventure as one Dungeon() call. parts and sprite code are present while compiling and in a standalone page;
    a package leaves them out, because its artwork is already prepared. */
 export function modularSource({config,floors,rooms},{compiler=false}={}){

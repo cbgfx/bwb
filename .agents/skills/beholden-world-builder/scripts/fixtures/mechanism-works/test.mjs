@@ -12,8 +12,10 @@ export default async d=>{
   !(await d.ev('!!ALL.seen.vault'))&&(await st('portcullis')).at==='lowered'&&(await level('pool'))===0&&(await level('lava'))===1);
  await d.shot('01-start');
  // the first effect the engine prepares, as on a page that has just opened: a pool must not stop the picture when it fills
- await settle();d.check('the liquid is prepared before it is needed',await d.ev(`(()=>{const px=PX,pre=PRE,later=setTimeout,at=SCENE_ART.inputAt;let step;PX={};PRE={};SCENE_ART.inputAt=-1e9;window.setTimeout=f=>{step=f};
-  try{warmEffects();step();return Object.keys(PRE)[0]}finally{window.setTimeout=later;PX=px;PRE=pre;SCENE_ART.inputAt=at}})()`)==='liquid');
+ await settle();d.check('the liquid is prepared before it is needed',await d.ev('!!PX.liquid'));
+ const warmed=moving=>d.ev(`(()=>{const px=PX,pre=PRE,later=setTimeout,at=SCENE_ART.inputAt,was=STIRRING;let step;PX={};PRE={};SCENE_ART.inputAt=-1e9;STIRRING=${moving};window.setTimeout=f=>{step=f};
+  try{warmEffects();step();return Object.keys(PRE).length}finally{window.setTimeout=later;PX=px;PRE=pre;SCENE_ART.inputAt=at;STIRRING=was}})()`);
+ d.check('no effect compiles while something on the map moves, only while it stands still',await warmed(true)===0&&await warmed(false)===1);
 
  // a prerequisite: the plate cannot lift the portcullis while the winch is disengaged
  await d.tap('mech-plate');await settle();

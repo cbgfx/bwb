@@ -14,11 +14,10 @@
 //   put          [[asset, x, y, options]]        anything more in the ward, in map units
 // It writes an ordinary map that can be changed by hand. After that it will not write over your changes: change the files, or give --force to lose them.
 import fs from 'node:fs';import path from 'node:path';import{fileURLToPath,pathToFileURL}from'node:url';
-import{findLayout,sizeOf,turned,depth}from'./check-layout.mjs';import{furnish,n1,n3}from'./furnish.mjs';import{writePlanned}from'./tower.mjs';import{raise,KINDS}from'./city.mjs';
+import{findLayout,sizeOf,turned,depth}from'./check-layout.mjs';import{furnish,n1,n3,without}from'./furnish.mjs';import{writePlanned}from'./tower.mjs';import{raise,KINDS}from'./city.mjs';
 const HERE=path.dirname(fileURLToPath(import.meta.url)),LIB=path.join(HERE,'../library'),read=f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,'')),q=JSON.stringify,PI=Math.PI,R=Math.round,U=60;
 const WIDE=150,H2=WIDE/2,MARGIN=9*U,EARTH={tone:[116,102,86],mottle:[[138,122,100,.22],[88,76,64,.24]],moss:.2};
 const box=([x,y,w,h],p=0)=>[[x-p,y-p],[x+w+p,y-p],[x+w+p,y+h+p],[x-p,y+h+p]];
-const without=([x,y,w,h],[a,b,c,d])=>{const l=Math.max(x,a),t=Math.max(y,b),r=Math.min(x+w,a+c),u=Math.min(y+h,b+d);return r<=l||u<=t?[[x,y,w,h]]:[[x,y,w,t-y],[x,u,w,y+h-u],[x,t,l-x,u-t],[r,t,x+w-r,u-t]].filter(q=>q[2]>0&&q[3]>0)};
 
 export function planCastle(M,id){
  const bad=s=>{throw Error('castle.json: '+s)},man=new Map(read(path.join(LIB,'manifest.json')).assets.map(a=>[a.id,a])),problems=[];

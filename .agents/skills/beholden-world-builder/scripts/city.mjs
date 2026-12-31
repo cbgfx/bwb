@@ -20,7 +20,7 @@
 // Changing the state of a quarter changes no street and no plot: the same city before the siege, during it and after.
 // It writes an ordinary map that can be changed by hand. After that it will not write over your changes: change the files, or give --force to lose them.
 import fs from 'node:fs';import path from 'node:path';import{fileURLToPath,pathToFileURL}from'node:url';
-import{findLayout,sizeOf,turned,inside,depth}from'./check-layout.mjs';import{furnish,n1,n3}from'./furnish.mjs';import{writePlanned}from'./tower.mjs';
+import{findLayout,sizeOf,turned,inside,depth}from'./check-layout.mjs';import{furnish,n1,n3,without}from'./furnish.mjs';import{writePlanned}from'./tower.mjs';
 const HERE=path.dirname(fileURLToPath(import.meta.url)),LIB=path.join(HERE,'../library'),read=f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,'')),q=JSON.stringify,PI=Math.PI;
 export const KINDS=Object.fromEntries(Object.entries(read(path.join(LIB,'town-buildings.json'))).filter(([,v])=>v.rooms));
 const TONE={planks:[[134,92,58],[124,84,52],[142,98,64]],walnut:[[104,72,50],[96,66,46],[112,80,56]],flagstones:[[118,112,108],[106,102,98],[126,120,116]],dark:[[104,100,98],[94,90,88],[112,108,106]],pale:[[132,128,122],[122,118,114],[140,136,130]]};
@@ -34,7 +34,6 @@ export const{houseSites,houseState}=TOWN;
 const{chaikin,along,waterEdge,inWater,segGap}=TOWN;
 
 const R=Math.round,middle=c=>[c.reduce((n,p)=>n+p[0],0)/c.length,c.reduce((n,p)=>n+p[1],0)/c.length],rect=([x,y,w,h],p=0)=>[[x-p,y-p],[x+w+p,y-p],[x+w+p,y+h+p],[x-p,y+h+p]];
-const without=([x,y,w,h],[a,b,c,d])=>{const l=Math.max(x,a),t=Math.max(y,b),r=Math.min(x+w,a+c),u=Math.min(y+h,b+d);return r<=l||u<=t?[[x,y,w,h]]:[[x,y,w,t-y],[x,u,w,y+h-u],[x,t,l-x,u-t],[r,t,x+w-r,u-t]].filter(q=>q[2]>0&&q[3]>0)};
 /* how far a point is from a line of points. The line remembers its box and its points as plain numbers: this is asked millions of times */
 const lineGap=(p,x,y)=>{
  const f=p.numbers??=Float64Array.from(p.flatMap(q=>[q[0],q[1]])),b=p.box??=[0,1].flatMap(k=>[Math.min(...p.map(q=>q[k])),Math.max(...p.map(q=>q[k]))]),far=Math.max(b[0]-x,x-b[1],b[2]-y,y-b[3]);if(far>400)return far;   // a long way off: no need to know exactly

@@ -72,7 +72,7 @@ function load(){
   ALL.seen[r.id]=saved?.seen?.[r.id]??!!r.revealed;
  }
  ALL.night=saved?.night??SCENES.some(s=>s.cfg.sky?.start==='night');
- ALL.weather=saved?.weather??startWeather();
+ ALL.weather=saved?.weather??startWeather();ALL.filter=plainObject(saved?.filter)?saved.filter:null;
  if(TRIP){ALL.night=TRIP.state.night;ALL.weather=TRIP.state.weather}   // time and weather belong to the adventure
  ALL.view=validSavedView(saved?.view)?saved.view:null;
  // PERMANENT USER RULE: Direct DM map interaction (right-click context menus, spell targeting, marker placement)
@@ -121,7 +121,6 @@ const maskOf=(pathFn,w=W,h=H,soft=3)=>()=>{
  return{a};
 };
 function paintShadow(){const L=layer(160,160),g=L.a.createRadialGradient(80,80,34,80,80,78);g.addColorStop(0,'#000d');g.addColorStop(.5,'#0007');g.addColorStop(1,'#0000');L.a.fillStyle=g;L.a.fillRect(0,0,160,160);L.m.fillStyle=mat(120);L.m.fillRect(0,0,160,160);return L}
-const buildMap=r=>{reseed(r.seed??7);const L=layer(FW,FH);L.reuse=r.reuse??CFG.reuse??false;r.paint(L);return finishMap(L)};   // one room's map, whole
 /* where a room's paint() reaches: bounds:[x,y,w,h], or its shape and two squares around it. Tiles skip rooms that miss them */
 const roomBox=r=>{if(r.bounds)return r.bounds;const s=shapeOf(r),x0=Math.min(...s.map(a=>a[0])),y0=Math.min(...s.map(a=>a[1])),x1=Math.max(...s.map(a=>a[0]+a[2])),y1=Math.max(...s.map(a=>a[1]+a[3]));return[x0-120,y0-120,x1-x0+240,y1-y0+240]};
 /* a floor's map: the floor's own paint (rock, corridors), then each room in order, each with its own seed */
@@ -140,7 +139,6 @@ function* paintFloorSteps(sc,L){
  }
 }
 function paintFloor(sc,L){for(const unused of paintFloorSteps(sc,L)){}}
-function buildFloor(sc){const L=layer(FW,FH);paintFloor(sc,L);return finishMap(L)}
 const quiet=owner=>{cancelAll(owner);dragging=null;parts=[];rings.length=0;say('');hideClue();$('nums').innerHTML=''};
 const sceneOf=id=>SCENES.find(s=>s.id===id&&!s.solo)||SCENES.find(s=>s.rooms.some(r=>r.id===id));
 function loadRoom(id,cached){
@@ -206,7 +204,7 @@ function frameBox(b){
 }
 function resetRoom(){quiet(room);ALL.rooms[room.id]=S=room.state();ALL.seen[room.id]=!!room.revealed;ALL.log=ALL.log.filter(l=>l.room!==room.id);BWB_UNDO.drop(e=>e.kind==='env'&&e.data.host===room.id||e.kind==='fog'&&e.data.room===room.id);room.reset?.();save()}
 const resetFloor=()=>{for(const r of scene.rooms)inRoom(r,resetRoom);spellReset(scene.id);save()};
-function resetAll(){if(!checkpoint()){drawDM();return}dmCloseContextMenu(document,false);quiet();spellReset();ALL.mapNotes=[];BWB_UNDO.clear();for(const r of CFG.rooms){ALL.rooms[r.id]=r.state();ALL.seen[r.id]=!!r.revealed}ALL.log=[];if(!TRIP){ALL.night=SCENES.some(s=>s.cfg.sky?.start==='night');ALL.weather=startWeather()}for(const k in LIGHT)delete LIGHT[k];torch=SCENES[0].cfg.light??1;ALL.grid=gridOn=true;Object.assign(view,{z:1,cx:FW/2,cy:FH/2});viewChanged();resize(true);for(const r of scene.rooms)inRoom(r,()=>r.reset?.());const r0=scene===SCENES[0]?scene.rooms[0]:room;setRoom(r0);ALL.room=r0.id;save();queueMicrotask(()=>{if(scene.rooms.includes(r0))focusRoom(r0)});/* after a DM button, which runs as its own room */if(scene!==SCENES[0])goTo(SCENES[0].id);else goSeq++}
+function resetAll(){if(!checkpoint()){drawDM();return}dmCloseContextMenu(document,false);quiet();spellReset();ALL.mapNotes=[];BWB_UNDO.clear();ALL.filter=null;for(const r of CFG.rooms){ALL.rooms[r.id]=r.state();ALL.seen[r.id]=!!r.revealed}ALL.log=[];if(!TRIP){ALL.night=SCENES.some(s=>s.cfg.sky?.start==='night');ALL.weather=startWeather()}for(const k in LIGHT)delete LIGHT[k];torch=SCENES[0].cfg.light??1;ALL.grid=gridOn=true;Object.assign(view,{z:1,cx:FW/2,cy:FH/2});viewChanged();resize(true);for(const r of scene.rooms)inRoom(r,()=>r.reset?.());const r0=scene===SCENES[0]?scene.rooms[0]:room;setRoom(r0);ALL.room=r0.id;save();queueMicrotask(()=>{if(scene.rooms.includes(r0))focusRoom(r0)});/* after a DM button, which runs as its own room */if(scene!==SCENES[0])goTo(SCENES[0].id);else goSeq++}
 
 /* ---- frame ----------------------------------------------------------------- */
 /* Canonical eight-layer logical scene architecture. Immutable static layers may be composited
@@ -247,21 +245,26 @@ function playerRoomInView(r,margin){
  return shapeOf(r).some(([x,y,w,h])=>x<=view.cx+dx&&x+w>=view.cx-dx&&y<=view.cy+dy&&y+h>=view.cy-dy);
 }
 const atmospheric=r=>!!r.atmosphere&&playerRoomInView(r,160);
-const inMotion=()=>skyTransitioning()||spellAnimating()||rings.some(q=>!q.ambient)||parts.some(p=>!p.ambient)||
+const inMotion=()=>skyTransitioning()||filterMoving()||spellAnimating()||rings.some(q=>!q.ambient)||parts.some(p=>!p.ambient)||
  scene.rooms.some(r=>r.animating&&inRoom(r,()=>r.animating()));
+/* What moves by itself (water, flames, weather) is painted 30 times a second: on a 60 Hz screen, every second refresh. The time since the
+   last picture is read from the refresh itself (at), not from when this code got its turn, and may fall 4 ms short. Any tighter and a
+   small delay skips one refresh more, 50 ms instead of 33, which shows as a stutter. 4 ms also keeps 75, 120 and 144 Hz screens even. */
+const AMBIENT_GAP=1000/30-4;
 function requestFrame(dirty=true){
  dirtyFrame||=dirty;if(dirty)BELOW.stale=true;
  if(!ready||frameId)return;
  const target=!document.hidden?window:OV&&ovOn()&&OVT<0&&DM&&!DM.closed&&!DM.document.hidden?DM:null;
  if(!target)return;
- frameWindow=target;frameId=target.requestAnimationFrame(()=>{
+ frameWindow=target;frameId=target.requestAnimationFrame(stamp=>{
   frameId=0;frameWindow=null;
-  const ms=performance.now(),full=animated||inMotion()||belowMoving();
+  const ms=performance.now(),at=target===window?stamp:ms,full=animated||inMotion()||belowMoving();
   if(DIAG){if(DIAG.lastMs>0){const gap=ms-DIAG.lastMs;DIAG.gaps.push(gap);if(DIAG.gaps.length>600)DIAG.gaps.shift()}DIAG.lastMs=ms}
-  if(dirtyFrame||full||ms-lastPaint>=1000/30-1){dirtyFrame=false;lastPaint=ms;frame(ms,true)}
+  if(dirtyFrame||full||at-lastPaint>=AMBIENT_GAP){dirtyFrame=false;lastPaint=at;frame(ms,true)}
   const ambient=floorLiquidsInView()||weatherMoving()||spellAmbient()||parts.length||rings.length||scene.rooms.some(atmospheric)||belowAmbient()||
    (environmentalSample?.steady.some(steady=>!steady)&&(!fogOn()||scene.rooms.some(r=>playerRoomInView(r,80))))||
    (sampledFloor&&!environmentalSample);   // bake the settled lights once a mechanism stops
+  STIRRING=!!(full||ambient);
   if((full||ambient||dirtyFrame)&&!document.hidden||OVT<0&&overviewVisible())requestFrame(false);   // the second part: until the DM's picture is taken
  });
 }
@@ -322,7 +325,7 @@ function frame(ms,clipToPlayer=false){
  const cue=sampledFloor&&clipToPlayer&&(spellAnimating()||rs.some(r=>r.lights&&inRoom(r,()=>r.animating())||r.assemblies?.some(a=>inRoom(r,()=>a.animating()))));
  each(r=>{if(!r.animating||r.animating())r.update?.(t,dt);if((!sampledFloor||!clipToPlayer)&&!underRoof(r)){r.environmentLights?.(t);r.lights?.(t)}});
  if(!sampledFloor||!clipToPlayer)spellLights();
- sightFrame();skyFrame(dt);
+ sightFrame();skyFrame(dt);filterFrame(dt,!FILTER.ready);FILTER.ready=true;
  let lit=environmentalSample;
  if(sampledFloor&&clipToPlayer){
   if(cue||!lit||lit.geometry!==SIGHT.ver||lit.torch!==torch||lit.view!==camKey){
@@ -360,7 +363,7 @@ function frame(ms,clipToPlayer=false){
  if(sample&&!bake)paintMap();
  else floorPass();
  SCENE_ART.drawSeq++;paintLayers(t,dt,picture,()=>FLOOR_CACHE.tex&&FLOOR_CACHE.key===floorKey&&!(sample&&!bake)?floorPass():paintMap());
- drawWeather(t);
+ drawWeather(t);drawFilter();
  if(clipped)gl.disable(gl.SCISSOR_TEST);
  const paintFx=parts.length||rings.length||spellFxNeeded()||rs.some(r=>r.fx||atmospheric(r))||belowAmbient();
  if(paintFx||fxPainted){
@@ -1272,6 +1275,7 @@ function openDM(given=null){
   }else command(b.dataset.c);
  };
  d.body.oninput=e=>{
+  if(filterInput(e))return;
   if(e.target.id==='torch'){
    LIGHT[scene.id]=torch=+e.target.value;
    const v=d.getElementById('tl-val');if(v)v.textContent=Math.round(torch*100)+'%';
@@ -1283,6 +1287,7 @@ function openDM(given=null){
   else if(e.target.dataset?.spellOpt){dmSpellSetOpt(e.target.dataset.spellOpt,e.target.type==='checkbox'?e.target.checked:e.target.value)}
  };
  d.body.onchange=e=>{
+  if(filterInput(e))return;
   if(e.target.dataset?.spellOpt){dmSpellSetOpt(e.target.dataset.spellOpt,e.target.type==='checkbox'?e.target.checked:e.target.value)}
  };
  d.getElementById('objects')?.addEventListener('toggle',e=>{
@@ -1634,7 +1639,7 @@ function drawDM(){
  }).join(''):'');
 
  // Collect room-authored content once per state change
- const rowsKey=JSON.stringify([scene.id,room.id,ALL.rooms,ALL.seen,ALL.night,ALL.weather,torch,!!DIAG]);
+ const rowsKey=JSON.stringify([scene.id,room.id,ALL.rooms,ALL.seen,ALL.night,ALL.weather,ALL.filter,torch,!!DIAG]);
  if(rowsKey!==dmRowsKey){
   const byRoom=new Map(),spellParts=[],diagParts=[],objsByRoom=new Map(),seenObjKeys=new Set();
   for(const r of scene.rooms)objsByRoom.set(r.id,[]);
@@ -1684,13 +1689,14 @@ function drawDM(){
  // Environment Tab: weather for the whole dungeon, then room/floor overhead controls. Never hidden
  const skyHtml='<div class="bwb-group"><div class="bwb-env-row"><span class="bwb-env-label">Weather</span>'+Object.entries(SKY.WEATHERS).map(([k,n])=>btn('weather:'+k,dmGlyphs[k]||n,weatherOn(k),'',n)).join('')+'</div>'+
   (skyOn()?'':'<div class="bwb-env-note">'+(anySky()?'This floor has no open sky. Weather and time of day show on the floors that do.':'No floor here has open sky, so weather and time of day change nothing on the map.')+'</div>')+'</div>';
+ const filterRow='<div class="bwb-group">'+filterHtml()+'</div>';
  const envRooms=[...dmRows.byRoom.values()].filter(x=>x.env);
  const envItems=envRooms.map(x=>{
   const hideRoom=!!selectedRoom&&x.r.id!==selectedRoom.id&&envRooms.some(y=>y.r.id===selectedRoom.id);
   return '<div class="bwb-group" data-room-pane="'+dmEscape(x.r.id)+'"'+(hideRoom?' hidden':'')+'><div class="bwb-group-title">'+dmEscape(many?(x.r.name||x.r.id):'Overhead & roof')+'</div><div>'+x.env+'</div></div>';
  }).join('');
- const envHtml=(skyHtml+SCENE_STATES.dmHtml()+envItems+extVal('environment')).trim();
- dmUpdate(g('environment'),envHtml);
+ const envHtml=(skyHtml+filterRow+SCENE_STATES.dmHtml()+envItems+extVal('environment')).trim();
+ dmUpdate(g('environment'),envHtml);filterFields(d);
 
  // Adventure Tab: shared room context (status, notes, handouts)
  const clueOn=$('clue').classList.contains('on');
@@ -1790,7 +1796,7 @@ addEventListener('pagehide',()=>{clearTimeout(storeT);if(ALL)store();if(DM&&!DM.
    floor has settled; it never follows an animation. Shown only when the current floor has more than one room. */
 let OV=false,OVUser=false,OVH=null,OVT=-1,OVGeometry=-1,OVSky=-1,OVState='',OVFloor='',OVTiles=0,OVLast=-Infinity,OVSince=null;
 const ovOn=()=>!!scene&&(OVUser||dmWide||scene.rooms.length>1||spellTargetFloor===scene.id);
-const overviewState=()=>JSON.stringify([scene.id,torch,ALL.night,ALL.weather,scene.rooms.map(r=>[ALL.seen[r.id],ALL.rooms[r.id]])]);
+const overviewState=()=>JSON.stringify([scene.id,torch,ALL.night,ALL.weather,ALL.filter,scene.rooms.map(r=>[ALL.seen[r.id],ALL.rooms[r.id]])]);
 const ovRoom=(e,c)=>{const[x,y]=overviewPoint(e,c);return scene.rooms.find(r=>inRects(shapeOf(r),x,y))};
 const overviewVisible=()=>OV&&!!DM&&!DM.closed&&!DM.document.hidden&&ovOn()&&!DM.document.getElementById('panel-map')?.hidden&&!!DM.document.getElementById('ovc')?.clientWidth;
 const overviewKey=()=>scene.id+'|'+overviewView().join();
@@ -1961,7 +1967,7 @@ function Dungeon(c){
    if(HOST?.pictures){ready=true;started=true;HOST.pictures(await floorPictures());return}
    TRIP_TOOLS.arrive();
    const v=ALL.view,first=sceneOf(ALL.room)||SCENES[0],cached=await warmArtworkRead(first,{startup:true});
-   loadRoom(ALL.room,cached);P1=prog(PRE.P1);
+   loadRoom(ALL.room,cached);P1=prog(PRE.P1);openingEffects();
    if(v){Object.assign(view,v);viewChanged()}ready=true;if(DIAG)DIAG.startupMs=Math.round((performance.now()-DIAG.bootAt)*10)/10;begin();requestFrame();wakeScenePreparation();HOST?.ready();if(TRIP?.adopt)openDM(TRIP.adopt);warmEffects();
   }catch(e){$('ts').textContent='This dungeon could not start: '+e.message;HOST?.failed(e.message);throw e}});
 }

@@ -59,7 +59,8 @@ cobbles=(L,p,o={})=>__note(L,'paving','cobbles',{x:o.x??0,y:o.y??0,w:o.w??FW,h:o
 for(const n of['sandGround','mudGround','jungleFloor','basaltGround','planarGround'])if(typeof globalThis[n]==='function')globalThis[n]=L=>__note(L,'ground',n,{});
 if(typeof cliffLine==='function')cliffLine=(L,pts,o={})=>__note(L,'cliff','cliffLine',{pts:chaikin(pts,3),h:o.h||(o.columns?190:90),fade:__straight(o.fade||[0,0])});
 planks=ringTiles=nothing;boulders=(L,p,o={})=>__note(L,'rock','boulders',{});
-liquidGround=(L,p,o)=>{const pts=Array.isArray(p)?waterEdge(p):p.pts;if(pts.length>2)__note(L,'water','water',{pts})};
+liquidGround=(L,p,o)=>{if(Array.isArray(p?.[0]?.[0])){for(const q of joinWaters(p))liquidGround(L,q,o);return}const pts=Array.isArray(p)?waterEdge(p):p.pts;if(pts.length>2)__note(L,'water','water',{pts,bank:Array.isArray(p)})};
+{const real=caveWalls;caveWalls=(L,loops,o={})=>{if(!o.hole)__note(L,'cave','caveWalls',{loops});return real(L,loops,o)}}
 streetBridges=(L,roads,o)=>{for(const s of bridgeSites(roads,o))__note(L,'bridge','bridge',s)};
 {const body=(L,runs,v0,v1,closed)=>{for(const r of runs){const p=closed?[...r,r[0]]:r;for(let i=1;i<p.length;i++)__note(L,'body','wall',{a:p[i-1],b:p[i],v0,v1})}};
  for(const[f,list,v0,v1]of[[walls,1,0,42],[wallPath,0,0,42],[cottageWalls,0,0,48]]){const g=(L,r,o={})=>{body(L,list?r:[r],v0,o.thick||v1,o.closed);return f(L,r,o)};if(f===walls)walls=g;else if(f===wallPath)wallPath=g;else cottageWalls=g}

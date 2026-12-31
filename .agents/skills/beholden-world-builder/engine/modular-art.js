@@ -83,6 +83,11 @@ function declaredHooks(meta){
 }
 /* joinHooks (several sources of hooks for one room) lives in engine/mechanisms.js, which every page loads */
 function modularRoom(meta,hooks,sprites,notes,lazySprites={}){
+ // lights are made by calling light(). A list handed back lights nothing, and the test of the map fails on this warning
+ for(const key of ['lights','environmentLights']){
+  const own=hooks[key];if(!own)continue;let told=false;
+  hooks={...hooks,[key](t){const back=own.call(this,t);if(!told&&back&&typeof back==='object'){told=true;console.warn('Room '+meta.id+': '+key+'() returns its lights, and they stay dark. Call light(x, y, height, radius, [r,g,b], strength) for each, or declare steady ones as "lamps" in room.json')}}};
+ }
  const {assemblies=[]}=meta;meta={...meta};delete meta.assemblies;
  if(typeof BWB_COMPILER==='undefined'){
   const declared=declaredHooks(meta).map(({sprites,lazySprites,...h})=>h);

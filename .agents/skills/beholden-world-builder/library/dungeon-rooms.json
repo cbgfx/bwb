@@ -25,6 +25,7 @@
  "hillside": {"name": "Hillside", "size": [10, 10], "scatter": [["rockOutcrop", 3], ["rock", 5]]},
  "cavern": {"name": "Cavern", "size": [13, 10], "scatter": [["stalagmite", 5], ["cavePillar", 1], ["rock", 3], ["mushrooms", 2]]},
  "lair": {"name": "Lair", "size": [9, 8], "scatter": [["animalNest", 1], ["bonePile", 2], ["skeleton", 1], ["stalagmite", 3], ["bones", 2]]},
+ "quarters": {"name": "Quarters", "size": [9, 8], "middle": [["campfirePit", 0, 0, 0, {"lit": true}], ["fieldCot", 165, -20, 1], ["chest", -165, 20, 1]], "scatter": [["weaponRack", 1], ["supplyCrate", 2], ["furPelt", 1], ["stalagmite", 2]]},
  "webs": {"name": "Webbed cave", "size": [8, 7], "scatter": [["orbWeb", 3], ["stalagmite", 3], ["skeleton", 1], ["bones", 1]]},
  "pool": {"name": "Underground pool", "size": [13, 10], "pool": "darkWater", "scatter": [["stalagmite", 3], ["glowcaps", 2], ["rock", 2]]},
  "crystals": {"name": "Crystal cave", "size": [8, 7], "scatter": [["crystalCluster", 4, {"glow": 1}], ["crystalCluster", 2, {"color": "amethyst", "glow": 1}], ["stalagmite", 2]]},

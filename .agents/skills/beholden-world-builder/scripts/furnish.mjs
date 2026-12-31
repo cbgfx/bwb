@@ -2,6 +2,8 @@
 import {FLAT} from './check-layout.mjs';
 // what nobody would move, burn or search lies in "placements"; the rest are "objects" the DM can use
 const STAND=/^(starFloor|floatingSteps|flyingBooks|flyingCarpet|tree|bush|standingStone|giantMushroom|glowcaps|rock|rockOutcrop|flowers|fern|hedge|topiary)$/;
+/* what is left of box one when box two is taken out of it */
+export const without=([x,y,w,h],[a,b,c,d])=>{const l=Math.max(x,a),t=Math.max(y,b),r=Math.min(x+w,a+c),u=Math.min(y+h,b+d);return r<=l||u<=t?[[x,y,w,h]]:[[x,y,w,t-y],[x,u,w,y+h-u],[x,t,l-x,u-t],[r,t,x+w-r,u-t]].filter(q=>q[2]>0&&q[3]>0)};
 export const n1=v=>Math.round(v*10)/10,n3=v=>{while(v>Math.PI)v-=2*Math.PI;while(v<=-Math.PI)v+=2*Math.PI;return Math.round(v*1000)/1000};
 /* asset: its entry in the manifest. id(): makes the id, asked only when the piece needs one */
 export function furnish(asset,x,y,rot,opt,id){

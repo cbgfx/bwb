@@ -133,6 +133,14 @@ try{
  ok('a recursive trigger chain runs each step once, stops and is reported',loop.loops.length>=1&&loop.changed.length<=3,JSON.stringify(loop));
  ok('after the loop the page still answers',await d.ev(`typeof BWB_MECH.state('ferry').at==='string'`));
  await d.ev(`(()=>{BWB_MECH.get('ferry').on={change:{log:'a'}};BWB_MECH.get('lift').on={change:{log:'b'}}})()`);
+ // a mechanism that closes a passage is a door: the DM can open it from the side the party is on
+ const sides=JSON.parse(await d.ev(`(()=>{const s=BWB_MECH.get('portcullis'),seen={...ALL.seen},hit=s.hit,passage=s.passage,there=()=>allHits().some(h=>h.id==='mech-portcullis');
+  s.hit={x:960,y:664};ALL.seen.works=false;ALL.seen.vault=true;const far=there();delete s.passage;const plain=there();s.passage=passage;ALL.seen.vault=false;const none=there();
+  if(hit)s.hit=hit;else delete s.hit;ALL.seen=seen;return JSON.stringify([far,plain,none])})()`));
+ ok('a mechanism in a passage works from either side, and only from a side that is revealed',sides.join()==='true,false,false',sides.join());
+ // lights() that hands back a list instead of calling light() says so, once
+ const told=JSON.parse(await d.ev(`(()=>{const w=console.warn,out=[];console.warn=m=>out.push(m);try{const make=lights=>modularRoom({id:'x'},{lights},{},null),wrong=make(()=>[{x:1,y:1}]);wrong.lights(0);wrong.lights(1);make(()=>{light(0,0,9,9,[0,0,0],0)}).lights(0);make(()=>false).lights(0);return JSON.stringify(out)}finally{console.warn=w}})()`));
+ ok('lights() that returns a list is told to call light(), once',told.length===1&&/Room x: lights\(\).*Call light\(/.test(told[0]),JSON.stringify(told));
  // switching adventures and back
  const kept=await d.ev(`JSON.stringify([BWB_MECH.state('pool'),BWB_MECH.state('portcullis'),SCENE_STATES.active()])`);
  await d.ev('store()');

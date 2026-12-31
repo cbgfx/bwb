@@ -110,17 +110,21 @@ void main(){vec3 c=vec3(0.);float a=0.;float mk=texture2D(A,uv).a;${b}gl_FragCol
 
 /* shaders are started early (progStart) and collected later (prog), so the GPU compiles them while the art is painted */
 function progStart(fs,vs=VS){const p=gl.createProgram(),sh=[];for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);gl.attachShader(p,o);sh.push(o)}gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);return{p,sh}}
-/* Effects compile in the quiet moments after the map is on screen, so opening an adventure never waits for them. Firefox cannot say when a
-   compile is done and holds the next frame until it is, so they are spaced out and pause for input and motion. One needed sooner compiles
-   when it is drawn. The liquid is much the slowest: it comes first where a map has one, perhaps behind a door, and is left out where it has none */
+/* A browser may hold the picture while an effect compiles, up to 200 ms each in Firefox and 700 for the liquid. So nothing is compiled while something
+   on the map moves: there it shows as a stutter. The liquid is ready before a map that has one appears (openingEffects), perhaps behind a door;
+   the effect of a spell when the DM picks it (warmSpell in engine/spells.js); the rest while the picture stands still. What is needed sooner compiles
+   when it is drawn. STIRRING: water, flames or weather move in view (requestFrame in engine/core.js) */
+let STIRRING=false;
+const warmEffect=k=>{if(!PX[k]&&!PRE[k])PRE[k]=progStart(fxShader(EFFECTS[k]))};
+const hasLiquid=()=>SCENES.some(s=>s.cfg?.liquids?.some(l=>needsLiquid(MECH_LIQUIDS[l.preset],true)))||BWB_MECH.presets('liquid').some(P=>needsLiquid(P));
+function openingEffects(){if(hasLiquid())PX.liquid??=prog(fxShader(EFFECTS.liquid))}
 function warmEffects(){
- const wet=SCENES.some(s=>s.cfg?.liquids?.some(l=>needsLiquid(MECH_LIQUIDS[l.preset],true)))||BWB_MECH.presets('liquid').some(P=>needsLiquid(P));
- const left=[...(wet?['liquid']:[]),...Object.keys(EFFECTS).filter(k=>k!=='liquid')];
+ const left=Object.keys(EFFECTS).filter(k=>k!=='liquid');
  const step=()=>{
   if(gl.isContextLost())return;
-  if(document.hidden||dragging||panning||spellTarget||inMotion()||performance.now()-SCENE_ART.inputAt<1000){setTimeout(step,500);return}
+  if(document.hidden||dragging||panning||spellTarget||STIRRING||inMotion()||performance.now()-SCENE_ART.inputAt<1000){setTimeout(step,500);return}
   let k;while((k=left.shift())&&(PX[k]||PRE[k]));if(!k)return;
-  PRE[k]=progStart(fxShader(EFFECTS[k]));setTimeout(step,500);
+  warmEffect(k);setTimeout(step,500);
  };
  setTimeout(step,1000);
 }

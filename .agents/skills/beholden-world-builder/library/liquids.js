@@ -1,6 +1,7 @@
 /* ============================================================================
    LIQUIDS  (library/liquids.js): painted water, lava, acid and the rest, as ground.
      liquidGround(L, [[x,y],...], {preset, look, shore, x,y,w,h})   a river, lake or coast: points give it a natural bank
+     liquidGround(L, [pool,stream,...], {...})                      waters that meet, each as its points: one bank round them all
      liquidGround(L, path, {...})                                   a basin, moat or canal: a path is filled as it is, with a clean edge
    preset: a name in library/liquids.json, the same as for animated liquids. look: {deep, shallow, highlight} (0..1) instead
    of the preset's colours. shore: width of the light band inside the edge (46; 0 = none). The open surface repeats
@@ -54,8 +55,28 @@ function naturalBank(pts){
  const inside=d=>{const r=Math.round(d/7);return q.map(([x,y,t],i)=>{let o=0;for(let k=-r;k<=r;k++)o+=off[(i+k+n)%n];o=o/(2*r+1)-d;return[x+Math.sin(t)*o*out,y-Math.cos(t)*o*out]})},closed=l=>{const p=line(...l);p.closePath();return p};
  return{edge:closed(inside(0)),lines:[7,13.5,20.5,28,36].map(d=>closed(inside(d)))};
 }
+/* Outlines that cross become one, the way round both; one inside another is dropped. Goes round from the leftmost point and changes over wherever
+   the other outline crosses. Dry ground enclosed between them is lost: an island is painted on the water */
+function joinWaters(list){
+ const area=p=>p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-b[0]*a[1]},0),out=[];
+ const meet=(a,b,c,d)=>{const x=b[0]-a[0],y=b[1]-a[1],u=d[0]-c[0],v=d[1]-c[1],k=x*v-y*u;if(!k)return null;const t=((c[0]-a[0])*v-(c[1]-a[1])*u)/k,s=((c[0]-a[0])*y-(c[1]-a[1])*x)/k;return t>1e-6&&t<=1&&s>=0&&s<=1?t:null};
+ const round=(p,q)=>{
+  const low=l=>l.reduce((m,v,i)=>v[0]<l[m][0]?i:m,0);if(q[low(q)][0]<p[low(p)][0])[p,q]=[q,p];
+  let on=p,other=q,i=low(p),at=p[i],crossed=false;const start=i,way=[at];
+  for(let n=0;n<4*(p.length+q.length);n++){
+   const b=on[(i+1)%on.length];let t=2,j=-1;other.forEach((c,k)=>{const m=meet(at,b,c,other[(k+1)%other.length]);if(m!==null&&m<t){t=m;j=k}});
+   if(j>=0){at=[at[0]+(b[0]-at[0])*t,at[1]+(b[1]-at[1])*t];[on,other]=[other,on];i=j;crossed=true}else{i=(i+1)%on.length;at=on[i];if(on===p&&i===start)break}
+   way.push(at);
+  }
+  return crossed?way:inWater(p,...q[0])?p:null;
+ };
+ // turned the same way round, and a hair apart so that no two corners fall together
+ for(let[n,p]of list.entries()){p=p.map(([x,y])=>[x+n*.013,y+n*.017]);if(area(p)<0)p.reverse();for(let i=0;i<out.length;){const both=round(out[i],p);if(both){p=both;out.splice(i,1);i=0}else i++}out.push(p)}
+ return out;
+}
 GROUNDS.liquid=(L,look)=>{const v=viewOf(L);openLiquid(L,look,[v[0]-9,v[1]-9,v[2]-v[0]+18,v[3]-v[1]+18])};
 function liquidGround(L,path,o={}){
+ if(Array.isArray(path?.[0]?.[0])){for(const p of joinWaters(path))liquidGround(L,p,o);return}
  const bank=Array.isArray(path)?naturalBank(path):null;if(bank)path=bank.edge;
  const look={...liquidLook(o),...(o.still||o.look?.strokes?{}:{moves:true})},area=[o.x??0,o.y??0,o.w??FW,o.h??FH],shore=o.shore??46,was=seed;
  if(!inView(viewOf(L),...area,60))return;

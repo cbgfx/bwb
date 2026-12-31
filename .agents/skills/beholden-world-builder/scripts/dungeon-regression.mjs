@@ -1,7 +1,7 @@
 // dungeon.mjs: the plan of a dungeon becomes a map that stands right, can be played through, and is never written over once somebody changed it.
 //   node dungeon-regression.mjs plan|play|mine   one part of it, so that all can run at once
 import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath,pathToFileURL} from 'node:url';
-import {copied,planDungeon,writeDungeon,layLevel,rockOutline} from './dungeon.mjs';import {findLayout} from './check-layout.mjs';import {readAdventure} from './adventure.mjs';import {bake} from './bake.mjs';import {launch} from './browser.mjs';import {buildRuntime} from './runtime.mjs';import {testArtifacts} from './test-artifacts.mjs';
+import {copied,planDungeon,writeDungeon,rockOutline} from './dungeon.mjs';import {findLayout} from './check-layout.mjs';import {readAdventure} from './adventure.mjs';import {bake} from './bake.mjs';import {launch} from './browser.mjs';import {buildRuntime} from './runtime.mjs';import {testArtifacts} from './test-artifacts.mjs';
 const part=process.argv[2],out=testArtifacts('dungeon'+(part?'-'+part:''));let n=0;const ok=(name,v,info='')=>{n++;assert.ok(v,name+(info?': '+(typeof info==='string'?info:JSON.stringify(info)):''));console.log('PASS  '+name)};
 const sample=JSON.parse(fs.readFileSync(fileURLToPath(new URL('./fixtures/old-crypt/dungeon.json',import.meta.url)),'utf8')),make=(id,plan)=>{const d=path.join(out,id);fs.mkdirSync(d,{recursive:true});fs.writeFileSync(path.join(d,'dungeon.json'),JSON.stringify(plan));return d};
 const stands=d=>{const r=writeDungeon(d);return[...r.problems,...findLayout(d)]};
@@ -36,7 +36,7 @@ if(!part||part==='mine'){
 const dir=make('old-crypt',sample);{const l=stands(dir);ok('the sample stands right',!l.length,l)}readAdventure(dir);
 if(part!=='play'){
  /* ---- every kind of room on every kind of level, in mixed company */
- const kinds=Object.keys(JSON.parse(fs.readFileSync(new URL('../library/dungeon-rooms.json',import.meta.url),'utf8'))).filter(k=>k!=='about'),wild=['cavern','lair','webs','pool','crystals','fungus','camp','dig','minestore'],built=kinds.filter(k=>!wild.includes(k));
+ const kinds=Object.keys(JSON.parse(fs.readFileSync(new URL('../library/dungeon-rooms.json',import.meta.url),'utf8'))).filter(k=>k!=='about'),wild=['cavern','lair','quarters','webs','pool','crystals','fungus','camp','dig','minestore'],built=kinds.filter(k=>!wild.includes(k));
  for(const[kind,list,tones]of[['halls',built,['grey','sand']],['sewer',built,['green','dark']],['cave',wild,['grey','dark']],['mine',wild,['ochre','grey']]])for(let i=0;i<list.length;i+=5){
   const rooms=[...list.slice(i,i+5),...list].slice(0,5).map((is,k)=>({id:'r'+k,is})),rock=kind==='cave'||kind==='mine',how=rock?['','rubble','','']:['door','secret','iron','open'];
   const d=make(`${kind}-${i}`,{title:'T',seed:i+2,entrance:'r0',levels:[{id:'a',name:'A',kind,tone:tones[i/5%2],rooms,ways:[['r0','r1',how[0]],['r1','r2',how[1],'darts'],['r0','r3',how[2],'pit'],['r3','r4',how[3]],['r2','r4',how[0],'rune']]}]}),l=stands(d);

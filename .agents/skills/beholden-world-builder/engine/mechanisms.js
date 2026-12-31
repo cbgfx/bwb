@@ -680,7 +680,8 @@ const BWB_MECH=window.BWB_MECH=(()=>{
    hits:()=>mine().filter(m=>m.spec.hit).map(m=>{
     const h=m.spec.hit,p=m.type==='transform'?R_.pose(m.spec,track(m).p):null,x=h.x??p?.x??centre(m)[0],y=h.y??p?.y??centre(m)[1];
     const action=h.action||(m.stops.length===2?'toggle':'next'),isStop=m.stops.some(s=>s.id===action);
-    const out={id:'mech-'+m.id,label:m.spec.name||m.id,x,y,...(h.w?{w:h.w,h:h.h}:{r:h.r??40}),click:()=>h.stops?act(m.id,'set',clickStop(m).id,{source:'player'}):act(m.id,isStop?'set':action,isStop?action:undefined,{source:'player'})};
+    // what closes a passage is a door: it works from either side. A quiet stop, a secret not yet found, keeps to its own room
+    const out={id:'mech-'+m.id,label:m.spec.name||m.id,x,y,...(m.spec.passage&&!stateOf(m).quiet?{door:true}:{}),...(h.w?{w:h.w,h:h.h}:{r:h.r??40}),click:()=>h.stops?act(m.id,'set',clickStop(m).id,{source:'player'}):act(m.id,isStop?'set':action,isStop?action:undefined,{source:'player'})};
     if(h.drag&&m.type==='transform'){
      const mot=[].concat(m.spec.motion||[]).find(k=>k.kind==='path'||k.kind==='slide');
      if(mot){

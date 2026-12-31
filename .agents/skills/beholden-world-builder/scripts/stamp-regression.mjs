@@ -26,7 +26,7 @@ async function floor(name,w,h){
    const pixels=(img,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);return x.getImageData(0,0,w,h).data};
    for(const id of ids){const rec=PREPARED_ART.records[id],[x,y,q]=rec.at;let px;
     if(id.startsWith('tile/'))px=withSceneArt(sc,entry,false,()=>paintArea(x,y,rec.w/q,rec.h/q,q,false,TILES.M));
-    else{const L=withSceneArt(sc,entry,false,()=>buildFloor(sc));px={a:L.a.getImageData(0,0,rec.w,rec.h),m:L.m.getImageData(0,0,rec.w,rec.h)}}
+    else{const L=withSceneArt(sc,entry,false,()=>{const L=layer(FW,FH);paintFloor(sc,L);return finishMap(L)});px={a:L.a.getImageData(0,0,rec.w,rec.h),m:L.m.getImageData(0,0,rec.w,rec.h)}}
     const got=await readPreparedArtwork(artworkKey(...id.split('/'))),w=rec.w>>1,h=rec.h>>1;
     for(const c of 'am'){const s=document.createElement('canvas');s.width=rec.w;s.height=rec.h;s.getContext('2d').putImageData(px[c],0,0);
      const g=pixels(got[c],w,h),p=pixels(s,w,h);let e=0,n=0;for(let i=0;i<p.length;i++)if(i%4!==3){e+=(p[i]-g[i])**2;n++}worst[c]=Math.min(worst[c],10*Math.log10(65025*n/e))}}

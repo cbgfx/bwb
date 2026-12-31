@@ -28,7 +28,7 @@ This page is all you need to begin. Read a reference only when its row fits the 
 - **No player-safe or DM map mode.** The DM always works directly on the main map. Never add a switch for it.
 - **Few words.** Output costs the user money. No reports between steps, no plan or file repeated in the chat; change a file in place instead of writing it anew.
 - **No rules tracking:** no combat, initiative, spell slots, rounds or tokens. No sound, servers or accounts.
-- **The engine owns** the DM window, zoom, pan, grid, flame intensity, Day / Night, the four weathers, spells, undo and saves. Never rebuild, hide or repeat them. Lying snow is the Snow weather, never paint.
+- **The engine owns** the DM window, zoom, pan, grid, flame intensity, Day / Night, the four weathers, the colour filter, spells, undo and saves. Never rebuild, hide or repeat them. Lying snow is the Snow weather, never paint.
 - **One place, one `.bwb`,** which names no other place. A `.bwa` joins maps and holds the story. Give every map `exits` where people come and go. Standalone HTML only when the user asks.
 - **No flavour text** for doors, hearths and the like: the DM narrates. No ruined or broken buildings unless asked for.
 - **The table machine is weak:** Firefox on Linux, i7-6700T, Intel HD 530. Never call it verified unless the test ran on it.

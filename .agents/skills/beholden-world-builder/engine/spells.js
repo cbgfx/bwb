@@ -724,7 +724,7 @@ function spellStartTargeting(cfg){
   cfg:{...cfg},anchor:null,point:null,
   angle:Number.isFinite(cfg.angle)?cfg.angle:0,shape:null,cells:[]
  };
- spellTargetFloor=scene.id;
+ spellTargetFloor=scene.id;warmSpell(def);
  if(DM&&!DM.closed)OV=true;
  spellPreview=null;
  OVT=-1;if(typeof drawDM==='function')drawDM();requestFrame();
@@ -886,8 +886,7 @@ function drawCloudGL(e){
   fogCloud:{c1:[.58,.64,.72],c2:[.82,.86,.92],c3:[.95,.97,1],k:.86},
   stinkingCloud:{c1:[.38,.44,.14],c2:[.68,.72,.22],c3:[.86,.90,.40],k:.88},
   cloudkill:{c1:[.24,.42,.14],c2:[.52,.74,.20],c3:[.78,.92,.34],k:.92},
-  incendiaryCloud:{c1:[.25,.14,.12],c2:[.44,.23,.16],c3:[.96,.44,.13],k:.94},
-  doomtide:{c1:[.05,.02,.11],c2:[.18,.07,.28],c3:[.52,.18,.44],k:.96}
+  incendiaryCloud:{c1:[.25,.14,.12],c2:[.44,.23,.16],c3:[.96,.44,.13],k:.94}
  };
  const pal=palettes[v];if(!pal||sh.kind!=='circle')return;
  const [cx,cy]=sh.center,r=sh.radius;
@@ -1120,6 +1119,14 @@ function shadeSnow(entire=false){
   }
  }
 }
+/* the spells drawn by an effect of their own: which one, and how. It compiles while the DM still aims, so that casting it does not hold up the map */
+const SPELL_SHADERS={
+ wallOfForce:['forceBarrier',drawForceBarrierGL],forcecage:['forceBarrier',drawForceBarrierGL],
+ fogCloud:['spellCloud',drawCloudGL],stinkingCloud:['spellCloud',drawCloudGL],cloudkill:['spellCloud',drawCloudGL],incendiaryCloud:['spellCloud',drawCloudGL],
+ wallOfFire:['spellCloud',drawWallOfFireGL],sleetStorm:['sleetStorm',drawSleetStormGL],
+ hungerOfHadar:['voidStorm',drawVoidStormGL],doomtide:['voidStorm',drawVoidStormGL],
+ spiritGuardians:['spiritAura',drawSpiritAuraGL],moonbeam:['moonbeam',drawMoonbeamGL]};
+const warmSpell=def=>{const own=SPELL_SHADERS[def.visual];if(own)warmEffect(own[0])};
 function drawSpells(entireMap=false){
  if(!activeSpells.length)return;
  const inView=e=>{const [x,y,r,b]=e.bounds;return entireMap||r>=VIEWR[0]&&b>=VIEWR[1]&&x<=VIEWR[2]&&y<=VIEWR[3]};
@@ -1133,18 +1140,8 @@ function drawSpells(entireMap=false){
   else if(v==='tinyHut')drawTinyHut(e);
   else if(v==='blackTentacles')drawSpellLitSprite(e,'tentaclesBase');
  }
- // Second pass: localized GPU effect shaders (Wall of Force, Clouds, Sleet Storm, Void Storms, Spirit Aura, Moonbeam, Wall of Fire)
- for(const e of activeSpells){
-  if(!inView(e)||e.record.covered)continue;
-  const v=e.record.visual;
-  if(v==='wallOfForce'||v==='forcecage')drawForceBarrierGL(e);
-  else if(v==='fogCloud'||v==='stinkingCloud'||v==='cloudkill'||v==='incendiaryCloud')drawCloudGL(e);
-  else if(v==='sleetStorm')drawSleetStormGL(e);
-  else if(v==='hungerOfHadar'||v==='doomtide')drawVoidStormGL(e);
-  else if(v==='spiritGuardians')drawSpiritAuraGL(e);
-  else if(v==='moonbeam')drawMoonbeamGL(e);
-  else if(v==='wallOfFire')drawWallOfFireGL(e);
- }
+ // Second pass: spells with an effect of their own
+ for(const e of activeSpells)if(inView(e)&&!e.record.covered)SPELL_SHADERS[e.record.visual]?.[1](e);
  const visible=activeSpells.filter(e=>!e.record.covered&&e.record.visual!=='hungerOfHadar'&&e.record.visual!=='doomtide'&&(e.record.fill?.[3]||e.record.attenuation<1)&&inView(e));
  if(!visible.length)return;
  if(!spellProgram){

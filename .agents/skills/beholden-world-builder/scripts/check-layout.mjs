@@ -47,6 +47,21 @@ export function sizeOf(a,o,part){if(a.id==='shipMast')return[34,34];   // its ya
  let[w,h]=BODY[a.id]&&!part?[BODY[a.id],BODY[a.id]].flat().slice(0,2):part?a.components?.find(c=>c.id===part)?.dimensions||a.dimensions:a.footprint||a.dimensions.map(v=>v*.9);   // a piece without a footprint has a margin for its shadow round it
  if(o.r)w=h=o.r*2;else if(typeof o.size==='number')w=h=o.size;else{if(o.w)w=o.w;if(o.l&&!o.w)w=o.l;if(o.d||o.h)h=o.d||o.h}if(/^(chair|stool)$/.test(a.id))w=h=40;const k=o.scale||1;return[w*k,h*k]}
 
+/* Where a stream runs under the rock beside it and out again. It may rise from the rock or end in it, and a pool may lie against it.
+   p: the outline of the water, caves: the outlines of the rock. It may also run close along the rock: only 12 units
+   or more under it count. Returns the deepest place of each such stretch of the bank */
+export function underRock(p,caves){
+ const bank=p.flatMap((a,i)=>{const b=p[(i+1)%p.length],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/10));return Array.from({length:n},(_,k)=>[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])});
+ const round=bank.length*10,area=Math.abs(p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-b[0]*a[1]},0)/2);
+ if(area/(round/2)>90)return[];   // wider than a stream
+ const crossings=([x,y])=>caves.reduce((n,l)=>n+l.reduce((k,a,i)=>{const b=l[(i+1)%l.length];return k+((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])},0),0),dry=bank.map(q=>crossings(q)%2===0),first=dry.indexOf(false),out=[];
+ if(first<0)return out;
+ for(let i=0;i<bank.length;i++){const at=k=>bank[(first+k)%bank.length];if(!dry[(first+i)%bank.length])continue;let j=i;while(dry[(first+j)%bank.length])j++;
+  // along one bank it goes in and comes out the same way; round the end of a stream it turns back
+  const u=[at(i)[0]-at(i-1+bank.length)[0],at(i)[1]-at(i-1+bank.length)[1]],v=[at(j)[0]-at(j-1)[0],at(j)[1]-at(j-1)[1]];
+  if(u[0]*v[0]+u[1]*v[1]>0){let deep=12,worst=null;for(let k=i;k<j;k++){const d=Math.min(...caves.flatMap(l=>l.map((a,n)=>toLine(at(k),{a,b:l[(n+1)%l.length]}))));if(d>deep){deep=d;worst=at(k)}}if(worst)out.push(worst)}i=j}
+ return out;
+}
 /* Can everybody walk everywhere? The floor in cells of 10; a person needs 40 units. What the walls join, furniture must not part.
    Chairs are pushed aside and plants pushed through. Returns [door, piece in the way] */
 function shutIn(f,walls,things,spots){
@@ -75,7 +90,7 @@ export function findLayout(dir,notes=[]){
  const site=fs.existsSync(path.join(dir,'adventure.json'))?readSite(dir):null;if(!site)return[];
  const man=new Map(read(path.join(HERE,'../library/manifest.json')).assets.map(a=>[a.id,a])),out=[...site.problems],R=Math.round;
  for(const f of site.floors){
-  const F=site.floors.length>1?f.id+': ':'',rooms=site.rooms.filter(r=>r.floor===f.id),things=[],roofs=[],doors=[],stairs=[],roads=[],walls=[],masses=[],lights=[];let paved=0;const laid=[],water=[],bridges=[],bodies=[],laidWalls=[],flat=[],torches=[],boards=[],small=[],panes=[],seats=[];
+  const F=site.floors.length>1?f.id+': ':'',rooms=site.rooms.filter(r=>r.floor===f.id),things=[],roofs=[],doors=[],stairs=[],roads=[],walls=[],masses=[],lights=[];let paved=0;const laid=[],water=[],banks=[],caves=[],bridges=[],bodies=[],laidWalls=[],flat=[],torches=[],boards=[],small=[],panes=[],seats=[];
   const add=(id,name,x,y,rot,o,m,where,part)=>{
    const a=man.get(id);if(!a)return;const q=at(m,[x,y]),turn=(rot||0)+Math.atan2(m[1],m[0]),label=`${name} (${R(q[0])}, ${R(q[1])})`;
    if(a.type==='prop'&&Object.keys(a.parameters||{}).length)for(const k of Object.keys(o))if(!KNOWN.has(k)&&!Object.hasOwn(a.parameters,k))out.push(`${F}${label}: ${id} has no option "${k}", so it does nothing. It knows ${Object.keys(a.parameters).join(', ')}`);
@@ -117,7 +132,8 @@ export function findLayout(dir,notes=[]){
    else if(n.kind==='house'){const q=at(n.m,[n.x,n.y]),k=Math.hypot(n.m[0],n.m[1]),turn=Math.atan2(n.m[1],n.m[0]);roofs.push({label:`${n.name} (${R(q[0])}, ${R(q[1])})`,poly:turned(q[0],q[1],n.w*k,n.h*k,turn),turn,round:false,at:q})}
    else if(n.kind==='mass'){const poly=n.name==='castleWall'?pieces([n.a,n.b].map(p=>at(n.m,p)),n.w)[0]?.poly:n.r?round(n.x,n.y,n.r,n.m):turned(n.x,n.y,n.w,n.h,0,n.m);if(poly)masses.push({label:n.name,poly})}   // a wall without length is no wall
    else if(n.kind==='wall')walls.push(...pieces(n.closed?[...n.pts,n.pts[0]]:n.pts,24));
-   else if(n.kind==='water'){const p=n.pts.map(p=>at(n.m,p));if(![[1,1],[f.w-1,1],[f.w-1,f.h-1],[1,f.h-1]].every(q=>wetIn(p,q)))water.push(p)}   // a sea or void under the whole map has its land painted over it
+   else if(n.kind==='cave')caves.push(...n.loops.map(l=>l.map(p=>at(n.m,p))));
+   else if(n.kind==='water'){const p=n.pts.map(p=>at(n.m,p));if(![[1,1],[f.w-1,1],[f.w-1,f.h-1],[1,f.h-1]].every(q=>wetIn(p,q))){water.push(p);if(n.bank)banks.push(p)}}   // a sea or void under the whole map has its land painted over it
    else if(n.kind==='bridge')bridges.push(turned(n.x,n.y,n.l+20,n.w+20,n.rot,n.m));
    else if(n.kind==='body'){const[a,b]=[at(n.m,n.a),at(n.m,n.b)],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>1){if(n.v0===0)laidWalls.push({a,b,u:[(b[0]-a[0])/l,(b[1]-a[1])/l]});const x=(b[1]-a[1])/l,y=(a[0]-b[0])/l,g=v=>[a,b].map(p=>[p[0]+x*v,p[1]+y*v]),[p,q]=g(n.v0),[r,s]=g(n.v1);bodies.push([p,q,s,r])}}
    else if(n.kind==='paving'){laid.push(turned(n.x+n.w/2,n.y+n.h/2,n.w,n.h,0,n.m));paved+=Math.max(0,Math.min(f.w,n.x+n.w)-Math.max(0,n.x))*Math.max(0,Math.min(f.h,n.y+n.h)-Math.max(0,n.y))}
@@ -239,6 +255,10 @@ export function findLayout(dir,notes=[]){
    const share=trees.reduce((s,t)=>s+Math.PI*(t.span[0]+t.span[1])**2/16,0)/free;   // of the ground away from roads and water, what lies under crowns
    if(trees.length>5&&free>1e6&&share<.25)notes.push(`${F}${trees.length} trees, and only ${R(100*share)}% of the open ground lies under them. If this is a wood, fill it to the edges: node scripts/woods.mjs <dungeon-folder> <room>`)}
   if(f.open&&f.w*f.h>4e6&&roads.filter(r=>r.label==='street').length>1&&roofs.length<6)notes.push(`${F}${roofs.length} houses along ${roads.filter(r=>r.label==='street').length} streets. If this is a town, give it more streets and smaller "keep" boxes`);
+  if(caves.length)for(const p of water)for(const q of underRock(p,caves).filter(([x,y])=>x>0&&y>0&&x<f.w&&y<f.h))out.push(`${F}the stream runs under the rock at (${R(q[0])}, ${R(q[1])}) and out again. Move its bank away from the wall of the cave`);
+  // two waters that meet, each with a bank of its own: one bank runs across the other water
+  banks.forEach((p,i)=>{for(const q of banks.slice(0,i)){const x=p.find(v=>v[0]>0&&v[1]>0&&v[0]<f.w&&v[1]<f.h&&wetIn(q,v)&&Math.min(...q.map((a,k)=>toLine(v,{a,b:q[(k+1)%q.length]})))>12);
+   if(x){out.push(`${F}the bank of one water runs through another at (${R(x[0])}, ${R(x[1])}). Give both outlines to one call: liquidGround(L,[[[x,y],...],[[x,y],...]],{preset})`);break}}});
   // a road needs a bridge
   for(const r of roads){const first=r.parts.flatMap(p=>[.25,.75].map(u=>[p.a[0]+(p.b[0]-p.a[0])*u,p.a[1]+(p.b[1]-p.a[1])*u])).find(q=>q[0]>0&&q[1]>0&&q[0]<f.w&&q[1]<f.h&&wet(q)&&!bridges.some(b=>inside(q,b)));
    if(first)out.push(`${F}the ${r.label} runs through water at (${R(first[0])}, ${R(first[1])}) without a bridge. Give street() the outline as water:[[x,y],...] and add streetBridges(L,STREETS,{water}) after it`)}

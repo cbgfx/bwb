@@ -68,7 +68,7 @@ else try{
  d.check('fit-map button present',await d.ev(`!!$('bFit')`));
  d.check('fullscreen button present',await d.ev(`!!$('bFull')&&document.fullscreenEnabled!==undefined`));
  // every picture drawn while the map is played is timed: a door that opens must not hold up the table
- // The engine prepares its effects in the first quiet seconds after a map opens. A test does not wait for that, so they are prepared here first.
+ // The engine prepares its effects while nothing on the map moves. A test does not wait for that, so they are prepared here first.
  // A test may load the page again: the worst time so far is kept, and the new page is timed as well
  let slowest=0,slowAt='';
  const time=()=>d.ev(`(()=>{for(const k in EFFECTS)if(k!=='liquid'&&!PX[k]&&!PRE[k])PRE[k]=progStart(fxShader(EFFECTS[k]));for(const k in PRE)if(PRE[k])gl.getProgramParameter(PRE[k].p,gl.LINK_STATUS);

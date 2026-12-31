@@ -79,9 +79,33 @@ try{
  await d.restartBrowser();d.check('they survive closing the browser',await d.ev(`ALL.night&&ALL.weather==='storm'&&SKY.d===0`));
  await d.openDM();
 
+ // ---- the colour filter: every floor, readable, kept, and free once it has settled ----
+ await go('vault');await tab('environment');await weather('clear');
+ const faded=()=>d.ev(`new Promise(r=>{(function f(){filterMoving()?setTimeout(f,40):setTimeout(r,120)})()})`),AT=[960,540],at=async()=>{const[r,g,b]=(await px(...AT)).c;return{r,g,b}},plain=await at(),lum=p=>p.r*.3+p.g*.59+p.b*.11;
+ await tap('filter:#9a3dff');await faded();const violet=await at();
+ d.check('Violet turns a floor without sky violet and keeps it as bright',violet.b/(violet.g+1)>1.25*plain.b/(plain.g+1)&&Math.abs(lum(violet)-lum(plain))<=Math.max(3,lum(plain)*.08),JSON.stringify([plain,violet]));
+ const idle=await paints();d.check('a settled filter costs no redraw',idle===0,idle);await d.shot('05-violet');await d.dmShot('dm-filter');
+ await d.dmEv(`(()=>{const s=document.getElementById('filter-strength');s.value='.2';for(const n of['input','change'])s.dispatchEvent(new Event(n,{bubbles:true}))})()`);await faded();const weak=await at();
+ d.check('Strength weakens it',await d.ev('ALL.filter.strength===.2')&&Math.abs(weak.b-plain.b)+Math.abs(weak.g-plain.g)<Math.abs(violet.b-plain.b)+Math.abs(violet.g-plain.g),JSON.stringify(weak));
+ await d.dmEv(`(()=>{const s=document.getElementById('filter-colour');s.value='#00ff00';for(const n of['input','change'])s.dispatchEvent(new Event(n,{bubbles:true}))})()`);
+ d.check('any colour of the DM works as well, and its circle is lit',await d.ev(`ALL.filter.colour==='#00ff00'`)&&await d.dmEv(`!!document.querySelector('.bwb-filter-own.on')`));
+ await d.reload();d.check('it survives a refresh and is there at once',await d.ev(`ALL.filter.colour==='#00ff00'&&FILTER.k===.2`));
+ await d.openDM();await tab('environment');await tap('filter:none');await faded();const off=await at();
+ d.check('None gives back the very same picture and lets go of the copy',['r','g','b'].every(c=>Math.abs(off[c]-plain[c])<.6)&&await d.ev('ALL.filter===null&&FILTER.tex===null'),JSON.stringify([plain,off]));
+ await go('house');await weather('storm');
+
  // ---- no cost where no sky is seen ----
  await d.ev('ALL.seen.yard=true;save()');await d.sleep(300);
  const moving=await paints();d.check('in sight of the yard, the storm animates',moving>15,moving);
+ // refreshes by hand, each reaching the page up to 9 ms late: what moves by itself still keeps an even step
+ const steps=hz=>d.ev(`(()=>{const raf=window.requestAnimationFrame,F=frame,clock=performance.now;let next=null,n=0,painted=[],stamp=clock.call(performance)+1000;
+  if(frameId){cancelAnimationFrame(frameId);frameId=0}
+  try{window.requestAnimationFrame=f=>(next=f,1);frame=()=>painted.push(n);performance.now=()=>stamp+n*7%10;requestFrame(false);
+   for(;n<60&&next;n++){const f=next;next=null;f(stamp);stamp+=1000/${hz}}}
+  finally{window.requestAnimationFrame=raf;frame=F;delete performance.now;frameId=0;lastPaint=-Infinity;requestFrame()}
+  return[...new Set(painted.slice(2).map((v,i)=>v-painted[i+1]))].join()})()`);
+ const even=[];for(const hz of[59.94,60,75,120,144])even.push(await steps(hz));
+ d.check('small delays never make it skip a refresh, on screens of 60 to 144 Hz',even.join(' ')==='2 2 3 4 5',even.join(' '));
  await d.ev('ALL.seen.yard=false;save()');await d.sleep(1200);
  const fogged=await paints();d.check('with only the house revealed, the storm draws nothing',!await d.ev('weatherMoving()')&&fogged===0,fogged);
  await d.ev('ALL.seen.yard=true;save()');await d.ev('Object.assign(view,{z:4,cx:1140,cy:540}),viewChanged()');await d.sleep(900);

@@ -7,7 +7,7 @@
 // add writes room.json with its door, enters the room in adventure.json and artwork.json, and prints the lines for the floor and the walls:
 // those stay yours, because walls are shared with the rooms beside them. It never touches a room that is there already.
 import fs from 'node:fs';import path from 'node:path';import{fileURLToPath,pathToFileURL}from'node:url';
-import{findLayout,sizeOf,turned,inside,FLAT}from'./check-layout.mjs';import{furnish,n1}from'./furnish.mjs';
+import{findLayout,sizeOf,turned,inside,FLAT}from'./check-layout.mjs';import{furnish,n1,without}from'./furnish.mjs';
 const HERE=path.dirname(fileURLToPath(import.meta.url)),read=f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,'')),q=JSON.stringify,write=(f,v)=>{fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,typeof v==='string'?v.trim()+'\n':JSON.stringify(v,null,1)+'\n')};
 const MAN=new Map(read(path.join(HERE,'../library/manifest.json')).assets.map(a=>[a.id,a]));
 export const ROOMS=read(path.join(HERE,'../library/bastion-rooms.json')).rooms,SQUARES={cramped:[2,2],roomy:[4,4],vast:[6,6]};
@@ -53,7 +53,6 @@ export function wallsRound([x,y,w,h],door,thick){
  return Math.abs(c-b)<2?[[[a+g,b],[r,b],[r,t],[l,t],[l,b],[a-g,b]]]:[[[a-g,t],[l,t],[l,b],[r,b],[r,t],[a+g,t]]];
 }
 /* a rectangle without the part that another one covers */
-const without=([x,y,w,h],[a,b,c,d])=>{const l=Math.max(x,a),t=Math.max(y,b),r=Math.min(x+w,a+c),u=Math.min(y+h,b+d);return r<=l||u<=t?[[x,y,w,h]]:[[x,y,w,t-y],[x,u,w,y+h-u],[x,t,l-x,u-t],[r,t,x+w-r,u-t]].filter(q=>q[2]>0&&q[3]>0)};
 const jamb=d=>`paintAssetPart(L,'roomDoor','jamb',${d.x},${d.y},{variant:'oak',rot:${d.rot?'TAU/4':0}});`;
 
 export function addRoom(dir,key,size,x,y,o={}){

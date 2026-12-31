@@ -26,11 +26,17 @@ function index(items, label) {
  }
  return found;
 }
+/* A script that does not parse would only show in the browser, after a minute and without its name. Here it says its file and line */
+function parsed(code,file,args){
+ try{new vm.Script(`((${args})=>{{\n${code}\n}})`,{filename:file,lineOffset:-1})}
+ catch(e){fail(`${file}, line ${e.stack.match(/:(\d+)\n/)?.[1]??'?'}: ${e.message}`)}
+ return code;
+}
 function source(folder, file, extension) {
  if (typeof file !== 'string' || !validId.test(path.basename(file,extension)) || file !== path.basename(file) || !file.endsWith(extension)) {
   fail('expected a local '+extension+' filename in '+folder);
  }
- return read(path.join(folder,file));
+ const at=path.join(folder,file),code=read(at);return extension==='.js'?parsed(code,at,'L,data'):code;
 }
 function providedData(owner,folder){
  if(owner.data!==undefined&&owner.dataFile!==undefined)fail('choose data or dataFile for '+owner.id);
@@ -340,7 +346,7 @@ export function readAdventure(dir) {
    room:without(r,['art','sprites','placements']),
    links:Object.fromEntries([...connections.values()].filter(c=>c.rooms.includes(r.id))
     .map(c=>[c.id,{...without(c,['art']),to:c.rooms.find(id=>id!==r.id)}])),
-   code:fs.existsSync(file)?read(file):null,
+   code:fs.existsSync(file)?parsed(read(file),file,'meta,links'):null,
    notes:fs.existsSync(notes)?read(notes):null
   });
  }

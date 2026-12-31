@@ -1043,7 +1043,11 @@
    "also": [
     "military"
    ],
-   "assets": "bedroll campfirePit campRack militaryTent sandbagWall spikedBarricade supplyCrate trainingDummy weaponRack armourStand bunkBed mapTable crate sack deckBallista spearRack arrowBarrel bannerPole signalBeacon fieldTower fieldKitchen fieldCot campaignDesk warTable pavises palisade palisadeGate stakeDitch footLocker"
+   "assets": "bedroll campfirePit campRack militaryTent sandbagWall spikedBarricade supplyCrate trainingDummy weaponRack armourStand bunkBed mapTable crate sack deckBallista spearRack arrowBarrel bannerPole signalBeacon fieldTower fieldKitchen fieldCot campaignDesk warTable pavises palisade palisadeGate stakeDitch footLocker",
+   "needs": [
+    "campfirePit|orcFirePit|cookingStones|fieldKitchen|brazier",
+    "militaryTent|bedroll|fieldCot|bunkBed|strawPallet"
+   ]
   },
   "ruins": {
    "also": [

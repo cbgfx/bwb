@@ -260,7 +260,7 @@ function overviewPixels(cw,ch,t,v){
   if(low)drawBelow(low,v,cw,ch,false);
   const floor=()=>{draw(TILES.base||IMG._map,0,0,FW,FH,{glow:FRAMEGLOW,ground:true});
   for(const[q,ix,iy,tile]of overviewTiles(v)){const U=tileSide(q)/q,a=TILES.A/q,x=ix*U,y=iy*U;draw(tile,x-a,y-a,U+2*a,U+2*a,{glow:FRAMEGLOW,clip:tileClip(x,y,U),ground:true})}};
-  floor();paintLayers(t,0,true,floor);
+  floor();paintLayers(t,0,true,floor);drawFilter(cw,ch);
   gl.readPixels(0,0,cw,ch,gl.RGBA,gl.UNSIGNED_BYTE,px)}
  finally{CAM=was;gl.useProgram(P1.p);gl.uniform1f(P1.u.occ,lightOcclusionOn()?1:0);if(low)gl.deleteTexture(low);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,gl.canvas.width,gl.canvas.height);if(scissor)gl.enable(gl.SCISSOR_TEST);gl.deleteFramebuffer(fb);gl.deleteRenderbuffer(sb);gl.deleteTexture(tx)}
  if(OVI.width!==cw||OVI.height!==ch){OVI.width=cw;OVI.height=ch}

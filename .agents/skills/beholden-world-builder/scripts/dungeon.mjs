@@ -15,6 +15,7 @@
 //     rooms     {id, name, is, size: [w, h], at: [column, row], shape, cut, add, without, trap, over, gallery}
 //               cut: true, in a cave or mine: a room of dressed stone with straight walls, torches and doors, dug into the rock (a dwarven hall, a guard post, a tomb)
 //               is: a kind of library/dungeon-rooms.json. at: only to pin a room. shape: "cross" or "L", in halls and sewers. Without a size a room grows with its ways and stairs
+//               In a cave a "lair" is a den of beasts; people sleep in "quarters" (a chieftain, say) or a "camp"
 //               add: more furniture, as that file writes it: {"wall": [...], "middle": [...], "scatter": [...]}. without: assets to leave out
 //               trap: "pit", "spikes", "darts", "rune" or "rockfall" somewhere in the room
 //               over: the id of a room on the next level. The floor is open there, and one looks down into it

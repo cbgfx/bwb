@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {build,artworkSources} from './build.mjs';
 import {buildGallery,manifest,search,validateManifest} from './asset-gallery.mjs';
 import {searchAssets} from './asset-search.mjs';

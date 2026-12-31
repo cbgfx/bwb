@@ -181,3 +181,58 @@ function drawWeather(t){
  gl.uniform1f(u.rain,SKY.rain);gl.uniform1f(u.snow,SKY.falling);gl.uniform1f(u.cover,SKY.coverRoof);gl.uniform2f(u.wind,...(SKY.storm>.5?[.78,.62]:[.4,.9]));gl.uniform3f(u.lit,...lit);
  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }
+/* ---- the colour filter ------------------------------------------------------
+   The DM's Filter in the Environment tab: the whole picture of the map takes on one colour, on every floor, open sky or not.
+   ALL.filter={name,colour:'#rrggbb',strength:.1..1}, or null. name 'own' is a colour the DM picked.
+   The finished picture is copied and painted again: each pixel moves towards the colour and keeps its brightness, so a
+   corrupted map stays as readable as before. Flames and sparks lie on the canvas above and keep their own colour.
+   Without a filter nothing is copied or drawn. */
+const FILTERS={Violet:'#9a3dff',Red:'#e0283c',Green:'#7fc41e',Blue:'#4fb4ff',Orange:'#ff8a2a',Grey:'#a8a4a0'};
+const FILTER={k:0,colour:[1,1,1],prog:null,tex:null,w:0,h:0};
+const filterColour=f=>/^#[0-9a-f]{6}$/i.test(f?.colour)?[1,3,5].map(i=>parseInt(f.colour.slice(i,i+2),16)/255):null;
+const filterGoal=()=>filterColour(ALL.filter)?clamp(+ALL.filter.strength||.6,.1,1):0;
+const filterMoving=()=>FILTER.k!==filterGoal()||FILTER.k>0&&(filterColour(ALL.filter)||[]).some((v,i)=>v!==FILTER.colour[i]);
+/* it fades in, out, and from one colour to the next. A map that opens already has it */
+function filterFrame(dt,at){
+ const c=filterColour(ALL.filter),goal=filterGoal(),ease=(v,to)=>Math.abs(to-v)<.004?to:approach(v,to,4,dt);
+ if(c)FILTER.colour=at||!FILTER.k?c:FILTER.colour.map((v,i)=>ease(v,c[i]));
+ FILTER.k=at?goal:ease(FILTER.k,goal);
+ if(!FILTER.k&&FILTER.tex){gl.deleteTexture(FILTER.tex);FILTER.tex=null}
+}
+const FILTER_FS=`precision highp float;uniform sampler2D A;uniform vec2 size;uniform vec3 colour;uniform float k;
+void main(){vec3 c=texture2D(A,gl_FragCoord.xy/size).rgb;const vec3 L=vec3(.3,.59,.11);float l=dot(c,L);
+ vec3 g=colour*l/max(dot(colour,L),.08);float top=max(g.r,max(g.g,g.b));   // a strong colour cannot be that bright: what is over goes to white
+ if(top>1.)g=mix(vec3(l),g,(1.-l)/max(top-l,.001));
+ gl_FragColor=vec4(mix(c,g,k*.8),1.);}`;
+/* w, h: the size of what is painted on, the screen or the picture for the DM */
+function drawFilter(w=gl.canvas.width,h=gl.canvas.height){
+ if(!FILTER.k)return;const P=FILTER.prog||(FILTER.prog=prog(FILTER_FS)),u=P.u;
+ if(!FILTER.tex||FILTER.w!==w||FILTER.h!==h){
+  if(FILTER.tex)gl.deleteTexture(FILTER.tex);FILTER.tex=gl.createTexture();FILTER.w=w;FILTER.h=h;bind(0,FILTER.tex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,w,h,0,gl.RGB,gl.UNSIGNED_BYTE,null);
+  for(const[p,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);
+ }
+ bind(0,FILTER.tex);gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,w,h);
+ gl.useProgram(P.p);gl.uniform1i(u.A,0);gl.uniform2f(u.size,w,h);gl.uniform3f(u.colour,...FILTER.colour);gl.uniform1f(u.k,FILTER.k);
+ gl.uniform4f(u.r,0,0,FW,FH);gl.uniform4f(u.cam,0,0,2/FW,2/FH);gl.uniform2f(u.rot,1,0);
+ gl.colorMask(true,true,true,false);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.colorMask(true,true,true,true);
+}
+/* the row in the Environment tab. The two sliders get their values afterwards, so that dragging one does not build the row anew */
+function filterHtml(){
+ const f=filterColour(ALL.filter)?ALL.filter.colour:null,own=f&&!Object.values(FILTERS).includes(f);
+ return '<div class="bwb-env-row"><span class="bwb-env-label">Filter</span>'+btn('filter:none','None',!f)+Object.entries(FILTERS).map(([name,c])=>btn('filter:'+c,'<span style="background:'+c+'"></span>',f===c,'bwb-filter-dot',name)).join('')+
+  '<label class="bwb-filter-dot bwb-filter-own'+(own?' on':'')+'" title="Any colour"><span></span><input id="filter-colour" type="color" aria-label="Any colour"></label></div>'+
+  (f?'<div class="bwb-env-row"><label class="bwb-env-label" for="filter-strength">Strength</label><input id="filter-strength" type="range" min=".1" max="1" step=".05"></div>':'');
+}
+function filterFields(d){
+ const f=ALL.filter,c=d.getElementById('filter-colour'),s=d.getElementById('filter-strength');
+ if(c&&d.activeElement!==c)c.value=filterColour(f)?f.colour:'#9a3dff';if(s&&d.activeElement!==s)s.value=filterGoal()||.6;
+}
+/* while one of the two is dragged: the map follows at once, the row when it is let go */
+function filterInput(e){
+ const{id,value}=e.target;if(id!=='filter-colour'&&id!=='filter-strength')return false;
+ if(id==='filter-colour')ALL.filter={colour:value,strength:filterGoal()||.6};else if(ALL.filter)ALL.filter={...ALL.filter,strength:+value};
+ if(e.type==='change')save();else{storeSoon();OVT=-1;requestFrame()}
+ return true;
+}
+CORE_SKY.filter=c=>{ALL.filter=filterColour({colour:c})?{colour:c,strength:filterGoal()||.6}:null;save()};
