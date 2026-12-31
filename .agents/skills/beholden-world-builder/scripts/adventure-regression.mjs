@@ -151,7 +151,7 @@ try{
  await topClick('.ed-foot button','Save and play');ok('Save and play opens it',await inside("TRIP.plan.id==='my-tour'&&CFG.id==='test-pier'"));
  await tap(300,300);ok('and the new connection works',await inside("CFG.id==='test-inn'&&view.cx<760"));
  await leave();ok('two adventures share the left side',(await list()).map(x=>x[0]).join()==='bwa,bwa',await list());
- await topClick('#list summary');await topClick('.recent-map button','Open alone');ok('a map from the card opens without the adventure',await inside("!TRIP&&/^test-/.test(CFG.id)"));await leave();
+ await topClick('#list summary');await until(`document.querySelector('.recent-map button')?.getClientRects().length>0`,'top');await topClick('.recent-map button','Open alone');ok('a map from the card opens without the adventure',await inside("!TRIP&&/^test-/.test(CFG.id)"));await leave();
  for(let n=1;n>=0;n--){await topClick('#list li.bwa .recent-remove');await until(`document.querySelectorAll('#list li.bwa').length===${n}`,'top')}
  ok('without the adventures their maps are listed on their own again',(await list()).map(x=>x[0]).join()==='bwb,bwb',await list());
  /* ---- a door or a patch of ground as the way out ---- */
