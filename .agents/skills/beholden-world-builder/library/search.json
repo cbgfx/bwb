@@ -681,6 +681,10 @@
   "spear": [
    "spearRack",
    "weaponRack"
+  ],
+  "styx": [
+   "liquidGround",
+   "styxSkiff"
   ]
  },
  "settings": {
@@ -1388,9 +1392,13 @@
   "hell": {
    "also": [
     "infernal",
-    "avernus"
+    "avernus",
+    "gehenna",
+    "khalas",
+    "lower planes",
+    "abyss"
    ],
-   "assets": "planarGround infernalSpikes planarGate lavaCrack"
+   "assets": "planarGround infernalSpikes planarGate lavaCrack warEngine emberThrone hornedBrazier trialRing soulCage soulWell soulCoins wombHeart emberPod ashenIdol hideMap pactStele ribGate chainPylon emberTree hellBarricade styxSkiff wombGround basaltGround obsidianOutcrop lavaShore"
   },
   "teleport chamber": {
    "also": [

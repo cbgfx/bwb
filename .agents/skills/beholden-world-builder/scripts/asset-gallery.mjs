@@ -34,7 +34,7 @@ export function validateManifest(){
 }
 export function buildGallery(output=path.join(root,'library','gallery.html')){
  validateManifest();
- const engine=['paint','reuse','light','sight','sky'].map(f=>read('engine/'+f+'.js'));
+ const engine=['paint','reuse','light','batch','sight','sky'].map(f=>read('engine/'+f+'.js'));
  const legacy=['const CANONICAL_LIQUIDS='+read('library/liquids.json')+';',...['architecture','countryside','food','inked','liquids','mechanisms','props','ranks'].map(f=>read('library/'+f+'.js'))];
  const js=["const $=id=>document.getElementById(id); const scene=null,SCENES=[]; let now=0;",...engine,...legacy,...artworkSources(Object.keys(manifest.modules)),
   'const CATALOG='+JSON.stringify(manifest.assets)+',SEARCH='+JSON.stringify(search)+';',read('scripts/asset-search.mjs').replace(/^export /gm,''),read('library/review/demo-scenes.js'),read('library/review/gallery.js')].join('\n').replace(/<\/script/gi,'<\\/script');

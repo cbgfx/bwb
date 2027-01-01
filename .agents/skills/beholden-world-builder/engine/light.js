@@ -133,7 +133,7 @@ function tex(c){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pi
 /* upload a painted layer, then free its canvases */
 const sprite=L=>{
  const a=L.a.canvas,m=L.m?.canvas;
- const s={a:tex(a),m:m?tex(m):ZERO,w:a.width,h:a.height};
+ const s={a:tex(a),m:m?tex(m):ZERO,w:a.width,h:a.height,mat:m&&[m.width,m.height]};   // mat: pixels of the material picture
  a.width=0;if(m)m.width=0;
  return s;
 };
@@ -154,9 +154,17 @@ function setupGL(){
  const c=document.createElement('canvas');c.width=c.height=2;const x=c.getContext('2d');ZERO=tex(c);x.fillStyle='#fff';x.fillRect(0,0,2,2);WHITE=tex(c);
 }
 const bind=(i,t)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)};
-/* lit sprite by top-left corner and size. o: glow (self-light), clip [x0,y0,x1,y1], rot (radians), alpha */
+/* does this box, turned by r, lie wholly outside the picture? CAM, not VIEWR: the DM's picture of the whole floor is drawn through a camera of its own */
+function offPicture(x,y,w,h,r){
+ const left=CAM[0],top=CAM[1],right=left+2/CAM[2],bottom=top+2/CAM[3];
+ if(r){const d=Math.hypot(w,h);x+=(w-d)/2;y+=(h-d)/2;w=h=d}   // turned: the circle round it
+ return x+w<left||x>right||y+h<top||y>bottom;
+}
+/* lit sprite by top-left corner and size. Costs nothing when it lies outside the picture. o: glow (self-light), clip [x0,y0,x1,y1], rot (radians), alpha */
 function draw(s,x,y,w,h,o={}){
- if(typeof s==='string')s=IMG[s];const u=P1.u,r=o.rot||0,k=(s.q||2)/2;gl.useProgram(P1.p);bind(0,s.a);bind(1,s.m);   // k: relief is measured over the same world distance at every resolution
+ if(typeof s==='string')s=IMG[s];const r=o.rot||0;if(offPicture(x,y,w,h,r))return;
+ BATCH.seen++;if(BATCH.open&&addToBatch(s,x,y,w,h,r,o))return;
+ const u=P1.u,k=(s.q||2)/2;gl.useProgram(P1.p);bind(0,s.a);bind(1,s.m);   // k: relief is measured over the same world distance at every resolution
  gl.uniform4f(u.r,x,y,w,h);gl.uniform4f(u.cam,...CAM);gl.uniform2f(u.rot,Math.cos(r),Math.sin(r));gl.uniform2f(u.px,k/s.w,k/s.h);gl.uniform1f(u.glow,o.glow??1);gl.uniform1f(u.alpha,o.alpha??1);gl.uniform1f(u.so,o.sky?1:0);gl.uniform1f(u.obj,o.ground?0:1);   // obj: not the ground, so snow only dusts it and its shape and colour stay readable
  gl.uniform4f(u.clip,...(o.clip||[-1e6,-1e6,1e6,1e6]));gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }
@@ -272,6 +280,8 @@ function trimLights(){
  LPa=keep.flatMap(i=>LPa.slice(i*3,i*3+3));LCa=keep.flatMap(i=>LCa.slice(i*3,i*3+3));LRa=keep.map(i=>LRa[i]);steadySlots=keep.map(i=>steadySlots[i]);
 }
 let LIT=null;                                     // what the lit program was last given, for relight()
-function beginLit(amb,ambc,occ=false){const u=P1.u;trimLights();while(LRa.length<NL){LPa.push(0,0,0);LCa.push(0,0,0);LRa.push(0)}if(occ)occUpdate(LPa,LRa);gl.useProgram(P1.p);bind(2,occ?OCC.tex:WHITE);gl.uniform1i(u.OC,2);gl.uniform1f(u.occ,occ?1:0);gl.uniform4f(u.ocr,OCC.region[0],OCC.region[1],1/OCC.region[2],1/OCC.region[3]);gl.uniform2f(u.fsz,1/FW,1/FH);gl.uniform1i(u.A,0);gl.uniform1i(u.M,1);gl.uniform1f(u.amb,amb);gl.uniform3f(u.ambc,...ambc);skyBind(u);gl.uniform3fv(u.LP,LPa);gl.uniform3fv(u.LC,LCa);gl.uniform1fv(u.LR,LRa);LIT={amb,ambc,occ,at:LPa,colours:LCa,radii:LRa};LPa=[];LCa=[];LRa=[];steadySlots=[]}
+function beginLit(amb,ambc,occ=false){const u=P1.u;trimLights();while(LRa.length<NL){LPa.push(0,0,0);LCa.push(0,0,0);LRa.push(0)}if(occ)occUpdate(LPa,LRa);gl.useProgram(P1.p);LIT={amb,ambc,occ,at:LPa,colours:LCa,radii:LRa};litUniforms(u,LIT);LPa=[];LCa=[];LRa=[];steadySlots=[]}
+/* hand a lighting program (P1, or that of engine/batch.js) the light l of this picture */
+function litUniforms(u,{amb,ambc,occ,at,colours,radii}){bind(2,occ?OCC.tex:WHITE);gl.uniform1i(u.OC,2);gl.uniform1f(u.occ,occ?1:0);gl.uniform4f(u.ocr,OCC.region[0],OCC.region[1],1/OCC.region[2],1/OCC.region[3]);gl.uniform2f(u.fsz,1/FW,1/FH);gl.uniform1i(u.A,0);gl.uniform1i(u.M,1);gl.uniform1f(u.amb,amb);gl.uniform3f(u.ambc,...ambc);skyBind(u);gl.uniform3fv(u.LP,at);gl.uniform3fv(u.LC,colours);gl.uniform1fv(u.LR,radii)}
 /* give the lit program back the lights of this floor after another one was painted in between */
 function relight(l=LIT){if(!l)return;LPa=l.at;LCa=l.colours;LRa=l.radii;beginLit(l.amb,l.ambc,l.occ)}

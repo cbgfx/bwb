@@ -60,6 +60,14 @@
    "mist": {"colour": [0.22, 0.34, 0.12], "amount": 0.6},
    "interactions": {"corrodes": true, "hazard": "acid"}
   },
+  "styx": {
+   "name": "The Styx", "material": "water",
+   "deep": [0.06, 0.1, 0.11], "shallow": [0.2, 0.36, 0.31], "highlight": [0.62, 0.88, 0.74],
+   "opacity": 0.94, "flow": [15, 3], "distortion": 0.7, "ripples": 0.4, "reflection": 0.3, "emission": 0.12, "scale": 1.15, "crust": 0,
+   "particles": {"kind": "motes", "colour": "#b8f4dc", "rate": 0.8},
+   "mist": {"colour": [0.2, 0.28, 0.26], "amount": 0.7},
+   "interactions": {"magical": true, "current": true, "obscuresBottom": true, "hazard": "memory"}
+  },
   "blood": {
    "name": "Blood",
    "deep": [0.16, 0.01, 0.02], "shallow": [0.44, 0.04, 0.05], "highlight": [0.5, 0.16, 0.16],

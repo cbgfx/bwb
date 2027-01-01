@@ -8,7 +8,7 @@ const Pk={
   stone:[142,136,138],pale:[200,194,184],marble:[222,216,206],clay:[186,108,72],mud:[202,164,116],bone:[228,216,188],leather:[138,84,54],rope:[204,176,126],straw:[214,182,98],paper:[234,220,184],white:[238,232,216],water:[72,140,164],earth:[112,82,60],leaf:[78,136,62],glass:[164,208,214],
   crimson:[172,48,54],green:[62,122,82],blue:[58,96,160],violet:[116,66,146],gold2:[208,152,62],cream:[232,216,180],teal:[52,132,136],rust:[180,92,52],grey:[124,124,136]},
  /* register one piece of pack cat. x: {params,n,box,shade,turn,gallery} */
- def(cat){return(id,name,desc,place,foot,x,make)=>{const f=typeof foot==='function'?foot:()=>foot;registerScenicProp(id,{cat,name,desc,place,params:x.params||{},n:x.n||2,box:x.box||(o=>{const[w,h]=f(o);return[w+x.pad*1||w+56,h+x.pad*1||h+56]}),shade:x.shade||[4,8],turn:x.turn||0,foot:f({}),gallery:x.gallery||[],flames:x.flames,glows:x.glows,make})}},
+ def(cat){return(id,name,desc,place,foot,x,make)=>{const f=typeof foot==='function'?foot:()=>foot;registerScenicProp(id,{cat,name,desc,place,params:x.params||{},n:x.n||2,box:x.box||(o=>{const[w,h]=f(o);return[w+x.pad*1||w+56,h+x.pad*1||h+56]}),shade:x.shade||[4,8],turn:x.turn||0,foot:f({}),gallery:x.gallery||[],flames:x.flames,glows:x.glows,sprites:x.sprites,make})}},
  num:(def,min,max,desc)=>({def,min,max,desc}),one:(values,desc)=>({def:values[0],values,desc}),
  t(c,k){return c.map(v=>Math.max(0,Math.min(255,v*k)))},
  /* solid pieces: a box round its middle, a disc, a closed polygon, a closed curve, a rod along points */

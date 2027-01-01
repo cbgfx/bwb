@@ -61,6 +61,7 @@ function legacyPaint(L,id,w,h,o){
  case 'cliffLine':at(L,0,0,()=>cliffLine(L,[[-200,-20],[-60,-50],[80,-20],[200,-40]],o),0,.45);break;
  case 'lavaShore':{const pool=[[-66,-30],[0,-46],[66,-28],[70,26],[0,46],[-66,28]].map(p=>p.map(v=>v*2.4));at(L,0,0,()=>{liquidGround(L,smooth(pool),{preset:'lava',x:-180,y:-120,w:360,h:240});lavaShore(L,pool)},0,.42);break}
  case 'basaltGround':basaltGround(L,floor,bounds);break;
+ case 'wombGround':wombGround(L,floor,{...bounds,...o});break;
  case 'planarGround':planarGround(L,floor,{...bounds,...o});break;
  case 'castleWall':castleWall(L,[-85,0],[85,0]);break;
  case 'castleTower':castleTower(L,0,0,64);break;

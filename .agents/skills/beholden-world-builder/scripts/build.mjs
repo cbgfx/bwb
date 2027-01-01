@@ -24,7 +24,7 @@ export function captureFramework(){
  const lib=fs.readdirSync(path.join(ROOT,'library')).filter(f=>f.endsWith('.js')).sort().map(f=>rd(path.join(ROOT,'library',f)));
  const e=f=>rd(path.join(ROOT,'engine',f)),data=f=>rd(path.join(ROOT,'library',f));
  return {version:rd(path.join(ROOT,'VERSION')).trim(),
-  engine:[e('paint.js'),e('reuse.js'),e('art.js'),`const CANONICAL_LIQUIDS=${data('liquids.json')};`,...lib,e('light.js'),e('fx.js'),`const CANONICAL_SPELLS=${data('spells.json')};`,e('spells.js'),e('sight.js'),e('sky.js'),e('session.js'),e('resources.js'),e('tiles.js'),e('scene-art.js'),e('map-notes.js'),e('trip.js'),e('below.js'),e('core.js')],
+  engine:[e('paint.js'),e('reuse.js'),e('art.js'),`const CANONICAL_LIQUIDS=${data('liquids.json')};`,...lib,e('light.js'),e('batch.js'),e('fx.js'),`const CANONICAL_SPELLS=${data('spells.json')};`,e('spells.js'),e('sight.js'),e('sky.js'),e('session.js'),e('resources.js'),e('tiles.js'),e('scene-art.js'),e('map-notes.js'),e('trip.js'),e('below.js'),e('core.js')],
   modularArt:e('modular-art.js'),
   env:[`const CANONICAL_MATERIALS=${data('materials.json')};\nconst CANONICAL_ASSET_MATERIALS=${data('asset-materials.json')};`,e('env.js'),
    `const CANONICAL_ATMOSPHERES=${data('atmospheres.json')};`,e('mechanisms.js')],

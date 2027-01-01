@@ -86,6 +86,7 @@ The test browser is headless at 1920 x 1080. It cannot confirm two physical moni
 | `tiles-`, `reuse-`, `ground-`, `stamp-regression` | tiles join without seams, artwork is stored once and drawn as painted, memory stays in budget |
 | `prepared-art-regression` | compiled pictures stay close to the painted ones (limits in the file; look at the saved pairs before changing one) |
 | `incremental-regression` | an edit recompiles only what depends on it, and equals a clean build |
+| `batch-regression` | many objects: what is out of sight is skipped and the rest drawn in batches, with the same picture as one by one; full sheets; Chrome and Firefox |
 | `environment-regression` | time, weather and light: outdoors only, through openings only, kept through restarts |
 | `mechanism-`, `spell-regression` | mechanisms and their chains; spell areas, shadows, undo, budgets |
 | `interaction-`, `presentation-`, `corrections-regression` | real Firefox input, menus, markers, two windows |

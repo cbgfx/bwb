@@ -56,7 +56,7 @@ thatchRoof=(L,...a)=>__note(L,'roof','thatchRoof',{args:__straight(a)});
 flagstones=(L,p,o={})=>__note(L,'paving','flagstones',{x:o.x??0,y:o.y??0,w:o.w??FW,h:o.h??FH});
 cobbles=(L,p,o={})=>__note(L,'paving','cobbles',{x:o.x??0,y:o.y??0,w:o.w??FW,h:o.h??FH});
 {const g=name=>(L,p,o={})=>__note(L,'ground',name,{});meadow=g('meadow');leafLitter=g('leafLitter');caveGround=g('caveGround')}
-for(const n of['sandGround','mudGround','jungleFloor','basaltGround','planarGround'])if(typeof globalThis[n]==='function')globalThis[n]=L=>__note(L,'ground',n,{});
+for(const n of['sandGround','mudGround','jungleFloor','basaltGround','planarGround','wombGround'])if(typeof globalThis[n]==='function')globalThis[n]=L=>__note(L,'ground',n,{});
 if(typeof cliffLine==='function')cliffLine=(L,pts,o={})=>__note(L,'cliff','cliffLine',{pts:chaikin(pts,3),h:o.h||(o.columns?190:90),fade:__straight(o.fade||[0,0])});
 planks=ringTiles=nothing;boulders=(L,p,o={})=>__note(L,'rock','boulders',{});
 liquidGround=(L,p,o)=>{if(Array.isArray(p?.[0]?.[0])){for(const q of joinWaters(p))liquidGround(L,q,o);return}const pts=Array.isArray(p)?waterEdge(p):p.pts;if(pts.length>2)__note(L,'water','water',{pts,bank:Array.isArray(p)})};

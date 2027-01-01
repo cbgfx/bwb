@@ -159,7 +159,7 @@ function loadRoom(id,cached){
  environmentalSample=null;
  sampledFloor=!skyOn()&&typeof sc.cfg.ambient!=='function'&&sc.rooms.some(r=>r.environmentLights)&&sc.rooms.every(r=>!r.lights||r.animating);
  animated=typeof sc.cfg.ambient==='function'||sc.rooms.some(r=>!r.animating&&(r.update||r.lights||r.draw||r.fx||r.doors));
- resize(true);openBelow();save();queueAdjacentArtwork(previous);
+ resize(true);openBelow();openingBatch();save();queueAdjacentArtwork(previous);
 }
 /* the room the DM window and the tests treat as current */
 function focusRoom(r){setRoom(r);ALL.room=r.id;drawDM();save()}
@@ -215,19 +215,19 @@ function layerItems(r,kind){
  return typeof list==='function'?list():(list||[]);
 }
 function drawSceneLayer(rs,kind){
- let marks=false;
- for(const r of rs)inRoom(r,()=>{
+ let marks=false;startBatch();
+ try{for(const r of rs)inRoom(r,()=>{
   for(const item of layerItems(r,kind)){
    if(item.present===false||(typeof item.present==='function'&&!item.present()))continue;
    const x=typeof item.x==='function'?item.x():item.x,y=typeof item.y==='function'?item.y():item.y;
    const s=sceneSprite(r,item.sprite||('layer:'+kind+':'+item.id))||(item.fallback?sceneSprite(r,item.fallback):null);if(!s)continue;
    const opt={rot:typeof item.rot==='function'?item.rot():item.rot||0,glow:typeof item.glow==='function'?item.glow():item.glow||0,clip:item.clip,scale:item.scale};
-   if(!!item.mark!==marks)groundOnly(marks=!!item.mark);
+   if(!!item.mark!==marks){flushBatch();groundOnly(marks=!!item.mark)}
    if(item.w&&item.h)draw(s,x-item.w/2,y-item.h/2,item.w,item.h,opt);
    else put(s,x,y,opt);
-   if(item.wet)drawWet(r,item,x,y,opt.rot);
+   if(item.wet){flushBatch();drawWet(r,item,x,y,opt.rot)}
   }
- });
+ })}finally{endBatch()}
  if(marks)groundOnly(false);
 }
 let last=0,frameId=0,frameWindow=null,animated=false,sampledFloor=false,environmentalSample=null;

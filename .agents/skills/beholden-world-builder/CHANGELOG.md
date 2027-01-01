@@ -2,7 +2,14 @@
 
 Version numbers were corrected on 2026-12-14: pages built earlier say 1.0.0 (meaning 0.1.0) or 1.1.0 (meaning 0.1.1). Frozen releases keep their original text.
 
-## 0.9.0 (in progress) · dungeons and castles
+## 0.9.1 (2027-01-01) · the hells
+
+- **Seventeen pieces for the lower planes** (`infernal`, category Hells and lower planes): an infernal war engine, a fiend's throne, a ring for trials by fire, a horned brazier, a praying ash statue, a pact stele, a map burned in hide, a soul cage, a soul well, soul coins, an ember womb with its pods, a gate of ribs, a chain pylon, an ember tree, a barricade and a ferry. Fires, cages and pods come burning or cold, full or empty, closed or open.
+- **`wombGround`:** a living floor of dark flesh over fire. **The Styx** is a liquid (`preset:'styx'`) and moves like the others.
+- **Large maps draw faster.** Objects out of sight are skipped, and from 200 objects in view on they are drawn many at a time from shared sheets. A test city with 551 objects takes less than half the time per picture in Firefox; small maps stay as they were. Every map gets this with the new runtime page and needs no update.
+- **The gallery has a scene of the hells,** and `find-asset.mjs hell` lists everything that suits them.
+
+## 0.9.0 (2027-01-01) · dungeons and castles
 
 - **Whole dungeons from a short plan:** `dungeon.mjs` lays out halls, crypts, sewers, caves and mines on several levels, joins them with passages, stairs and chasms, and furnishes 29 kinds of rooms by what they are for. Secret doors and traps show nothing until the DM finds or springs them. It writes the test that walks through all of it.
 - **Mines that look like mines:** wide uneven caves, tunnels that wander, and headings with carts and ore at their ends. One track runs through all of it and out to the hillside. The ore a level names (silver is new) shows in the rock, and flooded caves stand under water up to their walls. A mine or cave can hold rooms of dressed stone with doors, begin on a hillside under trees or snow, and burn lanterns along its tunnels. A gallery with a railing runs round the upper part of a hall below.

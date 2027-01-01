@@ -5828,6 +5828,142 @@
     ],
     "gallows": "wood",
     "iceFloe": "ice",
-    "prismaticTower": "arcaneCrystal"
+    "prismaticTower": "arcaneCrystal",
+    "warEngine": [
+      [
+        "iron",
+        0.8,
+        "plates, wheels and ram"
+      ],
+      [
+        "copper",
+        0.1,
+        "pipes"
+      ],
+      [
+        "bone",
+        0.1,
+        "skull"
+      ]
+    ],
+    "emberThrone": [
+      [
+        "stone",
+        0.6,
+        "seat and steps"
+      ],
+      [
+        "iron",
+        0.3,
+        "blades"
+      ],
+      [
+        "cloth",
+        0.1,
+        "cushion"
+      ]
+    ],
+    "hornedBrazier": [
+      [
+        "iron",
+        0.6,
+        "bowl"
+      ],
+      [
+        "bone",
+        0.3,
+        "horns"
+      ],
+      [
+        "fuel",
+        0.1,
+        "coals"
+      ]
+    ],
+    "trialRing": "stone",
+    "soulCage": "iron",
+    "soulWell": "stone",
+    "soulCoins": "iron",
+    "wombHeart": "organic",
+    "emberPod": "organic",
+    "ashenIdol": "stone",
+    "hideMap": [
+      [
+        "leather",
+        0.6,
+        "hide"
+      ],
+      [
+        "bone",
+        0.2,
+        "frame"
+      ],
+      [
+        "iron",
+        0.2,
+        "uprights"
+      ]
+    ],
+    "pactStele": [
+      [
+        "glass",
+        0.75,
+        "slab"
+      ],
+      [
+        "stone",
+        0.15,
+        "foot"
+      ],
+      [
+        "iron",
+        0.1,
+        "horns"
+      ]
+    ],
+    "ribGate": "bone",
+    "chainPylon": [
+      [
+        "iron",
+        0.8,
+        "pylon and chains"
+      ],
+      [
+        "stone",
+        0.2,
+        "foot"
+      ]
+    ],
+    "emberTree": "wood",
+    "hellBarricade": [
+      [
+        "iron",
+        0.5,
+        "stakes and chain"
+      ],
+      [
+        "wood",
+        0.5,
+        "beams"
+      ]
+    ],
+    "styxSkiff": [
+      [
+        "wood",
+        0.85,
+        "hull"
+      ],
+      [
+        "bone",
+        0.1,
+        "ribs and prow"
+      ],
+      [
+        "iron",
+        0.05,
+        "lantern"
+      ]
+    ],
+    "wombGround": "organic"
   }
 }

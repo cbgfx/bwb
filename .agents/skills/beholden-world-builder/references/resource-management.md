@@ -18,6 +18,10 @@ The active floor's map and room sprite pairs stay on the GPU. The engine admits 
 
 When room logic knows the next destination, call `prepareFloor(id)` with a floor or room ID. This requests idle preparation within the same budget and keeps the current scene active. It returns false for an unknown destination or a floor with caching disabled. After a switch, automatic preparation preserves a resident return floor. A specific hint can replace it when the next destination needs GPU space. Issue the hint before the travel action, especially if an authored animation will pause the idle queue. Use `goTo(id)` when travel occurs.
 
+## Many objects
+
+`draw()` skips what lies wholly outside the picture. Layer items (furniture, trees, objects) are collected by `engine/batch.js` and drawn many at a time, in the same order; code in a room's own `draw()` is not. A new setting of the lit shader that differs from object to object must also go into the vertices there, or `batchFS()` stops with an error. `scripts/batch-regression.mjs` compares the result with drawing one by one. Measured 2027-01-01 on the walled city with every object repeated to make 551, Firefox, on a fast desktop, one picture: whole floor 12.7 ms before and 4.9 after, zoomed in 8.8 ms and 4.1, with 30 MiB of sheets. With the city's own 161 objects batches saved about 1 ms, so they start at 200. Not measured on the table machine.
+
 ## Limits and keys
 
 | Cache | Budget | Contents |
@@ -25,6 +29,7 @@ When room logic knows the next destination, call `prepareFloor(id)` with a floor
 | Reusable CPU artwork | 64 MiB and 512 entries | Cropped colour, material, and optional shadow canvases. Least recently used variants and textures are evicted. |
 | Prepared scene textures | 144 MiB and two scenes | Static map or tiled overview and room sprite textures. The active scene is pinned. If it alone needs more than the budget, extra preparation is skipped. |
 | Detailed tiles | Existing viewport-sized GPU budget | Visible tiles and a small surrounding ring for the active tiled floor. |
+| Sheets of small pictures (`engine/batch.js`) | At most 8, 5 MiB each in a finished map, made one by one as they fill; given back when a floor is entered | Copies of object pictures up to 512 pixels, so that many are drawn in one call. Made only once a picture of the map shows 200 objects or more. When full, they are begun anew if a quarter is no longer shown; what has no place is drawn by itself. |
 | In-page compressed tiles | 128 MiB | Existing lossless image tier, with at most six simultaneous encodes. |
 | Persistent artwork | 160 MiB per browser storage origin | Exact deflate-compressed colour/material pixels plus static wall and tile-paint metadata. Writes reserve at most 80 MiB of raw payload at once. |
 

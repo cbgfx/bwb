@@ -326,7 +326,7 @@ function snapshotArtwork(key,L,meta){
 /* Identical prepared sprites of one floor, such as thirty of one chair, share one pair of textures. pool: that floor's textures */
 function uploadArtwork(px,pool){
  const t=performance.now(),known=px.share&&pool.get(px.share);
- const s=known||{a:tex(px.a),m:px.m?tex(px.m):ZERO,w:px.a.width,h:px.a.height};
+ const s=known||{a:tex(px.a),m:px.m?tex(px.m):ZERO,w:px.a.width,h:px.a.height,mat:px.m&&[px.m.width,px.m.height]};
  if(px.share){s.uses=(s.uses||0)+1;s.share=px.share;s.pool=pool;pool.set(px.share,s)}
  if(px.prepared){
   PREPARED_STATE.uploadMs+=performance.now()-t;

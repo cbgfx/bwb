@@ -95,6 +95,7 @@ fixture('puzzle-halls',45,/engine\/(mechanisms|core)|puzzle-halls/);
 fixture('destructible-tavern',75,/engine\/(env|scene-art|map-notes)|materials|destructible-tavern/);
 // map notes, presentation and switching adventures, with real Firefox input on fixtures they build themselves
 suite('gatehouse-regression',28,/engine\/(map-notes|core|dm)|^runtime\/|gatehouse/);
+suite('batch-regression',45,/engine\/(batch|light|core|tiles|resources)|destructible-tavern/);
 suite('dm-tab-regression',25,/engine\/(core|dm|shell|tiles|scene-art)|runtime\//);
 suite('presentation-regression',28,/engine\/(core|dm|shell|map-notes)|tabletop-presentation/);
 const maps=option('--maps');

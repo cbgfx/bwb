@@ -449,6 +449,18 @@ const FurnishedScenes=[
    for(let x=-10;x<W;x+=62)stone(L,slab(x,684,60,24,1,3),x,684,60,24,[136,140,160],{top:206,ink:2,hatch:1});
    for(const x of[740,1160])paintAssetPart(L,'mooringBitts',entries.get('mooringBitts').components[0].id,x,752,{})}}))}
 
+{ /* --- the hells: a womb of fire, a court with its trial ring, a war camp, and the Styx along them all --- */
+ const items=[['wombHeart',300,400],['emberPod',130,230],['emberPod',470,200,{v:1}],['emberPod',110,560,{v:2}],['emberPod',450,610,{open:true}],['emberPod',290,170,{open:true,v:1}],['ribGate',572,410,{rot:TAU/4,scale:.9}],
+  ['emberThrone',960,160],['trialRing',960,520],['hideMap',1165,140,{scale:.85}],['pactStele',755,150,{scale:.95}],['soulCoins',915,302],['soulCoins',1000,300,{many:false,v:1}],
+  ['soulWell',1700,420],['warEngine',1530,700,{rot:-.1}],['emberTree',1800,215,{scale:.9}],['chainPylon',1420,330],['styxSkiff',1010,955,{rot:-.05}],['emberTree',70,800,{v:1,scale:.9}],['obsidianOutcrop',1840,620],['infernalSpikes',560,790]];
+ for(const s of[-1,1])items.push(['hornedBrazier',960+s*130,250],['hornedBrazier',960+s*160,790-45,{v:1}],['ashenIdol',960+s*238,350],['ashenIdol',960+s*238,560,{v:1}],['soulCage',960+s*245,690]);
+ for(let i=0;i<5;i++)items.push(['hellBarricade',1390+i*120,90,{v:i%4}]);
+ SCENIC_SCENES.push(cbScene({id:'s-hells',name:'Scene: the hells',ambient:[.5,.42,.44],area:box(0,0,W,H),items,
+  text:'A womb of fire and its pods, a fiend\'s court with the ring of flame trials, a war camp with its engine, and a ferry on the Styx.',
+  paint(L){const all=box(0,0,W,H);basaltGround(L,all,{x:0,y:0,w:W,h:H,ash:.35});wombGround(L,[[20,60],[300,30],[540,90],[570,330],[560,520],[520,690],[300,740],[60,690],[-20,380]]);
+   const c=box(660,50,600,760);dropShadow(L,c,24);flagstones(L,c,{x:660,y:50,w:600,h:760,tone:[[84,70,78],[74,62,72],[96,78,82]]});walls(L,[[[660,330],[660,50],[1260,50],[1260,810],[1060,810]],[[860,810],[660,810],[660,490]]],{tone:[[92,74,80],[80,64,72],[104,82,86]]});
+   liquidGround(L,[[-60,900],[300,870],[700,905],[1100,880],[1500,900],[1990,860],[1990,1150],[-60,1150]],{preset:'styx'})}}))}
+
 { /* --- shops: four of them on a street, with their signs, awnings and wares outside --- */
  const X=[90,540,990,1440],W0=390,T=70,H0=540,items=[],torch=(x,y,s)=>items.push(['wallTorch',x,y,cbWall(s)]);
  const at0=(i,l)=>l.forEach(([id,x,y,o])=>items.push([id,X[i]+x,T+y,o||{}]));
