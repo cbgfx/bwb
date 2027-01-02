@@ -109,10 +109,33 @@ check('a tile matches the same ground painted as one larger piece (no seams)',sa
    (function wait(){if(completed()>n||performance.now()>=end)r(JSON.stringify([a,completed()-n]));else setTimeout(wait,50)})();
   },700)})`));
  check('a hidden player page loads no tiles and resumes painting or restoring them once shown',hid[0]===0&&hid[1]>0,JSON.stringify(hid));
- // a light that grows where it stands gets a new shadow area
- const grow=JSON.parse(await d.ev(`(()=>{const r=CFG.rooms.find(r=>r.id==='u5'),x=r.area[0]+300,y=r.area[1]+240,seen=[],o=lightPoly;lightPoly=(a,b,c)=>{seen.push(c);return o(a,b,c)};
-  const LP=new Float32Array(NL*3),LR=new Float32Array(NL);LP[0]=x;LP[1]=y;try{for(const rad of[100,200]){LR[0]=rad;occUpdate(LP,LR)}}finally{lightPoly=o}OCC.keys=[];requestFrame();return JSON.stringify(seen)})()`));
- check('a light that grows without moving gets a new shadow area on a tiled floor',grow.length===2&&grow[1]>=200,JSON.stringify(grow));
+ // a mask belongs to its light: what does it need a new one for?
+ const masks=JSON.parse(await d.ev(`(()=>{const r=CFG.rooms.find(r=>r.id==='u5'),x=r.area[0]+300,y=r.area[1]+240,o=lightPoly,near=SIGHT.segs,run=(list)=>{let n=0;lightPoly=(...a)=>{n++;return o(...a)};
+  const LP=new Float32Array(NL*3),LR=new Float32Array(NL);list.forEach(([a,b,c],i)=>{LP[i*3]=a;LP[i*3+1]=b;LR[i]=c});try{const at=occUpdate(LP,LR);return[n,...at.slice(0,4)]}finally{lightPoly=o}};
+  const wall=(a,b)=>{SIGHT.segs=[...SIGHT.segs,[a,b,a+40,b]];SIGHT.ver++},view=VIEWR;OCC.cells=[];wall(x+50,y+50);
+  const out={first:run([[x,y,100]]),flicker:run([[x,y,110]]),grown:run([[x,y,400]]),again:run([[x,y,400]])};
+  VIEWR=VIEWR.map(v=>v+500);out.scrolled=run([[x,y,400]]);VIEWR=view;
+  out.slot=run([[x+900,y,300],[x,y,400]])[0]-run([[x+900,y,300]])[0];   // another light before it in the list: its own mask stays
+  wall(x+2000,y);out.far=run([[x,y,400]]);wall(x+60,y-60);out.close=run([[x,y,400]]);
+  SIGHT.segs=near;SIGHT.ver++;OCC.cells=[];out.error=gl.getError();requestFrame();return JSON.stringify(out)})()`));
+ check('a light that grows without moving gets a new mask, one that flickers keeps it',masks.first[0]===1&&masks.flicker[0]===0&&masks.grown[0]===1&&masks.again[0]===0&&.5/masks.grown[3]>=400,JSON.stringify(masks));
+ check('scrolling, other lights and a wall far away leave the mask of a light alone',masks.scrolled[0]===0&&masks.slot<=1&&masks.far[0]===0,JSON.stringify(masks));
+ check('a wall that changes beside a light renews its mask',masks.close[0]===1&&!masks.error,JSON.stringify(masks));
+ // the floor is lit in pieces, each with the lights that reach it: nothing of that may show
+ const lit=JSON.parse(await d.ev(`(()=>{view.z=zoomMax()/2;view.cx=FW*.4;view.cy=FH*.5;viewChanged();frame(9e6,true);const shot=()=>{const w=gl.canvas.width,h=gl.canvas.height,p=new Uint8Array(w*h*4);FLOOR_CACHE.key=FLOOR_CACHE.previous=null;frame(9e6,true);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,p);return p},own=lightsNear;
+  let sets=0;lightsNear=(...a)=>{if(a.length)sets++;return own(...a)};const a=shot();lightsNear=()=>{};const b=shot();lightsNear=own;let most=0;for(let i=0;i<a.length;i++)most=Math.max(most,Math.abs(a[i]-b[i]));return JSON.stringify({sets,lights:LIT.radii.filter(r=>r>0).length,most})})()`));
+ check('each tile asks only the lights that reach it, and looks the same',lit.sets>1&&lit.lights>1&&lit.most===0,JSON.stringify(lit));
+ // panning: stored tiles arrive on the way, nothing is painted
+ const pan=JSON.parse(await d.ev(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),still=async()=>{for(let i=0;i<400&&(TILES.timer||TILES.loading||TILES.paint);i++)await wait(25)};
+  const at=k=>{view.z=zoomMax()/2;view.cx=FW*(.25+.2*k);view.cy=FH*.3;viewChanged()};
+  for(const k of[0,.5,1]){at(k);await wait(200);await still()}await wait(800);   // painted once and kept
+  at(0);await wait(200);await still();for(const t of TILES.map.values())freeSprite(t);TILES.map.clear();TILES.bytes=0;
+  const painted=TILES.painted,reused=TILES.reused,moves=[];let over=0;
+  await new Promise(done=>{const t0=performance.now();(function f(){const k=(performance.now()-t0)/2500;if(k>=1)return done();at(k);const q=tileLevel(),v=tilesIn(q,VIEWR,0);if(TILES.bytes>TILES.budget)over++;
+   moves.push(v.filter(([x,y])=>TILES.map.has(tileKey(TILES.sc.id,q,x,y))).length/v.length);requestAnimationFrame(f)})()});
+  return JSON.stringify({painted:TILES.painted-painted,loaded:TILES.reused-reused,late:+(moves.slice(-20).reduce((a,b)=>a+b,0)/20).toFixed(2),over,ahead:Math.hypot(...TILES.speed)>0})})()`));
+ check('while the view moves, kept tiles are loaded and none is painted',pan.painted===0&&pan.loaded>0&&pan.ahead&&!pan.over,JSON.stringify(pan));
+ d.timed?.('they arrive before the pan ends',pan.late>.7,JSON.stringify(pan))===false&&bad++;
  // Changing floors frees the active view's detail textures while retaining the prepared overview.
  await d.ev(`(()=>{window.__old=[TILES.base.a,TILES.base.m,...[...TILES.map.values()].flatMap(t=>[t.a,t.m])]})()`);await d.ev(`goTo('l')`);await sleep(800);
  check('changing floors frees detail tiles and keeps the prepared overview',await d.ev(`

@@ -8,8 +8,10 @@
        per unit; 1.5 in a finished map), each with a 16-pixel margin so relief and blur match where tiles meet. Each is painted
        with 128 units of ground around it, then cut down, so shadows blurred across its edge come out complete.
        Tiles paint on the processor (willReadFrequently): the GPU canvas blurs shadows differently with canvas size.
-     - Tiles in view are painted first, nearest the centre first, one per task so the page stays responsive;
-       until then the low-resolution map stands in. In spare moments the ring around the view is painted ahead.
+     - Tiles in view come first, nearest the centre first, one per task so the page stays responsive;
+       until then the low-resolution map stands in. In spare moments the ring around the view is made ready too.
+     - While the view moves nothing is painted, but tiles that are stored (a finished map, or kept as below) are
+       loaded all the same, one a frame, those ahead in the direction of travel before they are seen.
      - Tiles are freed, least recently seen first, once their texture memory passes the budget: one and a half
        times what the window can show at once. Tiles on screen are never freed.
      - A finished tile is also kept in system memory as lossless images (WebP, else PNG), up to TILES.keptBudget.
@@ -17,7 +19,7 @@
    A tile is painted from the same code and the same random numbers every time (region() in paint.js), so a
    tile painted again looks exactly as before. Rooms, fog, doors and puzzles never depend on which tiles exist.
    ========================================================================== */
-const TILES={on:false,sc:null,base:null,plan:null,qb:1,map:new Map(),bytes:0,budget:0,ver:0,timer:0,frame:0,A:16,M:128,painted:0,baseMs:0,tileMs:[],settle:120,lastView:'',movedAt:0,kept:new Map(),keptBytes:0,keptBudget:128*1048576,codec:undefined,loading:null,reused:0,reuseMs:[]};
+const TILES={on:false,sc:null,base:null,plan:null,qb:1,map:new Map(),bytes:0,budget:0,ver:0,timer:0,frame:0,A:16,M:128,painted:0,baseMs:0,tileMs:[],settle:120,lastView:'',movedAt:0,centre:null,speed:[0,0],loadedIn:-1,kept:new Map(),keptBytes:0,keptBudget:128*1048576,codec:undefined,loading:null,reused:0,reuseMs:[]};
 let maxTex=0;
 /* whole: no larger than the standard floor, and within the GPU's texture limit */
 const tiledFloor=(w,h)=>{maxTex=maxTex||gl.getParameter(gl.MAX_TEXTURE_SIZE);return w*h>W*H||Math.max(w,h)*Q>maxTex};
@@ -86,7 +88,7 @@ function tileBaseLevel(w,h){
  const B=Math.min(2048,maxTex);let q=Q;while(Math.max(w,h)*q>B)q/=2;return q;
 }
 function startTiles(sc,base,plan,q,baseMs){
- Object.assign(TILES,{on:true,sc,base,qb:q,plan,baseMs,lastView:'',ver:TILES.ver+1});tileBudget();
+ Object.assign(TILES,{on:true,sc,base,qb:q,plan,baseMs,lastView:'',centre:null,speed:[0,0],ver:TILES.ver+1});tileBudget();
  if(TILES.codec===undefined){TILES.codec=null;tileCodec().then(c=>TILES.codec=c)}
 }
 function releaseTiles(){
@@ -115,9 +117,10 @@ const tileClip=(x,y,U)=>[x-.03,y-.03,x+U+.03,y+U+.03];
 /* called for the floor pass of a frame; a tile not painted yet shows the low-resolution map in its place */
 function drawTiles(glow){
  const q=tileLevel();if(!q){draw(TILES.base,0,0,FW,FH,{glow,ground:true});return}
- const U=tileSide(q)/q,a=TILES.A/q;
- for(const[ix,iy]of tilesIn(q,VIEWR,0)){const x=ix*U,y=iy*U,clip=tileClip(x,y,U),t=TILES.map.get(tileKey(TILES.sc.id,q,ix,iy));
+ const U=tileSide(q)/q,a=TILES.A/q;if(noteView())wantTiles();
+ for(const[ix,iy]of tilesIn(q,VIEWR,0)){const x=ix*U,y=iy*U,clip=tileClip(x,y,U),t=TILES.map.get(tileKey(TILES.sc.id,q,ix,iy));lightsNear(x-1,y-1,x+U+1,y+U+1);
   if(t){t.seen=TILES.frame;draw(t,x-a,y-a,U+2*a,U+2*a,{glow,clip,ground:true})}else{draw(TILES.base,0,0,FW,FH,{glow,clip,ground:true});wantTiles()}}
+ lightsNear();
 }
 TILES.paint=null;TILES.paintFrame=0;
 function cancelTilePaint(){
@@ -125,31 +128,56 @@ function cancelTilePaint(){
  TILES.paintFrame=0;TILES.paint?.steps.return();TILES.paint=null;
 }
 const wantTiles=()=>{if(TILES.on&&!TILES.timer&&!TILES.paintFrame&&!document.hidden)TILES.timer=setTimeout(onThisFloor(pumpTiles),0)};   // a hidden player page paints nothing; its next frame asks again
-/* paint one tile, then free what the budget no longer allows; wait while the view is moving, as one tile can take half a second on a slow machine */
+/* has the view changed since the last look? Measures how fast it travels, in units a second. A jump to another place or another zoom is not travel */
+function noteView(now=performance.now()){
+ const v=VIEWR.join();if(v===TILES.lastView)return false;
+ const [x0,y0,x1,y1]=VIEWR,at=[(x0+x1)/2,(y0+y1)/2,x1-x0],was=TILES.centre,dt=(now-TILES.movedAt)/1000;
+ if(was&&dt<.25&&Math.abs(was[2]-at[2])<1&&Math.hypot(at[0]-was[0],at[1]-was[1])<at[2]/4){
+  if(dt>0)TILES.speed=TILES.speed.map((s,i)=>lerp(s,(at[i]-was[i])/dt,.4));
+ }else TILES.speed=[0,0];
+ TILES.centre=at;TILES.lastView=v;TILES.movedAt=now;return true;
+}
+/* The tiles worth holding at level q, most urgent first, no more than the budget allows: those in view, nearest the middle first; then those the
+   view reaches within `ahead` seconds, in the order of arrival; then the rest of the ring around it. Gives [the list, how many of them are in view] */
+function tilesWanted(q,moving,ahead=1.5){
+ const U=tileSide(q)/q,[x0,y0,x1,y1]=VIEWR,cx=(x0+x1)/2,cy=(y0+y1)/2,key=([ix,iy])=>ix+','+iy,far=([ix,iy])=>Math.hypot((ix+.5)*U-cx,(iy+.5)*U-cy);
+ const vis=tilesIn(q,VIEWR,0).sort((a,b)=>far(a)-far(b)),seen=new Set(vis.map(key)),[vx,vy]=moving?TILES.speed:[0,0],soon=[];
+ const gap=(lo,hi,a)=>a>=hi?a-hi:a+U<=lo?a+U-lo:0,time=(g,v)=>g===0?0:g*v>0?g/v:Infinity;
+ const wide=[x0+Math.min(0,vx*ahead),y0+Math.min(0,vy*ahead),x1+Math.max(0,vx*ahead),y1+Math.max(0,vy*ahead)],ring=new Set(tilesIn(q,VIEWR,1).map(key));
+ for(const t of tilesIn(q,wide,1)){
+  if(seen.has(key(t)))continue;
+  const at=Math.max(time(gap(x0,x1,t[0]*U),vx),time(gap(y0,y1,t[1]*U),vy));
+  if(at<=ahead)soon.push([at,t]);else if(ring.has(key(t)))soon.push([ahead+far(t),t]);
+ }
+ soon.sort((a,b)=>a[0]-b[0]);
+ return[[...vis,...soon.map(s=>s[1]).slice(0,Math.max(0,Math.floor(TILES.budget/tileBytes(q))-vis.length))],vis.length];
+}
+/* Get one tile, then free what the budget no longer allows. Painting waits until the view stands still, as one tile can take half a second on a slow
+   machine. Loading a stored one is short, and its decoding is not done here: it goes on while the players pan, no more than one tile a frame */
 function pumpTiles(){
  TILES.timer=0;const q=tileLevel();if(!TILES.on||!q||document.hidden){cancelTilePaint();return}
- const v=VIEWR.join(),now=performance.now();if(v!==TILES.lastView){TILES.lastView=v;TILES.movedAt=now;TILES.loading=null}
- if(now-TILES.movedAt<TILES.settle){cancelTilePaint();TILES.timer=setTimeout(onThisFloor(pumpTiles),TILES.settle/2);return}
- const key=([ix,iy])=>tileKey(TILES.sc.id,q,ix,iy),U=tileSide(q)/q,cx=(VIEWR[0]+VIEWR[2])/2,cy=(VIEWR[1]+VIEWR[3])/2,near=(a,b)=>Math.hypot((a[0]+.5)*U-cx,(a[1]+.5)*U-cy)-Math.hypot((b[0]+.5)*U-cx,(b[1]+.5)*U-cy);
- const vis=tilesIn(q,VIEWR,0),ring=tilesIn(q,VIEWR,1),onScreen=new Set(vis.map(key)),near1=new Set(ring.map(key));
- let next=vis.filter(t=>!TILES.map.has(key(t))).sort(near)[0];const visible=!!next;
- if(!next){   // paint ahead only into spare budget, or in place of tiles that are neither on screen nor next to it
-  if(SCENE_ART.pending||SCENE_ART.queued||dragging||panning){cancelTilePaint();return}
-  if(TILES.bytes+tileBytes(q)>TILES.budget&&![...TILES.map.keys()].some(k=>!near1.has(k)))return;
-  next=ring.filter(t=>!TILES.map.has(key(t))).sort(near)[0];if(!next)return;
- }
- const k=key(next);if(TILES.loading)return;   // a kept tile is being decoded; it asks again when done
+ const now=performance.now();noteView(now);
+ const moving=now-TILES.movedAt<TILES.settle,later=ms=>{TILES.timer=setTimeout(onThisFloor(pumpTiles),ms)};
+ if(moving)cancelTilePaint();
+ if(TILES.loading)return;   // a stored tile is being decoded; it asks again when done
+ if(moving&&TILES.loadedIn===TILES.frame){later(4);return}
+ const key=([ix,iy])=>tileKey(TILES.sc.id,q,ix,iy),cache=TILES.sc.cfg.cacheArtwork!==false,[wanted,inView]=tilesWanted(q,moving);
+ const stored=k=>cache&&(TILES.kept.has(k)||hasPreparedArtwork(artworkKey('tile',...JSON.parse(k)))&&!TILES.diskMiss.has(k));
+ const at=wanted.findIndex(t=>{const k=key(t);return!TILES.map.has(k)&&(!moving||stored(k))}),next=wanted[at],visible=at<inView;
+ if(!next){if(moving)later(TILES.settle/2);return}
+ if(!visible&&!moving&&(SCENE_ART.pending||SCENE_ART.queued||dragging||panning)){cancelTilePaint();return}
+ const k=key(next),keep=new Set(wanted.map(key));
  if(TILES.paint&&TILES.paint.key!==k)cancelTilePaint();
- if(TILES.sc.cfg.cacheArtwork!==false&&TILES.kept.has(k)){reuseTile(k,q,visible?onScreen:near1,visible);return}
+ if(cache&&TILES.kept.has(k)){reuseTile(k,q);return}
  const diskKey=artworkKey('tile',TILES.sc.id,q,...next);
- if((hasPreparedArtwork(diskKey)||artworkStorageReady)&&TILES.sc.cfg.cacheArtwork!==false&&!TILES.diskMiss.has(k)){
-  loadDiskTile(k,diskKey,q,visible?onScreen:near1,visible);return;
+ if((hasPreparedArtwork(diskKey)||artworkStorageReady)&&cache&&!TILES.diskMiss.has(k)){
+  loadDiskTile(k,diskKey,q);return;
  }
- if(TILES.sc.cfg.cacheArtwork!==false&&preparedArtworkActive()&&PREPARED_ART.tilesBaked){
+ if(cache&&preparedArtworkActive()&&PREPARED_ART.tilesBaked){
   reportPreparedFallback(diskKey);
  }
  PREPARED_STATE.tilePaintCalls++;
- const[ix,iy]=next,a=TILES.A/q,area=[ix*U-a,iy*U-a,U+2*a,U+2*a,q],start=performance.now();
+ const[ix,iy]=next,U=tileSide(q)/q,a=TILES.A/q,area=[ix*U-a,iy*U-a,U+2*a,U+2*a,q],start=performance.now();
  let px,elapsed;
  if(stagedTilePaint(TILES.sc)){
   const job=TILES.paint??={key:k,visible,seed,ms:0,steps:paintAreaSteps(...area,{...TILES.plan},false,TILES.M)};
@@ -170,13 +198,19 @@ function pumpTiles(){
  }
  const t=Object.assign(tileSprite(px),{q,floor:true,seen:TILES.frame});
  TILES.tileMs.push(elapsed);if(TILES.tileMs.length>200)TILES.tileMs.shift();
- TILES.painted++;addTile(k,t,visible?onScreen:near1,visible);
- if(TILES.sc.cfg.cacheArtwork!==false)keepTile(k,px);
- if(artworkStorageReady&&TILES.sc.cfg.cacheArtwork!==false)keepArtwork(diskKey,px.a.width,px.a.height,null,()=>px);
+ TILES.painted++;addTile(k,t,keep,visible);
+ if(cache)keepTile(k,px);
+ if(artworkStorageReady&&cache)keepArtwork(diskKey,px.a.width,px.a.height,null,()=>px);
  wantTiles();
 }
 TILES.diskMiss=new Set();
-function loadDiskTile(k,diskKey,q,keep,visible){
+/* A stored tile has arrived. The view may have moved on since it was asked for: what to keep, and whether it shows, is judged now */
+function tileArrived(k,q,px,t0){
+ const[wanted,inView]=tilesWanted(q,performance.now()-TILES.movedAt<TILES.settle),at=new Map(wanted.map(([ix,iy],i)=>[tileKey(TILES.sc.id,q,ix,iy),i]));
+ addTile(k,Object.assign(tileSprite(px),{q,floor:true,seen:TILES.frame}),at,at.get(k)<inView);TILES.loadedIn=TILES.frame;
+ TILES.reused++;TILES.reuseMs.push(performance.now()-t0);if(TILES.reuseMs.length>200)TILES.reuseMs.shift();
+}
+function loadDiskTile(k,diskKey,q){
  const job={};TILES.loading=job;const t0=performance.now();
  readArtwork(diskKey).then(onThisFloor(px=>{
   if(TILES.loading!==job||document.hidden){
@@ -192,8 +226,7 @@ function loadDiskTile(k,diskKey,q,keep,visible){
    if(TILES.diskMiss.size>=1024)TILES.diskMiss.delete(TILES.diskMiss.values().next().value);
    TILES.diskMiss.add(k);return;
   }
-  addTile(k,Object.assign(tileSprite(px),{q,floor:true,seen:TILES.frame}),keep,visible);
-  TILES.reused++;TILES.reuseMs.push(performance.now()-t0);if(TILES.reuseMs.length>200)TILES.reuseMs.shift();
+  tileArrived(k,q,px,t0);
   if(px.prepared){releaseDecodedImage(px.a);releaseDecodedImage(px.m)}else keepTile(k,px);
  })).finally(onThisFloor(()=>{if(TILES.loading===job){TILES.loading=null;wantTiles()}}));
 }
@@ -217,15 +250,14 @@ function keepTile(kk,px){
  }).finally(()=>tileEncodes.delete(kk));
 }
 /* bring a kept tile back: decode off the main thread, upload, and carry on */
-function reuseTile(k,q,keep,visible){
+function reuseTile(k,q){
  const e=TILES.kept.get(k),job={},t0=performance.now();e.used=t0;TILES.loading=job;
  const dec=b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'});
  Promise.allSettled([dec(e.a),dec(e.m)]).then(onThisFloor(([colour,material])=>{
   try{
    if(colour.status==='rejected'||material.status==='rejected')throw Error('Could not decode tile');
    if(TILES.loading!==job||document.hidden)return;
-   const t=Object.assign(tileSprite({a:colour.value,m:material.value}),{q,floor:true,seen:TILES.frame});
-   addTile(k,t,keep,visible);TILES.reused++;TILES.reuseMs.push(performance.now()-t0);if(TILES.reuseMs.length>200)TILES.reuseMs.shift();
+   tileArrived(k,q,{a:colour.value,m:material.value},t0);
   }finally{colour.value?.close();material.value?.close()}
  })).catch(()=>{if(TILES.kept.get(k)===e){TILES.kept.delete(k);TILES.keptBytes-=e.bytes}}).finally(onThisFloor(()=>{if(TILES.loading===job){TILES.loading=null;wantTiles()}}));
 }
@@ -256,13 +288,13 @@ function overviewPixels(cw,ch,t,v){
  const sb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,sb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.STENCIL_INDEX8,cw,ch);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.STENCIL_ATTACHMENT,gl.RENDERBUFFER,sb);
  gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,cw,ch);gl.clear(gl.COLOR_BUFFER_BIT);
  const px=new Uint8Array(cw*ch*4);
- try{CAM=[v[0],v[1],2/v[2],2/v[3]];gl.useProgram(P1.p);if(TILES.on){gl.uniform1f(P1.u.occ,0);LIT.noShadows=true}   // on a tiled floor the masks cover only the player's view
+ try{CAM=[v[0],v[1],2/v[2],2/v[3]];gl.useProgram(P1.p);
   if(low)drawBelow(low,v,cw,ch,false);
   const floor=()=>{draw(TILES.base||IMG._map,0,0,FW,FH,{glow:FRAMEGLOW,ground:true});
   for(const[q,ix,iy,tile]of overviewTiles(v)){const U=tileSide(q)/q,a=TILES.A/q,x=ix*U,y=iy*U;draw(tile,x-a,y-a,U+2*a,U+2*a,{glow:FRAMEGLOW,clip:tileClip(x,y,U),ground:true})}};
   floor();paintLayers(t,0,true,floor);drawFilter(cw,ch);
   gl.readPixels(0,0,cw,ch,gl.RGBA,gl.UNSIGNED_BYTE,px)}
- finally{CAM=was;LIT.noShadows=false;gl.useProgram(P1.p);gl.uniform1f(P1.u.occ,lightOcclusionOn()?1:0);if(low)gl.deleteTexture(low);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,gl.canvas.width,gl.canvas.height);if(scissor)gl.enable(gl.SCISSOR_TEST);gl.deleteFramebuffer(fb);gl.deleteRenderbuffer(sb);gl.deleteTexture(tx)}
+ finally{CAM=was;gl.useProgram(P1.p);if(low)gl.deleteTexture(low);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,gl.canvas.width,gl.canvas.height);if(scissor)gl.enable(gl.SCISSOR_TEST);gl.deleteFramebuffer(fb);gl.deleteRenderbuffer(sb);gl.deleteTexture(tx)}
  if(OVI.width!==cw||OVI.height!==ch){OVI.width=cw;OVI.height=ch}
  const x=OVI.getContext('2d'),img=x.createImageData(cw,ch),row=cw*4;
  for(let y=0;y<ch;y++){img.data.set(px.subarray((ch-1-y)*row,(ch-y)*row),y*row)}for(let i=3;i<img.data.length;i+=4)img.data[i]=255;

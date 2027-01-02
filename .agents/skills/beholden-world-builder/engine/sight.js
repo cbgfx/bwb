@@ -40,8 +40,7 @@ function sightFrame(){
    if(k<.98){const p=1-k;segs.push([a[0],a[1],lerp(a[0],m[0],p),lerp(a[1],m[1],p)],[b[0],b[1],lerp(b[0],m[0],p),lerp(b[1],m[1],p)])}
    doors.push(d);if(k>.35)ports.push(Object.assign({id:r.id+':'+i},d))});
   for(const kind of['architecture','furniture']){
-   const list=typeof r.layers?.[kind]==='function'?r.layers[kind]():(r.layers?.[kind]||[]);
-   for(const item of list){
+   for(const item of layerItems(r,kind,'occluding')){
     if(!item.occlude||item.present===false||(typeof item.present==='function'&&!item.present()))continue;
     const occ=typeof item.occlude==='function'?item.occlude():item.occlude;
     if(Array.isArray(occ))for(const s of occ)segs.push(s);
@@ -156,38 +155,52 @@ function drawFog(){
  if(BELOW.open)c.drawImage(BELOW.open,-x0*kx,-y0*ky,FW*kx,FH*ky);   // over an opening the fog of the floor below decides
  c.globalCompositeOperation='source-over';
 }
-/* ---- light masks: one channel of a 4 x 2 atlas per light slot, redrawn only when a light moves or a door changes */
-/* OCC.region [x,y,w,h] = the world area the masks cover: the whole floor, or on a large floor the part in view */
-const OCC={tex:null,fb:null,prog:null,buf:null,keys:[],TW:640,TH:360,region:[0,0,W,H],polys:new Map()};
+/* ---- light masks: where each light reaches ---------------------------------------
+   One channel of a 4 x 2 atlas for each light. A mask covers the square round its own light, not the view, so scrolling redraws nothing:
+   a mask is painted again only when its light moves or outgrows it, or when a wall or door within its own reach changes. */
+/* cells[n]: {x,y,r,ver,near,key,turn} = the light painted in channel n: its place, half the side of its square, the walls it was painted with, and when it was last used */
+const OCC={tex:null,fb:null,prog:null,buf:null,o:null,cells:[],turn:0,SIDE:512,polys:new Map()};
 function releaseOcc(){
  if(!OCC.tex)return;
- gl.deleteFramebuffer(OCC.fb);gl.deleteTexture(OCC.tex);OCC.fb=OCC.tex=null;OCC.keys=[];OCC.polys.clear();
+ gl.deleteFramebuffer(OCC.fb);gl.deleteTexture(OCC.tex);OCC.fb=OCC.tex=null;OCC.cells=[];OCC.polys.clear();
 }
 function setupOcc(){
- const t=OCC.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,OCC.TW*4,OCC.TH*2,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+ const t=OCC.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,OCC.SIDE*4,OCC.SIDE*2,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
  for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v);
  OCC.fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,OCC.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindFramebuffer(gl.FRAMEBUFFER,FRAME_TO);
- if(OCC.prog)return;
+ OCC.cells=[];if(OCC.prog)return;
  const p=gl.createProgram();for(const[ty,s]of[[gl.VERTEX_SHADER,'attribute vec2 p;uniform vec4 o;void main(){gl_Position=vec4((p.x-o.x)*o.z-1.,1.-(p.y-o.y)*o.w,0.,1.);}'],[gl.FRAGMENT_SHADER,'precision mediump float;void main(){gl_FragColor=vec4(1.);}']]){const o=gl.createShader(ty);gl.shaderSource(o,s);gl.compileShader(o);gl.attachShader(p,o)}
- gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);OCC.prog=p;OCC.o=gl.getUniformLocation(p,'o');OCC.buf=gl.createBuffer();OCC.keys=[];
+ gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);OCC.prog=p;OCC.o=gl.getUniformLocation(p,'o');OCC.buf=gl.createBuffer();
 }
-/* the area lit from x,y within radius r. On a large floor only walls within reach count, and each result is kept for reuse */
-function lightPoly(x,y,r){
- const segs=occOn()?SIGHT.segs:spellLightSegments;
- if(!TILES.on)return visPoly(x,y,segs);
- const near=wallsNear(x,y,r,segs),key=`${x},${y},${r},`+near.flat().join();let p=OCC.polys.get(key);   // a door elsewhere changes nothing here
- if(p)return p;
+/* the area lit from x,y within radius r, and a key that changes with it. Only walls within reach count: a door elsewhere changes nothing here */
+function lightWalls(x,y,r){
+ const near=wallsNear(x,y,r,occOn()?SIGHT.segs:spellLightSegments);
+ return{near,key:near.length?`${x},${y},${r},`+near.flat().join():''};
+}
+/* each result is kept: lights come back as the players walk about, and a floor may have thousands of walls */
+function lightPoly(x,y,r,{near,key}=lightWalls(x,y,r)){
+ let p=OCC.polys.get(key);if(p)return p;
  if(OCC.polys.size>256)OCC.polys.clear();
- p=visPoly(x,y,near,r+2);
- OCC.polys.set(key,p);return p;
+ p=visPoly(x,y,near,r+2);OCC.polys.set(key,p);return p;
 }
+/* brings the masks of these lights up to date. Gives, for the shader, [left, top, 1 / side, channel] of the mask of every light; channel -1: no wall is near, nothing to look up */
 function occUpdate(LP,LR){
- if(!OCC.tex)setupOcc();let bound=false;
- const g=OCC.region=TILES.on?[VIEWR[0],VIEWR[1],VIEWR[2]-VIEWR[0],VIEWR[3]-VIEWR[1]]:[0,0,FW,FH],area=TILES.on?'@'+g.map(v=>v|0).join():'';
- for(let i=0;i<NL;i++){const used=LR[i]>=1,x=LP[i*3],y=LP[i*3+1],r=Math.ceil(LR[i]/32)*32,key=used?`${x|0},${y|0},${SIGHT.ver}${area}${TILES.on?'r'+r:''}`:'';   // on a large floor the area depends on the radius, in steps of 32 so a flickering light does not recompute it
-  if(OCC.keys[i]===key)continue;OCC.keys[i]=key;
-  if(!bound){bound=true;gl.bindFramebuffer(gl.FRAMEBUFFER,OCC.fb);gl.disable(gl.BLEND);gl.enable(gl.SCISSOR_TEST);gl.useProgram(OCC.prog);gl.uniform4f(OCC.o,g[0],g[1],2/g[2],2/g[3]);gl.bindBuffer(gl.ARRAY_BUFFER,OCC.buf);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)}
-  const ch=i%4,tile=i>>2,tx=tile%4,ty=tile>>2;gl.viewport(tx*OCC.TW,ty*OCC.TH,OCC.TW,OCC.TH);gl.scissor(tx*OCC.TW,ty*OCC.TH,OCC.TW,OCC.TH);gl.colorMask(ch===0,ch===1,ch===2,ch===3);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
-  if(used){const p=lightPoly(x,y,r),v=new Float32Array([x,y,...p.flat(),...p[0]]);gl.bufferData(gl.ARRAY_BUFFER,v,gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLE_FAN,0,v.length/2)}}
- if(bound){gl.colorMask(true,true,true,true);gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,FRAME_TO);gl.enable(gl.BLEND);gl.viewport(0,0,gl.canvas.width,gl.canvas.height);gl.bindBuffer(gl.ARRAY_BUFFER,QB);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)}
+ if(!OCC.tex)setupOcc();
+ const out=new Float32Array(NL*4).fill(-1),turn=++OCC.turn,waiting=[],redo=[];
+ const use=(i,n)=>{const c=OCC.cells[n];c.turn=turn;
+  if(c.ver!==SIGHT.ver){const w=lightWalls(c.x,c.y,c.r);c.ver=SIGHT.ver;if(w.key!==c.key){c.key=w.key;c.near=w.near;if(w.key)redo.push(n)}}
+  if(c.key)out.set([c.x-c.r,c.y-c.r,.5/c.r,n],i*4)};
+ for(let i=0;i<NL;i++){if(!(LR[i]>=1))continue;
+  // a flickering light keeps its mask: one a little too large serves as well
+  const x=LP[i*3]|0,y=LP[i*3+1]|0,n=OCC.cells.findIndex(c=>c.x===x&&c.y===y&&c.r>=LR[i]&&c.r<=LR[i]*1.5+32);if(n<0)waiting.push(i);else use(i,n)}
+ // a new light takes a free channel, else the one unused for longest; there are as many as the shader takes lights
+ for(const i of waiting){let n=OCC.cells.length;if(n>=NL){n=0;for(let k=1;k<NL;k++)if(OCC.cells[k].turn<OCC.cells[n].turn)n=k}
+  OCC.cells[n]={x:LP[i*3]|0,y:LP[i*3+1]|0,r:Math.ceil(LR[i]/32)*32,ver:-1,near:null,key:null,turn};use(i,n)}
+ if(!redo.length)return out;
+ const S=OCC.SIDE;gl.bindFramebuffer(gl.FRAMEBUFFER,OCC.fb);gl.disable(gl.BLEND);gl.enable(gl.SCISSOR_TEST);gl.useProgram(OCC.prog);gl.bindBuffer(gl.ARRAY_BUFFER,OCC.buf);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.clearColor(0,0,0,0);
+ for(const n of redo){const c=OCC.cells[n],ch=n%4,tx=(n>>2)%4*S,ty=(n>>4)*S,p=lightPoly(c.x,c.y,c.r,c),v=new Float32Array([c.x,c.y,...p.flat(),...p[0]]);
+  gl.viewport(tx,ty,S,S);gl.scissor(tx,ty,S,S);gl.colorMask(ch===0,ch===1,ch===2,ch===3);gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform4f(OCC.o,c.x-c.r,c.y-c.r,1/c.r,1/c.r);gl.bufferData(gl.ARRAY_BUFFER,v,gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLE_FAN,0,v.length/2)}
+ gl.colorMask(true,true,true,true);gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,FRAME_TO);gl.enable(gl.BLEND);gl.viewport(0,0,gl.canvas.width,gl.canvas.height);gl.bindBuffer(gl.ARRAY_BUFFER,QB);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+ return out;
 }

@@ -22,6 +22,14 @@ async function play(who,start){
  try{
   await d.ev(TOOLS);await d.ev(`for(const r of scene.rooms)ALL.seen[r.id]=true;T.look(1,FW/2,FH/2);0`);await d.sleep(800);
   ok('a small map never compiles the program',await d.ev('!BATCH.started||BATCH.inView>=BATCH.from'));
+  // an object out of the picture is not even described (among in engine/env.js). One that has changed always is, so that its picture is there in time
+  const cut=await ask(`(()=>{T.look(zoomMax(),FW*.3,FH*.4);frame(9e6,true);const all=layerItems,box=[CAM[0],CAM[1],CAM[0]+2/CAM[2],CAM[1]+2/CAM[3]],count=of=>scene.rooms.reduce((n,r)=>n+inRoom(r,()=>all(r,'furniture',of).length),0);
+   frame(9e6,true);const a=T.pixels();layerItems=(r,k)=>all(r,k);frame(9e6,true);frame(9e6,true);const b=T.pixels();layerItems=all;
+   const list=(r,of)=>inRoom(r,()=>all(r,'furniture',of)),[r,far]=scene.rooms.map(r=>{const shown=new Set(list(r,box).map(o=>o.id));return[r,list(r).find(o=>!shown.has(o.id))]}).find(p=>p[1])||[],env=ALL.rooms[r?.id]?.env.o,id=far?.id.slice(4),has=()=>list(r,box).some(o=>o.id===far.id);
+   const before=far&&has();let after=null,refilled=null;if(far){const was=env[id];env[id]={...was,s:'scorched'};after=has();delete env[id];has();refilled=env[id]?.s;env[id]=was}
+   return{...T.differ(a,b),some:count(box),every:count(),far:!!far,before,after,refilled}})()`);
+  ok('objects out of sight are left out early, and nothing is missing',cut.most===0&&cut.some<cut.every,cut);
+  ok('a changed object is never left out, and a missing state is filled in',cut.far&&!cut.before&&cut.after&&cut.refilled==='intact',cut);await d.ev('T.look(1,FW/2,FH/2);0');
   await d.ev('T.crowd(Math.ceil(400/Math.max(1,BATCH.seen)));openingBatch();requestFrame();0');   // as when a floor is entered
   for(const t=Date.now();!await d.ev('!!BATCH.program')&&Date.now()-t<15000;)await d.sleep(200);
   ok('a crowd of objects does',await d.ev('!!BATCH.program'));await d.sleep(1200);

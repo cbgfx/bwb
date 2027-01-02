@@ -12,6 +12,7 @@ A larger floor would need more than that for each extra screen of map: a 64-cham
 - **Tiles.** Closer in, the floor is drawn from tiles of 512 x 512 pixels at the power of two nearest the screen's pixels per unit, up to 2. A finished map stores one level, 1.5 (`TABLE_DETAIL`, for floors painted whole as well): all that a 1920-pixel screen showing 20 squares across can use, with over a third less memory in view than 2. Doors, furniture and roofs are pictures of their own and keep 2. A tile covers 256 units at full detail and is stored with a 16-pixel margin (544 x 544, 2.26 MiB for colour and material) so relief and blur match where tiles meet. It is painted with 128 units of ground around it, then cut down, so shadows blurred across its edge come out complete.
 - **Kept tiles.** A finished tile is also encoded in the background as lossless images (WebP where the browser round-trips it exactly, else PNG) and kept in system memory, up to 128 MB, least recently used first out. That is about 400 tiles at 280-350 KB each, most of a 64-chamber floor at both levels. A tile freed from the GPU and needed again is decoded off the main thread and uploaded in a few milliseconds. The kept tiles stay across floor changes. The format is checked once per page by encoding and decoding a test image.
 - **Painting.** Tiles in view are painted first, nearest the middle first, one per task so the page keeps responding; until a tile is ready the low-resolution map shows in its place. When all of the view is painted, the ring of tiles around it is painted ahead in spare moments. Nothing is painted while the view is moving, or for 120 ms after it stops, because one tile can take half a second on a slow machine and would make panning stutter.
+- **Loading on the way.** Tiles that are stored (every tile of a finished map, and kept ones) do not wait for that. While the view moves they are loaded one at a time, no more than one a frame: first what is in view, then what the view reaches within 1.5 seconds at its present speed, in the order of arrival, then the rest of the ring (`tilesWanted`). The list never holds more than the budget.
 - **Tile budget.** Tile textures may reach one and a half times what the window can need at once: the tiles across and down the canvas at √2 pixels of texture per canvas pixel, plus one. For a 1920 x 1080 canvas that is 42 tiles, 95 MiB. Past it, the least recently seen tiles are freed; tiles on screen never are. Painting ahead stops rather than push out anything on screen or next to it. This budget covers tile textures only; the other memory a tiled floor holds is listed below.
 - **The canvases** fill the window but hold no more pixels than 1920 x 1080, as on a standard floor: on a 2560 x 1440 window they are 1920 x 1080 and the browser scales them up. Lighting, shadow masks, fog, sky, weather, the grid, effects and clicks all follow the view. The lit floor is cached as on standard floors, so a still view costs nothing; while panning, the view is shaded once per frame.
 
@@ -38,9 +39,27 @@ A tile is painted by running the same paint code again for just that piece, so i
 Rooms keep their state in `ALL` as always. Every room's `update`, `lights` and `draw` run each frame whether or not any tile near it exists, the fog mask is drawn from room shapes, and doors and walls come from the recorded geometry. A tile can be freed and painted again at any moment without anything at the table changing.
 
 ## Lights
-Only lights whose radius reaches the view are kept. If more than 32 still do (a fitted view of a large lit floor), the engine keeps those that reach revealed rooms, nearest the middle of the view. Shadow masks cover the view, at the same detail as on a standard floor, and each light's visible area is cached until the light moves, its radius crosses a step of 32 units, or a door changes.
+Only lights whose radius reaches the view are kept. If more than 32 still do (a fitted view of a large lit floor), the engine keeps those that reach revealed rooms, nearest the middle of the view. Each light has a shadow mask of its own, 512 x 512 in one channel of an atlas, that covers the square round the light and not the view (`occUpdate`). Scrolling therefore redraws none. A mask is painted again only when its light moves or outgrows it, or when a wall or door within its reach changes; a light with no wall in reach has none. They hold for the Entire Map too.
+
+The floor is lit tile by tile, each with only the lights that reach it (`lightsNear`), because every pixel asks every light it is given.
+
+Objects out of the picture are not described at all (`among` in `engine/env.js`), except changed ones, whose pictures are loaded when they are asked for.
 
 ## Measurements
+**Scrolling, before and after the three changes above** (2027-01-01; finished maps at night, all rooms revealed, 12 squares a second, Ryzen 9 5900X and RX 6750 XT, 1920 x 1080). Chrome with its processor slowed four times; the table machine is still not measured.
+
+| | Before | After |
+|---|---|---|
+| Harbour, 24 squares across: pictures with a detail tile missing | 100% | 9% (the first second, after a jump) |
+| The same in Firefox, not slowed | 100% | 9% |
+| Harbour, 24 across: script for one picture, median / 95% | 7.7 / 11.0 ms | 4.2 / 6.0 ms |
+| Walled city, 64 across: script for one picture, median / 95% | 20.4 / 31.9 ms | 10.3 / 12.4 ms |
+| Walled city, 64 across: pictures a second | 39 | 60 |
+| Shadow masks redrawn for one picture | up to 32 | 0 |
+| Lit floor on the graphics card, with / without light lists (city, 24 across) | 0.45 ms | 0.27 ms |
+
+Tried and left out: the slope of the relief worked out once for each tile. It saved nothing that could be measured here and cost a fifth more tile memory. Asking the driver for its state (`getParameter`) takes 0.002 ms in both browsers. Time such shader variants in turn on one page: between two runs the card changes its speed, which looks like a gain.
+
 Development machine: Windows 11, AMD Radeon RX 6750 XT, headless browsers, 1920 x 1080 window, 2026-12-15. The table machine (Intel HD Graphics 530, Linux, Firefox) is not yet measured.
 
 **With reusable artwork** (`engine/reuse.js`, on by default on tiled floors). `scale-benchmark.mjs`; "fill" is the time from arriving somewhere at full detail until every tile in view is painted, which is what a DM waits for.

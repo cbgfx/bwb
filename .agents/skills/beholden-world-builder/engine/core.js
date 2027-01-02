@@ -149,7 +149,7 @@ function loadRoom(id,cached){
  closeBelow();releaseFloorCache();releaseTiles();
  for(const k in IMGS)delete IMGS[k];
  scene=sc;[FW,FH]=sc.cfg.size||[W,H];spellActivate(sc.id);if(!lightOcclusionOn())releaseOcc();if(!skyOn())releaseSkyMask();
- ALL.room=first.id;SIGHT.walls=SIGHT.baseSegs=SIGHT.segs=prepared.walls;SIGHT.key=null;SIGHT.fogKey=null;SIGHT.open=null;OCC.keys=[];OCC.polys.clear();SKY.key='';SKY.d=ALL.night?0:1;if(skyOn()){skyFrame(60);SKY.flashT=9;SKY.next=1.2}
+ ALL.room=first.id;SIGHT.walls=SIGHT.baseSegs=SIGHT.segs=prepared.walls;SIGHT.key=null;SIGHT.fogKey=null;SIGHT.open=null;OCC.cells=[];OCC.polys.clear();SKY.key='';SKY.d=ALL.night?0:1;if(skyOn()){skyFrame(60);SKY.flashT=9;SKY.next=1.2}
  if(prepared.plan)startTiles(sc,prepared.map,prepared.plan,prepared.q,prepared.baseMs);
  Object.assign(IMGS,prepared.images);
  if(previous?.cfg.cacheArtwork===false&&previous!==sc)dropSceneArtwork(previous.id);
@@ -210,14 +210,16 @@ function resetAll(){if(!checkpoint()){drawDM();return}dmCloseContextMenu(documen
 /* Canonical eight-layer logical scene architecture. Immutable static layers may be composited
    at build time, while independently addressable objects keep their own prepared sprites & state. */
 const SCENE_LAYERS=Object.freeze(['terrain','architecture','furniture','interactive','overhead','spells','canopy','lighting','fog']);
-function layerItems(r,kind){
+/* of: which are asked for. [x0,y0,x1,y1] = those in this part of the floor, 'occluding' = those that stop light, nothing = all.
+   It only saves work: a room may hand over more than that (engine/env.js is the one that looks) */
+function layerItems(r,kind,of){
  const list=r.layers?.[kind];
- return typeof list==='function'?list():(list||[]);
+ return typeof list==='function'?list(of):(list||[]);
 }
 function drawSceneLayer(rs,kind){
- let marks=false;startBatch();
+ let marks=false;const shown=[CAM[0],CAM[1],CAM[0]+2/CAM[2],CAM[1]+2/CAM[3]];startBatch();
  try{for(const r of rs)inRoom(r,()=>{
-  for(const item of layerItems(r,kind)){
+  for(const item of layerItems(r,kind,shown)){
    if(item.present===false||(typeof item.present==='function'&&!item.present()))continue;
    const x=typeof item.x==='function'?item.x():item.x,y=typeof item.y==='function'?item.y():item.y;
    const s=sceneSprite(r,item.sprite||('layer:'+kind+':'+item.id))||(item.fallback?sceneSprite(r,item.fallback):null);if(!s)continue;
@@ -350,7 +352,9 @@ function frame(ms,clipToPlayer=false){
   steadySlots=sample.steady;trimLights();
   sample={colours:LCa,steady:steadySlots};
  }
- const key=floorLightKey(ambient,colour,glow)+(TILES.on?'|'+camKey+'|'+TILES.ver:camKey&&'|'+camKey);
+ // A view that has just moved matches no stored picture, so its key is not worth making: '' is never stored
+ const moved=camKey!==FLOOR_CACHE.view;FLOOR_CACHE.view=camKey;
+ const key=moved?'':floorLightKey(ambient,colour,glow)+(TILES.on?'|'+camKey+'|'+TILES.ver:camKey&&'|'+camKey);
  const pulse=sample ? .5+.3*Math.sin(t*9)+.15*Math.sin(t*18.3)+.05*Math.sin(t*4.1) : null;
  const activeColours=sample?pulseColours(sample,.87+.26*pulse):null;
  if(activeColours)LCa=activeColours;
@@ -359,7 +363,7 @@ function frame(ms,clipToPlayer=false){
  const bake=sample&&flash===0&&!cue?{sample,pulse,activeColours}:null;
  const paintMap=TILES.on?()=>drawTiles(glow):()=>draw(IMG._map,0,0,FW,FH,{glow,ground:true});
  if(BELOW.sc&&openIn(...VIEWR))drawBelow(BELOW.tex,[VIEWR[0],VIEWR[1],VIEWR[2]-VIEWR[0],VIEWR[3]-VIEWR[1]],gl.canvas.width,gl.canvas.height);
- const floorKey=bake?key+'|'+sample.steady:key,floorPass=()=>drawFloor(TILES.on?TILES:IMG._map,glow,floorKey,clipped,bake,paintMap,[VIEWR[0],VIEWR[1],VIEWR[2]-VIEWR[0],VIEWR[3]-VIEWR[1]]);
+ const floorKey=bake&&key?key+'|'+sample.steady:key,floorPass=()=>drawFloor(TILES.on?TILES:IMG._map,glow,floorKey,clipped,bake,paintMap,[VIEWR[0],VIEWR[1],VIEWR[2]-VIEWR[0],VIEWR[3]-VIEWR[1]]);
  if(sample&&!bake)paintMap();
  else floorPass();
  SCENE_ART.drawSeq++;paintLayers(t,dt,picture,()=>FLOOR_CACHE.tex&&FLOOR_CACHE.key===floorKey&&!(sample&&!bake)?floorPass():paintMap());

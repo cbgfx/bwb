@@ -240,7 +240,7 @@ const MECH_RULES=(()=>{
 /* several sources of hooks for one room: lists join, layers join by kind, states and commands merge, everything else runs in turn */
 function joinHooks(list){
  list=list.filter(h=>Object.keys(h).length);if(list.length<2)return list[0]||{};
- const out={},value=(h,v)=>typeof v==='function'?v.call(h):v||[];
+ const out={},value=(h,v,...a)=>typeof v==='function'?v.call(h,...a):v||[];
  for(const key of new Set(list.flatMap(Object.keys))){
   const own=list.filter(h=>Object.hasOwn(h,key));
   if(own.length===1){out[key]=own[0][key];continue}
@@ -255,7 +255,7 @@ function joinHooks(list){
   else if(key==='state')out[key]=()=>Object.assign({},...own.map(h=>h.state()));
   else if(key==='commands')out[key]=Object.assign({},...own.map(h=>h.commands));
   else if(key==='sprites'||key==='lazySprites')out[key]=Object.assign({},...own.map(h=>typeof h[key]==='function'?h[key]():h[key]));
-  else if(key==='layers')out[key]=Object.fromEntries([...new Set(own.flatMap(h=>Object.keys(h.layers)))].map(k=>[k,()=>own.flatMap(h=>value(h,h.layers[k]))]));
+  else if(key==='layers')out[key]=Object.fromEntries([...new Set(own.flatMap(h=>Object.keys(h.layers)))].map(k=>[k,(...a)=>own.flatMap(h=>value(h,h.layers[k],...a))]));
   else if(key==='animating')out[key]=()=>own.some(h=>h.animating());
   else if(['dm','dmStatus','dmNotes','dmHandouts','dmEnvironment','dmDiagnostics'].includes(key))out[key]=()=>own.map(h=>typeof h[key]==='function'?h[key]():h[key]).join('');
   else if(typeof own[0][key]==='function')out[key]=(...a)=>{for(const h of own)h[key](...a)};

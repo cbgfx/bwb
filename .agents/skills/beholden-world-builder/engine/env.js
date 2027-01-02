@@ -566,7 +566,9 @@ const ENV=(()=>{
   const host=cfg.host,objects=[];
   const fresh=()=>({s:'intact',f:0,b:0,o:0,disc:0});
   const blank=()=>({o:Object.fromEntries(objects.map(ob=>[ob.id,fresh()])),d:[],h:[],n:0});
-  const st=()=>{const s=roomState(host);if(!s.env)s.env=blank();for(const ob of objects)s.env.o[ob.id]??=fresh();return s.env};
+  // a state from an older save may lack objects added since. They are filled in once for each state that is loaded, not at every look: every object looks several times a picture
+  let filled=null;
+  const st=()=>{const s=roomState(host);if(!s.env)s.env=blank();if(s.env.o!==filled){filled=s.env.o;for(const ob of objects)filled[ob.id]??=fresh()}return s.env};
   const A=()=>{let a;inRoom(host,()=>{a=anim});a.env??={door:{},smoke:{},shown:{}};return a.env};
   for(const spec of cfg.objects){
    if(!/^[\w-]+$/.test(spec.id))throw Error('Destructible ids use letters, digits, _ and -: '+spec.id);
@@ -575,7 +577,7 @@ const ENV=(()=>{
    if(spec.protection&&!PROTECTION[spec.protection])throw Error('Unknown protection '+spec.protection+' on '+spec.id);
    if(OPENINGS.includes(spec.kind)&&!spec.line)throw Error(spec.id+': doors and wall sections need their opening line');
    const ob={...spec,set:null,host,physical:ENV_MATERIALS.resolve(spec),compiledStates:new Set(),
-    state:()=>st().o[spec.id],
+    state:()=>st().o[spec.id]??=fresh(),
     pose(){
      if(spec.kind==='door'){
       const open=this.state().s==='wrecked'?0:(A().door[spec.id]??this.state().o),a=(spec.rot||0)+(spec.swing||1)*open*1.45;
@@ -627,18 +629,26 @@ const ENV=(()=>{
   }
   const glowOf=ob=>{const o=ob.state();if(ob.kind==='window')return ob.glow??.35;return o.f?1.05+.25*Math.sin((typeof now==='number'?now:0)*7.3+ob.radius):ob.hit&&hoverId===ob.hit?.35:0};
   function item(ob){const pose=ob.pose();return{id:'env-'+ob.id,x:pose.x,y:pose.y,rot:pose.rot,...shown(ob),wet:ob.wet&&ob.state().s==='intact'&&!ob.state().f?ob.wet:undefined,glow:glowOf(ob),occlude:()=>occluders(ob)}}
+  /* A town has hundreds of objects, and each picture needs the few in it (layerItems in engine/core.js says what of can be). Only whole objects at rest are left out:
+     the picture of a changed one is loaded when it is asked for, so it is always asked for. 120: the water round a fountain reaches past it */
+  const among=of=>{
+   if(!of)return()=>true;if(of==='occluding')return ob=>!!ob.occlude;
+   const[x0,y0,x1,y1]=of;return ob=>{
+    const o=ob.state(),s=o.s==='intact'&&!o.f&&!o.disc&&IMG[ENV_ART.name(ob.id,'intact')];if(!s)return true;
+    const p=ob.pose(),r=Math.hypot(s.w,s.h)/2/Q+120;return p.x+r>=x0&&p.x-r<=x1&&p.y+r>=y0&&p.y-r<=y1};
+  };
   // a standing tree is taller than anything but the roof over it: it is drawn after the spells. Felled, it lies with the furniture
   const crowned=objects.some(ob=>ob.tree),canopy=ob=>!!ob.tree&&!ob.above&&!ob.state().s.startsWith('wrecked')&&!underRoof(room),layerOf=ob=>ob.above?'overhead':canopy(ob)?'canopy':'furniture';
   const above=objects.some(ob=>ob.above);   // drawn over what the room's own draw() shows, such as a ship on a liquid
   S.layers={
-   ...(above?{overhead:()=>objects.filter(ob=>ob.above).map(item)}:{}),
-   ...(crowned?{canopy:()=>objects.filter(canopy).map(ob=>({...item(ob),burns:!!ob.state().f}))}:{}),
-   architecture:()=>[
+   ...(above?{overhead:of=>objects.filter(ob=>ob.above).filter(among(of)).map(item)}:{}),
+   ...(crowned?{canopy:of=>objects.filter(canopy).filter(among(of)).map(ob=>({...item(ob),burns:!!ob.state().f}))}:{}),
+   architecture:of=>[
     ...st().d.flatMap(d=>(d.in||[undefined]).map(clip=>({id:'env-decal-'+d.id,mark:true,clip,x:d.x,y:d.y,rot:d.rot,scale:d.sc,sprite:`env:decal:${d.k}:${d.v}`}))),
-    ...objects.filter(ob=>['wall','secretDoor','window','door'].includes(ob.kind)).map(item)
+    ...objects.filter(ob=>['wall','secretDoor','window','door'].includes(ob.kind)).filter(among(of)).map(item)
    ],
-   furniture:()=>objects.filter(ob=>layerOf(ob)==='furniture'&&!['wall','secretDoor','window','door'].includes(ob.kind)&&!(ob.kind==='structure'&&['floor','bridge'].includes(ob.variant))).map(item),
-   terrain:()=>objects.filter(ob=>ob.kind==='structure'&&['floor','bridge'].includes(ob.variant)).map(item)
+   furniture:of=>objects.filter(ob=>layerOf(ob)==='furniture'&&!['wall','secretDoor','window','door'].includes(ob.kind)&&!(ob.kind==='structure'&&['floor','bridge'].includes(ob.variant))).filter(among(of)).map(item),
+   terrain:of=>objects.filter(ob=>ob.kind==='structure'&&['floor','bridge'].includes(ob.variant)).filter(among(of)).map(item)
   };
   S.doors=()=>objects.filter(ob=>OPENINGS.includes(ob.kind)).map(ob=>{
    const o=ob.state(),[a,b]=ob.line;

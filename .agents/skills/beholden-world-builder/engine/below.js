@@ -18,9 +18,9 @@ let FRAME_TO=null;                                 // the framebuffer a floor is
 /* ---- two floors, one engine ------------------------------------------------ */
 /* what is exchanged in the shared objects: the named entries, or all but the named ones */
 const floorOwn=()=>BELOW.own||(BELOW.own=[
- [SIGHT,{not:['rec']}],[OCC,{not:['prog','buf','o','TW','TH']}],[FLOOR_CACHE,{not:['program','pulseProgram']}],[IMGS,{not:[]}],
+ [SIGHT,{not:['rec']}],[OCC,{not:['prog','buf','o','SIDE']}],[FLOOR_CACHE,{not:['program','pulseProgram']}],[IMGS,{not:[]}],
  [SKY,{only:['tex','c','t','key','asked','lights','count','coverRoof']}],
- [TILES,{only:['on','sc','base','plan','qb','map','bytes','budget','ver','timer','baseMs','lastView','movedAt','loading','paint','paintFrame']}]
+ [TILES,{only:['on','sc','base','plan','qb','map','bytes','budget','ver','timer','baseMs','lastView','movedAt','centre','speed','loadedIn','loading','paint','paintFrame']}]
 ]);
 function exchange(o,kept,{only,not}){
  for(const k of only||new Set([...Object.keys(o),...Object.keys(kept)])){
@@ -73,11 +73,11 @@ function showBelow(sc){
  BELOW.kept={scene:sc,torch:LIGHT[sc.id]??c.light??1,parts:[],rings:[],animated:false,sampledFloor:false,sample:null,spells:[],spellSegs:[],spellKey:'',
   objects:[
    {walls:entry.walls,baseSegs:entry.walls,segs:entry.walls,spellKey:'',ports:[],key:null,ver:0,open:null,doors:[],fogKey:null,fogVersion:0,secret:null,mask:null,drawn:null},
-   {tex:null,fb:null,keys:[],region:[0,0,FW,FH],polys:new Map()},
+   {tex:null,fb:null,cells:[],turn:0,polys:new Map()},
    {map:null,w:0,h:0,fb:null,tex:null,bright:null,previous:null,key:null},
    {...entry.images},
    {tex:null,c:null,t:null,key:'',asked:null,lights:null,count:0,coverRoof:0},
-   {on:false,sc:null,base:null,plan:null,qb:1,map:new Map(),bytes:0,budget:0,ver:0,timer:0,baseMs:0,lastView:'',movedAt:0,loading:null,paint:null,paintFrame:0}]};
+   {on:false,sc:null,base:null,plan:null,qb:1,map:new Map(),bytes:0,budget:0,ver:0,timer:0,baseMs:0,lastView:'',movedAt:0,centre:null,speed:[0,0],loadedIn:-1,loading:null,paint:null,paintFrame:0}]};
  BELOW.sc=sc;BELOW.stale=true;BELOW.fogVer=-1;
  onBelow(()=>{
   if(entry.plan)startTiles(sc,entry.map,entry.plan,entry.q,entry.baseMs);

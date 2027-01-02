@@ -136,7 +136,7 @@ function flushBatch(){
  const B=BATCH;if(!B.n)return;
  const P=B.program,u=P.u,n=B.n;B.n=0;B.calls++;B.batched+=n;
  gl.useProgram(P.p);if(B.lit!==LIT){B.lit=LIT;litUniforms(u,LIT)}
- gl.uniform1f(u.occ,LIT.occ&&!LIT.noShadows?1:0);gl.uniform4f(u.cam,...CAM);bind(0,B.sheet.a);bind(1,B.sheet.m);
+ gl.uniform4f(u.cam,...CAM);bind(0,B.sheet.a);bind(1,B.sheet.m);
  gl.bindBuffer(gl.ARRAY_BUFFER,B.vertices);gl.bufferSubData(gl.ARRAY_BUFFER,0,B.data.subarray(0,n*4*BATCH_FLOATS));
  const sizes=[2,4,4,4];let at=0;
  P.at.forEach((l,i)=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,sizes[i],gl.FLOAT,false,BATCH_FLOATS*4,at*4);at+=sizes[i]});

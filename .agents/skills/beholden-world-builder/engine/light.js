@@ -12,7 +12,7 @@ $('gl').addEventListener('webglcontextrestored',()=>{if(!ready||storeLocked)retu
 /* CAM maps world units to the canvas: [left, top, 2/width, 2/height] of the part of the floor the canvas shows */
 let CAM=[0,0,1/960,1/540],VIEWR=[0,0,W,H],LIGHTCULL=null;
 const VS=`attribute vec2 p;uniform vec4 r,cam;uniform vec2 rot;varying vec2 uv,w;void main(){uv=p;vec2 q=(p-.5)*r.zw;w=r.xy+r.zw*.5+vec2(q.x*rot.x-q.y*rot.y,q.x*rot.y+q.y*rot.x);gl_Position=vec4((w.x-cam.x)*cam.z-1.,1.-(w.y-cam.y)*cam.w,0.,1.);}`;
-const FS=`precision highp float;varying vec2 uv,w;uniform sampler2D A,M;uniform vec2 px;uniform highp vec2 rot;uniform vec4 clip;uniform sampler2D OC,SK;uniform vec4 ocr;uniform vec2 fsz;uniform float glow,amb,alpha,occ,sky,so,wet,snw,obj;uniform vec3 SD,SC,MD,MC,KC;uniform vec3 ambc,LP[${NL}],LC[${NL}];uniform float LR[${NL}];
+const FS=`precision highp float;varying vec2 uv,w;uniform sampler2D A,M;uniform vec2 px;uniform highp vec2 rot;uniform vec4 clip;uniform sampler2D OC,SK;uniform vec4 LM[${NL}];uniform vec2 fsz;uniform float glow,amb,alpha,occ,sky,so,wet,snw,obj;uniform vec3 SD,SC,MD,MC,KC;uniform vec3 ambc,LP[${NL}],LC[${NL}];uniform float LR[${NL}];
 float h(vec2 o){return texture2D(M,uv+o*px).r;}
 float r2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(r2(i),r2(i+vec2(1,0)),f.x),mix(r2(i+vec2(0,1)),r2(i+vec2(1,1)),f.x),f.y);}
@@ -31,7 +31,7 @@ vec2 g=vec2(h(vec2(1.5,0))-h(vec2(-1.5,0)),h(vec2(0,1.5))-h(vec2(0,-1.5)))*3.2+v
 g=vec2(g.x*rot.x-g.y*rot.y,g.x*rot.y+g.y*rot.x);
 vec3 n=normalize(vec3(-g,1.));vec4 s=vec4(0.);if(sky>.5)s=so>.5?vec4(1.):texture2D(SK,clamp(w*fsz,.001,.999));float sh=m.g;if(sky>.5){float o=s.r;if(snw>.001){float k=0.;vec3 on=snowOn(a.rgb/max(a.a,.01),m,k);k*=o*snw*mix(1.,smoothstep(.55,.9,a.a),obj);a.rgb=mix(a.rgb,on*a.a,k);n=normalize(mix(n,vec3(0.,0.,1.),k*.6));}if(wet>.001){a.rgb*=1.-.3*wet*o;sh=max(sh,wet*o*.6);}}
 vec3 L=ambc*amb*(1.-s.r)*(.72+.28*n.z+dot(n.xy,vec2(-.25,-.3)));vec3 sp=vec3(0.);
-for(int i=0;i<${NL};i++){if(LR[i]<1.)break;vec3 d=LP[i]-vec3(w,m.r*34.);float l=length(d);if(l>=LR[i])continue;float f=1.-l/LR[i];f*=f;if(occ>.5&&so<.5){float fi=float(i);vec2 q=(vec2(clamp((w.x-ocr.x)*ocr.z,.002,.998),1.-clamp((w.y-ocr.y)*ocr.w,.002,.998))+vec2(mod(floor(fi/4.),4.),floor(fi/16.)))/vec2(4.,2.);vec4 o=texture2D(OC,q);float ch=mod(fi,4.);f*=ch<.5?o.r:ch<1.5?o.g:ch<2.5?o.b:o.a;if(f==0.)continue;}d/=l;float k=max(dot(n,d),0.);L+=LC[i]*f*k;sp+=LC[i]*f*pow(max(dot(n,normalize(d+vec3(0,0,1))),0.),34.)*sh;}
+for(int i=0;i<${NL};i++){if(LR[i]<1.)break;vec3 d=LP[i]-vec3(w,m.r*34.);float l=length(d);if(l>=LR[i])continue;float f=1.-l/LR[i];f*=f;if(occ>.5&&so<.5&&LM[i].w>=0.){vec2 e=clamp((w-LM[i].xy)*LM[i].z,.001,.999);float fi=LM[i].w;vec2 q=(vec2(e.x,1.-e.y)+vec2(mod(floor(fi/4.),4.),floor(fi/16.)))/vec2(4.,2.);vec4 o=texture2D(OC,q);float ch=mod(fi,4.);f*=ch<.5?o.r:ch<1.5?o.g:ch<2.5?o.b:o.a;if(f==0.)continue;}d/=l;float k=max(dot(n,d),0.);L+=LC[i]*f*k;sp+=LC[i]*f*pow(max(dot(n,normalize(d+vec3(0,0,1))),0.),34.)*sh;}
 if(sky>.5){L+=KC*s.r*(.72+.28*n.z+dot(n.xy,vec2(-.25,-.3)));L+=SC*s.g*max(dot(n,SD),0.)+MC*s.b*max(dot(n,MD),0.);sp+=(SC*s.g*pow(max(dot(n,normalize(SD+vec3(0,0,1))),0.),34.)+MC*s.b*pow(max(dot(n,normalize(MD+vec3(0,0,1))),0.),34.))*sh;}
 vec3 c=a.rgb*L+sp*.55*a.a+a.rgb*m.b*glow;c=c/(1.+max(max(c.r,c.g),c.b)*.22)*1.16;
 float lu=dot(c,vec3(.3,.59,.11));c=mix(vec3(lu),c,1.18);gl_FragColor=vec4(max(c,0.),a.a)*alpha;}`;
@@ -197,7 +197,7 @@ function drawFloor(map,glow,key,scissored,bake=null,paint=()=>draw(map,0,0,FW,FH
   releaseFloorCache();Object.assign(c,{map,w,h});
  }
  const stable=c.previous===key;c.previous=key;
- if(c.tex===false||(!stable&&c.key!==key)){
+ if(!key||c.tex===false||(!stable&&c.key!==key)){
   paint();return;
  }
  if(c.key!==key){
@@ -210,11 +210,11 @@ function drawFloor(map,glow,key,scissored,bake=null,paint=()=>draw(map,0,0,FW,FH
   for(const [i,texture] of targets.entries()){
    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,texture,0);
    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){complete=false;break}
-   if(bake){gl.useProgram(P1.p);gl.uniform3fv(P1.u.LC,pulseColours(bake.sample,i?1.13:.87))}
+   if(bake)litColours(pulseColours(bake.sample,i?1.13:.87))
    gl.clear(gl.COLOR_BUFFER_BIT);paint();
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER,FRAME_TO);if(scissored)gl.enable(gl.SCISSOR_TEST);
-  if(bake){gl.useProgram(P1.p);gl.uniform3fv(P1.u.LC,bake.activeColours)}
+  if(bake)litColours(bake.activeColours)
   if(!complete){
    gl.deleteFramebuffer(c.fb);gl.deleteTexture(c.tex);if(c.bright)gl.deleteTexture(c.bright);
    c.fb=null;c.tex=false;c.bright=null;paint();return;
@@ -280,8 +280,24 @@ function trimLights(){
  LPa=keep.flatMap(i=>LPa.slice(i*3,i*3+3));LCa=keep.flatMap(i=>LCa.slice(i*3,i*3+3));LRa=keep.map(i=>LRa[i]);steadySlots=keep.map(i=>steadySlots[i]);
 }
 let LIT=null;                                     // what the lit program was last given, for relight()
-function beginLit(amb,ambc,occ=false){const u=P1.u;trimLights();while(LRa.length<NL){LPa.push(0,0,0);LCa.push(0,0,0);LRa.push(0)}if(occ)occUpdate(LPa,LRa);gl.useProgram(P1.p);LIT={amb,ambc,occ,at:LPa,colours:LCa,radii:LRa};litUniforms(u,LIT);LPa=[];LCa=[];LRa=[];steadySlots=[]}
+function beginLit(amb,ambc,occ=false){const u=P1.u;trimLights();while(LRa.length<NL){LPa.push(0,0,0);LCa.push(0,0,0);LRa.push(0)}const masks=occ?occUpdate(LPa,LRa):null;gl.useProgram(P1.p);LIT={amb,ambc,occ,masks,at:LPa,colours:LCa,radii:LRa};litUniforms(u,LIT);NEARBY.last=null;LPa=[];LCa=[];LRa=[];steadySlots=[]}
 /* hand a lighting program (P1, or that of engine/batch.js) the light l of this picture */
-function litUniforms(u,{amb,ambc,occ,at,colours,radii}){bind(2,occ?OCC.tex:WHITE);gl.uniform1i(u.OC,2);gl.uniform1f(u.occ,occ?1:0);gl.uniform4f(u.ocr,OCC.region[0],OCC.region[1],1/OCC.region[2],1/OCC.region[3]);gl.uniform2f(u.fsz,1/FW,1/FH);gl.uniform1i(u.A,0);gl.uniform1i(u.M,1);gl.uniform1f(u.amb,amb);gl.uniform3f(u.ambc,...ambc);skyBind(u);gl.uniform3fv(u.LP,at);gl.uniform3fv(u.LC,colours);gl.uniform1fv(u.LR,radii)}
+function litUniforms(u,{amb,ambc,occ,masks,at,colours,radii}){bind(2,occ?OCC.tex:WHITE);gl.uniform1i(u.OC,2);gl.uniform1f(u.occ,occ?1:0);if(masks)gl.uniform4fv(u.LM,masks);gl.uniform2f(u.fsz,1/FW,1/FH);gl.uniform1i(u.A,0);gl.uniform1i(u.M,1);gl.uniform1f(u.amb,amb);gl.uniform3f(u.ambc,...ambc);skyBind(u);gl.uniform3fv(u.LP,at);gl.uniform3fv(u.LC,colours);gl.uniform1fv(u.LR,radii)}
+/* Every pixel asks every light whether it reaches so far. For a piece of floor only those that reach the box [x0,y0,x1,y1] are handed over; without a box, all again */
+const NEARBY={at:new Float32Array(NL*3),colours:new Float32Array(NL*3),radii:new Float32Array(NL),masks:new Float32Array(NL*4),last:null};
+function lightsNear(x0,y0,x1,y1){
+ const u=P1.u,{at,colours,radii,masks}=LIT,N=NEARBY;let n=0,key='';
+ if(x0===undefined){if(N.last!==null){N.last=null;gl.useProgram(P1.p);gl.uniform3fv(u.LP,at);gl.uniform3fv(u.LC,colours);gl.uniform1fv(u.LR,radii);if(masks)gl.uniform4fv(u.LM,masks)}return}
+ for(let i=0;i<NL&&radii[i]>=1;i++){
+  const r=radii[i],dx=Math.max(x0-at[i*3],0,at[i*3]-x1),dy=Math.max(y0-at[i*3+1],0,at[i*3+1]-y1);if(dx*dx+dy*dy>=r*r)continue;
+  for(let k=0;k<3;k++){N.at[n*3+k]=at[i*3+k];N.colours[n*3+k]=colours[i*3+k]}
+  N.radii[n]=r;if(masks)for(let k=0;k<4;k++)N.masks[n*4+k]=masks[i*4+k];n++;key+=i+',';
+ }
+ if(key===N.last)return;N.last=key;gl.useProgram(P1.p);if(n<NL)N.radii[n]=0;   // the first light without a radius ends the list
+ if(n){gl.uniform3fv(u.LP,N.at.subarray(0,n*3));gl.uniform3fv(u.LC,N.colours.subarray(0,n*3));if(masks)gl.uniform4fv(u.LM,N.masks.subarray(0,n*4))}
+ gl.uniform1fv(u.LR,N.radii.subarray(0,Math.min(NL,n+1)));
+}
+/* the same lights in other colours */
+function litColours(colours){LIT.colours=colours;NEARBY.last=null;gl.useProgram(P1.p);gl.uniform3fv(P1.u.LC,colours)}
 /* give the lit program back the lights of this floor after another one was painted in between */
 function relight(l=LIT){if(!l)return;LPa=l.at;LCa=l.colours;LRa=l.radii;beginLit(l.amb,l.ambc,l.occ)}
